@@ -1,4 +1,4 @@
 /**
- * Purchase-intent capabilities.
+ * 购买意愿相关能力。
  */
 package com.jiyu.intent;
