@@ -1,0 +1,33 @@
+# Frontend dependencies and builds
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+*.class
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local files
+.DS_Store
+Thumbs.db
+# Local package store and generated working files
+.pnpm-store/
+.tmp/
+.impeccable/
+# Generated frontend metadata
+*.tsbuildinfo
+*.vue.js
+
+# Use pnpm as the package manager
+**/package-lock.json
+# Generated JavaScript entry files (TypeScript sources are canonical)
+**/src/main.js
