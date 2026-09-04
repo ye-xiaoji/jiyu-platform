@@ -31,3 +31,6 @@ Thumbs.db
 **/package-lock.json
 # Generated JavaScript entry files (TypeScript sources are canonical)
 **/src/main.js
+
+# Local environment configuration
+application-local.yml
