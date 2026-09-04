@@ -1,0 +1,50 @@
+package com.jiyu.common.web;
+
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jiyu.AbstractIntegrationTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+@AutoConfigureMockMvc
+class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
+  @Autowired private MockMvc mockMvc;
+
+  @Test
+  void bizExceptionShouldReturnBusinessCodeWithHttp200() throws Exception {
+    mockMvc
+        .perform(get("/test/errors/biz"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+        .andExpect(jsonPath("$.message").value("测试业务错误"));
+  }
+
+  @Test
+  void validationExceptionShouldReturnHttp400() throws Exception {
+    mockMvc
+        .perform(
+            post("/test/errors/validation")
+                .contentType(APPLICATION_JSON)
+                .content("{\"value\":\"\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+  }
+
+  @Test
+  void unexpectedExceptionShouldNotExposeInternalMessage() throws Exception {
+    mockMvc
+        .perform(get("/test/errors/unexpected"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+        .andExpect(
+            content()
+                .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("内部敏感信息"))));
+  }
+}
