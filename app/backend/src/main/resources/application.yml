@@ -21,3 +21,13 @@ server:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
+
+jiyu:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-ttl: 30m
+      refresh-ttl: 7d
+    admin:
+      username: ${ADMIN_USERNAME:admin}
+      initial-password: ${ADMIN_INITIAL_PASSWORD:}

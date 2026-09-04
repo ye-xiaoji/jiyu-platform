@@ -11,6 +11,7 @@ import com.jiyu.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 @AutoConfigureMockMvc
@@ -18,6 +19,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
   @Autowired private MockMvc mockMvc;
 
   @Test
+  @WithMockUser
   void bizExceptionShouldReturnBusinessCodeWithHttp200() throws Exception {
     mockMvc
         .perform(get("/test/errors/biz"))
@@ -27,6 +29,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @WithMockUser
   void validationExceptionShouldReturnHttp400() throws Exception {
     mockMvc
         .perform(
@@ -38,6 +41,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @WithMockUser
   void unexpectedExceptionShouldNotExposeInternalMessage() throws Exception {
     mockMvc
         .perform(get("/test/errors/unexpected"))

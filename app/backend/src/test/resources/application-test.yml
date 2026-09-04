@@ -1,7 +1,15 @@
 spring:
+  config:
+    activate:
+      on-profile: test
   datasource:
     url: jdbc:postgresql://localhost:5432/jiyu_test
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+
+jiyu:
+  security:
+    jwt:
+      secret: test-only-jwt-secret-key-0123456789abcdefghijklmnopqrstuvwxyz

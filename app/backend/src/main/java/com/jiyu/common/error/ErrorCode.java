@@ -7,7 +7,19 @@ package com.jiyu.common.error;
  */
 public enum ErrorCode {
   INTERNAL_ERROR("系统内部错误"),
-  VALIDATION_ERROR("参数校验失败");
+  VALIDATION_ERROR("参数校验失败"),
+  USERNAME_TAKEN("用户名已被占用"),
+  EMAIL_TAKEN("该邮箱已注册"),
+  EMAIL_NOT_VERIFIED("请先完成邮箱验证"),
+  ACCOUNT_DISABLED("账号已被禁用"),
+  CREDENTIALS_INVALID("用户名或密码错误"),
+  VERIFICATION_CODE_INVALID("验证码错误或已失效"),
+  RESEND_TOO_FREQUENT("发送过于频繁，请稍后再试"),
+  REFRESH_TOKEN_INVALID("登录状态已失效，请重新登录"),
+  TOKEN_INVALID("登录状态无效"),
+  TOKEN_EXPIRED("登录状态已过期"),
+  AUTH_REQUIRED("请先登录"),
+  FORBIDDEN("无权访问");
 
   private final String defaultMessage;
 

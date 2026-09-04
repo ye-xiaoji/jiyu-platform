@@ -23,6 +23,13 @@ public class GlobalExceptionHandler {
         ApiResponse.error(exception.getErrorCode().name(), exception.getMessage()));
   }
 
+  @ExceptionHandler(org.springframework.security.authorization.AuthorizationDeniedException.class)
+  public ResponseEntity<ApiResponse<Void>> handleAuthorizationDeniedException(Exception exception) {
+    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        .body(
+            ApiResponse.error(ErrorCode.FORBIDDEN.name(), ErrorCode.FORBIDDEN.getDefaultMessage()));
+  }
+
   @ExceptionHandler({
     MethodArgumentNotValidException.class,
     BindException.class,
