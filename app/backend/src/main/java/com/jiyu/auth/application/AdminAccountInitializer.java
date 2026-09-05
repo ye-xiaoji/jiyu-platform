@@ -5,28 +5,28 @@ import com.jiyu.user.domain.UserRole;
 import com.jiyu.user.domain.UserStatus;
 import com.jiyu.user.infrastructure.persistence.UserDO;
 import com.jiyu.user.infrastructure.persistence.UserMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /** 开发/生产启动时按环境变量幂等创建管理员。 */
 @Component
 @Profile("!test")
+@Slf4j
 public class AdminAccountInitializer implements ApplicationRunner {
-  private static final Logger log = LoggerFactory.getLogger(AdminAccountInitializer.class);
   private final AdminProperties properties;
   private final UserMapper mapper;
   private final UserAccountService users;
-  private final org.springframework.security.crypto.password.PasswordEncoder encoder;
+  private final PasswordEncoder encoder;
 
   public AdminAccountInitializer(
       AdminProperties properties,
       UserMapper mapper,
       UserAccountService users,
-      org.springframework.security.crypto.password.PasswordEncoder encoder) {
+      PasswordEncoder encoder) {
     this.properties = properties;
     this.mapper = mapper;
     this.users = users;

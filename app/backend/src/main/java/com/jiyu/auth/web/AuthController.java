@@ -4,6 +4,7 @@ import com.jiyu.auth.application.AuthService;
 import com.jiyu.common.web.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -62,8 +63,7 @@ public class AuthController {
   }
 
   @GetMapping("/me")
-  public ResponseEntity<ApiResponse<AuthDtos.UserView>> me(
-      org.springframework.security.core.Authentication authentication) {
+  public ResponseEntity<ApiResponse<AuthDtos.UserView>> me(Authentication authentication) {
     return ResponseEntity.ok(
         ApiResponse.success(authService.me(Long.valueOf(authentication.getName()))));
   }

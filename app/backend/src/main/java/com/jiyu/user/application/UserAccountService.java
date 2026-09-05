@@ -12,7 +12,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 用户账号状态和持久化规则的唯一维护者。 */
+/**
+ * 用户账号状态和持久化规则的唯一维护者。
+ *
+ * <p>状态不变量：仅 UNVERIFIED 用户可被邮箱验证激活；激活后必须同时满足 NORMAL 和 email_verified=true。
+ */
 @Service
 public class UserAccountService {
   private final UserMapper userMapper;

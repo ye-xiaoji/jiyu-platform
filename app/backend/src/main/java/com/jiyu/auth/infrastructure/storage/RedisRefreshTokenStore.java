@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("!test")
 public class RedisRefreshTokenStore implements RefreshTokenStore {
+  private static final String KEY_PREFIX = "auth:refresh:";
   private final StringRedisTemplate redis;
 
   public RedisRefreshTokenStore(StringRedisTemplate redis) {
@@ -38,7 +39,7 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
           MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
       StringBuilder result = new StringBuilder();
       for (byte value : bytes) result.append(String.format("%02x", value));
-      return "auth:refresh:" + result;
+      return KEY_PREFIX + result;
     } catch (NoSuchAlgorithmException exception) {
       throw new IllegalStateException(exception);
     }

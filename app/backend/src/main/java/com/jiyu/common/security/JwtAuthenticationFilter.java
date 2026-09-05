@@ -38,6 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
       } catch (JwtTokenProvider.JwtAuthenticationException exception) {
+        // Filter 无法直接写统一响应，将错误码交给后续 EntryPoint 完成 401 JSON 输出。
         request.setAttribute("authErrorCode", exception.errorCode().name());
       }
     }

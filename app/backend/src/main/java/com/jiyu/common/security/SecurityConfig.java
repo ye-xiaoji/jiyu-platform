@@ -1,5 +1,6 @@
 package com.jiyu.common.security;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,7 +18,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 /** 无状态 JWT 安全链。 */
 @Configuration
 @EnableMethodSecurity
-@org.springframework.boot.context.properties.EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
   @Bean
   PasswordEncoder passwordEncoder() {
@@ -36,6 +37,7 @@ public class SecurityConfig {
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .exceptionHandling(
+            // URL 级拒绝由安全链直接响应，方法级拒绝交给全局异常处理器，保证两条路径返回同一契约。
             exceptions ->
                 exceptions.authenticationEntryPoint(entryPoint).accessDeniedHandler(deniedHandler))
         .authorizeHttpRequests(

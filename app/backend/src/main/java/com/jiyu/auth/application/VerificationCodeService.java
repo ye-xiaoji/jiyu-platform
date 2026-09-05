@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 public class VerificationCodeService {
   private static final Duration CODE_TTL = Duration.ofMinutes(10);
   private static final Duration COOLDOWN = Duration.ofSeconds(60);
+  private static final int VERIFY_MAX_ATTEMPTS = 5;
   private final VerificationCodeStore store;
   private final UserAccountService users;
   private final EmailSender emailSender;
@@ -24,6 +25,12 @@ public class VerificationCodeService {
     this.emailSender = emailSender;
   }
 
+  /**
+   * 发送验证码；重发场景开启冷却校验，注册首次发送可关闭该校验。
+   *
+   * @param email 接收验证码的邮箱
+   * @param enforceCooldown 是否拒绝仍处于冷却期的重发请求
+   */
   public void send(String email, boolean enforceCooldown) {
     String normalized = users.normalizeEmail(email);
     if (enforceCooldown && store.isCoolingDown(normalized))
@@ -39,7 +46,8 @@ public class VerificationCodeService {
     String saved = store.find(normalized);
     if (saved == null) throw new BizException(ErrorCode.VERIFICATION_CODE_INVALID);
     if (!saved.equals(code)) {
-      if (store.incrementAttempts(normalized, CODE_TTL) >= 5) store.delete(normalized);
+      if (store.incrementAttempts(normalized, CODE_TTL) >= VERIFY_MAX_ATTEMPTS)
+        store.delete(normalized);
       throw new BizException(ErrorCode.VERIFICATION_CODE_INVALID);
     }
     store.delete(normalized);

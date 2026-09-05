@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("!test")
 public class RedisVerificationCodeStore implements VerificationCodeStore {
+  private static final String CODE_KEY_PREFIX = "auth:code:";
+  private static final String ATTEMPTS_KEY_PREFIX = "auth:attempts:";
+  private static final String COOLDOWN_KEY_PREFIX = "auth:cooldown:";
   private final StringRedisTemplate redis;
 
   public RedisVerificationCodeStore(StringRedisTemplate redis) {
@@ -17,30 +20,31 @@ public class RedisVerificationCodeStore implements VerificationCodeStore {
   }
 
   public void save(String email, String code, Duration ttl) {
-    redis.opsForValue().set("auth:code:" + email, code, ttl);
-    redis.delete("auth:attempts:" + email);
+    redis.opsForValue().set(CODE_KEY_PREFIX + email, code, ttl);
+    // 新验证码代表一次新的验证周期，旧失败次数不能继续影响用户。
+    redis.delete(ATTEMPTS_KEY_PREFIX + email);
   }
 
   public String find(String email) {
-    return redis.opsForValue().get("auth:code:" + email);
+    return redis.opsForValue().get(CODE_KEY_PREFIX + email);
   }
 
   public void delete(String email) {
-    redis.delete("auth:code:" + email);
-    redis.delete("auth:attempts:" + email);
+    redis.delete(CODE_KEY_PREFIX + email);
+    redis.delete(ATTEMPTS_KEY_PREFIX + email);
   }
 
   public int incrementAttempts(String email, Duration ttl) {
-    Long attempts = redis.opsForValue().increment("auth:attempts:" + email);
-    redis.expire("auth:attempts:" + email, ttl);
+    Long attempts = redis.opsForValue().increment(ATTEMPTS_KEY_PREFIX + email);
+    redis.expire(ATTEMPTS_KEY_PREFIX + email, ttl);
     return attempts == null ? 0 : attempts.intValue();
   }
 
   public boolean isCoolingDown(String email) {
-    return Boolean.TRUE.equals(redis.hasKey("auth:cooldown:" + email));
+    return Boolean.TRUE.equals(redis.hasKey(COOLDOWN_KEY_PREFIX + email));
   }
 
   public void markCoolingDown(String email, Duration ttl) {
-    redis.opsForValue().set("auth:cooldown:" + email, "1", ttl);
+    redis.opsForValue().set(COOLDOWN_KEY_PREFIX + email, "1", ttl);
   }
 }
