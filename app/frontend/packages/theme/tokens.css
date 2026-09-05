@@ -1,0 +1,153 @@
+:root {
+  --jiyu-color-primary: #2a6f97;
+  --jiyu-color-primary-deep: #17324d;
+  --jiyu-color-primary-hover: #205b7e;
+  --jiyu-color-bg: #f5f8fa;
+  --jiyu-color-surface: #ffffff;
+  --jiyu-color-surface-soft: #e9f3f6;
+  --jiyu-color-ink: #20303d;
+  --jiyu-color-muted: #697b86;
+  --jiyu-color-border: #e0e8ed;
+  --jiyu-color-border-strong: #d8e4e8;
+  --jiyu-color-mint: #d9f5ee;
+  --jiyu-color-cyan: #8de1e3;
+  --jiyu-color-success: #348d6d;
+  --jiyu-color-success-soft: #e6f4f0;
+  --jiyu-color-warning: #a36a1d;
+  --jiyu-color-warning-soft: #fff0d5;
+  --jiyu-color-danger: #a45f38;
+  --jiyu-color-danger-soft: #fff8f3;
+  --jiyu-color-ai: #8059a8;
+  --jiyu-color-on-dark: var(--jiyu-color-surface);
+  --jiyu-color-on-dark-muted: var(--jiyu-color-surface-soft);
+  --jiyu-color-on-dark-accent: var(--jiyu-color-cyan);
+
+  --jiyu-radius-xs: 5px;
+  --jiyu-radius-sm: 8px;
+  --jiyu-radius-md: 12px;
+  --jiyu-radius-lg: 16px;
+  --jiyu-radius-hero: 20px;
+  --jiyu-radius-pill: 999px;
+
+  --jiyu-space-xs: 6px;
+  --jiyu-space-sm: 10px;
+  --jiyu-space-md: 16px;
+  --jiyu-space-lg: 24px;
+  --jiyu-space-xl: 40px;
+  --jiyu-space-section: 68px;
+
+  --jiyu-font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --jiyu-font-label: 11px;
+  --jiyu-font-body: 13px;
+  --jiyu-font-title: 16px;
+  --jiyu-font-headline: 28px;
+  --jiyu-font-display: clamp(2.75rem, 5vw, 4.25rem);
+  --jiyu-font-weight-regular: 400;
+  --jiyu-font-weight-title: 600;
+  --jiyu-font-weight-headline: 700;
+  --jiyu-font-weight-display: 750;
+  --jiyu-line-body: 1.65;
+  --jiyu-line-title: 1.35;
+  --jiyu-line-headline: 1.2;
+  --jiyu-line-display: 1.08;
+  --jiyu-letter-label: 0.08em;
+  --jiyu-letter-headline: -0.025em;
+  --jiyu-letter-display: -0.04em;
+  --jiyu-control-height: 45px;
+  --jiyu-input-height: 42px;
+
+  --jiyu-shadow-panel: 0 6px 8px rgb(23 50 77 / 10%);
+  --jiyu-focus-ring: 0 0 0 3px rgb(42 111 151 / 10%);
+
+  --el-color-primary: var(--jiyu-color-primary);
+  --el-color-primary-light-3: #6d9dbc;
+  --el-color-primary-light-5: #95bad0;
+  --el-color-primary-light-7: #bdd6e3;
+  --el-color-primary-light-8: #d0e3eb;
+  --el-color-primary-light-9: var(--jiyu-color-surface-soft);
+  --el-color-primary-dark-2: var(--jiyu-color-primary-hover);
+  --el-color-success: var(--jiyu-color-success);
+  --el-color-warning: var(--jiyu-color-warning);
+  --el-color-danger: var(--jiyu-color-danger);
+  --el-bg-color: var(--jiyu-color-surface);
+  --el-bg-color-page: var(--jiyu-color-bg);
+  --el-text-color-primary: var(--jiyu-color-ink);
+  --el-text-color-regular: var(--jiyu-color-muted);
+  --el-border-color: var(--jiyu-color-border);
+  --el-border-radius-base: var(--jiyu-radius-sm);
+  --el-border-radius-small: var(--jiyu-radius-xs);
+  --el-font-size-base: var(--jiyu-font-body);
+  --el-font-family: var(--jiyu-font-family);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--jiyu-font-family);
+  font-size: 16px;
+  color: var(--jiyu-color-ink);
+  background: var(--jiyu-color-bg);
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-size: var(--jiyu-font-body);
+  font-weight: var(--jiyu-font-weight-regular);
+  line-height: var(--jiyu-line-body);
+  background: var(--jiyu-color-bg);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--jiyu-color-primary);
+  outline-offset: 2px;
+}
+
+.el-button {
+  border-radius: var(--jiyu-radius-sm);
+  font-family: var(--jiyu-font-family);
+  font-size: var(--jiyu-font-body);
+  font-weight: var(--jiyu-font-weight-title);
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--jiyu-color-primary);
+  --el-button-border-color: var(--jiyu-color-primary);
+  --el-button-hover-bg-color: var(--jiyu-color-primary-hover);
+  --el-button-hover-border-color: var(--jiyu-color-primary-hover);
+  --el-button-active-bg-color: var(--jiyu-color-primary-deep);
+  --el-button-active-border-color: var(--jiyu-color-primary-deep);
+}
+
+.el-input__wrapper {
+  border-radius: var(--jiyu-radius-sm);
+  box-shadow: 0 0 0 1px var(--jiyu-color-border-strong) inset;
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow:
+    0 0 0 1px var(--jiyu-color-primary) inset,
+    var(--jiyu-focus-ring);
+}
+
+.el-message {
+  border-radius: var(--jiyu-radius-sm);
+  font-family: var(--jiyu-font-family);
+}

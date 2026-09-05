@@ -11,6 +11,7 @@
   "dependencies": {
     "@jiyu/api-client": "workspace:*",
     "@jiyu/shared": "workspace:*",
+    "@jiyu/theme": "workspace:*",
     "@vitejs/plugin-vue": "latest",
     "element-plus": "latest",
     "pinia": "latest",
