@@ -7,6 +7,7 @@
 - Commit：`e370499 feat: 新增商品目录域与公开查询接口`
 - 本轮后续复审修复已包含在该提交前的工作区并完成验证：详情 JSONB 字段解析为 `JsonNode`，非法枚举参数统一返回 400/`VALIDATION_ERROR`。
 - 本轮未修改 V1/V2；未提交口令、JWT secret 或访问 token。
+- 后续增量：`V5__comment_product_tables.sql` 仅补充 PostgreSQL 表/字段注释，不改变数据结构或接口行为；第 5 个演示商品顺延至 V6。
 
 ## 二、推荐阅读顺序
 
@@ -22,6 +23,7 @@
 
 - `app/backend/src/main/resources/db/migration/V3__create_product_tables.sql`
 - `app/backend/src/main/resources/db/migration/V4__sample_products.sql`
+- `app/backend/src/main/resources/db/migration/V5__comment_product_tables.sql`
 - `app/backend/src/main/resources/application.yml`
 
 核对 V3 仅新增分类/SPU/SKU 表和索引，V4 文件头标注开发演示数据；MyBatis XML mapper 路径已配置；V1/V2 不在本次提交中。注意 V4 已执行，不应直接改写，缺少的第 5 个演示商品走下轮 V5。
