@@ -19,7 +19,8 @@ public enum ErrorCode {
   TOKEN_INVALID("登录状态无效"),
   TOKEN_EXPIRED("登录状态已过期"),
   AUTH_REQUIRED("请先登录"),
-  FORBIDDEN("无权访问");
+  FORBIDDEN("无权访问"),
+  PRODUCT_NOT_FOUND("商品不存在或已下架");
 
   private final String defaultMessage;
 

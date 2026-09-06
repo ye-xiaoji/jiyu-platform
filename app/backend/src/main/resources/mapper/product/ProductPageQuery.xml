@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.product.infrastructure.persistence.ProductMapper">
+  <resultMap id="ProductPageRowMap" type="com.jiyu.product.infrastructure.persistence.ProductPageRow">
+    <constructor>
+      <idArg name="id" column="id" javaType="long"/>
+      <arg name="title" column="title" javaType="string"/>
+      <arg name="subtitle" column="subtitle" javaType="string"/>
+      <arg name="brand" column="brand" javaType="string"/>
+      <arg name="categoryId" column="category_id" javaType="long"/>
+      <arg name="categoryName" column="category_name" javaType="string"/>
+      <arg name="coverUrl" column="cover_url" javaType="string"/>
+      <arg name="priceMinCents" column="price_min_cents" javaType="int"/>
+      <arg name="priceMaxCents" column="price_max_cents" javaType="int"/>
+      <arg name="totalStock" column="total_stock" javaType="long"/>
+      <arg name="sales" column="sales" javaType="int"/>
+      <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>
+    </constructor>
+  </resultMap>
+  <select id="selectPageQuery" resultMap="ProductPageRowMap">
+    SELECT p.id, p.title, p.subtitle, p.brand, p.category_id, c.name AS category_name,
+           p.cover_url, MIN(s.price_cents) AS price_min_cents,
+           MAX(s.price_cents) AS price_max_cents, COALESCE(SUM(s.stock), 0) AS total_stock,
+           p.sales, p.created_at
+    FROM product p
+    JOIN product_category c ON c.id = p.category_id AND c.status = 'ENABLED'
+    LEFT JOIN product_sku s ON s.product_id = p.id AND s.status = 'ENABLED'
+    WHERE p.status = 'ON_SALE'
+    <if test="query.categoryId != null">AND p.category_id = #{query.categoryId}</if>
+    <if test="query.brand != null and query.brand != ''">AND p.brand = #{query.brand}</if>
+    <if test="query.keyword != null and query.keyword != ''">
+      AND (p.title ILIKE CONCAT('%', #{query.keyword}, '%')
+        OR p.subtitle ILIKE CONCAT('%', #{query.keyword}, '%'))
+    </if>
+    GROUP BY p.id, c.name
+    <if test="query.minPriceCents != null or query.maxPriceCents != null or query.stockLevel != null">
+      HAVING 1 = 1
+      <if test="query.minPriceCents != null">AND MIN(s.price_cents) &gt;= #{query.minPriceCents}</if>
+      <if test="query.maxPriceCents != null">AND MAX(s.price_cents) &lt;= #{query.maxPriceCents}</if>
+      <if test="query.stockLevel != null">
+        AND COALESCE(SUM(s.stock), 0)
+        <choose>
+          <when test="query.stockLevel.name() == 'OUT_OF_STOCK'">= 0</when>
+          <when test="query.stockLevel.name() == 'LOW'">BETWEEN 1 AND 10</when>
+          <otherwise>&gt;= 11</otherwise>
+        </choose>
+      </if>
+    </if>
+    ORDER BY
+    <choose>
+      <when test="query.sort == 'sales'">p.sales DESC, p.id DESC</when>
+      <when test="query.sort == 'price_asc'">MIN(s.price_cents) ASC, p.id DESC</when>
+      <when test="query.sort == 'price_desc'">MIN(s.price_cents) DESC, p.id DESC</when>
+      <otherwise>p.id DESC</otherwise>
+    </choose>
+  </select>
+</mapper>
