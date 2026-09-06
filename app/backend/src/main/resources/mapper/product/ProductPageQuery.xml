@@ -10,8 +10,8 @@
       <arg name="categoryId" column="category_id" javaType="long"/>
       <arg name="categoryName" column="category_name" javaType="string"/>
       <arg name="coverUrl" column="cover_url" javaType="string"/>
-      <arg name="priceMinCents" column="price_min_cents" javaType="int"/>
-      <arg name="priceMaxCents" column="price_max_cents" javaType="int"/>
+      <arg name="priceMinCents" column="price_min_cents" javaType="long"/>
+      <arg name="priceMaxCents" column="price_max_cents" javaType="long"/>
       <arg name="totalStock" column="total_stock" javaType="long"/>
       <arg name="sales" column="sales" javaType="int"/>
       <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>

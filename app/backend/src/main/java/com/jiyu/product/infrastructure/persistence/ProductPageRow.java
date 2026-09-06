@@ -11,8 +11,8 @@ public record ProductPageRow(
     Long categoryId,
     String categoryName,
     String coverUrl,
-    Integer priceMinCents,
-    Integer priceMaxCents,
+    Long priceMinCents,
+    Long priceMaxCents,
     Long totalStock,
     Integer sales,
     Instant createdAt) {}

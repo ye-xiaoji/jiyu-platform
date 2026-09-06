@@ -1,14 +1,18 @@
 package com.jiyu.product.application;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
+import com.jiyu.common.web.PageResult;
 import com.jiyu.product.domain.ProductConstants;
+import com.jiyu.product.domain.ProductStatus;
+import com.jiyu.product.domain.SkuStatus;
 import com.jiyu.product.domain.StockLevel;
+import com.jiyu.product.infrastructure.persistence.CategoryMapper;
 import com.jiyu.product.infrastructure.persistence.ProductDO;
 import com.jiyu.product.infrastructure.persistence.ProductMapper;
 import com.jiyu.product.infrastructure.persistence.ProductPageRow;
@@ -26,13 +30,15 @@ import org.springframework.stereotype.Service;
 public class ProductQueryService {
   private final ProductMapper productMapper;
   private final ProductSkuMapper skuMapper;
+  private final CategoryMapper categoryMapper;
   private final ObjectMapper objectMapper;
 
   /** 按筛选参数查询上架商品，并在服务端隐藏库存原值。 */
-  public ProductDtos.ProductPageView page(ProductQuery query) {
+  public PageResult<ProductDtos.ProductListView> page(ProductQuery query) {
+    var pagination = query.pagination();
     IPage<ProductPageRow> result =
-        productMapper.selectPageQuery(new Page<>(query.page(), query.size()), query);
-    return new ProductDtos.ProductPageView(
+        productMapper.selectPageQuery(new Page<>(pagination.page(), pagination.size()), query);
+    return new PageResult<>(
         result.getRecords().stream().map(this::toListView).toList(),
         result.getCurrent(),
         result.getSize(),
@@ -42,25 +48,18 @@ public class ProductQueryService {
   /** 查询上架商品详情；下架或不存在统一返回商品不存在业务码。 */
   public ProductDtos.ProductDetailView detail(Long id) {
     ProductDO product =
-        productMapper.selectOne(Wrappers.<ProductDO>query().eq("id", id).eq("status", "ON_SALE"));
+        productMapper.selectOne(
+            new LambdaQueryWrapper<ProductDO>()
+                .eq(ProductDO::getId, id)
+                .eq(ProductDO::getStatus, ProductStatus.ON_SALE.name()));
     if (product == null) throw new BizException(ErrorCode.PRODUCT_NOT_FOUND);
     List<ProductSkuDO> skus =
         skuMapper.selectList(
-            Wrappers.<ProductSkuDO>query()
-                .eq("product_id", id)
-                .eq("status", "ENABLED")
-                .orderByAsc("id"));
-    String categoryName =
-        productMapper
-            .selectPageQuery(
-                new Page<>(1, 1),
-                new ProductQuery(
-                    1, 1, product.getCategoryId(), null, null, null, null, null, "default"))
-            .getRecords()
-            .stream()
-            .findFirst()
-            .map(ProductPageRow::categoryName)
-            .orElse(null);
+            new LambdaQueryWrapper<ProductSkuDO>()
+                .eq(ProductSkuDO::getProductId, id)
+                .eq(ProductSkuDO::getStatus, SkuStatus.ENABLED.name())
+                .orderByAsc(ProductSkuDO::getId));
+    String categoryName = categoryMapper.selectNameById(product.getCategoryId());
     return new ProductDtos.ProductDetailView(
         product.getId(),
         product.getTitle(),

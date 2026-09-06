@@ -19,19 +19,17 @@ public final class ProductDtos {
       Long categoryId,
       String categoryName,
       String coverUrl,
-      Integer priceMinCents,
-      Integer priceMaxCents,
+      Long priceMinCents,
+      Long priceMaxCents,
       StockLevel stockLevel,
       Integer sales,
       Instant createdAt) {}
-
-  public record ProductPageView(List<ProductListView> items, long page, long size, long total) {}
 
   public record ProductSkuView(
       Long id,
       String specLabel,
       JsonNode spec,
-      Integer priceCents,
+      Long priceCents,
       StockLevel stockLevel,
       Integer maxBuyQty) {}
 

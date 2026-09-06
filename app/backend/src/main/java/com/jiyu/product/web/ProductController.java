@@ -1,10 +1,10 @@
 package com.jiyu.product.web;
 
 import com.jiyu.common.web.ApiResponse;
+import com.jiyu.common.web.PageResult;
 import com.jiyu.product.application.ProductQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,14 +20,14 @@ public class ProductController {
 
   /** 分页查询上架商品。 */
   @GetMapping
-  public ResponseEntity<ApiResponse<ProductDtos.ProductPageView>> page(
+  public ApiResponse<PageResult<ProductDtos.ProductListView>> page(
       @Valid @ModelAttribute ProductQuery query) {
-    return ResponseEntity.ok(ApiResponse.success(productQueryService.page(query)));
+    return ApiResponse.success(productQueryService.page(query));
   }
 
   /** 查询商品详情。 */
   @GetMapping("/{id}")
-  public ResponseEntity<ApiResponse<ProductDtos.ProductDetailView>> detail(@PathVariable Long id) {
-    return ResponseEntity.ok(ApiResponse.success(productQueryService.detail(id)));
+  public ApiResponse<ProductDtos.ProductDetailView> detail(@PathVariable Long id) {
+    return ApiResponse.success(productQueryService.detail(id));
   }
 }

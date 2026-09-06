@@ -15,7 +15,7 @@ public class ProductSkuDO extends BaseDO {
   private String spec;
 
   /** 金额单位：分。 */
-  private Integer priceCents;
+  private Long priceCents;
 
   private Integer stock;
   private String status;

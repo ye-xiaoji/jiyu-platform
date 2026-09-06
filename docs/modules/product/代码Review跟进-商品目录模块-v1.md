@@ -8,6 +8,7 @@
 - 本轮后续复审修复已包含在该提交前的工作区并完成验证：详情 JSONB 字段解析为 `JsonNode`，非法枚举参数统一返回 400/`VALIDATION_ERROR`。
 - 本轮未修改 V1/V2；未提交口令、JWT secret 或访问 token。
 - 后续增量：`V5__comment_product_tables.sql` 仅补充 PostgreSQL 表/字段注释，不改变数据结构或接口行为；第 5 个演示商品顺延至 V6。
+- 微调轮增量：因 V5 已占用，金额升级使用 `V6__alter_product_sku_price_bigint.sql`；新增公共 `PageQuery`/`PageResult`，金额链路统一 `Long`，详情分类名改为直查，auth/product 成功路径直接返回 `ApiResponse<T>`。本轮仅行为不变的结构与类型打磨。
 
 ## 二、推荐阅读顺序
 

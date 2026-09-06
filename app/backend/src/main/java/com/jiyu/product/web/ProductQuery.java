@@ -1,5 +1,6 @@
 package com.jiyu.product.web;
 
+import com.jiyu.common.web.PageQuery;
 import com.jiyu.product.domain.StockLevel;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
@@ -14,14 +15,17 @@ public record ProductQuery(
     Long categoryId,
     @Size(max = 32) String brand,
     @Size(max = 64) String keyword,
-    @Min(0) Integer minPriceCents,
-    @Min(0) Integer maxPriceCents,
+    @Min(0) Long minPriceCents,
+    @Min(0) Long maxPriceCents,
     StockLevel stockLevel,
     @Pattern(regexp = "default|sales|price_asc|price_desc") String sort) {
   public ProductQuery {
-    page = page == null ? 1 : page;
-    size = size == null ? 12 : size;
     sort = sort == null ? "default" : sort;
+  }
+
+  /** 将商品筛选参数中的分页部分收敛到通用分页对象。 */
+  public PageQuery pagination() {
+    return new PageQuery(page, size);
   }
 
   /** 价格下限不能高于上限，避免把无效范围交给数据库解释。 */
