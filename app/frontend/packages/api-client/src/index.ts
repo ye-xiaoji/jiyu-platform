@@ -1,4 +1,14 @@
-import type { ApiResponse, TokenResponse, UserView } from "@jiyu/shared";
+import type {
+  ApiResponse,
+  CategoryView,
+  PageResult,
+  ProductDetailView,
+  ProductListView,
+  ProductSort,
+  StockLevel,
+  TokenResponse,
+  UserView,
+} from "@jiyu/shared";
 import { http } from "./http";
 
 export { ApiError, configureAuth, refreshSession } from "./http";
@@ -45,4 +55,35 @@ export function me() {
 
 export function logout(refreshToken: string) {
   return http.post<ApiResponse<void>>("/auth/logout", { refreshToken }).then(responseData);
+}
+
+export function getCategories() {
+  return http.get<ApiResponse<CategoryView[]>>("/categories").then(responseData);
+}
+
+export type ProductListQuery = {
+  page?: number;
+  size?: number;
+  categoryId?: number;
+  brand?: string;
+  keyword?: string;
+  /** 金额单位：分。 */
+  minPriceCents?: number;
+  /** 金额单位：分。 */
+  maxPriceCents?: number;
+  stockLevel?: StockLevel;
+  sort?: ProductSort;
+};
+
+export function listProducts(query: ProductListQuery = {}) {
+  const params = Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined && value !== ""),
+  );
+  return http
+    .get<ApiResponse<PageResult<ProductListView>>>("/products", { params })
+    .then(responseData);
+}
+
+export function getProductDetail(id: number) {
+  return http.get<ApiResponse<ProductDetailView>>(`/products/${id}`).then(responseData);
 }

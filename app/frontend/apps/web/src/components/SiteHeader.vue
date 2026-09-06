@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import { useRouter } from "vue-router";
-
-const router = useRouter();
 const props = defineProps<{ bordered?: boolean }>();
 </script>
 
 <template>
   <header class="site-header" :class="{ bordered: props.bordered }">
-    <button class="brand" type="button" @click="router.push('/')">
+    <RouterLink class="brand" to="/">
       <span class="brand-mark">R</span>
       <span class="brand-copy"
         ><strong>机域</strong><small>ROBOTICS &amp; AI COMMUNITY</small></span
       >
-    </button>
+    </RouterLink>
     <nav class="site-nav" aria-label="主导航">
-      <span>首页</span><span>商城</span><span>技术社区</span><span>AI 助手</span>
+      <RouterLink to="/" active-class="active">首页</RouterLink>
+      <RouterLink to="/mall" active-class="active">商城</RouterLink>
+      <span>技术社区</span><span>AI 助手</span>
     </nav>
     <div class="site-actions"><slot name="actions" /></div>
   </header>
@@ -43,6 +42,7 @@ const props = defineProps<{ bordered?: boolean }>();
   background: transparent;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 .brand-mark {
   display: flex;
@@ -77,6 +77,14 @@ const props = defineProps<{ bordered?: boolean }>();
   margin-left: var(--jiyu-space-xl);
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-title);
+}
+.site-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.site-nav a.active {
+  color: var(--jiyu-color-primary-deep);
+  font-weight: var(--jiyu-font-weight-title);
 }
 .site-actions {
   display: flex;

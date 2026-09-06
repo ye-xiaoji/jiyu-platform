@@ -1,0 +1,124 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
+import { ApiError, getProductDetail } from "@jiyu/api-client";
+import { formatPriceCents, STOCK_LEVEL_TEXT, type ProductDetailView as ProductDetail, type ProductSkuView } from "@jiyu/shared";
+import SiteHeader from "../../components/SiteHeader.vue";
+
+const route = useRoute();
+const router = useRouter();
+const product = ref<ProductDetail>();
+const selectedSku = ref<ProductSkuView>();
+const selectedImage = ref("");
+const quantity = ref(1);
+const loading = ref(true);
+const notFound = ref(false);
+const error = ref(false);
+
+const stockText = computed(() => (selectedSku.value ? STOCK_LEVEL_TEXT[selectedSku.value.stockLevel] : ""));
+const isOutOfStock = computed(() => selectedSku.value?.stockLevel === "OUT_OF_STOCK");
+const maxBuyQty = computed(() => selectedSku.value?.maxBuyQty ?? 1);
+const price = computed(() => (selectedSku.value ? formatPriceCents(selectedSku.value.priceCents) : "—"));
+
+function selectSku(sku: ProductSkuView) {
+  selectedSku.value = sku;
+  quantity.value = sku.maxBuyQty > 0 ? Math.min(quantity.value, sku.maxBuyQty) : 1;
+}
+
+async function loadProduct() {
+  loading.value = true;
+  error.value = false;
+  notFound.value = false;
+  try {
+    const response = await getProductDetail(Number(route.params.id));
+    product.value = response.data;
+    selectedImage.value = product.value.images[0] ?? product.value.coverUrl;
+    selectSku(product.value.skus[0]);
+  } catch (cause) {
+    if (cause instanceof ApiError && cause.code === "PRODUCT_NOT_FOUND") {
+      notFound.value = true;
+    } else {
+      error.value = true;
+      ElMessage.error(cause instanceof ApiError ? cause.message : "商品加载失败，请重试");
+    }
+  } finally {
+    loading.value = false;
+  }
+}
+
+function handleImageError(event: Event) {
+  (event.target as HTMLImageElement).style.display = "none";
+}
+
+onMounted(loadProduct);
+</script>
+
+<template>
+  <main class="detail-page">
+    <SiteHeader bordered />
+    <section v-if="loading" class="detail-shell loading-state"><div class="detail-skeleton" /></section>
+    <section v-else-if="notFound" class="detail-shell empty-state"><p class="kicker">PRODUCT UNAVAILABLE</p><h1>商品不存在或已下架</h1><p>这件商品暂时无法查看，请返回商城继续浏览。</p><el-button type="primary" @click="router.push('/mall')">返回商城</el-button></section>
+    <section v-else-if="error" class="detail-shell empty-state"><h1>商品暂时无法加载</h1><el-button type="primary" @click="loadProduct">重新加载</el-button></section>
+    <section v-else-if="product" class="detail-shell">
+      <nav class="breadcrumb"><RouterLink to="/mall">商城</RouterLink><span>/</span><span>{{ product.categoryName }}</span></nav>
+      <div class="detail-main">
+        <div class="gallery">
+          <div class="main-image">
+            <img v-if="selectedImage" :src="selectedImage" :alt="product.title" @error="handleImageError" />
+            <span v-else>机域 / ROBOTICS</span>
+          </div>
+          <div v-if="product.images.length" class="thumbnail-row">
+            <button v-for="image in product.images" :key="image" :class="{ active: selectedImage === image }" @click="selectedImage = image"><img :src="image" :alt="product.title" @error="handleImageError" /></button>
+          </div>
+        </div>
+        <div class="product-info">
+          <span v-if="product.brand" class="brand-chip">{{ product.brand }}</span>
+          <h1>{{ product.title }}</h1>
+          <p v-if="product.subtitle" class="subtitle">{{ product.subtitle }}</p>
+          <div class="price">{{ price }}</div>
+          <div class="spec-section"><span class="field-label">选择规格</span><div class="sku-options"><button v-for="sku in product.skus" :key="sku.id" class="sku-chip" :class="{ active: selectedSku?.id === sku.id }" @click="selectSku(sku)">{{ sku.specLabel }}</button></div></div>
+          <div v-if="selectedSku" class="stock-row" :class="`stock-${selectedSku.stockLevel.toLowerCase()}`"><span class="status-dot" />{{ stockText }}</div>
+          <div class="purchase-row"><span class="field-label">数量</span><el-input-number v-model="quantity" :min="1" :max="maxBuyQty" :disabled="isOutOfStock || maxBuyQty < 1" controls-position="right" /></div>
+          <div class="action-row"><el-tooltip content="购物车模块下一轮接入"><el-button type="primary" disabled>加入购物车</el-button></el-tooltip><el-tooltip content="购物车模块下一轮接入"><el-button disabled>立即购买</el-button></el-tooltip></div>
+        </div>
+      </div>
+      <div class="detail-copy"><section v-if="product.description"><h2>商品说明</h2><p>{{ product.description }}</p></section><section v-if="Object.keys(product.params).length"><h2>技术参数</h2><dl><template v-for="(value, key) in product.params" :key="key"><dt>{{ key }}</dt><dd>{{ value }}</dd></template></dl></section><section v-if="product.scenario"><h2>使用场景</h2><p>{{ product.scenario }}</p></section></div>
+    </section>
+  </main>
+</template>
+
+<style scoped>
+.detail-page { min-height: 100vh; background: var(--jiyu-color-bg); color: var(--jiyu-color-ink); }
+.detail-shell { width: min(calc(100% - 2 * var(--jiyu-space-lg)), 1120px); margin: 0 auto; padding: var(--jiyu-space-xl) 0 var(--jiyu-space-section); }
+.breadcrumb { display: flex; gap: var(--jiyu-space-sm); margin-bottom: var(--jiyu-space-xl); color: var(--jiyu-color-muted); }
+.breadcrumb a { color: var(--jiyu-color-primary); text-decoration: none; }
+.detail-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr); gap: var(--jiyu-space-xl); }
+.main-image { display: grid; aspect-ratio: 4 / 3; place-items: center; overflow: hidden; border-radius: var(--jiyu-radius-md); background: var(--jiyu-color-surface-soft); color: var(--jiyu-color-primary); }
+.main-image img { width: 100%; height: 100%; object-fit: cover; }
+.thumbnail-row { display: flex; gap: var(--jiyu-space-sm); margin-top: var(--jiyu-space-md); }
+.thumbnail-row button { width: 68px; height: 52px; padding: 0; overflow: hidden; border: 1px solid var(--jiyu-color-border); border-radius: var(--jiyu-radius-xs); background: var(--jiyu-color-surface); cursor: pointer; }
+.thumbnail-row button.active { border-color: var(--jiyu-color-primary); }
+.thumbnail-row img { width: 100%; height: 100%; object-fit: cover; }
+.product-info { padding: var(--jiyu-space-lg) 0; }
+.brand-chip, .sku-chip { border-radius: var(--jiyu-radius-pill); }
+.brand-chip { padding: var(--jiyu-space-xs) var(--jiyu-space-sm); color: var(--jiyu-color-primary); background: var(--jiyu-color-surface-soft); font-size: var(--jiyu-font-label); }
+h1 { margin: var(--jiyu-space-md) 0 var(--jiyu-space-sm); color: var(--jiyu-color-primary-deep); font-size: 36px; line-height: var(--jiyu-line-headline); }
+.subtitle { color: var(--jiyu-color-muted); font-size: var(--jiyu-font-title); }
+.price { margin: var(--jiyu-space-xl) 0; color: var(--jiyu-color-primary); font-size: 32px; font-weight: var(--jiyu-font-weight-headline); }
+.field-label { display: block; margin-bottom: var(--jiyu-space-sm); color: var(--jiyu-color-ink); font-weight: var(--jiyu-font-weight-title); }
+.sku-options { display: flex; flex-wrap: wrap; gap: var(--jiyu-space-sm); }
+.sku-chip { padding: var(--jiyu-space-sm) var(--jiyu-space-md); border: 1px solid var(--jiyu-color-border-strong); color: var(--jiyu-color-ink); background: var(--jiyu-color-surface); cursor: pointer; font: inherit; }
+.sku-chip.active { border-color: var(--jiyu-color-primary); color: var(--jiyu-color-primary-deep); background: var(--jiyu-color-surface-soft); }
+.stock-row { margin: var(--jiyu-space-lg) 0; font-weight: var(--jiyu-font-weight-title); }
+.stock-sufficient { color: var(--jiyu-color-success); } .stock-low { color: var(--jiyu-color-warning); } .stock-out_of_stock { color: var(--jiyu-color-muted); }
+.status-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--jiyu-space-xs); border-radius: 50%; background: currentcolor; }
+.purchase-row { display: flex; align-items: center; gap: var(--jiyu-space-lg); } .purchase-row .field-label { margin: 0; }
+.action-row { display: flex; gap: var(--jiyu-space-sm); margin-top: var(--jiyu-space-xl); } .action-row .el-button { min-width: 140px; }
+.detail-copy { display: grid; gap: var(--jiyu-space-xl); margin-top: var(--jiyu-space-section); padding-top: var(--jiyu-space-xl); border-top: 1px solid var(--jiyu-color-border); }
+.detail-copy h2 { color: var(--jiyu-color-primary-deep); font-size: var(--jiyu-font-headline); } .detail-copy p { color: var(--jiyu-color-muted); line-height: var(--jiyu-line-body); }
+dl { display: grid; grid-template-columns: 140px 1fr; margin: 0; } dt, dd { padding: var(--jiyu-space-sm) 0; border-bottom: 1px solid var(--jiyu-color-border); } dt { color: var(--jiyu-color-muted); } dd { margin: 0; }
+.empty-state { padding-top: 120px; text-align: center; } .empty-state h1 { font-size: 32px; } .kicker { color: var(--jiyu-color-primary); font-size: var(--jiyu-font-label); letter-spacing: var(--jiyu-letter-label); }
+.detail-skeleton { height: 560px; border-radius: var(--jiyu-radius-md); background: var(--jiyu-color-surface-soft); }
+@media (max-width: 760px) { .detail-main { grid-template-columns: 1fr; gap: var(--jiyu-space-lg); } .product-info { padding-top: 0; } h1 { font-size: 30px; } .detail-shell { padding-top: var(--jiyu-space-lg); } }
+</style>

@@ -27,5 +27,79 @@ export type ApiResponse<T> = {
   timestamp: string;
 };
 
+export type StockLevel = "OUT_OF_STOCK" | "LOW" | "SUFFICIENT";
+export type ProductSort = "default" | "sales" | "price_asc" | "price_desc";
+
+export type CategoryView = {
+  id: number;
+  name: string;
+  sort: number;
+};
+
+export type ProductListView = {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  brand: string | null;
+  categoryId: number;
+  categoryName: string;
+  coverUrl: string;
+  /** 金额单位：分。 */
+  priceMinCents: number;
+  /** 金额单位：分。 */
+  priceMaxCents: number;
+  stockLevel: StockLevel;
+  sales: number;
+  createdAt: string;
+};
+
+export type ProductSkuView = {
+  id: number;
+  specLabel: string;
+  spec: Record<string, string>;
+  /** 金额单位：分。 */
+  priceCents: number;
+  stockLevel: StockLevel;
+  maxBuyQty: number;
+};
+
+export type ProductDetailView = {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  brand: string | null;
+  categoryId: number;
+  categoryName: string;
+  coverUrl: string;
+  images: string[];
+  videoUrl: string | null;
+  description: string | null;
+  params: Record<string, string>;
+  scenario: string | null;
+  sales: number;
+  skus: ProductSkuView[];
+};
+
+export type PageResult<T> = {
+  items: T[];
+  page: number;
+  size: number;
+  total: number;
+};
+
+/** 将后端分为单位的金额格式化为用户可读的元金额。 */
+export function formatPriceCents(cents: number): string {
+  return `¥${(cents / 100).toLocaleString("zh-CN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export const STOCK_LEVEL_TEXT: Record<StockLevel, string> = {
+  SUFFICIENT: "库存充足",
+  LOW: "库存紧张",
+  OUT_OF_STOCK: "暂时无货",
+};
+
 export const APP_NAME = "机域";
 export const API_BASE_URL = "/api";
