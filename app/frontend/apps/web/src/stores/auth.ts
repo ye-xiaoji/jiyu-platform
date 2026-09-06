@@ -5,7 +5,7 @@ import {
   login,
   logout,
   me,
-  refresh,
+  refreshSession,
   register,
   sendVerificationCode,
   verifyEmail,
@@ -60,7 +60,7 @@ export const useAuthStore = defineStore("web-auth", () => {
   async function loadMe() {
     if (!session.value) return;
     try {
-      const response = await me(session.value.accessToken);
+      const response = await me();
       if (response.data.role !== "USER") {
         clear();
         throw new ApiError("该账号没有用户端权限", 403, "FORBIDDEN");
@@ -69,26 +69,26 @@ export const useAuthStore = defineStore("web-auth", () => {
       session.value.user = response.data;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(session.value));
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) clear();
+      if (
+        error instanceof ApiError &&
+        (error.status === 401 ||
+          error.status === 403 ||
+          error.code === "ACCOUNT_DISABLED" ||
+          error.code === "AUTH_REQUIRED")
+      )
+        clear();
       throw error;
     }
   }
 
   async function renew() {
     if (!session.value) return false;
-    try {
-      const response = await refresh(session.value.refreshToken);
-      save(response.data);
-      return true;
-    } catch {
-      clear();
-      return false;
-    }
+    return refreshSession();
   }
 
   async function signOut() {
     if (session.value) {
-      await logout(session.value.accessToken, session.value.refreshToken).catch(() => undefined);
+      await logout(session.value.refreshToken).catch(() => undefined);
     }
     clear();
   }
@@ -103,6 +103,7 @@ export const useAuthStore = defineStore("web-auth", () => {
     session,
     user,
     isAuthenticated,
+    save,
     signIn,
     signUp,
     verify,

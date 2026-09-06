@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
-import { ApiError, login, logout, me } from "@jiyu/api-client";
+import { ApiError, login, logout, me, refreshSession } from "@jiyu/api-client";
 import type { TokenResponse, UserView } from "@jiyu/shared";
 
 const STORAGE_KEY = "jiyu.admin.auth";
@@ -39,21 +39,32 @@ export const useAuthStore = defineStore("admin-auth", () => {
   async function loadMe() {
     if (!session.value) return;
     try {
-      const response = await me(session.value.accessToken);
+      const response = await me();
       if (response.data.role !== "ADMIN") {
         clear();
         throw new ApiError("该账号没有管理端权限", 403, "FORBIDDEN");
       }
       user.value = response.data;
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) clear();
+      if (
+        error instanceof ApiError &&
+        (error.status === 401 ||
+          error.status === 403 ||
+          error.code === "ACCOUNT_DISABLED" ||
+          error.code === "AUTH_REQUIRED")
+      )
+        clear();
       throw error;
     }
   }
 
+  async function renew() {
+    if (!session.value) return false;
+    return refreshSession();
+  }
+
   async function signOut() {
-    if (session.value)
-      await logout(session.value.accessToken, session.value.refreshToken).catch(() => undefined);
+    if (session.value) await logout(session.value.refreshToken).catch(() => undefined);
     clear();
   }
 
@@ -63,5 +74,5 @@ export const useAuthStore = defineStore("admin-auth", () => {
     localStorage.removeItem(STORAGE_KEY);
   }
 
-  return { user, isAuthenticated, signIn, loadMe, signOut, clear };
+  return { session, user, isAuthenticated, save, signIn, loadMe, renew, signOut, clear };
 });

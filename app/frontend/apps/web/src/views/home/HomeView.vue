@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { ApiError } from "@jiyu/api-client";
-import { useAuthStore } from "../auth";
+import { useAuthStore } from "../../stores/auth";
+import SiteHeader from "../../components/SiteHeader.vue";
 
 const router = useRouter();
 const auth = useAuthStore();
 onMounted(async () => {
-  try {
-    await auth.loadMe();
-  } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-      await router.push("/login");
-    }
-  }
+  await auth.loadMe().catch(() => undefined);
+  if (!auth.isAuthenticated) await router.push("/login");
 });
 
 async function signOut() {
@@ -24,14 +19,9 @@ async function signOut() {
 
 <template>
   <main class="home-shell">
-    <header class="site-header">
-      <div class="brand">
-        <span class="brand-mark">R</span
-        ><span><strong>机域</strong><small>ROBOTICS &amp; AI COMMUNITY</small></span>
-      </div>
-      <nav><span>首页</span><span>商城</span><span>技术社区</span><span>AI 助手</span></nav>
-      <button class="logout-button" @click="signOut">退出登录</button>
-    </header>
+    <SiteHeader bordered>
+      <template #actions><button class="logout-button" @click="signOut">退出登录</button></template>
+    </SiteHeader>
     <section class="workspace-card">
       <div class="workspace-copy">
         <p class="label">WELCOME TO ROBOSPHERE</p>
@@ -55,53 +45,6 @@ async function signOut() {
   min-height: 100vh;
   background: var(--jiyu-color-bg);
   color: var(--jiyu-color-ink);
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 1200px;
-  min-height: 76px;
-  margin: 0 auto;
-  padding: var(--jiyu-space-md) var(--jiyu-space-lg);
-  border-bottom: 1px solid var(--jiyu-color-border);
-  background: var(--jiyu-color-bg);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--jiyu-space-sm);
-  color: var(--jiyu-color-primary-deep);
-}
-.brand-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid var(--jiyu-color-primary);
-  border-radius: var(--jiyu-radius-sm);
-  font-family: Georgia, serif;
-  font-size: var(--jiyu-font-headline);
-  transform: rotate(-7deg);
-}
-.brand strong,
-.brand small {
-  display: block;
-}
-.brand strong {
-  font-size: var(--jiyu-font-title);
-}
-.brand small {
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
-  letter-spacing: var(--jiyu-letter-label);
-}
-nav {
-  display: flex;
-  gap: var(--jiyu-space-lg);
-  margin-left: var(--jiyu-space-xl);
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-title);
 }
 button {
   border: 0;

@@ -1,18 +1,13 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { ApiError } from "@jiyu/api-client";
-import { useAuthStore } from "../auth";
+import { useAuthStore } from "../../stores/auth";
 
 const router = useRouter();
 const auth = useAuthStore();
 onMounted(async () => {
-  try {
-    await auth.loadMe();
-  } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 403))
-      await router.push("/login");
-  }
+  await auth.loadMe().catch(() => undefined);
+  if (!auth.isAuthenticated) await router.push("/login");
 });
 async function signOut() {
   await auth.signOut();

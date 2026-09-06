@@ -1,36 +1,11 @@
 import type { ApiResponse, TokenResponse, UserView } from "@jiyu/shared";
+import { http } from "./http";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
+export { ApiError, configureAuth, refreshSession } from "./http";
+export type { AuthContext } from "./http";
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code?: string,
-  ) {
-    super(message);
-  }
-}
-
-export async function request<T>(input: string, init?: RequestInit): Promise<ApiResponse<T>> {
-  const response = await fetch(`${API_BASE_URL}${input}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
-
-  let payload: ApiResponse<T>;
-  try {
-    payload = (await response.json()) as ApiResponse<T>;
-  } catch {
-    throw new ApiError(
-      response.ok ? "响应格式错误" : `请求失败：${response.status}`,
-      response.status,
-    );
-  }
-  if (!response.ok || payload.code !== "OK") {
-    throw new ApiError(payload.message, response.status, payload.code);
-  }
-  return payload;
+function responseData<T>(response: { data: ApiResponse<T> }): ApiResponse<T> {
+  return response.data;
 }
 
 export type RegisterRequest = {
@@ -41,47 +16,33 @@ export type RegisterRequest = {
 };
 
 export function register(payload: RegisterRequest) {
-  return request<void>("/auth/register", { method: "POST", body: JSON.stringify(payload) });
+  return http.post<ApiResponse<void>>("/auth/register", payload).then(responseData);
 }
 
 export function sendVerificationCode(email: string) {
-  return request<void>("/auth/send-verification-code", {
-    method: "POST",
-    body: JSON.stringify({ email }),
-  });
+  return http.post<ApiResponse<void>>("/auth/send-verification-code", { email }).then(responseData);
 }
 
 export function verifyEmail(email: string, code: string) {
-  return request<void>("/auth/verify-email", {
-    method: "POST",
-    body: JSON.stringify({ email, code }),
-  });
+  return http.post<ApiResponse<void>>("/auth/verify-email", { email, code }).then(responseData);
 }
 
 export function login(identifier: string, password: string) {
-  return request<TokenResponse>("/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ identifier, password }),
-  });
+  return http
+    .post<ApiResponse<TokenResponse>>("/auth/login", { identifier, password })
+    .then(responseData);
 }
 
 export function refresh(refreshToken: string) {
-  return request<TokenResponse>("/auth/refresh", {
-    method: "POST",
-    body: JSON.stringify({ refreshToken }),
-  });
+  return http
+    .post<ApiResponse<TokenResponse>>("/auth/refresh", { refreshToken }, { _skipAuthRefresh: true })
+    .then(responseData);
 }
 
-export function me(accessToken: string) {
-  return request<UserView>("/auth/me", {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+export function me() {
+  return http.get<ApiResponse<UserView>>("/auth/me").then(responseData);
 }
 
-export function logout(accessToken: string, refreshToken: string) {
-  return request<void>("/auth/logout", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${accessToken}` },
-    body: JSON.stringify({ refreshToken }),
-  });
+export function logout(refreshToken: string) {
+  return http.post<ApiResponse<void>>("/auth/logout", { refreshToken }).then(responseData);
 }

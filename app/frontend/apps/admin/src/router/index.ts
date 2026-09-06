@@ -1,13 +1,13 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { useAuthStore } from "./auth";
-import AuthView from "./views/AuthView.vue";
-import HomeView from "./views/HomeView.vue";
+import { useAuthStore } from "../stores/auth";
+import AdminLoginView from "../views/login/AdminLoginView.vue";
+import AdminHomeView from "../views/home/AdminHomeView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: "/login", component: AuthView, meta: { guestOnly: true } },
-    { path: "/", component: HomeView, meta: { requiresAuth: true } },
+    { path: "/login", component: AdminLoginView, meta: { guestOnly: true } },
+    { path: "/", component: AdminHomeView, meta: { requiresAuth: true } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

@@ -3,7 +3,7 @@ import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { ApiError } from "@jiyu/api-client";
-import { useAuthStore } from "../auth";
+import { useAuthStore } from "../../stores/auth";
 
 const router = useRouter();
 const auth = useAuthStore();
