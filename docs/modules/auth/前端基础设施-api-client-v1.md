@@ -110,7 +110,7 @@ apps/web/src/
 4. 失效收敛：篡改 access 且删除 refresh（或 refresh 已过期）→ 自动清理并跳到 `/login`；`ACCOUNT_DISABLED` 场景（后端把账号置禁用后请求 me）→ 清理并跳登录。
 5. 目录整理后：`pnpm --dir app/frontend run typecheck`、`pnpm --dir app/frontend run build` 通过；两页视觉与整理前一致（SiteHeader 纯抽取）。
 6. 双端行为一致（web/admin 分别手测登录→过期→自动刷新路径）。
-7. 在 `docs/development/前端基础设施-api-client-v1.md` 或既有前端文档补验收结果（axios 版本、改动文件清单、手动验收各步结果）。
+7. 在 `docs/modules/auth/前端基础设施-api-client-v1.md` 或既有前端文档补验收结果（axios 版本、改动文件清单、手动验收各步结果）。
 
 ## 六、提交建议
 

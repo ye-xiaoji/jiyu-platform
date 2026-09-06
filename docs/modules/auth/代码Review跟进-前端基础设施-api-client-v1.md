@@ -51,7 +51,7 @@
 - `app/frontend/apps/admin/src/router/index.ts`
 - `app/frontend/apps/admin/src/views/login/AdminLoginView.vue`
 - `app/frontend/apps/admin/src/views/home/AdminHomeView.vue`
-- `docs/development/前端基础设施-api-client-v1.md`
+- `docs/modules/auth/前端基础设施-api-client-v1.md`
 
 ## 验收记录
 

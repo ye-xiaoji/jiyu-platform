@@ -14,7 +14,7 @@
 
 文件：
 
-- `docs/development/登录鉴权基础-v1.md`
+- `docs/modules/auth/登录鉴权基础-v1.md`
 
 重点看：
 
@@ -241,7 +241,7 @@ Review 日期：<YYYY-MM-DD>
 以后每产生一个新的 Git commit，都生成一个对应的 Review Markdown 文件，文件名建议：
 
 ```text
-docs/development/代码Review跟进-<commit短哈希>-<模块名>.md
+docs/modules/auth/代码Review跟进-<commit短哈希>-<模块名>.md
 ```
 
 每个文件必须包含：
