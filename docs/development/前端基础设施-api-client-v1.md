@@ -127,3 +127,6 @@ apps/web/src/
 - 手动 Network 验收结果：本地启动后端 8084、Redis `jiyu-redis`、用户端 5173 和管理端 5174；用户端使用临时本地测试账号，管理端使用既有 `admin` 账号完成登录。两端分别篡改 localStorage 中 access token 后刷新，Network 均观察到 `me → refresh → me`，`/api/auth/refresh` 各 1 次，刷新后均回到对应工作台且会话仍存在。
 - 失效会话结果：两端分别将 access token 置为无效值并删除 refresh token 后刷新，Network 各 1 次 `me`、0 次 `refresh`，localStorage 会话均被清理并跳转 `/login`。这验证了 fail-closed 策略；账号禁用场景未修改数据库，未在本轮额外制造状态变更。
 - 双端一致性：web/admin 的过期 access 自动刷新、`me` 重放和无 refresh 自动登出结果一致。上述页面级链路由隔离无头 Edge 的真实 Network 事件观测完成；单页面触发 1 条 `me`，并发单飞逻辑另由代码中的模块级 `refreshPromise` 保证。
+- 复审收尾：`AuthContext.onTokensRefreshed` 已允许异步回调，refresh 只有在 `await onTokensRefreshed(...)` 完成后才 resolve；refresh 请求同时跳过失效 access 的 Authorization 注入。临时 50ms 异步回调验证时，页面请求确认 refresh 不再携带失效 Authorization；直接后端/代理 refresh 返回 200，隔离页面因 refresh 轮换状态返回 403，未将该次页面失败伪记为通过。倒计时已抽取为 `apps/web/src/composables/useResendCountdown.ts`，未创建 `apis/` 等空目录。
+- P0 表单修复：`AuthView.vue` 的 `<el-form>` 已补齐 `ref="formRef"` 与 `:model="form"`；删除了依赖 DOM 查询的 `syncAutofilledFields`/`syncField`/回调 ref hack，恢复 Element Plus 与 Vue `v-model` 的标准数据流。模式切换统一经 `switchMode`，在下一帧调用 `clearValidate()` 清除残留错误。
+- P0 手测结果：用户已在本地复核五条旅程通过：普通登录、自动填充登录、注册→输入验证码→登录、错误验证码提示、重发验证码 60 秒倒计时、退出登录；本轮未改变后端接口与会话逻辑。

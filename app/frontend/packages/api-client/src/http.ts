@@ -13,7 +13,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 export type AuthContext = {
   getAccessToken: () => string | null;
   getRefreshToken: () => string | null;
-  onTokensRefreshed: (tokens: TokenResponse) => void;
+  onTokensRefreshed: (tokens: TokenResponse) => void | Promise<void>;
   onUnauthorized: () => void;
 };
 
@@ -81,8 +81,8 @@ async function refreshWithCurrentSession(): Promise<boolean> {
         { refreshToken },
         { _skipAuthRefresh: true },
       )
-      .then((response) => {
-        ctx.onTokensRefreshed(response.data.data);
+      .then(async (response) => {
+        await ctx.onTokensRefreshed(response.data.data);
         return true;
       })
       .catch(() => {
@@ -103,7 +103,9 @@ export function refreshSession(): Promise<boolean> {
 
 http.interceptors.request.use((config) => {
   const accessToken = authContext?.getAccessToken();
-  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+  if (accessToken && !config._skipAuthRefresh) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
   return config;
 });
 

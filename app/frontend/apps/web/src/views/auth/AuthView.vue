@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import type { FormInstance, FormRules } from "element-plus";
 import { ElMessage } from "element-plus";
 import { ApiError } from "@jiyu/api-client";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
 import SiteHeader from "../../components/SiteHeader.vue";
+import { useResendCountdown } from "../../composables/useResendCountdown";
 
 const auth = useAuthStore();
 const router = useRouter();
 const mode = ref<"login" | "register" | "verify">("login");
 const loading = ref(false);
 const formRef = ref<FormInstance>();
-const resendCountdown = ref(0);
-let countdownTimer: ReturnType<typeof setInterval> | undefined;
+const { remaining: resendCountdown, start: startCountdown, isCoolingDown } = useResendCountdown();
 const form = reactive({
   identifier: "",
   password: "",
@@ -52,18 +52,6 @@ const rules: FormRules = {
   ],
 };
 
-function startCountdown() {
-  if (countdownTimer) clearInterval(countdownTimer);
-  resendCountdown.value = 60;
-  countdownTimer = setInterval(() => {
-    resendCountdown.value -= 1;
-    if (resendCountdown.value <= 0 && countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = undefined;
-    }
-  }, 1000);
-}
-
 function handleCodeInput(value: string) {
   form.code = value.replace(/\D/g, "").slice(0, 6);
 }
@@ -72,8 +60,28 @@ function showError(error: unknown) {
   ElMessage.error(error instanceof ApiError ? error.message : "请求失败，请稍后重试");
 }
 
+function switchMode(nextMode: "login" | "register" | "verify") {
+  mode.value = nextMode;
+  void nextTick(() => formRef.value?.clearValidate());
+}
+
 async function submit() {
-  const valid = await formRef.value?.validate().catch(() => false);
+  const fields =
+    mode.value === "login"
+      ? ["identifier", "password"]
+      : mode.value === "register"
+        ? ["email", "username", "password"]
+        : ["email", "code"];
+  formRef.value?.clearValidate(fields);
+  const results = await Promise.all(
+    fields.map((field) =>
+      formRef.value
+        ?.validateField(field)
+        .then(() => true)
+        .catch(() => false),
+    ),
+  );
+  const valid = results.every(Boolean);
   if (!valid) return;
 
   loading.value = true;
@@ -89,12 +97,12 @@ async function submit() {
         password: form.password,
         nickname: form.nickname || undefined,
       });
-      mode.value = "verify";
+      switchMode("verify");
       startCountdown();
       ElMessage.success("验证码已发送，请查看开发环境日志");
     } else {
       await auth.verify(form.email, form.code);
-      mode.value = "login";
+      switchMode("login");
       form.identifier = form.email;
       ElMessage.success("邮箱验证成功，请登录");
     }
@@ -105,8 +113,12 @@ async function submit() {
   }
 }
 
+function clearFieldError(field: string) {
+  formRef.value?.clearValidate(field);
+}
+
 async function resend() {
-  if (resendCountdown.value > 0) return;
+  if (isCoolingDown()) return;
   const valid = await formRef.value?.validateField("email").catch(() => false);
   if (valid === false) return;
   try {
@@ -117,10 +129,6 @@ async function resend() {
     showError(error);
   }
 }
-
-onUnmounted(() => {
-  if (countdownTimer) clearInterval(countdownTimer);
-});
 </script>
 
 <template>
@@ -155,20 +163,21 @@ onUnmounted(() => {
         }}
       </p>
       <div v-if="mode !== 'verify'" class="mode-tabs">
-        <button :class="{ active: mode === 'login' }" type="button" @click="mode = 'login'">
+        <button :class="{ active: mode === 'login' }" type="button" @click="switchMode('login')">
           账号登录
         </button>
-        <button :class="{ active: mode === 'register' }" type="button" @click="mode = 'register'">
+        <button :class="{ active: mode === 'register' }" type="button" @click="switchMode('register')">
           邮箱注册
         </button>
       </div>
-      <el-form ref="formRef" :rules="rules" @submit.prevent="submit">
+      <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent="submit">
         <template v-if="mode === 'login'">
           <el-form-item prop="identifier" label="用户名或邮箱"
             ><el-input
               v-model="form.identifier"
               autocomplete="username"
               placeholder="例如 alice 或 alice@example.com"
+              @input="clearFieldError('identifier')"
           /></el-form-item>
           <el-form-item prop="password" label="密码"
             ><el-input
@@ -176,6 +185,7 @@ onUnmounted(() => {
               type="password"
               show-password
               autocomplete="current-password"
+              @input="clearFieldError('password')"
           /></el-form-item>
           <el-button class="primary-action" native-type="submit" :loading="loading"
             >登录机域 <span>→</span></el-button
@@ -188,12 +198,14 @@ onUnmounted(() => {
               type="email"
               autocomplete="email"
               placeholder="你常用的邮箱"
+              @input="clearFieldError('email')"
           /></el-form-item>
           <el-form-item prop="username" label="用户名"
             ><el-input
               v-model="form.username"
               autocomplete="username"
               placeholder="3–20 位字母、数字或下划线"
+              @input="clearFieldError('username')"
           /></el-form-item>
           <el-form-item prop="password" label="密码"
             ><el-input
@@ -202,18 +214,22 @@ onUnmounted(() => {
               show-password
               autocomplete="new-password"
               placeholder="至少 8 位，含字母和数字"
+              @input="clearFieldError('password')"
           /></el-form-item>
           <el-form-item label="昵称（可选）"><el-input v-model="form.nickname" /></el-form-item>
           <el-button class="primary-action" native-type="submit" :loading="loading"
             >注册并验证邮箱 <span>→</span></el-button
           >
-          <button class="text-action" type="button" @click="mode = 'login'">
+          <button class="text-action" type="button" @click="switchMode('login')">
             已有账号？返回登录
           </button>
         </template>
         <template v-else>
           <el-form-item prop="email" label="注册邮箱"
-            ><el-input v-model="form.email" type="email"
+            ><el-input
+              v-model="form.email"
+              type="email"
+              @input="clearFieldError('email')"
           /></el-form-item>
           <el-form-item prop="code" label="6 位验证码"
             ><el-input
@@ -221,6 +237,7 @@ onUnmounted(() => {
               maxlength="6"
               inputmode="numeric"
               @input="handleCodeInput"
+              @change="clearFieldError('code')"
           /></el-form-item>
           <el-button class="primary-action" native-type="submit" :loading="loading"
             >验证邮箱</el-button
@@ -233,7 +250,7 @@ onUnmounted(() => {
               @click="resend"
             >
               {{ resendCountdown > 0 ? `${resendCountdown}s 后重新发送` : "重新发送" }}</button
-            ><button class="text-action" type="button" @click="mode = 'login'">返回登录</button>
+            ><button class="text-action" type="button" @click="switchMode('login')">返回登录</button>
           </div>
         </template>
       </el-form>
@@ -366,8 +383,16 @@ h1 {
   text-align: center;
 }
 :deep(.el-form-item__label) {
-  color: var(--jiyu-color-muted);
-  font-weight: 600;
+  color: var(--jiyu-color-ink);
+  font-weight: var(--jiyu-font-weight-title);
+}
+:deep(.el-form-item__error) {
+  color: var(--jiyu-color-danger);
+  font-weight: var(--jiyu-font-weight-title);
+}
+:deep(.el-input__inner) {
+  color: var(--jiyu-color-ink);
+  font-weight: var(--jiyu-font-weight-regular);
 }
 :deep(.el-input__wrapper) {
   min-height: var(--jiyu-input-height);
