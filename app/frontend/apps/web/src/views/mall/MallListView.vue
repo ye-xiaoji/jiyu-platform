@@ -18,9 +18,11 @@ const route = useRoute();
 const router = useRouter();
 const categories = ref<CategoryView[]>([]);
 const products = ref<PageResult<ProductListView>>({ items: [], page: 1, size: 12, total: 0 });
-const loading = ref(true);
+const initialLoading = ref(true);
+const refreshing = ref(false);
 const error = ref(false);
 const keywordTimer = ref<ReturnType<typeof setTimeout>>();
+let productRequestSeq = 0;
 const filters = reactive<{
   page: number;
   categoryId?: number;
@@ -71,15 +73,29 @@ async function syncUrl() {
   if (filters.stockLevel) query.stockLevel = filters.stockLevel;
   if (filters.minPrice !== undefined) query.minPrice = String(filters.minPrice);
   if (filters.maxPrice !== undefined) query.maxPrice = String(filters.maxPrice);
+
+  const queryValue = (value: unknown) => {
+    if (Array.isArray(value)) return value.join(",");
+    return value == null ? undefined : String(value);
+  };
+  const keys = new Set([...Object.keys(route.query), ...Object.keys(query)]);
+  const unchanged = [...keys].every((key) => queryValue(route.query[key]) === query[key]);
+  if (unchanged) return;
+
   await router.replace({ query });
 }
 
 async function loadProducts() {
+  const requestSeq = ++productRequestSeq;
   if (filters.minPrice !== undefined && filters.maxPrice !== undefined && filters.minPrice > filters.maxPrice) {
     ElMessage.warning("最低价格不能高于最高价格");
+    initialLoading.value = false;
+    refreshing.value = false;
     return;
   }
-  loading.value = true;
+  const isInitialLoad = initialLoading.value;
+  if (isInitialLoad) initialLoading.value = true;
+  else refreshing.value = true;
   error.value = false;
   try {
     const response = await listProducts({
@@ -92,12 +108,17 @@ async function loadProducts() {
       stockLevel: filters.stockLevel,
       sort: filters.sort,
     });
+    if (requestSeq !== productRequestSeq) return;
     products.value = response.data;
   } catch (cause) {
+    if (requestSeq !== productRequestSeq) return;
     error.value = true;
     ElMessage.error(cause instanceof ApiError ? cause.message : "商品加载失败，请重试");
   } finally {
-    loading.value = false;
+    if (requestSeq === productRequestSeq) {
+      initialLoading.value = false;
+      refreshing.value = false;
+    }
   }
 }
 
@@ -189,13 +210,15 @@ function handlePageChange(page: number) {
           </div>
         </div>
       </section>
-      <div v-if="loading" class="product-grid" aria-label="商品加载中">
-        <div v-for="index in 8" :key="index" class="skeleton-card"><div class="skeleton-image" /><div class="skeleton-line" /><div class="skeleton-line short" /></div>
+      <div class="product-results" :class="{ 'is-refreshing': refreshing }" :aria-busy="refreshing">
+        <div v-if="initialLoading" class="product-grid" aria-label="商品加载中">
+          <div v-for="index in 8" :key="index" class="skeleton-card"><div class="skeleton-image" /><div class="skeleton-line" /><div class="skeleton-line short" /></div>
+        </div>
+        <div v-else-if="error" class="empty-state"><h2>商品暂时无法加载</h2><p>请检查服务状态后重试。</p><el-button type="primary" @click="loadProducts">重新加载</el-button></div>
+        <div v-else-if="products.items.length === 0" class="empty-state"><h2>没有找到匹配商品</h2><p>试试清空筛选条件，或换一个关键词。</p><el-button v-if="hasFilters" @click="clearFilters">清空筛选</el-button></div>
+        <div v-else class="product-grid"><ProductCard v-for="product in products.items" :key="product.id" :product="product" /></div>
       </div>
-      <div v-else-if="error" class="empty-state"><h2>商品暂时无法加载</h2><p>请检查服务状态后重试。</p><el-button type="primary" @click="loadProducts">重新加载</el-button></div>
-      <div v-else-if="products.items.length === 0" class="empty-state"><h2>没有找到匹配商品</h2><p>试试清空筛选条件，或换一个关键词。</p><el-button v-if="hasFilters" @click="clearFilters">清空筛选</el-button></div>
-      <div v-else class="product-grid"><ProductCard v-for="product in products.items" :key="product.id" :product="product" /></div>
-      <el-pagination v-if="!loading && products.total > 0" v-model:current-page="filters.page" class="pagination" background layout="prev, pager, next" :page-size="products.size" :total="products.total" @current-change="handlePageChange" />
+      <el-pagination v-if="!initialLoading && products.total > 0" v-model:current-page="filters.page" :disabled="refreshing" class="pagination" background layout="prev, pager, next" :page-size="products.size" :total="products.total" @current-change="handlePageChange" />
     </section>
   </main>
 </template>
@@ -217,7 +240,10 @@ h1 { margin: var(--jiyu-space-sm) 0; color: var(--jiyu-color-primary-deep); font
 .sort-select { width: 160px; }
 .price-filter { display: flex; align-items: center; gap: var(--jiyu-space-sm); color: var(--jiyu-color-muted); white-space: nowrap; }
 .price-filter :deep(.el-input-number) { width: 130px; }
-.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--jiyu-space-lg); }
+.product-results { position: relative; min-height: 560px; }
+.product-results.is-refreshing::after { position: absolute; inset: 0; z-index: 1; background: color-mix(in srgb, var(--jiyu-color-surface) 58%, transparent); content: ""; cursor: wait; }
+.product-results.is-refreshing > * { opacity: 0.58; pointer-events: none; }
+.product-grid { display: grid; min-height: 560px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--jiyu-space-lg); }
 .skeleton-card { overflow: hidden; border: 1px solid var(--jiyu-color-border); border-radius: var(--jiyu-radius-md); background: var(--jiyu-color-surface); }
 .skeleton-image { aspect-ratio: 4 / 3; background: var(--jiyu-color-surface-soft); }
 .skeleton-line { width: 70%; height: 14px; margin: var(--jiyu-space-md) var(--jiyu-space-md) var(--jiyu-space-sm); border-radius: var(--jiyu-radius-xs); background: var(--jiyu-color-border); }
