@@ -1,5 +1,15 @@
 <script setup lang="ts">
+import { onMounted } from "vue";
+import { useAuthStore } from "../stores/auth";
+import { useCartStore } from "../stores/cart";
+
 const props = defineProps<{ bordered?: boolean }>();
+const auth = useAuthStore();
+const cart = useCartStore();
+
+onMounted(() => {
+  void cart.ensureCount();
+});
 </script>
 
 <template>
@@ -15,7 +25,13 @@ const props = defineProps<{ bordered?: boolean }>();
       <RouterLink to="/mall" active-class="active">商城</RouterLink>
       <span>技术社区</span><span>AI 助手</span>
     </nav>
-    <div class="site-actions"><slot name="actions" /></div>
+    <div class="site-actions">
+      <RouterLink class="cart-link" to="/cart">
+        购物车
+        <sup v-if="auth.isAuthenticated" class="cart-badge">{{ cart.count }}</sup>
+      </RouterLink>
+      <slot name="actions" />
+    </div>
   </header>
 </template>
 
@@ -92,6 +108,25 @@ const props = defineProps<{ bordered?: boolean }>();
   gap: var(--jiyu-space-md);
   margin-left: auto;
   color: var(--jiyu-color-primary-deep);
+}
+.cart-link {
+  position: relative;
+  color: var(--jiyu-color-primary-deep);
+  text-decoration: none;
+}
+.cart-badge {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  margin-left: var(--jiyu-space-xs);
+  padding: 0 4px;
+  place-items: center;
+  border-radius: var(--jiyu-radius-pill);
+  color: var(--jiyu-color-surface);
+  background: var(--jiyu-color-primary);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
+  line-height: 1;
 }
 @media (max-width: 780px) {
   .site-nav,

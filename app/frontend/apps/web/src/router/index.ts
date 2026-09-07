@@ -5,6 +5,7 @@ import AuthView from "../views/auth/AuthView.vue";
 import HomeView from "../views/home/HomeView.vue";
 import MallListView from "../views/mall/MallListView.vue";
 import ProductDetailView from "../views/product/ProductDetailView.vue";
+import CartView from "../views/cart/CartView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -13,6 +14,7 @@ export const router = createRouter({
     { path: "/", component: HomeView, meta: { requiresAuth: true } },
     { path: "/mall", component: MallListView },
     { path: "/products/:id(\\d+)", component: ProductDetailView },
+    { path: "/cart", component: CartView, meta: { requiresAuth: true } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

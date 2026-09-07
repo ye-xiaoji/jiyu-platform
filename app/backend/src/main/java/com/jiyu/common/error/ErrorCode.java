@@ -20,7 +20,10 @@ public enum ErrorCode {
   TOKEN_EXPIRED("登录状态已过期"),
   AUTH_REQUIRED("请先登录"),
   FORBIDDEN("无权访问"),
-  PRODUCT_NOT_FOUND("商品不存在或已下架");
+  PRODUCT_NOT_FOUND("商品不存在或已下架"),
+  SKU_UNAVAILABLE("商品规格暂不可购买"),
+  INSUFFICIENT_STOCK("库存不足"),
+  CART_ITEM_NOT_FOUND("购物车条目不存在");
 
   private final String defaultMessage;
 

@@ -1,6 +1,7 @@
 import type {
   ApiResponse,
   CategoryView,
+  CartSummary,
   PageResult,
   ProductDetailView,
   ProductListView,
@@ -86,4 +87,22 @@ export function listProducts(query: ProductListQuery = {}) {
 
 export function getProductDetail(id: number) {
   return http.get<ApiResponse<ProductDetailView>>(`/products/${id}`).then(responseData);
+}
+
+export function getCart() {
+  return http.get<ApiResponse<CartSummary>>("/cart").then(responseData);
+}
+
+export function addCartItem(skuId: number, quantity: number) {
+  return http
+    .post<ApiResponse<{ count: number }>>("/cart/items", { skuId, quantity })
+    .then(responseData);
+}
+
+export function updateCartItem(id: number, quantity: number) {
+  return http.patch<ApiResponse<void>>(`/cart/items/${id}`, { quantity }).then(responseData);
+}
+
+export function removeCartItem(id: number) {
+  return http.delete<ApiResponse<void>>(`/cart/items/${id}`).then(responseData);
 }

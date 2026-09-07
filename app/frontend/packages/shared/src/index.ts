@@ -101,5 +101,31 @@ export const STOCK_LEVEL_TEXT: Record<StockLevel, string> = {
   OUT_OF_STOCK: "暂时无货",
 };
 
+export type CartItemState = "AVAILABLE" | "PRODUCT_OFF_SHELF" | "SKU_DISABLED" | "OUT_OF_STOCK";
+
+export type CartItemView = {
+  id: number;
+  skuId: number;
+  productId: number;
+  title: string;
+  coverUrl: string;
+  brand: string | null;
+  specLabel: string;
+  spec: Record<string, string>;
+  /** 金额单位：分。 */
+  unitPriceCents: number;
+  quantity: number;
+  state: CartItemState;
+  maxBuyQty: number;
+  /** 金额单位：分。 */
+  subtotalCents: number;
+};
+
+export type CartSummary = {
+  items: CartItemView[];
+  /** 金额单位：分，仅统计 AVAILABLE 条目。 */
+  totalPriceCents: number;
+};
+
 export const APP_NAME = "机域";
 export const API_BASE_URL = "/api";

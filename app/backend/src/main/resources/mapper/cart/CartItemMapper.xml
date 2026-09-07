@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.cart.infrastructure.persistence.CartItemMapper">
+  <resultMap id="CartItemRowMap" type="com.jiyu.cart.infrastructure.persistence.CartItemRow">
+    <constructor>
+      <idArg name="id" column="id" javaType="long"/>
+      <arg name="skuId" column="sku_id" javaType="long"/>
+      <arg name="productId" column="product_id" javaType="long"/>
+      <arg name="title" column="title" javaType="string"/>
+      <arg name="coverUrl" column="cover_url" javaType="string"/>
+      <arg name="brand" column="brand" javaType="string"/>
+      <arg name="specLabel" column="spec_label" javaType="string"/>
+      <arg name="spec" column="spec" javaType="string"/>
+      <arg name="unitPriceCents" column="unit_price_cents" javaType="long"/>
+      <arg name="productStatus" column="product_status" javaType="string"/>
+      <arg name="skuStatus" column="sku_status" javaType="string"/>
+      <arg name="stock" column="stock" javaType="int"/>
+      <arg name="quantity" column="quantity" javaType="int"/>
+    </constructor>
+  </resultMap>
+
+  <select id="selectRowsByUserId" resultMap="CartItemRowMap">
+    SELECT c.id,
+           c.sku_id,
+           p.id AS product_id,
+           p.title,
+           p.cover_url,
+           p.brand,
+           s.spec_label,
+           s.spec::text AS spec,
+           s.price_cents AS unit_price_cents,
+           p.status AS product_status,
+           s.status AS sku_status,
+           s.stock,
+           c.quantity
+    FROM cart_item c
+    JOIN product_sku s ON s.id = c.sku_id
+    JOIN product p ON p.id = s.product_id
+    WHERE c.user_id = #{userId}
+    ORDER BY c.id DESC
+  </select>
+</mapper>
