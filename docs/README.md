@@ -19,6 +19,9 @@
 
 ## design：产品与设计参考
 
+- [竞品调研参考-v1](design/竞品调研参考-v1.md)
+- [DDD认知参考-v1](design/DDD认知参考-v1.md)
+
 - [产品需求说明书-v1](design/产品需求说明书-v1.md)
 - [UI设计规范-v1](design/UI设计规范-v1.md)
 - [低保真原型说明-v1](design/低保真原型说明-v1.md)
