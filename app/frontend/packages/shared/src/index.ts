@@ -127,5 +127,63 @@ export type CartSummary = {
   totalPriceCents: number;
 };
 
+export type OrderStatus = "PENDING_PAYMENT" | "PAID" | "CANCELLED";
+export type OrderSource = "CART" | "BUY_NOW";
+export type MockPaymentResult = "SUCCESS" | "FAILURE";
+
+export type OrderSummary = {
+  id: number;
+  orderNo: string;
+  status: OrderStatus;
+  /** 金额单位：分。 */
+  totalPriceCents: number;
+  itemCount: number;
+  createdAt: string;
+};
+
+export type OrderItemView = {
+  skuId: number;
+  productId: number;
+  title: string;
+  coverUrl: string;
+  specLabel: string;
+  spec: Record<string, string>;
+  /** 金额单位：分。 */
+  priceCents: number;
+  quantity: number;
+  /** 金额单位：分。 */
+  subtotalCents: number;
+};
+
+export type OrderDetailView = {
+  id: number;
+  orderNo: string;
+  status: OrderStatus;
+  /** 金额单位：分。 */
+  totalPriceCents: number;
+  contactName: string;
+  contactEmail: string;
+  remark: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  items: OrderItemView[];
+};
+
+export type OrderCreateRequest = {
+  source: OrderSource;
+  skuId?: number;
+  quantity?: number;
+  idempotencyKey: string;
+  contactName: string;
+  contactEmail: string;
+  remark?: string;
+};
+
+export const ORDER_STATUS_TEXT: Record<OrderStatus, string> = {
+  PENDING_PAYMENT: "待支付",
+  PAID: "已支付",
+  CANCELLED: "已取消",
+};
+
 export const APP_NAME = "机域";
 export const API_BASE_URL = "/api";

@@ -23,7 +23,12 @@ public enum ErrorCode {
   PRODUCT_NOT_FOUND("商品不存在或已下架"),
   SKU_UNAVAILABLE("商品规格暂不可购买"),
   INSUFFICIENT_STOCK("库存不足"),
-  CART_ITEM_NOT_FOUND("购物车条目不存在");
+  CART_ITEM_NOT_FOUND("购物车条目不存在"),
+  ORDER_NOT_FOUND("订单不存在"),
+  ORDER_STATE_INVALID("订单状态不允许该操作"),
+  ORDER_STOCK_CONFLICT("库存状态已变化，请重试"),
+  MOCK_PAYMENT_FAILED("模拟支付失败，请重试"),
+  EMPTY_CART("没有可结算的商品");
 
   private final String defaultMessage;
 

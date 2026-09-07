@@ -30,6 +30,7 @@ onMounted(() => {
         购物车
         <sup v-if="auth.isAuthenticated" class="cart-badge">{{ cart.count }}</sup>
       </RouterLink>
+      <RouterLink v-if="auth.isAuthenticated" class="orders-link" to="/orders">订单</RouterLink>
       <slot name="actions" />
     </div>
   </header>

@@ -2,6 +2,9 @@ import type {
   ApiResponse,
   CategoryView,
   CartSummary,
+  OrderCreateRequest,
+  OrderDetailView,
+  OrderSummary,
   PageResult,
   ProductDetailView,
   ProductListView,
@@ -105,4 +108,28 @@ export function updateCartItem(id: number, quantity: number) {
 
 export function removeCartItem(id: number) {
   return http.delete<ApiResponse<void>>(`/cart/items/${id}`).then(responseData);
+}
+
+export function createOrder(payload: OrderCreateRequest) {
+  return http.post<ApiResponse<OrderDetailView>>("/orders", payload).then(responseData);
+}
+
+export function getOrderList(page = 1, size = 20) {
+  return http
+    .get<ApiResponse<PageResult<OrderSummary>>> ("/orders", { params: { page, size } })
+    .then(responseData);
+}
+
+export function getOrderDetail(id: number) {
+  return http.get<ApiResponse<OrderDetailView>>(`/orders/${id}`).then(responseData);
+}
+
+export function payOrder(id: number, mockResult: "SUCCESS" | "FAILURE") {
+  return http
+    .post<ApiResponse<OrderDetailView>>(`/orders/${id}/pay`, { mockResult })
+    .then(responseData);
+}
+
+export function cancelOrder(id: number) {
+  return http.post<ApiResponse<OrderDetailView>>(`/orders/${id}/cancel`).then(responseData);
 }

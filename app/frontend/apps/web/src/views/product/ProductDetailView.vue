@@ -84,6 +84,23 @@ async function addToCart() {
   }
 }
 
+async function buyNow() {
+  if (!auth.isAuthenticated) {
+    ElMessage.info("请先登录后购买");
+    await router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
+  if (!selectedSku.value || isOutOfStock.value || maxBuyQty.value < 1) return;
+  await router.push({
+    path: "/checkout",
+    query: {
+      productId: String(product.value?.id),
+      skuId: String(selectedSku.value.id),
+      qty: String(quantity.value),
+    },
+  });
+}
+
 onMounted(loadProduct);
 </script>
 
@@ -172,8 +189,10 @@ onMounted(loadProduct);
               :disabled="isOutOfStock || maxBuyQty < 1 || adding"
               @click="addToCart"
               >{{ adding ? "加入中…" : "加入购物车" }}</el-button
-            ><el-tooltip content="订单模块下一轮接入"
-              ><el-button disabled>立即购买</el-button></el-tooltip
+            ><el-button
+              :disabled="isOutOfStock || maxBuyQty < 1 || adding"
+              @click="buyNow"
+              >立即购买</el-button
             >
           </div>
         </div>

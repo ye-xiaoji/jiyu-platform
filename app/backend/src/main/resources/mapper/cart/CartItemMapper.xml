@@ -39,4 +39,12 @@
     WHERE c.user_id = #{userId}
     ORDER BY c.id DESC
   </select>
+
+  <select id="selectForUpdateByUserId" resultType="com.jiyu.cart.infrastructure.persistence.CartItemDO">
+    SELECT id, user_id, sku_id, quantity, version, created_at, updated_at
+    FROM cart_item
+    WHERE user_id = #{userId}
+    ORDER BY id
+    FOR UPDATE
+  </select>
 </mapper>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { ApiError, getCart, removeCartItem, updateCartItem } from "@jiyu/api-client";
 import {
@@ -12,11 +13,17 @@ import SiteHeader from "../../components/SiteHeader.vue";
 import { useCartStore } from "../../stores/cart";
 
 const cart = useCartStore();
+const router = useRouter();
 const summary = ref<CartSummary>({ items: [], totalPriceCents: 0 });
 const loading = ref(true);
 const error = ref(false);
 const updateTimers = new Map<number, ReturnType<typeof setTimeout>>();
 let updateSeq = 0;
+
+const canCheckout = computed(
+  () =>
+    summary.value.items.length > 0 && summary.value.items.every((item) => isAvailable(item)),
+);
 
 const stateText: Record<CartItemState, string> = {
   AVAILABLE: "可购买",
@@ -93,6 +100,14 @@ function handleImageError(event: Event) {
   (event.target as HTMLImageElement).style.display = "none";
 }
 
+async function goCheckout() {
+  if (!canCheckout.value) {
+    ElMessage.warning("购物车中有暂不可购买的商品，请先移除后再结算");
+    return;
+  }
+  await router.push("/checkout");
+}
+
 onMounted(loadCart);
 </script>
 
@@ -161,12 +176,11 @@ onMounted(loadCart);
           <div>
             <span>可购买商品合计</span>
             <strong>{{ formatPriceCents(summary.totalPriceCents) }}</strong>
+            <small v-if="!canCheckout">请先处理下架、禁用或无货条目</small>
           </div>
           <div class="summary-actions">
             <el-button @click="$router.push('/mall')">继续购物</el-button>
-            <el-tooltip content="订单模块下一轮接入"
-              ><el-button type="primary" disabled>去结算</el-button></el-tooltip
-            >
+            <el-button type="primary" :disabled="!canCheckout" @click="goCheckout">去结算</el-button>
           </div>
         </section>
       </template>
@@ -318,6 +332,9 @@ h1 {
 .cart-summary strong {
   color: var(--jiyu-color-primary-deep);
   font-size: var(--jiyu-font-headline);
+}
+.cart-summary small {
+  color: var(--jiyu-color-danger);
 }
 .summary-actions {
   display: flex;
