@@ -1,5 +1,4 @@
 import { createApp } from "vue";
-import { createPinia } from "pinia";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
 import "@jiyu/theme/tokens.css";
@@ -7,8 +6,8 @@ import { configureAuth } from "@jiyu/api-client";
 import App from "./App.vue";
 import { router } from "./router";
 import { useAuthStore } from "./stores/auth";
+import { pinia } from "./stores";
 
-const pinia = createPinia();
 const auth = useAuthStore(pinia);
 configureAuth({
   getAccessToken: () => auth.session?.accessToken ?? null,

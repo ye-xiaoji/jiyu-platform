@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { pinia } from "../stores";
 import AdminLoginView from "../views/login/AdminLoginView.vue";
 import AdminHomeView from "../views/home/AdminHomeView.vue";
 
@@ -13,7 +14,7 @@ export const router = createRouter({
 });
 
 router.beforeEach((to) => {
-  const auth = useAuthStore();
+  const auth = useAuthStore(pinia);
   if (to.meta.requiresAuth && !auth.isAuthenticated) return "/login";
   if (to.meta.guestOnly && auth.isAuthenticated) return "/";
   return true;
