@@ -1,10 +1,13 @@
 import type {
   ApiResponse,
+  AdminOrderDetailView,
+  AdminOrderSummary,
   CategoryView,
   CartSummary,
   OrderCreateRequest,
   OrderDetailView,
   OrderSummary,
+  OrderStatus,
   PageResult,
   ProductDetailView,
   ProductListView,
@@ -81,7 +84,7 @@ export type ProductListQuery = {
 
 export function listProducts(query: ProductListQuery = {}) {
   const params = Object.fromEntries(
-    Object.entries(query).filter(([, value]) => value !== undefined && value !== ""),
+    Object.entries(query).filter(([, value]) => value !== undefined),
   );
   return http
     .get<ApiResponse<PageResult<ProductListView>>>("/products", { params })
@@ -116,7 +119,7 @@ export function createOrder(payload: OrderCreateRequest) {
 
 export function getOrderList(page = 1, size = 20) {
   return http
-    .get<ApiResponse<PageResult<OrderSummary>>> ("/orders", { params: { page, size } })
+    .get<ApiResponse<PageResult<OrderSummary>>>("/orders", { params: { page, size } })
     .then(responseData);
 }
 
@@ -132,4 +135,35 @@ export function payOrder(id: number, mockResult: "SUCCESS" | "FAILURE") {
 
 export function cancelOrder(id: number) {
   return http.post<ApiResponse<OrderDetailView>>(`/orders/${id}/cancel`).then(responseData);
+}
+
+export type AdminOrderListQuery = {
+  page?: number;
+  size?: number;
+  status?: OrderStatus;
+};
+
+export function adminListOrders(query: AdminOrderListQuery = {}) {
+  const params = Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined),
+  );
+  return http
+    .get<ApiResponse<PageResult<AdminOrderSummary>>>("/admin/orders", { params })
+    .then(responseData);
+}
+
+export function getAdminOrderDetail(id: number) {
+  return http.get<ApiResponse<AdminOrderDetailView>>(`/admin/orders/${id}`).then(responseData);
+}
+
+export function shipOrder(id: number) {
+  return http
+    .post<ApiResponse<AdminOrderDetailView>>(`/admin/orders/${id}/ship`)
+    .then(responseData);
+}
+
+export function completeOrder(id: number) {
+  return http
+    .post<ApiResponse<AdminOrderDetailView>>(`/admin/orders/${id}/complete`)
+    .then(responseData);
 }

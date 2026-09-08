@@ -25,7 +25,8 @@ async function signOut() {
       <p class="sidebar-label">工作台</p>
       <button class="nav-item active">概览</button>
       <p class="sidebar-label">业务管理</p>
-      <button class="nav-item">商品管理</button><button class="nav-item">订单管理</button
+      <button class="nav-item">商品管理</button
+      ><RouterLink class="nav-item" to="/orders">订单管理</RouterLink
       ><button class="nav-item">购买意愿</button>
       <p class="sidebar-label">内容与系统</p>
       <button class="nav-item">内容管理</button><button class="nav-item">用户管理</button>
@@ -115,6 +116,7 @@ async function signOut() {
   color: var(--jiyu-color-on-dark-muted);
   background: transparent;
   cursor: pointer;
+  text-decoration: none;
   text-align: left;
 }
 .nav-item.active {

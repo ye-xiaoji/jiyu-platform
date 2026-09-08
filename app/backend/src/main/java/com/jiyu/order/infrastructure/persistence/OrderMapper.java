@@ -33,4 +33,16 @@ public interface OrderMapper extends BaseMapper<OrderDO> {
       "UPDATE orders SET status = 'CANCELLED', version = version + 1, updated_at = CURRENT_TIMESTAMP "
           + "WHERE id = #{id} AND user_id = #{userId} AND status = 'PENDING_PAYMENT'")
   int markCancelled(@Param("id") Long id, @Param("userId") Long userId);
+
+  /** 仅允许已支付订单原子转为已发货，管理员不受用户归属限制。 */
+  @Update(
+      "UPDATE orders SET status = 'SHIPPED', version = version + 1, updated_at = CURRENT_TIMESTAMP "
+          + "WHERE id = #{id} AND status = 'PAID'")
+  int markShipped(@Param("id") Long id);
+
+  /** 仅允许已发货订单原子转为已完成，防止重复完成。 */
+  @Update(
+      "UPDATE orders SET status = 'COMPLETED', version = version + 1, updated_at = CURRENT_TIMESTAMP "
+          + "WHERE id = #{id} AND status = 'SHIPPED'")
+  int markCompleted(@Param("id") Long id);
 }

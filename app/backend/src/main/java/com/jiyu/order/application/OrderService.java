@@ -26,8 +26,11 @@ import com.jiyu.product.infrastructure.persistence.ProductMapper;
 import com.jiyu.product.infrastructure.persistence.ProductSkuDO;
 import com.jiyu.product.infrastructure.persistence.ProductSkuMapper;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OrderService {
   private static final int ORDER_NO_RETRY_LIMIT = 5;
+  private static final int EXPIRED_ORDER_BATCH_SIZE = 100;
 
   private final OrderMapper orderMapper;
   private final OrderItemMapper orderItemMapper;
@@ -44,6 +48,9 @@ public class OrderService {
   private final CartItemMapper cartItemMapper;
   private final OrderNoGenerator orderNoGenerator;
   private final ObjectMapper objectMapper;
+
+  @Value("${jiyu.order.pending-expire-minutes:30}")
+  private long pendingExpireMinutes;
 
   /**
    * 创建订单并在同一事务中完成库存扣减和来源消费。
@@ -132,14 +139,85 @@ public class OrderService {
   /** 取消只能发生在待支付状态；库存回补与状态更新同事务，避免出现订单已取消但库存未恢复。 */
   @Transactional
   public OrderDtos.OrderDetailView cancel(Long userId, Long orderId) {
-    if (orderMapper.markCancelled(orderId, userId) != 1) {
+    requireOrder(userId, orderId);
+    if (!cancelAndRestore(orderId)) {
       throwTransitionFailure(userId, orderId);
     }
-    List<OrderItemDO> items = items(orderId);
-    for (OrderItemDO item : items) {
+    return toDetail(requireOrder(userId, orderId));
+  }
+
+  /** 管理员分页查询全量订单；状态筛选只作用于查询，不改变用户侧订单查询。 */
+  @Transactional(readOnly = true)
+  public PageResult<OrderDtos.AdminOrderListView> adminList(PageQuery query, OrderStatus status) {
+    var wrapper =
+        new LambdaQueryWrapper<OrderDO>()
+            .eq(status != null, OrderDO::getStatus, status)
+            .orderByDesc(OrderDO::getCreatedAt);
+    IPage<OrderDO> page = orderMapper.selectPage(new Page<>(query.page(), query.size()), wrapper);
+    List<OrderDtos.AdminOrderListView> items =
+        page.getRecords().stream()
+            .map(
+                order ->
+                    new OrderDtos.AdminOrderListView(
+                        order.getId(),
+                        order.getUserId(),
+                        order.getOrderNo(),
+                        order.getStatus(),
+                        order.getTotalPriceCents(),
+                        itemCount(order.getId()),
+                        order.getCreatedAt()))
+            .toList();
+    return new PageResult<>(items, page.getCurrent(), page.getSize(), page.getTotal());
+  }
+
+  /** 管理员读取任意用户订单详情，仍只返回订单快照。 */
+  @Transactional(readOnly = true)
+  public OrderDtos.AdminOrderDetailView adminDetail(Long orderId) {
+    return toAdminDetail(requireAnyOrder(orderId));
+  }
+
+  /** 管理员仅能把已支付订单推进为已发货。 */
+  @Transactional
+  public OrderDtos.AdminOrderDetailView ship(Long orderId) {
+    if (orderMapper.markShipped(orderId) != 1) throwAdminTransitionFailure(orderId);
+    return adminDetail(orderId);
+  }
+
+  /** 管理员仅能把已发货订单推进为已完成。 */
+  @Transactional
+  public OrderDtos.AdminOrderDetailView complete(Long orderId) {
+    if (orderMapper.markCompleted(orderId) != 1) throwAdminTransitionFailure(orderId);
+    return adminDetail(orderId);
+  }
+
+  /**
+   * 扫描并取消过期未支付订单。
+   *
+   * <p>这是单体单实例定时任务；即使多实例同时扫描，条件迁移也只允许一个实例成功回补库存。
+   */
+  @Scheduled(fixedDelay = 60_000)
+  @Transactional
+  public void cancelExpiredOrders() {
+    Instant cutoff = Instant.now().minus(pendingExpireMinutes, ChronoUnit.MINUTES);
+    List<OrderDO> expiredOrders =
+        orderMapper.selectList(
+            new LambdaQueryWrapper<OrderDO>()
+                .eq(OrderDO::getStatus, OrderStatus.PENDING_PAYMENT)
+                .lt(OrderDO::getCreatedAt, cutoff)
+                .orderByAsc(OrderDO::getCreatedAt)
+                .last("LIMIT " + EXPIRED_ORDER_BATCH_SIZE));
+    for (OrderDO order : expiredOrders) cancelAndRestore(order.getId());
+  }
+
+  /** 条件取消成功后才回补库存；返回 false 表示订单已被其他状态迁移抢先处理。 */
+  @Transactional
+  public boolean cancelAndRestore(Long orderId) {
+    OrderDO order = orderMapper.selectById(orderId);
+    if (order == null || orderMapper.markCancelled(orderId, order.getUserId()) != 1) return false;
+    for (OrderItemDO item : items(orderId)) {
       skuMapper.restoreStock(item.getSkuId(), item.getQuantity());
     }
-    return toDetail(requireOrder(userId, orderId));
+    return true;
   }
 
   private PurchaseLine prepareBuyNowLine(OrderDtos.CreateOrderRequest request) {
@@ -235,6 +313,12 @@ public class OrderService {
     return order;
   }
 
+  private OrderDO requireAnyOrder(Long orderId) {
+    OrderDO order = orderMapper.selectById(orderId);
+    if (order == null) throw new BizException(ErrorCode.ORDER_NOT_FOUND);
+    return order;
+  }
+
   private OrderDO findByRequest(Long userId, String idempotencyKey) {
     return orderMapper.selectOne(
         new LambdaQueryWrapper<OrderDO>()
@@ -254,6 +338,11 @@ public class OrderService {
     throw new BizException(ErrorCode.ORDER_STATE_INVALID);
   }
 
+  private void throwAdminTransitionFailure(Long orderId) {
+    requireAnyOrder(orderId);
+    throw new BizException(ErrorCode.ORDER_STATE_INVALID);
+  }
+
   private int itemCount(Long orderId) {
     return items(orderId).stream().mapToInt(OrderItemDO::getQuantity).sum();
   }
@@ -268,6 +357,21 @@ public class OrderService {
   private OrderDtos.OrderDetailView toDetail(OrderDO order) {
     return new OrderDtos.OrderDetailView(
         order.getId(),
+        order.getOrderNo(),
+        order.getStatus(),
+        order.getTotalPriceCents(),
+        order.getContactName(),
+        order.getContactEmail(),
+        order.getRemark(),
+        order.getPaidAt(),
+        order.getCreatedAt(),
+        items(order.getId()).stream().map(this::toItemView).toList());
+  }
+
+  private OrderDtos.AdminOrderDetailView toAdminDetail(OrderDO order) {
+    return new OrderDtos.AdminOrderDetailView(
+        order.getId(),
+        order.getUserId(),
         order.getOrderNo(),
         order.getStatus(),
         order.getTotalPriceCents(),

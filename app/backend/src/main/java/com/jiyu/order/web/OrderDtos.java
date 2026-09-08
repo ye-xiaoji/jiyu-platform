@@ -46,8 +46,32 @@ public final class OrderDtos {
       Integer itemCount,
       Instant createdAt) {}
 
+  public record AdminOrderListView(
+      Long id,
+      Long userId,
+      String orderNo,
+      OrderStatus status,
+      /** 金额单位：分。 */
+      Long totalPriceCents,
+      Integer itemCount,
+      Instant createdAt) {}
+
   public record OrderDetailView(
       Long id,
+      String orderNo,
+      OrderStatus status,
+      /** 金额单位：分。 */
+      Long totalPriceCents,
+      String contactName,
+      String contactEmail,
+      String remark,
+      Instant paidAt,
+      Instant createdAt,
+      List<OrderItemView> items) {}
+
+  public record AdminOrderDetailView(
+      Long id,
+      Long userId,
       String orderNo,
       OrderStatus status,
       /** 金额单位：分。 */

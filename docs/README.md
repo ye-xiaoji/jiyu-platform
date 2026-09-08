@@ -9,6 +9,7 @@
 | [`rules/`](rules/) | 治理、协作、编码、工程骨架与质量规范 | 当前必须遵守 |
 | [`design/`](design/) | 产品需求、UI 设计、原型说明与阶段清单 | 产品与设计参考 |
 | [`modules/auth/`](modules/auth/) | 登录鉴权域及其前后端、持久化、API client 与 Review 记录 | 当前开发模块 |
+| [`modules/order/`](modules/order/) | 用户侧订单、模拟支付与管理后台订单履约 | 当前开发模块 |
 | [`archive/`](archive/) | 历史阶段记录、交接摘要与已过期背景 | 只读参考，不作为指令源 |
 
 ## rules：治理与规范
@@ -54,6 +55,22 @@
 | 用户持久化 | [用户持久化基础-v1](modules/auth/用户持久化基础-v1.md) | 用户表、状态与持久化边界 |
 | 前端 API client | [前端基础设施-api-client-v1](modules/auth/前端基础设施-api-client-v1.md) | axios、token 注入、401 刷新与目录约定 |
 | 设计/视觉 | [UI设计规范-v1](design/UI设计规范-v1.md) | 产品 UI 参考与设计 token |
+
+## modules/order：订单域与管理后台订单
+
+### 文件清单
+
+- [订单与模拟支付轮-v1](modules/order/订单与模拟支付轮-v1.md)
+- [订单与模拟支付轮-v1-review](modules/order/订单与模拟支付轮-v1-review.md)
+- [管理后台订单管理轮-v1](modules/order/管理后台订单管理轮-v1.md)
+- [管理后台订单管理轮-v1-review](modules/order/管理后台订单管理轮-v1-review.md)
+
+### 最新指针
+
+| 主题 | 最新指针 | 说明 |
+| --- | --- | --- |
+| 用户侧订单与模拟支付 | [订单与模拟支付轮-v1](modules/order/订单与模拟支付轮-v1.md) | V8 订单、快照、幂等、用户支付/取消 |
+| 管理后台订单 | [管理后台订单管理轮-v1](modules/order/管理后台订单管理轮-v1.md) | V10 状态扩展、管理员履约和超时取消 |
 
 ## archive：历史与过期说明
 

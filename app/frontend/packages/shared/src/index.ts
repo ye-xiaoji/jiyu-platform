@@ -127,7 +127,7 @@ export type CartSummary = {
   totalPriceCents: number;
 };
 
-export type OrderStatus = "PENDING_PAYMENT" | "PAID" | "CANCELLED";
+export type OrderStatus = "PENDING_PAYMENT" | "PAID" | "SHIPPED" | "COMPLETED" | "CANCELLED";
 export type OrderSource = "CART" | "BUY_NOW";
 export type MockPaymentResult = "SUCCESS" | "FAILURE";
 
@@ -169,6 +169,14 @@ export type OrderDetailView = {
   items: OrderItemView[];
 };
 
+export type AdminOrderSummary = OrderSummary & {
+  userId: number;
+};
+
+export type AdminOrderDetailView = OrderDetailView & {
+  userId: number;
+};
+
 export type OrderCreateRequest = {
   source: OrderSource;
   skuId?: number;
@@ -182,6 +190,8 @@ export type OrderCreateRequest = {
 export const ORDER_STATUS_TEXT: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "待支付",
   PAID: "已支付",
+  SHIPPED: "已发货",
+  COMPLETED: "已完成",
   CANCELLED: "已取消",
 };
 
