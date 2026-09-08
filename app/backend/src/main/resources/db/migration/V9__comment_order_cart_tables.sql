@@ -1,0 +1,38 @@
+COMMENT ON TABLE cart_item IS '用户购物车条目表；每个用户和 SKU 至多一条可合并条目';
+COMMENT ON COLUMN cart_item.id IS '购物车条目主键，数据库自增';
+COMMENT ON COLUMN cart_item.user_id IS '所属用户 ID';
+COMMENT ON COLUMN cart_item.sku_id IS '商品 SKU ID';
+COMMENT ON COLUMN cart_item.quantity IS '购买数量，正整数';
+COMMENT ON COLUMN cart_item.version IS '乐观锁版本号';
+COMMENT ON COLUMN cart_item.created_at IS '创建时间';
+COMMENT ON COLUMN cart_item.updated_at IS '最后更新时间';
+
+COMMENT ON TABLE orders IS '用户订单主表；记录下单快照汇总、支付状态和幂等请求信息';
+COMMENT ON COLUMN orders.id IS '订单主键，数据库自增';
+COMMENT ON COLUMN orders.user_id IS '所属用户 ID，仅本人可查询和操作';
+COMMENT ON COLUMN orders.order_no IS '对外展示的订单号，必须全局唯一';
+COMMENT ON COLUMN orders.status IS '订单状态：PENDING_PAYMENT 待支付、PAID 已支付、CANCELLED 已取消';
+COMMENT ON COLUMN orders.total_price_cents IS '订单快照总价，单位：分';
+COMMENT ON COLUMN orders.contact_name IS '收货/联系人姓名';
+COMMENT ON COLUMN orders.contact_email IS '收货/联系人邮箱';
+COMMENT ON COLUMN orders.remark IS '用户下单备注，可为空';
+COMMENT ON COLUMN orders.client_request_id IS '客户端幂等键；同一用户和幂等键只创建一笔订单，可为空';
+COMMENT ON COLUMN orders.paid_at IS '支付成功时间；未支付或支付失败时为空';
+COMMENT ON COLUMN orders.version IS '订单乐观锁版本号';
+COMMENT ON COLUMN orders.created_at IS '订单创建时间';
+COMMENT ON COLUMN orders.updated_at IS '订单最后更新时间';
+
+COMMENT ON TABLE order_item IS '订单明细快照表；保存下单时的商品、规格、价格和数量';
+COMMENT ON COLUMN order_item.id IS '订单明细主键，数据库自增';
+COMMENT ON COLUMN order_item.order_id IS '所属订单 ID';
+COMMENT ON COLUMN order_item.sku_id IS '下单时的商品 SKU ID';
+COMMENT ON COLUMN order_item.product_id IS '下单时的商品 ID';
+COMMENT ON COLUMN order_item.title_snapshot IS '下单时的商品标题快照';
+COMMENT ON COLUMN order_item.cover_url_snapshot IS '下单时的商品封面地址快照';
+COMMENT ON COLUMN order_item.spec_label_snapshot IS '下单时的规格展示文本快照';
+COMMENT ON COLUMN order_item.spec_snapshot IS '下单时的规格结构快照，JSONB 格式';
+COMMENT ON COLUMN order_item.price_cents_snapshot IS '下单时的商品单价快照，单位：分';
+COMMENT ON COLUMN order_item.quantity IS '下单数量，正整数';
+COMMENT ON COLUMN order_item.version IS '订单明细乐观锁版本号';
+COMMENT ON COLUMN order_item.created_at IS '订单明细创建时间';
+COMMENT ON COLUMN order_item.updated_at IS '订单明细最后更新时间';
