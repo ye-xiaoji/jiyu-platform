@@ -23,7 +23,9 @@ public final class ProductDtos {
       Long priceMaxCents,
       StockLevel stockLevel,
       Integer sales,
-      Instant createdAt) {}
+      Instant createdAt,
+      int favoriteCount,
+      boolean isFavorited) {}
 
   public record ProductSkuView(
       Long id,
@@ -47,5 +49,7 @@ public final class ProductDtos {
       JsonNode params,
       String scenario,
       Integer sales,
-      List<ProductSkuView> skus) {}
+      List<ProductSkuView> skus,
+      int favoriteCount,
+      boolean isFavorited) {}
 }

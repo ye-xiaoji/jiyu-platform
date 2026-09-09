@@ -17,4 +17,6 @@ public class ArticleDO extends BaseDO {
   private String coverUrl;
   private String summary;
   private String content;
+  private Integer likeCount;
+  private Integer favoriteCount;
 }

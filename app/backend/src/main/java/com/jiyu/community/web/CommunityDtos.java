@@ -51,7 +51,11 @@ public final class CommunityDtos {
       String videoUrl,
       AuthorView author,
       Instant createdAt,
-      boolean isOwner) {}
+      boolean isOwner,
+      int likeCount,
+      int favoriteCount,
+      boolean isLiked,
+      boolean isFavorited) {}
 
   public record PostDetailView(
       Long id,
@@ -61,7 +65,11 @@ public final class CommunityDtos {
       String videoUrl,
       AuthorView author,
       Instant createdAt,
-      boolean isOwner) {}
+      boolean isOwner,
+      int likeCount,
+      int favoriteCount,
+      boolean isLiked,
+      boolean isFavorited) {}
 
   public record ArticleView(
       Long id,
@@ -71,7 +79,11 @@ public final class CommunityDtos {
       String summary,
       AuthorView author,
       Instant createdAt,
-      boolean isOwner) {}
+      boolean isOwner,
+      int likeCount,
+      int favoriteCount,
+      boolean isLiked,
+      boolean isFavorited) {}
 
   public record ArticleDetailView(
       Long id,
@@ -82,7 +94,11 @@ public final class CommunityDtos {
       String content,
       AuthorView author,
       Instant createdAt,
-      boolean isOwner) {}
+      boolean isOwner,
+      int likeCount,
+      int favoriteCount,
+      boolean isLiked,
+      boolean isFavorited) {}
 
   public record CommentView(
       Long id,

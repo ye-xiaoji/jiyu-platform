@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.interaction.application.InteractionService;
+import com.jiyu.interaction.domain.FavoriteTargetType;
 import com.jiyu.product.domain.ProductConstants;
 import com.jiyu.product.domain.ProductStatus;
 import com.jiyu.product.domain.SkuStatus;
@@ -32,21 +34,27 @@ public class ProductQueryService {
   private final ProductSkuMapper skuMapper;
   private final CategoryMapper categoryMapper;
   private final ObjectMapper objectMapper;
+  private final InteractionService interactionService;
 
   /** 按筛选参数查询上架商品，并在服务端隐藏库存原值。 */
-  public PageResult<ProductDtos.ProductListView> page(ProductQuery query) {
+  public PageResult<ProductDtos.ProductListView> page(ProductQuery query, Long currentUserId) {
     var pagination = query.pagination();
     IPage<ProductPageRow> result =
         productMapper.selectPageQuery(new Page<>(pagination.page(), pagination.size()), query);
+    var productIds = result.getRecords().stream().map(ProductPageRow::id).toList();
+    var favoritedIds =
+        interactionService.favoritedIds(currentUserId, FavoriteTargetType.PRODUCT, productIds);
     return new PageResult<>(
-        result.getRecords().stream().map(this::toListView).toList(),
+        result.getRecords().stream()
+            .map(row -> toListView(row, favoritedIds.contains(row.id())))
+            .toList(),
         result.getCurrent(),
         result.getSize(),
         result.getTotal());
   }
 
   /** 查询上架商品详情；下架或不存在统一返回商品不存在业务码。 */
-  public ProductDtos.ProductDetailView detail(Long id) {
+  public ProductDtos.ProductDetailView detail(Long id, Long currentUserId) {
     ProductDO product =
         productMapper.selectOne(
             new LambdaQueryWrapper<ProductDO>()
@@ -74,10 +82,14 @@ public class ProductQueryService {
         parseJsonOrEmpty(product.getParams()),
         product.getScenario(),
         product.getSales(),
-        skus.stream().map(this::toSkuView).toList());
+        skus.stream().map(this::toSkuView).toList(),
+        product.getFavoriteCount() == null ? 0 : product.getFavoriteCount(),
+        interactionService
+            .favoritedIds(currentUserId, FavoriteTargetType.PRODUCT, List.of(id))
+            .contains(id));
   }
 
-  private ProductDtos.ProductListView toListView(ProductPageRow row) {
+  private ProductDtos.ProductListView toListView(ProductPageRow row, boolean isFavorited) {
     return new ProductDtos.ProductListView(
         row.id(),
         row.title(),
@@ -90,7 +102,9 @@ public class ProductQueryService {
         row.priceMaxCents(),
         StockLevel.fromTotal(row.totalStock()),
         row.sales(),
-        row.createdAt());
+        row.createdAt(),
+        row.favoriteCount() == null ? 0 : row.favoriteCount(),
+        isFavorited);
   }
 
   private ProductDtos.ProductSkuView toSkuView(ProductSkuDO sku) {

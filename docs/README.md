@@ -10,6 +10,7 @@
 | [`design/`](design/) | 产品需求、UI 设计、原型说明与阶段清单 | 产品与设计参考 |
 | [`modules/auth/`](modules/auth/) | 登录鉴权域及其前后端、持久化、API client 与 Review 记录 | 当前开发模块 |
 | [`modules/order/`](modules/order/) | 用户侧订单、模拟支付与管理后台订单履约 | 当前开发模块 |
+| [`modules/personal/`](modules/personal/) | 点赞收藏与个人中心后端 | 当前开发模块 |
 | [`archive/`](archive/) | 历史阶段记录、交接摘要与已过期背景 | 只读参考，不作为指令源 |
 
 ## rules：治理与规范
@@ -84,6 +85,19 @@
 | 主题 | 最新指针 | 说明 |
 | --- | --- | --- |
 | 技术社区基础闭环 | [技术社区基础轮-v1](modules/community/技术社区基础轮-v1.md) | V11 动态、文章、评论与用户端六页面 |
+
+## modules/personal：点赞收藏与个人中心
+
+### 文件清单
+
+- [点赞收藏与个人中心-后端-v1](modules/personal/点赞收藏与个人中心-后端-v1.md)
+- [点赞收藏与个人中心-后端-v1-review](modules/personal/点赞收藏与个人中心-后端-v1-review.md)
+
+### 最新指针
+
+| 主题 | 最新指针 | 说明 |
+| --- | --- | --- |
+| 点赞收藏与个人中心后端 | [点赞收藏与个人中心-后端-v1](modules/personal/点赞收藏与个人中心-后端-v1.md) | V12 互动关系、计数与本人中心接口 |
 
 ## archive：历史与过期说明
 

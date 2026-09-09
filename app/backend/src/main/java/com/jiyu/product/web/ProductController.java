@@ -5,6 +5,7 @@ import com.jiyu.common.web.PageResult;
 import com.jiyu.product.application.ProductQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,13 +22,18 @@ public class ProductController {
   /** 分页查询上架商品。 */
   @GetMapping
   public ApiResponse<PageResult<ProductDtos.ProductListView>> page(
-      @Valid @ModelAttribute ProductQuery query) {
-    return ApiResponse.success(productQueryService.page(query));
+      @Valid @ModelAttribute ProductQuery query, Authentication authentication) {
+    return ApiResponse.success(productQueryService.page(query, optionalUserId(authentication)));
   }
 
   /** 查询商品详情。 */
   @GetMapping("/{id}")
-  public ApiResponse<ProductDtos.ProductDetailView> detail(@PathVariable Long id) {
-    return ApiResponse.success(productQueryService.detail(id));
+  public ApiResponse<ProductDtos.ProductDetailView> detail(
+      @PathVariable Long id, Authentication authentication) {
+    return ApiResponse.success(productQueryService.detail(id, optionalUserId(authentication)));
+  }
+
+  private Long optionalUserId(Authentication authentication) {
+    return authentication == null ? null : Long.valueOf(authentication.getName());
   }
 }

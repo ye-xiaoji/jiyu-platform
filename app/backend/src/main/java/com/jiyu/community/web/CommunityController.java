@@ -29,8 +29,11 @@ public class CommunityController {
   /** 公开分页读取动态；登录用户额外获得本人标记。 */
   @GetMapping("/posts")
   public ApiResponse<PageResult<CommunityDtos.PostView>> listPosts(
-      @Valid @ModelAttribute PageQuery query, Authentication authentication) {
-    return ApiResponse.success(communityService.listPosts(query, optionalUserId(authentication)));
+      @Valid @ModelAttribute PageQuery query,
+      @RequestParam(required = false) Long authorId,
+      Authentication authentication) {
+    return ApiResponse.success(
+        communityService.listPosts(query, optionalUserId(authentication), authorId));
   }
 
   /** 公开读取动态详情。 */
@@ -59,9 +62,10 @@ public class CommunityController {
   public ApiResponse<PageResult<CommunityDtos.ArticleView>> listArticles(
       @Valid @ModelAttribute PageQuery query,
       @RequestParam(required = false) ArticleCategory category,
+      @RequestParam(required = false) Long authorId,
       Authentication authentication) {
     return ApiResponse.success(
-        communityService.listArticles(query, category, optionalUserId(authentication)));
+        communityService.listArticles(query, category, optionalUserId(authentication), authorId));
   }
 
   /** 公开读取文章详情。 */

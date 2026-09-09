@@ -20,9 +20,13 @@ import com.jiyu.community.infrastructure.persistence.CommentMapper;
 import com.jiyu.community.infrastructure.persistence.PostDO;
 import com.jiyu.community.infrastructure.persistence.PostMapper;
 import com.jiyu.community.web.CommunityDtos;
+import com.jiyu.interaction.application.InteractionService;
+import com.jiyu.interaction.domain.FavoriteTargetType;
+import com.jiyu.interaction.domain.LikeTargetType;
 import com.jiyu.user.infrastructure.persistence.UserDO;
 import com.jiyu.user.infrastructure.persistence.UserMapper;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,16 +40,33 @@ public class CommunityService {
   private final CommentMapper commentMapper;
   private final UserMapper userMapper;
   private final ObjectMapper objectMapper;
+  private final InteractionService interactionService;
 
   /** 分页读取动态，按创建时间倒序；匿名访问时 isOwner 恒为 false。 */
   @Transactional(readOnly = true)
-  public PageResult<CommunityDtos.PostView> listPosts(PageQuery query, Long currentUserId) {
+  public PageResult<CommunityDtos.PostView> listPosts(
+      PageQuery query, Long currentUserId, Long authorId) {
     IPage<PostDO> page =
         postMapper.selectPage(
             new Page<>(query.page(), query.size()),
-            new LambdaQueryWrapper<PostDO>().orderByDesc(PostDO::getCreatedAt));
+            new LambdaQueryWrapper<PostDO>()
+                .eq(authorId != null, PostDO::getUserId, authorId)
+                .orderByDesc(PostDO::getCreatedAt));
+    Set<Long> postIds =
+        page.getRecords().stream().map(PostDO::getId).collect(java.util.stream.Collectors.toSet());
+    Set<Long> likedIds = interactionService.likedIds(currentUserId, LikeTargetType.POST, postIds);
+    Set<Long> favoritedIds =
+        interactionService.favoritedIds(currentUserId, FavoriteTargetType.POST, postIds);
     return new PageResult<>(
-        page.getRecords().stream().map(post -> toPostView(post, currentUserId)).toList(),
+        page.getRecords().stream()
+            .map(
+                post ->
+                    toPostView(
+                        post,
+                        currentUserId,
+                        likedIds.contains(post.getId()),
+                        favoritedIds.contains(post.getId())))
+            .toList(),
         page.getCurrent(),
         page.getSize(),
         page.getTotal());
@@ -54,7 +75,13 @@ public class CommunityService {
   /** 读取动态详情；不存在时统一按内容不存在处理。 */
   @Transactional(readOnly = true)
   public CommunityDtos.PostDetailView postDetail(Long id, Long currentUserId) {
-    return toPostDetail(requirePost(id), currentUserId);
+    PostDO post = requirePost(id);
+    Set<Long> ids = Set.of(id);
+    return toPostDetail(
+        post,
+        currentUserId,
+        interactionService.likedIds(currentUserId, LikeTargetType.POST, ids).contains(id),
+        interactionService.favoritedIds(currentUserId, FavoriteTargetType.POST, ids).contains(id));
   }
 
   /** 发布动态并校验图片和视频的互斥规则。 */
@@ -73,7 +100,7 @@ public class CommunityService {
     post.setImages(writeImages(images));
     post.setVideoUrl(videoUrl);
     postMapper.insertCommunityPost(post);
-    return toPostDetail(post, userId);
+    return toPostDetail(post, userId, false, false);
   }
 
   /** 仅允许本人删除动态，并在同一事务中删除其全部评论。 */
@@ -84,21 +111,39 @@ public class CommunityService {
             new LambdaQueryWrapper<PostDO>().eq(PostDO::getId, id).eq(PostDO::getUserId, userId));
     if (post == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
     commentMapper.deleteByTarget(CommentTargetType.POST, id);
+    interactionService.clearPost(id);
     postMapper.deleteById(id);
   }
 
   /** 分页读取文章，分类为空时读取全部文章。 */
   @Transactional(readOnly = true)
   public PageResult<CommunityDtos.ArticleView> listArticles(
-      PageQuery query, ArticleCategory category, Long currentUserId) {
+      PageQuery query, ArticleCategory category, Long currentUserId, Long authorId) {
     IPage<ArticleDO> page =
         articleMapper.selectPage(
             new Page<>(query.page(), query.size()),
             new LambdaQueryWrapper<ArticleDO>()
                 .eq(category != null, ArticleDO::getCategory, category)
+                .eq(authorId != null, ArticleDO::getUserId, authorId)
                 .orderByDesc(ArticleDO::getCreatedAt));
+    Set<Long> articleIds =
+        page.getRecords().stream()
+            .map(ArticleDO::getId)
+            .collect(java.util.stream.Collectors.toSet());
+    Set<Long> likedIds =
+        interactionService.likedIds(currentUserId, LikeTargetType.ARTICLE, articleIds);
+    Set<Long> favoritedIds =
+        interactionService.favoritedIds(currentUserId, FavoriteTargetType.ARTICLE, articleIds);
     return new PageResult<>(
-        page.getRecords().stream().map(article -> toArticleView(article, currentUserId)).toList(),
+        page.getRecords().stream()
+            .map(
+                article ->
+                    toArticleView(
+                        article,
+                        currentUserId,
+                        likedIds.contains(article.getId()),
+                        favoritedIds.contains(article.getId())))
+            .toList(),
         page.getCurrent(),
         page.getSize(),
         page.getTotal());
@@ -107,7 +152,15 @@ public class CommunityService {
   /** 读取文章详情；不存在时统一按内容不存在处理。 */
   @Transactional(readOnly = true)
   public CommunityDtos.ArticleDetailView articleDetail(Long id, Long currentUserId) {
-    return toArticleDetail(requireArticle(id), currentUserId);
+    ArticleDO article = requireArticle(id);
+    Set<Long> ids = Set.of(id);
+    return toArticleDetail(
+        article,
+        currentUserId,
+        interactionService.likedIds(currentUserId, LikeTargetType.ARTICLE, ids).contains(id),
+        interactionService
+            .favoritedIds(currentUserId, FavoriteTargetType.ARTICLE, ids)
+            .contains(id));
   }
 
   /** 发布纯文本技术文章。 */
@@ -122,7 +175,7 @@ public class CommunityService {
     article.setSummary(blankToNull(request.summary()));
     article.setContent(request.content());
     articleMapper.insert(article);
-    return toArticleDetail(article, userId);
+    return toArticleDetail(article, userId, false, false);
   }
 
   /** 仅允许本人删除文章，并级联删除文章评论。 */
@@ -135,6 +188,7 @@ public class CommunityService {
                 .eq(ArticleDO::getUserId, userId));
     if (article == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
     commentMapper.deleteByTarget(CommentTargetType.ARTICLE, id);
+    interactionService.clearArticle(id);
     articleMapper.deleteById(id);
   }
 
@@ -216,7 +270,8 @@ public class CommunityService {
     if (!exists) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
   }
 
-  private CommunityDtos.PostView toPostView(PostDO post, Long currentUserId) {
+  private CommunityDtos.PostView toPostView(
+      PostDO post, Long currentUserId, boolean isLiked, boolean isFavorited) {
     return new CommunityDtos.PostView(
         post.getId(),
         post.getType(),
@@ -225,10 +280,15 @@ public class CommunityService {
         post.getVideoUrl(),
         author(post.getUserId()),
         post.getCreatedAt(),
-        isOwner(post.getUserId(), currentUserId));
+        isOwner(post.getUserId(), currentUserId),
+        count(post.getLikeCount()),
+        count(post.getFavoriteCount()),
+        isLiked,
+        isFavorited);
   }
 
-  private CommunityDtos.PostDetailView toPostDetail(PostDO post, Long currentUserId) {
+  private CommunityDtos.PostDetailView toPostDetail(
+      PostDO post, Long currentUserId, boolean isLiked, boolean isFavorited) {
     return new CommunityDtos.PostDetailView(
         post.getId(),
         post.getType(),
@@ -237,10 +297,15 @@ public class CommunityService {
         post.getVideoUrl(),
         author(post.getUserId()),
         post.getCreatedAt(),
-        isOwner(post.getUserId(), currentUserId));
+        isOwner(post.getUserId(), currentUserId),
+        count(post.getLikeCount()),
+        count(post.getFavoriteCount()),
+        isLiked,
+        isFavorited);
   }
 
-  private CommunityDtos.ArticleView toArticleView(ArticleDO article, Long currentUserId) {
+  private CommunityDtos.ArticleView toArticleView(
+      ArticleDO article, Long currentUserId, boolean isLiked, boolean isFavorited) {
     return new CommunityDtos.ArticleView(
         article.getId(),
         article.getCategory(),
@@ -249,10 +314,15 @@ public class CommunityService {
         article.getSummary(),
         author(article.getUserId()),
         article.getCreatedAt(),
-        isOwner(article.getUserId(), currentUserId));
+        isOwner(article.getUserId(), currentUserId),
+        count(article.getLikeCount()),
+        count(article.getFavoriteCount()),
+        isLiked,
+        isFavorited);
   }
 
-  private CommunityDtos.ArticleDetailView toArticleDetail(ArticleDO article, Long currentUserId) {
+  private CommunityDtos.ArticleDetailView toArticleDetail(
+      ArticleDO article, Long currentUserId, boolean isLiked, boolean isFavorited) {
     return new CommunityDtos.ArticleDetailView(
         article.getId(),
         article.getCategory(),
@@ -262,7 +332,11 @@ public class CommunityService {
         article.getContent(),
         author(article.getUserId()),
         article.getCreatedAt(),
-        isOwner(article.getUserId(), currentUserId));
+        isOwner(article.getUserId(), currentUserId),
+        count(article.getLikeCount()),
+        count(article.getFavoriteCount()),
+        isLiked,
+        isFavorited);
   }
 
   private CommunityDtos.CommentView toCommentView(CommentDO comment, Long currentUserId) {
@@ -285,6 +359,10 @@ public class CommunityService {
 
   private boolean isOwner(Long authorId, Long currentUserId) {
     return currentUserId != null && authorId.equals(currentUserId);
+  }
+
+  private int count(Integer value) {
+    return value == null ? 0 : value;
   }
 
   private String writeImages(List<String> images) {

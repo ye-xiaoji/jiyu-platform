@@ -15,4 +15,5 @@ public record ProductPageRow(
     Long priceMaxCents,
     Long totalStock,
     Integer sales,
+    Integer favoriteCount,
     Instant createdAt) {}

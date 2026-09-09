@@ -7,6 +7,7 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -42,7 +43,8 @@ public class GlobalExceptionHandler {
     MethodArgumentNotValidException.class,
     BindException.class,
     ConstraintViolationException.class,
-    MethodArgumentTypeMismatchException.class
+    MethodArgumentTypeMismatchException.class,
+    HttpMessageNotReadableException.class
   })
   public ResponseEntity<ApiResponse<Void>> handleValidationException(Exception exception) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)

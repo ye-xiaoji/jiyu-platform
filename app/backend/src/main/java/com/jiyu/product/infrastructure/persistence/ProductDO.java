@@ -21,5 +21,6 @@ public class ProductDO extends BaseDO {
   private String params;
   private String scenario;
   private Integer sales;
+  private Integer favoriteCount;
   private String status;
 }

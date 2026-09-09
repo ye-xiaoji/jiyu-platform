@@ -16,4 +16,6 @@ public class PostDO extends BaseDO {
   private String text;
   private String images;
   private String videoUrl;
+  private Integer likeCount;
+  private Integer favoriteCount;
 }
