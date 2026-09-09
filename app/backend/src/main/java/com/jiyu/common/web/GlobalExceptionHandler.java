@@ -2,6 +2,7 @@ package com.jiyu.common.web;
 
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
+import com.jiyu.common.error.RequestValidationException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,13 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiResponse<Void>> handleBizException(BizException exception) {
     return ResponseEntity.ok(
         ApiResponse.error(exception.getErrorCode().name(), exception.getMessage()));
+  }
+
+  @ExceptionHandler(RequestValidationException.class)
+  public ResponseEntity<ApiResponse<Void>> handleRequestValidation(
+      RequestValidationException exception) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR.name(), exception.getMessage()));
   }
 
   @ExceptionHandler(AuthorizationDeniedException.class)

@@ -197,3 +197,88 @@ export const ORDER_STATUS_TEXT: Record<OrderStatus, string> = {
 
 export const APP_NAME = "机域";
 export const API_BASE_URL = "/api";
+
+export type PostType = "DEVLOG" | "PROJECT" | "TECH_DEMO" | "HELP";
+export type ArticleCategory =
+  | "HARDWARE"
+  | "SOFTWARE"
+  | "ALGORITHM"
+  | "ROS_ROS2"
+  | "CONTROL_MOTION"
+  | "COMPUTER_VISION"
+  | "EMBEDDED"
+  | "MECHANICAL_STRUCTURE"
+  | "PROJECT_SHOWCASE";
+export type CommentTargetType = "POST" | "ARTICLE";
+
+export const POST_TYPE_TEXT: Record<PostType, string> = {
+  DEVLOG: "日常开发",
+  PROJECT: "项目进展",
+  TECH_DEMO: "技术展示",
+  HELP: "技术求助",
+};
+
+export const ARTICLE_CATEGORY_TEXT: Record<ArticleCategory, string> = {
+  HARDWARE: "硬件",
+  SOFTWARE: "软件",
+  ALGORITHM: "算法",
+  ROS_ROS2: "ROS / ROS2",
+  CONTROL_MOTION: "控制与运动",
+  COMPUTER_VISION: "计算机视觉",
+  EMBEDDED: "嵌入式",
+  MECHANICAL_STRUCTURE: "机械结构",
+  PROJECT_SHOWCASE: "项目展示",
+};
+
+export type CommunityAuthor = { id: number; username: string; nickname: string | null };
+export type PostView = {
+  id: number;
+  type: PostType;
+  text: string;
+  images: string[];
+  videoUrl: string | null;
+  author: CommunityAuthor;
+  createdAt: string;
+  isOwner: boolean;
+};
+export type PostDetailView = PostView;
+export type ArticleView = {
+  id: number;
+  category: ArticleCategory;
+  title: string;
+  coverUrl: string | null;
+  summary: string | null;
+  author: CommunityAuthor;
+  createdAt: string;
+  isOwner: boolean;
+};
+export type ArticleDetailView = ArticleView & { content: string };
+export type CommentView = {
+  id: number;
+  targetType: CommentTargetType;
+  targetId: number;
+  parentId: number | null;
+  content: string;
+  author: CommunityAuthor;
+  createdAt: string;
+  isOwner: boolean;
+};
+export type PostCreateRequest = {
+  type: PostType;
+  text: string;
+  images?: string[];
+  videoUrl?: string;
+};
+export type ArticleCreateRequest = {
+  category: ArticleCategory;
+  title: string;
+  summary?: string;
+  coverUrl?: string;
+  content: string;
+};
+export type CommentCreateRequest = {
+  targetType: CommentTargetType;
+  targetId: number;
+  parentId?: number;
+  content: string;
+};

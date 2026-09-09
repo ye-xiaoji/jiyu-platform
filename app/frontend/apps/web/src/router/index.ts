@@ -9,6 +9,12 @@ import CartView from "../views/cart/CartView.vue";
 import CheckoutView from "../views/checkout/CheckoutView.vue";
 import OrderListView from "../views/order/OrderListView.vue";
 import OrderDetailView from "../views/order/OrderDetailView.vue";
+import CommunityHomeView from "../views/community/CommunityHomeView.vue";
+import CommunityPublishView from "../views/community/CommunityPublishView.vue";
+import PostDetailView from "../views/community/PostDetailView.vue";
+import ForumView from "../views/forum/ForumView.vue";
+import ArticlePublishView from "../views/forum/ArticlePublishView.vue";
+import ArticleDetailView from "../views/forum/ArticleDetailView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -21,6 +27,12 @@ export const router = createRouter({
     { path: "/checkout", component: CheckoutView, meta: { requiresAuth: true } },
     { path: "/orders", component: OrderListView, meta: { requiresAuth: true } },
     { path: "/orders/:id(\\d+)", component: OrderDetailView, meta: { requiresAuth: true } },
+    { path: "/community", component: CommunityHomeView },
+    { path: "/community/publish", component: CommunityPublishView, meta: { requiresAuth: true } },
+    { path: "/posts/:id(\\d+)", component: PostDetailView },
+    { path: "/forum", component: ForumView },
+    { path: "/forum/publish", component: ArticlePublishView, meta: { requiresAuth: true } },
+    { path: "/articles/:id(\\d+)", component: ArticleDetailView },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

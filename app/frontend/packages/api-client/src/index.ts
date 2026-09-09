@@ -2,8 +2,15 @@ import type {
   ApiResponse,
   AdminOrderDetailView,
   AdminOrderSummary,
+  ArticleCategory,
+  ArticleCreateRequest,
+  ArticleDetailView,
+  ArticleView,
   CategoryView,
   CartSummary,
+  CommentCreateRequest,
+  CommentTargetType,
+  CommentView,
   OrderCreateRequest,
   OrderDetailView,
   OrderSummary,
@@ -12,6 +19,9 @@ import type {
   ProductDetailView,
   ProductListView,
   ProductSort,
+  PostCreateRequest,
+  PostDetailView,
+  PostView,
   StockLevel,
   TokenResponse,
   UserView,
@@ -166,4 +176,58 @@ export function completeOrder(id: number) {
   return http
     .post<ApiResponse<AdminOrderDetailView>>(`/admin/orders/${id}/complete`)
     .then(responseData);
+}
+
+export function listPosts(page = 1, size = 12) {
+  return http
+    .get<ApiResponse<PageResult<PostView>>>("/posts", { params: { page, size } })
+    .then(responseData);
+}
+
+export function getPost(id: number) {
+  return http.get<ApiResponse<PostDetailView>>(`/posts/${id}`).then(responseData);
+}
+
+export function createPost(payload: PostCreateRequest) {
+  return http.post<ApiResponse<PostDetailView>>("/posts", payload).then(responseData);
+}
+
+export function deletePost(id: number) {
+  return http.delete<ApiResponse<void>>(`/posts/${id}`).then(responseData);
+}
+
+export function listArticles(page = 1, size = 12, category?: ArticleCategory) {
+  return http
+    .get<ApiResponse<PageResult<ArticleView>>>("/articles", {
+      params: { page, size, category },
+    })
+    .then(responseData);
+}
+
+export function getArticle(id: number) {
+  return http.get<ApiResponse<ArticleDetailView>>(`/articles/${id}`).then(responseData);
+}
+
+export function createArticle(payload: ArticleCreateRequest) {
+  return http.post<ApiResponse<ArticleDetailView>>("/articles", payload).then(responseData);
+}
+
+export function deleteArticle(id: number) {
+  return http.delete<ApiResponse<void>>(`/articles/${id}`).then(responseData);
+}
+
+export function listComments(targetType: CommentTargetType, targetId: number, page = 1, size = 50) {
+  return http
+    .get<ApiResponse<PageResult<CommentView>>>("/comments", {
+      params: { targetType, targetId, page, size },
+    })
+    .then(responseData);
+}
+
+export function createComment(payload: CommentCreateRequest) {
+  return http.post<ApiResponse<CommentView>>("/comments", payload).then(responseData);
+}
+
+export function deleteComment(id: number) {
+  return http.delete<ApiResponse<void>>(`/comments/${id}`).then(responseData);
 }

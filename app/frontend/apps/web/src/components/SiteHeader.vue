@@ -1,11 +1,29 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { useCartStore } from "../stores/cart";
 
 const props = defineProps<{ bordered?: boolean }>();
+const route = useRoute();
 const auth = useAuthStore();
 const cart = useCartStore();
+const activeGroup = computed(() => {
+  const path = route.path;
+  if (path === "/") return "home";
+  if (path === "/mall" || path.startsWith("/products/")) return "mall";
+  if (
+    path === "/community" ||
+    path.startsWith("/community/") ||
+    path === "/forum" ||
+    path.startsWith("/forum/") ||
+    path.startsWith("/posts/") ||
+    path.startsWith("/articles/")
+  ) {
+    return "community";
+  }
+  return "";
+});
 
 onMounted(() => {
   void cart.ensureCount();
@@ -21,9 +39,12 @@ onMounted(() => {
       >
     </RouterLink>
     <nav class="site-nav" aria-label="主导航">
-      <RouterLink to="/" active-class="active">首页</RouterLink>
-      <RouterLink to="/mall" active-class="active">商城</RouterLink>
-      <span>技术社区</span><span>AI 助手</span>
+      <RouterLink to="/" :class="{ active: activeGroup === 'home' }">首页</RouterLink>
+      <RouterLink to="/mall" :class="{ active: activeGroup === 'mall' }">商城</RouterLink>
+      <RouterLink to="/community" :class="{ active: activeGroup === 'community' }"
+        >技术社区</RouterLink
+      >
+      <span>AI 助手</span>
     </nav>
     <div class="site-actions">
       <RouterLink class="cart-link" to="/cart">

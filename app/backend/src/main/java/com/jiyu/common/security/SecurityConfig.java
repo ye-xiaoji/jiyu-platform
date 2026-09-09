@@ -54,7 +54,13 @@ public class SecurityConfig {
                         "/v3/api-docs/**")
                     .permitAll()
                     .requestMatchers(
-                        HttpMethod.GET, "/api/categories", "/api/products", "/api/products/**")
+                        HttpMethod.GET,
+                        "/api/categories",
+                        "/api/products",
+                        "/api/products/**",
+                        "/api/posts/**",
+                        "/api/articles/**",
+                        "/api/comments/**")
                     .permitAll()
                     .requestMatchers(HttpMethod.OPTIONS, "/**")
                     .permitAll()
