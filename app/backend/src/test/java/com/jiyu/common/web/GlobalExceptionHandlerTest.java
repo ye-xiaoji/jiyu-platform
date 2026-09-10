@@ -37,7 +37,8 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content("{\"value\":\"\"}"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+        .andExpect(jsonPath("$.message").value("值不能为空"));
   }
 
   @Test

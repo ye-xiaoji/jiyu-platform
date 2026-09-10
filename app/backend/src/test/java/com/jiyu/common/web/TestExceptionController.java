@@ -27,5 +27,5 @@ class TestExceptionController {
     return ApiResponse.success(null);
   }
 
-  record TestRequest(@NotBlank String value) {}
+  record TestRequest(@NotBlank(message = "值不能为空") String value) {}
 }

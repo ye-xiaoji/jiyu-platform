@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatPriceCents, STOCK_LEVEL_TEXT, type ProductListView } from "@jiyu/shared";
+import ToggleActions from "./ToggleActions.vue";
 
 defineProps<{ product: ProductListView }>();
 
@@ -13,7 +14,11 @@ function priceLabel(product: ProductListView) {
 <template>
   <RouterLink class="product-card" :to="`/products/${product.id}`">
     <div class="product-image">
-      <img :src="product.coverUrl" :alt="product.title" @error="($event.target as HTMLImageElement).style.display = 'none'" />
+      <img
+        :src="product.coverUrl"
+        :alt="product.title"
+        @error="($event.target as HTMLImageElement).style.display = 'none'"
+      />
       <span class="image-placeholder">机域 / ROBOTICS</span>
     </div>
     <div class="product-content">
@@ -27,11 +32,21 @@ function priceLabel(product: ProductListView) {
         </span>
       </div>
     </div>
+    <ToggleActions
+      class="product-toggles"
+      target-type="PRODUCT"
+      :target-id="product.id"
+      :favorite="product.isFavorited"
+      :favorite-count="product.favoriteCount"
+      :show-like="false"
+      @click.stop.prevent
+    />
   </RouterLink>
 </template>
 
 <style scoped>
 .product-card {
+  position: relative;
   display: block;
   overflow: hidden;
   border: 1px solid var(--jiyu-color-border);
@@ -39,7 +54,14 @@ function priceLabel(product: ProductListView) {
   color: var(--jiyu-color-ink);
   background: var(--jiyu-color-surface);
   text-decoration: none;
-  transition: border-color 180ms ease, transform 180ms ease;
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+.product-toggles {
+  position: absolute;
+  top: var(--jiyu-space-sm);
+  right: var(--jiyu-space-sm);
 }
 .product-card:hover {
   border-color: var(--jiyu-color-primary);
@@ -102,7 +124,13 @@ h2 {
   font-size: var(--jiyu-font-label);
   white-space: nowrap;
 }
-.stock-sufficient { color: var(--jiyu-color-success); }
-.stock-low { color: var(--jiyu-color-warning); }
-.stock-out_of_stock { color: var(--jiyu-color-muted); }
+.stock-sufficient {
+  color: var(--jiyu-color-success);
+}
+.stock-low {
+  color: var(--jiyu-color-warning);
+}
+.stock-out_of_stock {
+  color: var(--jiyu-color-muted);
+}
 </style>

@@ -12,6 +12,7 @@ import {
 import CommunityTabs from "../../components/CommunityTabs.vue";
 import SiteHeader from "../../components/SiteHeader.vue";
 import { useAuthStore } from "../../stores/auth";
+import ToggleActions from "../../components/ToggleActions.vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
@@ -143,6 +144,15 @@ watch(() => route.query.category, load);
                   查看并管理
                 </button>
               </div>
+              <ToggleActions
+                target-type="ARTICLE"
+                :target-id="article.id"
+                :like="article.isLiked"
+                :like-count="article.likeCount"
+                :favorite="article.isFavorited"
+                :favorite-count="article.favoriteCount"
+                @click.stop
+              />
             </div>
             <img v-if="article.coverUrl" :src="article.coverUrl" :alt="article.title" /><span
               class="arrow"

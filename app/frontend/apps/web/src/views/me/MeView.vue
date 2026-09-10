@@ -1,0 +1,887 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from "vue";
+import { ElMessage } from "element-plus";
+import {
+  ApiError,
+  changePassword,
+  getMyArticles,
+  getMyFavorites,
+  getMyPosts,
+  getMyProfile,
+  getMyStats,
+  updateMyProfile,
+} from "@jiyu/api-client";
+import type {
+  ArticleView,
+  FavoriteItemView,
+  FavoriteTargetType,
+  PageResult,
+  PostView,
+  ProfileView,
+  StatsView,
+} from "@jiyu/shared";
+import { useRouter } from "vue-router";
+import SiteHeader from "../../components/SiteHeader.vue";
+import ToggleActions from "../../components/ToggleActions.vue";
+import { useAuthStore } from "../../stores/auth";
+
+type MeTab = "posts" | "articles" | "favorites";
+
+const router = useRouter();
+const auth = useAuthStore();
+const profile = ref<ProfileView>();
+const stats = ref<StatsView>();
+const profileLoading = ref(true);
+const statsLoading = ref(true);
+const tab = ref<MeTab>("posts");
+const favoriteType = ref<FavoriteTargetType>("PRODUCT");
+const posts = ref<PageResult<PostView>>({ items: [], page: 1, size: 12, total: 0 });
+const articles = ref<PageResult<ArticleView>>({ items: [], page: 1, size: 12, total: 0 });
+const favorites = ref<PageResult<FavoriteItemView>>({ items: [], page: 1, size: 12, total: 0 });
+const initialLoading = ref(true);
+const refreshing = ref(false);
+const error = ref("");
+const loadedKeys = new Set<string>();
+let requestSeq = 0;
+
+const profileDialog = ref(false);
+const profileSaving = ref(false);
+const profileForm = reactive({ nickname: "", avatarUrl: "", bio: "" });
+const passwordDialog = ref(false);
+const passwordSaving = ref(false);
+const passwordForm = reactive({ oldPassword: "", newPassword: "", confirmPassword: "" });
+
+const tabs: Array<{ key: MeTab; label: string }> = [
+  { key: "posts", label: "我的动态" },
+  { key: "articles", label: "我的文章" },
+  { key: "favorites", label: "我的收藏" },
+];
+const favoriteTypes: Array<{ value: FavoriteTargetType; label: string }> = [
+  { value: "PRODUCT", label: "商品" },
+  { value: "POST", label: "动态" },
+  { value: "ARTICLE", label: "文章" },
+];
+
+const activePage = computed(() => {
+  if (tab.value === "posts") return posts.value.page;
+  if (tab.value === "articles") return articles.value.page;
+  return favorites.value.page;
+});
+const activeTotal = computed(() => {
+  if (tab.value === "posts") return posts.value.total;
+  if (tab.value === "articles") return articles.value.total;
+  return favorites.value.total;
+});
+const activeItems = computed(() => {
+  if (tab.value === "posts") return posts.value.items;
+  if (tab.value === "articles") return articles.value.items;
+  return favorites.value.items;
+});
+const initialLetter = computed(() =>
+  (profile.value?.nickname || profile.value?.username || "机").slice(0, 1),
+);
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function authorName(author: { nickname: string | null; username: string }) {
+  return author.nickname || author.username;
+}
+
+function contentKey() {
+  return tab.value === "favorites" ? `${tab.value}:${favoriteType.value}` : tab.value;
+}
+
+async function loadProfile() {
+  profileLoading.value = true;
+  try {
+    profile.value = (await getMyProfile()).data;
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "个人资料加载失败，请重试");
+  } finally {
+    profileLoading.value = false;
+  }
+}
+
+async function loadStats() {
+  statsLoading.value = true;
+  try {
+    stats.value = (await getMyStats()).data;
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "个人统计加载失败，请重试");
+  } finally {
+    statsLoading.value = false;
+  }
+}
+
+async function loadContent(page = 1) {
+  const currentKey = contentKey();
+  const currentSeq = ++requestSeq;
+  const isInitialLoad = !loadedKeys.has(currentKey);
+  if (isInitialLoad) initialLoading.value = true;
+  else refreshing.value = true;
+  error.value = "";
+  try {
+    if (tab.value === "posts") {
+      const response = await getMyPosts(page, 12);
+      if (currentSeq !== requestSeq) return;
+      posts.value = response.data;
+    } else if (tab.value === "articles") {
+      const response = await getMyArticles(page, 12);
+      if (currentSeq !== requestSeq) return;
+      articles.value = response.data;
+    } else {
+      const response = await getMyFavorites(favoriteType.value, page, 12);
+      if (currentSeq !== requestSeq) return;
+      favorites.value = response.data;
+    }
+    loadedKeys.add(currentKey);
+  } catch (cause) {
+    if (currentSeq !== requestSeq) return;
+    error.value = cause instanceof ApiError ? cause.message : "内容加载失败，请重试";
+    if (isInitialLoad) ElMessage.error(error.value);
+  } finally {
+    if (currentSeq === requestSeq) {
+      initialLoading.value = false;
+      refreshing.value = false;
+    }
+  }
+}
+
+function selectTab(next: MeTab) {
+  if (tab.value === next) return;
+  tab.value = next;
+  void loadContent(1);
+}
+
+function selectFavoriteType(next: FavoriteTargetType) {
+  if (favoriteType.value === next) return;
+  favoriteType.value = next;
+  void loadContent(1);
+}
+
+function openProfileDialog() {
+  if (!profile.value) return;
+  profileForm.nickname = profile.value.nickname;
+  profileForm.avatarUrl = profile.value.avatarUrl ?? "";
+  profileForm.bio = profile.value.bio ?? "";
+  profileDialog.value = true;
+}
+
+async function saveProfile() {
+  const nickname = profileForm.nickname.trim();
+  const avatarUrl = profileForm.avatarUrl.trim();
+  const bio = profileForm.bio.trim();
+  if (!nickname || nickname.length > 64) {
+    ElMessage.warning("昵称不能为空且最多 64 个字符");
+    return;
+  }
+  if (avatarUrl && (avatarUrl.length > 512 || !/^https?:\/\/.+/.test(avatarUrl))) {
+    ElMessage.warning("头像 URL 必须是有效的 http(s) 地址且不超过 512 个字符");
+    return;
+  }
+  if (bio.length > 200) {
+    ElMessage.warning("个人简介最多 200 个字符");
+    return;
+  }
+  profileSaving.value = true;
+  try {
+    profile.value = (await updateMyProfile({ nickname, avatarUrl, bio })).data;
+    profileDialog.value = false;
+    ElMessage.success("资料已更新");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "资料更新失败，请重试");
+  } finally {
+    profileSaving.value = false;
+  }
+}
+
+function openPasswordDialog() {
+  passwordForm.oldPassword = "";
+  passwordForm.newPassword = "";
+  passwordForm.confirmPassword = "";
+  passwordDialog.value = true;
+}
+
+async function savePassword() {
+  if (!passwordForm.oldPassword) {
+    ElMessage.warning("请输入旧密码");
+    return;
+  }
+  if (!/^(?=.*[A-Za-z])(?=.*\d).{8,64}$/.test(passwordForm.newPassword)) {
+    ElMessage.warning("新密码需为 8–64 位且同时包含字母和数字");
+    return;
+  }
+  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    ElMessage.warning("两次输入的新密码不一致");
+    return;
+  }
+  passwordSaving.value = true;
+  try {
+    await changePassword({
+      oldPassword: passwordForm.oldPassword,
+      newPassword: passwordForm.newPassword,
+    });
+    passwordDialog.value = false;
+    ElMessage.success("密码已修改，请重新登录");
+    auth.clear();
+    await router.push("/login");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "密码修改失败，请重试");
+  } finally {
+    passwordSaving.value = false;
+  }
+}
+
+function openDetail(type: "POST" | "ARTICLE", id: number) {
+  void router.push(type === "POST" ? `/posts/${id}` : `/articles/${id}`);
+}
+
+function favoritePath(item: FavoriteItemView) {
+  if (item.targetType === "PRODUCT") return `/products/${item.targetId}`;
+  if (item.targetType === "POST") return `/posts/${item.targetId}`;
+  return `/articles/${item.targetId}`;
+}
+
+function removeFavorite(item: FavoriteItemView, active: boolean) {
+  if (active) return;
+  favorites.value = {
+    ...favorites.value,
+    items: favorites.value.items.filter((current) => current.favoriteId !== item.favoriteId),
+    total: Math.max(0, favorites.value.total - 1),
+  };
+  if (stats.value)
+    stats.value = { ...stats.value, favoriteCount: Math.max(0, stats.value.favoriteCount - 1) };
+}
+
+function retryContent() {
+  void loadContent(activePage.value);
+}
+
+onMounted(() => {
+  void Promise.all([loadProfile(), loadStats(), loadContent()]);
+});
+</script>
+
+<template>
+  <main class="me-page">
+    <SiteHeader bordered />
+    <section class="me-shell">
+      <div class="me-heading">
+        <div>
+          <p class="kicker">YOUR WORKSPACE</p>
+          <h1>我的</h1>
+          <p>管理你的资料、内容和在机域留下的每一次互动。</p>
+        </div>
+        <div class="heading-actions">
+          <el-button @click="openProfileDialog">编辑资料</el-button>
+          <el-button type="primary" @click="openPasswordDialog">修改密码</el-button>
+        </div>
+      </div>
+
+      <div v-if="profileLoading" class="profile-skeleton" aria-label="个人资料加载中">
+        <div class="skeleton-avatar" />
+        <div class="skeleton-copy" />
+        <div class="skeleton-copy short" />
+      </div>
+      <section v-else-if="profile" class="profile-panel">
+        <div class="profile-identity">
+          <img
+            v-if="profile.avatarUrl"
+            class="avatar"
+            :src="profile.avatarUrl"
+            :alt="profile.nickname"
+          />
+          <span v-else class="avatar avatar-placeholder">{{ initialLetter }}</span>
+          <div>
+            <h2>{{ profile.nickname }}</h2>
+            <p>@{{ profile.username }}</p>
+            <span>加入于 {{ formatDate(profile.createdAt) }}</span>
+          </div>
+        </div>
+        <p class="bio">{{ profile.bio || "还没有写个人简介。" }}</p>
+        <div class="stats-grid" aria-label="个人统计">
+          <div>
+            <strong>{{ statsLoading ? "—" : (stats?.postCount ?? 0) }}</strong
+            ><span>我的动态</span>
+          </div>
+          <div>
+            <strong>{{ statsLoading ? "—" : (stats?.articleCount ?? 0) }}</strong
+            ><span>我的文章</span>
+          </div>
+          <div>
+            <strong>{{ statsLoading ? "—" : (stats?.favoriteCount ?? 0) }}</strong
+            ><span>我的收藏</span>
+          </div>
+          <div>
+            <strong>{{ statsLoading ? "—" : (stats?.likeReceived ?? 0) }}</strong
+            ><span>收到的赞</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-panel">
+        <div class="content-tabs" role="tablist" aria-label="我的内容">
+          <button
+            v-for="item in tabs"
+            :key="item.key"
+            type="button"
+            :class="{ active: tab === item.key }"
+            role="tab"
+            :aria-selected="tab === item.key"
+            @click="selectTab(item.key)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+        <div v-if="tab === 'favorites'" class="favorite-tabs" role="tablist" aria-label="收藏类型">
+          <button
+            v-for="item in favoriteTypes"
+            :key="item.value"
+            type="button"
+            :class="{ active: favoriteType === item.value }"
+            @click="selectFavoriteType(item.value)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+
+        <div
+          class="content-results"
+          :class="{ 'is-refreshing': refreshing }"
+          :aria-busy="refreshing"
+        >
+          <div v-if="initialLoading" class="content-skeleton" aria-label="内容加载中">
+            <div v-for="index in 4" :key="index" class="skeleton-row" />
+          </div>
+          <div v-else-if="error" class="state-card">
+            <h2>{{ error }}</h2>
+            <el-button type="primary" @click="retryContent">重新加载</el-button>
+          </div>
+          <div v-else-if="!activeItems.length" class="state-card">
+            <h2>
+              {{
+                tab === "favorites" ? "还没有收藏" : tab === "posts" ? "还没有动态" : "还没有文章"
+              }}
+            </h2>
+            <p>
+              {{
+                tab === "favorites"
+                  ? "看到喜欢的商品或技术内容，可以在这里集中查看。"
+                  : "去技术社区留下你的第一条内容吧。"
+              }}
+            </p>
+            <el-button v-if="tab !== 'favorites'" type="primary" @click="router.push('/community')"
+              >去技术社区</el-button
+            >
+            <el-button v-else type="primary" @click="router.push('/mall')">去商城看看</el-button>
+          </div>
+          <div v-else-if="tab === 'posts'" class="content-list">
+            <article
+              v-for="post in posts.items"
+              :key="post.id"
+              class="content-row"
+              @click="openDetail('POST', post.id)"
+            >
+              <div class="row-copy">
+                <span class="type-label">{{ post.type }}</span>
+                <h3>{{ post.text }}</h3>
+                <p>{{ authorName(post.author) }} · {{ formatDate(post.createdAt) }}</p>
+              </div>
+              <ToggleActions
+                target-type="POST"
+                :target-id="post.id"
+                :like="post.isLiked"
+                :like-count="post.likeCount"
+                :favorite="post.isFavorited"
+                :favorite-count="post.favoriteCount"
+                @click.stop
+              />
+              <span class="arrow">→</span>
+            </article>
+          </div>
+          <div v-else-if="tab === 'articles'" class="content-list">
+            <article
+              v-for="article in articles.items"
+              :key="article.id"
+              class="content-row"
+              @click="openDetail('ARTICLE', article.id)"
+            >
+              <div class="row-copy">
+                <span class="type-label">{{ article.category }}</span>
+                <h3>{{ article.title }}</h3>
+                <p>{{ authorName(article.author) }} · {{ formatDate(article.createdAt) }}</p>
+              </div>
+              <ToggleActions
+                target-type="ARTICLE"
+                :target-id="article.id"
+                :like="article.isLiked"
+                :like-count="article.likeCount"
+                :favorite="article.isFavorited"
+                :favorite-count="article.favoriteCount"
+                @click.stop
+              />
+              <span class="arrow">→</span>
+            </article>
+          </div>
+          <div v-else class="content-list">
+            <RouterLink
+              v-for="item in favorites.items"
+              :key="item.favoriteId"
+              class="content-row favorite-row"
+              :to="favoritePath(item)"
+            >
+              <div class="favorite-cover">
+                <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" /><span v-else
+                  >机域</span
+                >
+              </div>
+              <div class="row-copy">
+                <span class="type-label">{{ item.targetType }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>收藏于 {{ formatDate(item.favoritedAt) }}</p>
+              </div>
+              <ToggleActions
+                :target-type="item.targetType"
+                :target-id="item.targetId"
+                :favorite="true"
+                :favorite-count="0"
+                :show-like="false"
+                @click.stop.prevent
+                @favorite-change="removeFavorite(item, $event)"
+              />
+              <span class="arrow">→</span>
+            </RouterLink>
+          </div>
+          <el-pagination
+            v-if="activeTotal > 12"
+            class="pagination"
+            background
+            layout="prev, pager, next"
+            :current-page="activePage"
+            :page-size="12"
+            :total="activeTotal"
+            @current-change="loadContent"
+          />
+        </div>
+      </section>
+    </section>
+
+    <el-dialog v-model="profileDialog" title="编辑资料" width="520px">
+      <el-form label-position="top" @submit.prevent="saveProfile">
+        <el-form-item label="昵称"
+          ><el-input v-model="profileForm.nickname" maxlength="64" show-word-limit
+        /></el-form-item>
+        <el-form-item label="头像 URL"
+          ><el-input v-model="profileForm.avatarUrl" maxlength="512" placeholder="https://…"
+        /></el-form-item>
+        <el-form-item label="个人简介"
+          ><el-input
+            v-model="profileForm.bio"
+            type="textarea"
+            :rows="4"
+            maxlength="200"
+            show-word-limit
+        /></el-form-item>
+      </el-form>
+      <template #footer
+        ><el-button @click="profileDialog = false">取消</el-button
+        ><el-button type="primary" :loading="profileSaving" @click="saveProfile"
+          >保存资料</el-button
+        ></template
+      >
+    </el-dialog>
+
+    <el-dialog v-model="passwordDialog" title="修改密码" width="520px">
+      <el-form label-position="top">
+        <el-form-item label="旧密码"
+          ><el-input
+            v-model="passwordForm.oldPassword"
+            type="password"
+            show-password
+            autocomplete="current-password"
+        /></el-form-item>
+        <el-form-item label="新密码"
+          ><el-input
+            v-model="passwordForm.newPassword"
+            type="password"
+            show-password
+            autocomplete="new-password"
+            placeholder="8–64 位，含字母和数字"
+        /></el-form-item>
+        <el-form-item label="确认新密码"
+          ><el-input
+            v-model="passwordForm.confirmPassword"
+            type="password"
+            show-password
+            autocomplete="new-password"
+        /></el-form-item>
+      </el-form>
+      <p class="dialog-note">修改成功后将清除当前会话，并返回登录页重新登录。</p>
+      <template #footer
+        ><el-button @click="passwordDialog = false">取消</el-button
+        ><el-button type="primary" :loading="passwordSaving" @click="savePassword"
+          >确认修改</el-button
+        ></template
+      >
+    </el-dialog>
+  </main>
+</template>
+
+<style scoped>
+.me-page {
+  min-height: 100vh;
+  background: var(--jiyu-color-bg);
+  color: var(--jiyu-color-ink);
+}
+.me-shell {
+  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 1120px);
+  margin: 0 auto;
+  padding: var(--jiyu-space-section) 0;
+}
+.me-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--jiyu-space-lg);
+  margin-bottom: var(--jiyu-space-xl);
+}
+.kicker {
+  margin: 0;
+  color: var(--jiyu-color-primary);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-headline);
+  letter-spacing: var(--jiyu-letter-label);
+}
+h1 {
+  margin: var(--jiyu-space-sm) 0;
+  color: var(--jiyu-color-primary-deep);
+  font-size: var(--jiyu-font-display);
+  line-height: var(--jiyu-line-display);
+}
+.me-heading p:last-child {
+  margin: 0;
+  color: var(--jiyu-color-muted);
+}
+.heading-actions {
+  display: flex;
+  gap: var(--jiyu-space-sm);
+}
+.profile-panel,
+.content-panel,
+.profile-skeleton {
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-md);
+  background: var(--jiyu-color-surface);
+}
+.profile-panel {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.8fr) minmax(220px, 1fr) minmax(360px, 1.2fr);
+  align-items: center;
+  gap: var(--jiyu-space-xl);
+  padding: var(--jiyu-space-xl);
+}
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-md);
+}
+.avatar {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface-soft);
+  font-size: 28px;
+  font-weight: var(--jiyu-font-weight-headline);
+}
+.profile-identity h2 {
+  margin: 0;
+  color: var(--jiyu-color-primary-deep);
+  font-size: var(--jiyu-font-headline);
+}
+.profile-identity p,
+.profile-identity span,
+.bio {
+  margin: var(--jiyu-space-xs) 0 0;
+  color: var(--jiyu-color-muted);
+}
+.profile-identity span {
+  font-size: var(--jiyu-font-label);
+}
+.bio {
+  max-width: 32ch;
+  overflow-wrap: anywhere;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--jiyu-space-sm);
+}
+.stats-grid div {
+  display: grid;
+  gap: var(--jiyu-space-xs);
+  padding-left: var(--jiyu-space-md);
+  border-left: 1px solid var(--jiyu-color-border);
+}
+.stats-grid strong {
+  color: var(--jiyu-color-primary-deep);
+  font-size: var(--jiyu-font-headline);
+}
+.stats-grid span {
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+}
+.content-panel {
+  margin-top: var(--jiyu-space-xl);
+  padding: var(--jiyu-space-xl);
+}
+.content-tabs,
+.favorite-tabs {
+  display: flex;
+  gap: var(--jiyu-space-lg);
+  border-bottom: 1px solid var(--jiyu-color-border);
+}
+.content-tabs button,
+.favorite-tabs button {
+  position: relative;
+  padding: 0 0 var(--jiyu-space-sm);
+  border: 0;
+  color: var(--jiyu-color-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.content-tabs button.active,
+.favorite-tabs button.active {
+  color: var(--jiyu-color-primary-deep);
+  font-weight: var(--jiyu-font-weight-title);
+}
+.content-tabs button.active::after,
+.favorite-tabs button.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--jiyu-color-primary);
+  content: "";
+}
+.favorite-tabs {
+  gap: var(--jiyu-space-md);
+  margin-top: var(--jiyu-space-lg);
+  border-bottom: 0;
+}
+.favorite-tabs button {
+  padding: var(--jiyu-space-xs) var(--jiyu-space-sm);
+  border-radius: var(--jiyu-radius-pill);
+}
+.favorite-tabs button.active {
+  background: var(--jiyu-color-surface-soft);
+}
+.favorite-tabs button.active::after {
+  display: none;
+}
+.content-results {
+  position: relative;
+  min-height: 500px;
+  padding-top: var(--jiyu-space-xl);
+}
+.content-results.is-refreshing::after {
+  position: absolute;
+  inset: var(--jiyu-space-xl) 0 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--jiyu-color-surface) 58%, transparent);
+  content: "";
+  cursor: wait;
+}
+.content-results.is-refreshing > * {
+  opacity: 0.58;
+  pointer-events: none;
+}
+.content-skeleton {
+  display: grid;
+  gap: var(--jiyu-space-sm);
+  min-height: 460px;
+}
+.skeleton-row {
+  min-height: 92px;
+  border-radius: var(--jiyu-radius-md);
+  background: var(--jiyu-color-surface-soft);
+}
+.content-list {
+  display: grid;
+  gap: var(--jiyu-space-sm);
+}
+.content-row {
+  display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-lg);
+  min-height: 92px;
+  padding: var(--jiyu-space-md) var(--jiyu-space-lg);
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-md);
+  color: inherit;
+  background: var(--jiyu-color-surface);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.content-row:hover {
+  border-color: var(--jiyu-color-primary);
+  transform: translateY(-1px);
+}
+.row-copy {
+  min-width: 0;
+  flex: 1;
+}
+.row-copy h3 {
+  overflow: hidden;
+  margin: var(--jiyu-space-xs) 0;
+  color: var(--jiyu-color-primary-deep);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-copy p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.type-label {
+  color: var(--jiyu-color-primary);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
+}
+.favorite-cover {
+  display: grid;
+  width: 92px;
+  height: 68px;
+  flex: 0 0 92px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--jiyu-radius-sm);
+  color: var(--jiyu-color-primary);
+  background: var(--jiyu-color-surface-soft);
+}
+.favorite-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.arrow {
+  color: var(--jiyu-color-primary);
+  font-size: var(--jiyu-font-headline);
+}
+.pagination {
+  justify-content: center;
+  margin-top: var(--jiyu-space-xl);
+}
+.state-card {
+  display: grid;
+  min-height: 420px;
+  place-content: center;
+  justify-items: center;
+  padding: var(--jiyu-space-xl);
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-md);
+  text-align: center;
+}
+.state-card h2 {
+  color: var(--jiyu-color-primary-deep);
+}
+.state-card p,
+.dialog-note {
+  color: var(--jiyu-color-muted);
+}
+.profile-skeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-md);
+  min-height: 150px;
+  padding: var(--jiyu-space-xl);
+}
+.skeleton-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--jiyu-color-surface-soft);
+}
+.skeleton-copy {
+  width: 220px;
+  height: 16px;
+  border-radius: var(--jiyu-radius-xs);
+  background: var(--jiyu-color-surface-soft);
+}
+.skeleton-copy.short {
+  width: 140px;
+}
+.dialog-note {
+  margin: 0;
+  font-size: var(--jiyu-font-label);
+}
+@media (max-width: 900px) {
+  .profile-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bio {
+    max-width: none;
+  }
+  .stats-grid {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .me-shell {
+    padding-top: var(--jiyu-space-xl);
+  }
+  .me-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .profile-panel {
+    grid-template-columns: 1fr;
+    padding: var(--jiyu-space-lg);
+  }
+  .stats-grid {
+    grid-column: auto;
+  }
+  .content-panel {
+    padding: var(--jiyu-space-lg);
+  }
+  .content-tabs {
+    gap: var(--jiyu-space-md);
+    justify-content: space-between;
+  }
+  .content-row {
+    gap: var(--jiyu-space-sm);
+    padding: var(--jiyu-space-sm);
+  }
+  .content-row .toggle-actions {
+    display: none;
+  }
+  .favorite-cover {
+    width: 64px;
+    height: 52px;
+    flex-basis: 64px;
+  }
+  .arrow {
+    font-size: var(--jiyu-font-title);
+  }
+}
+</style>

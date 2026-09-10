@@ -5,6 +5,7 @@ import { ApiError, deletePost, listPosts } from "@jiyu/api-client";
 import { POST_TYPE_TEXT, type PageResult, type PostView } from "@jiyu/shared";
 import CommunityTabs from "../../components/CommunityTabs.vue";
 import SiteHeader from "../../components/SiteHeader.vue";
+import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
 import { useRouter } from "vue-router";
 
@@ -135,8 +136,19 @@ onMounted(load);
               >查看视频链接 ↗</a
             >
             <div class="post-footer">
-              <span>进入详情，参与讨论 →</span
-              ><button v-if="post.isOwner" @click.stop="remove(post)">删除</button>
+              <span>进入详情，参与讨论 →</span>
+              <div class="post-footer-actions">
+                <ToggleActions
+                  target-type="POST"
+                  :target-id="post.id"
+                  :like="post.isLiked"
+                  :like-count="post.likeCount"
+                  :favorite="post.isFavorited"
+                  :favorite-count="post.favoriteCount"
+                  @click.stop
+                />
+                <button v-if="post.isOwner" @click.stop="remove(post)">删除</button>
+              </div>
             </div>
           </article>
         </div>
@@ -292,10 +304,17 @@ onMounted(load);
 }
 .post-footer {
   display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-md);
   justify-content: space-between;
   margin-top: var(--jiyu-space-lg);
   color: var(--jiyu-color-primary);
   font-size: var(--jiyu-font-label);
+}
+.post-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jiyu-space-sm);
 }
 .post-footer button {
   padding: 0;

@@ -51,6 +51,8 @@ export type ProductListView = {
   stockLevel: StockLevel;
   sales: number;
   createdAt: string;
+  favoriteCount: number;
+  isFavorited: boolean;
 };
 
 export type ProductSkuView = {
@@ -78,6 +80,8 @@ export type ProductDetailView = {
   scenario: string | null;
   sales: number;
   skus: ProductSkuView[];
+  favoriteCount: number;
+  isFavorited: boolean;
 };
 
 export type PageResult<T> = {
@@ -210,6 +214,10 @@ export type ArticleCategory =
   | "MECHANICAL_STRUCTURE"
   | "PROJECT_SHOWCASE";
 export type CommentTargetType = "POST" | "ARTICLE";
+export type LikeTargetType = "POST" | "ARTICLE";
+export type FavoriteTargetType = "POST" | "ARTICLE" | "PRODUCT";
+export type LikeToggleView = { liked: boolean; likeCount: number };
+export type FavoriteToggleView = { favorited: boolean; favoriteCount: number };
 
 export const POST_TYPE_TEXT: Record<PostType, string> = {
   DEVLOG: "日常开发",
@@ -240,6 +248,10 @@ export type PostView = {
   author: CommunityAuthor;
   createdAt: string;
   isOwner: boolean;
+  likeCount: number;
+  favoriteCount: number;
+  isLiked: boolean;
+  isFavorited: boolean;
 };
 export type PostDetailView = PostView;
 export type ArticleView = {
@@ -251,6 +263,10 @@ export type ArticleView = {
   author: CommunityAuthor;
   createdAt: string;
   isOwner: boolean;
+  likeCount: number;
+  favoriteCount: number;
+  isLiked: boolean;
+  isFavorited: boolean;
 };
 export type ArticleDetailView = ArticleView & { content: string };
 export type CommentView = {
@@ -281,4 +297,43 @@ export type CommentCreateRequest = {
   targetId: number;
   parentId?: number;
   content: string;
+};
+
+export type ProfileView = {
+  id: number;
+  username: string;
+  nickname: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  createdAt: string;
+};
+
+export type UpdateMyProfileRequest = {
+  nickname?: string;
+  avatarUrl?: string;
+  bio?: string;
+};
+
+export type ChangePasswordRequest = {
+  oldPassword: string;
+  newPassword: string;
+};
+
+export type FavoriteItemView = {
+  favoriteId: number;
+  targetType: FavoriteTargetType;
+  targetId: number;
+  title: string;
+  coverUrl: string | null;
+  favoritedAt: string;
+};
+
+export type StatsView = {
+  postCount: number;
+  articleCount: number;
+  favoriteCount: number;
+  likeReceived: number;
 };

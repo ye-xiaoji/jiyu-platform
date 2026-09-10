@@ -3,6 +3,7 @@ package com.jiyu.common.web;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.BindException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -48,9 +50,27 @@ public class GlobalExceptionHandler {
   })
   public ResponseEntity<ApiResponse<Void>> handleValidationException(Exception exception) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-        .body(
-            ApiResponse.error(
-                ErrorCode.VALIDATION_ERROR.name(), ErrorCode.VALIDATION_ERROR.getDefaultMessage()));
+        .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR.name(), validationMessage(exception)));
+  }
+
+  private String validationMessage(Exception exception) {
+    if (exception instanceof BindException bindException) {
+      FieldError fieldError = bindException.getFieldError();
+      if (fieldError != null && fieldError.getDefaultMessage() != null) {
+        return fieldError.getDefaultMessage();
+      }
+    }
+    if (exception instanceof ConstraintViolationException violationException) {
+      return violationException.getConstraintViolations().stream()
+          .map(ConstraintViolation::getMessage)
+          .filter(message -> message != null && !message.isBlank())
+          .findFirst()
+          .orElse(ErrorCode.VALIDATION_ERROR.getDefaultMessage());
+    }
+    if (exception instanceof MethodArgumentTypeMismatchException typeMismatchException) {
+      return "参数 " + typeMismatchException.getName() + " 类型不正确";
+    }
+    return ErrorCode.VALIDATION_ERROR.getDefaultMessage();
   }
 
   @ExceptionHandler(Exception.class)

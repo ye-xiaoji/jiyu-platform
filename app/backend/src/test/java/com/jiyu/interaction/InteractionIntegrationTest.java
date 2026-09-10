@@ -182,6 +182,15 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
         .andExpect(jsonPath("$.data.bio").value("个人简介"));
     mockMvc
         .perform(
+            patch("/api/me/profile")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nickname\":\"仅改昵称\",\"avatarUrl\":\"\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.nickname").value("仅改昵称"))
+        .andExpect(jsonPath("$.data.avatarUrl").value(""));
+    mockMvc
+        .perform(
             post("/api/me/password")
                 .header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)

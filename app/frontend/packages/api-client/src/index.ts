@@ -8,9 +8,15 @@ import type {
   ArticleView,
   CategoryView,
   CartSummary,
+  ChangePasswordRequest,
   CommentCreateRequest,
   CommentTargetType,
   CommentView,
+  FavoriteItemView,
+  FavoriteTargetType,
+  FavoriteToggleView,
+  LikeTargetType,
+  LikeToggleView,
   OrderCreateRequest,
   OrderDetailView,
   OrderSummary,
@@ -22,8 +28,11 @@ import type {
   PostCreateRequest,
   PostDetailView,
   PostView,
+  ProfileView,
+  StatsView,
   StockLevel,
   TokenResponse,
+  UpdateMyProfileRequest,
   UserView,
 } from "@jiyu/shared";
 import { http } from "./http";
@@ -230,4 +239,52 @@ export function createComment(payload: CommentCreateRequest) {
 
 export function deleteComment(id: number) {
   return http.delete<ApiResponse<void>>(`/comments/${id}`).then(responseData);
+}
+
+export function toggleLike(targetType: LikeTargetType, targetId: number) {
+  return http
+    .post<ApiResponse<LikeToggleView>>("/likes/toggle", { targetType, targetId })
+    .then(responseData);
+}
+
+export function toggleFavorite(targetType: FavoriteTargetType, targetId: number) {
+  return http
+    .post<ApiResponse<FavoriteToggleView>>("/favorites/toggle", { targetType, targetId })
+    .then(responseData);
+}
+
+export function getMyProfile() {
+  return http.get<ApiResponse<ProfileView>>("/me/profile").then(responseData);
+}
+
+export function updateMyProfile(payload: UpdateMyProfileRequest) {
+  return http.patch<ApiResponse<ProfileView>>("/me/profile", payload).then(responseData);
+}
+
+export function changePassword(payload: ChangePasswordRequest) {
+  return http.post<ApiResponse<void>>("/me/password", payload).then(responseData);
+}
+
+export function getMyPosts(page = 1, size = 12) {
+  return http
+    .get<ApiResponse<PageResult<PostView>>>("/me/posts", { params: { page, size } })
+    .then(responseData);
+}
+
+export function getMyArticles(page = 1, size = 12) {
+  return http
+    .get<ApiResponse<PageResult<ArticleView>>>("/me/articles", { params: { page, size } })
+    .then(responseData);
+}
+
+export function getMyFavorites(targetType: FavoriteTargetType, page = 1, size = 12) {
+  return http
+    .get<ApiResponse<PageResult<FavoriteItemView>>>("/me/favorites", {
+      params: { targetType, page, size },
+    })
+    .then(responseData);
+}
+
+export function getMyStats() {
+  return http.get<ApiResponse<StatsView>>("/me/stats").then(responseData);
 }

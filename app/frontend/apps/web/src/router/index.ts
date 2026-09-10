@@ -15,6 +15,7 @@ import PostDetailView from "../views/community/PostDetailView.vue";
 import ForumView from "../views/forum/ForumView.vue";
 import ArticlePublishView from "../views/forum/ArticlePublishView.vue";
 import ArticleDetailView from "../views/forum/ArticleDetailView.vue";
+import MeView from "../views/me/MeView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -27,6 +28,7 @@ export const router = createRouter({
     { path: "/checkout", component: CheckoutView, meta: { requiresAuth: true } },
     { path: "/orders", component: OrderListView, meta: { requiresAuth: true } },
     { path: "/orders/:id(\\d+)", component: OrderDetailView, meta: { requiresAuth: true } },
+    { path: "/me", component: MeView, meta: { requiresAuth: true } },
     { path: "/community", component: CommunityHomeView },
     { path: "/community/publish", component: CommunityPublishView, meta: { requiresAuth: true } },
     { path: "/posts/:id(\\d+)", component: PostDetailView },

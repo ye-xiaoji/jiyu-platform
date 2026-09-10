@@ -10,6 +10,7 @@ import {
   type ProductSkuView,
 } from "@jiyu/shared";
 import SiteHeader from "../../components/SiteHeader.vue";
+import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
 import { useCartStore } from "../../stores/cart";
 
@@ -152,6 +153,13 @@ onMounted(loadProduct);
           <h1>{{ product.title }}</h1>
           <p v-if="product.subtitle" class="subtitle">{{ product.subtitle }}</p>
           <div class="price">{{ price }}</div>
+          <ToggleActions
+            target-type="PRODUCT"
+            :target-id="product.id"
+            :favorite="product.isFavorited"
+            :favorite-count="product.favoriteCount"
+            :show-like="false"
+          />
           <div class="spec-section">
             <span class="field-label">选择规格</span>
             <div class="sku-options">
@@ -189,9 +197,7 @@ onMounted(loadProduct);
               :disabled="isOutOfStock || maxBuyQty < 1 || adding"
               @click="addToCart"
               >{{ adding ? "加入中…" : "加入购物车" }}</el-button
-            ><el-button
-              :disabled="isOutOfStock || maxBuyQty < 1 || adding"
-              @click="buyNow"
+            ><el-button :disabled="isOutOfStock || maxBuyQty < 1 || adding" @click="buyNow"
               >立即购买</el-button
             >
           </div>

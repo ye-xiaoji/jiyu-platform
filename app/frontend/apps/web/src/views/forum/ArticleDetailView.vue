@@ -6,6 +6,7 @@ import { ApiError, deleteArticle, getArticle } from "@jiyu/api-client";
 import { ARTICLE_CATEGORY_TEXT, type ArticleDetailView as Article } from "@jiyu/shared";
 import SiteHeader from "../../components/SiteHeader.vue";
 import CommunityComments from "../../components/CommunityComments.vue";
+import ToggleActions from "../../components/ToggleActions.vue";
 const route = useRoute();
 const router = useRouter();
 const article = ref<Article>();
@@ -63,6 +64,14 @@ onMounted(load);
           <span class="category">{{ ARTICLE_CATEGORY_TEXT[article.category] }}</span>
           <h1>{{ article.title }}</h1>
           <p v-if="article.summary" class="summary">{{ article.summary }}</p>
+          <ToggleActions
+            target-type="ARTICLE"
+            :target-id="article.id"
+            :like="article.isLiked"
+            :like-count="article.likeCount"
+            :favorite="article.isFavorited"
+            :favorite-count="article.favoriteCount"
+          />
           <div class="meta">
             {{ author() }} · {{ date(article.createdAt)
             }}<button v-if="article.isOwner" @click="remove">删除文章</button>

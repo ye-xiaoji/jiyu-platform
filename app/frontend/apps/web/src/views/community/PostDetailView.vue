@@ -6,6 +6,7 @@ import { ApiError, deletePost, getPost } from "@jiyu/api-client";
 import { POST_TYPE_TEXT, type PostDetailView as Post } from "@jiyu/shared";
 import SiteHeader from "../../components/SiteHeader.vue";
 import CommunityComments from "../../components/CommunityComments.vue";
+import ToggleActions from "../../components/ToggleActions.vue";
 const route = useRoute();
 const router = useRouter();
 const post = ref<Post>();
@@ -62,6 +63,14 @@ onMounted(load);
             ><button v-if="post.isOwner" @click="remove">删除</button>
           </div>
           <p class="post-text">{{ post.text }}</p>
+          <ToggleActions
+            target-type="POST"
+            :target-id="post.id"
+            :like="post.isLiked"
+            :like-count="post.likeCount"
+            :favorite="post.isFavorited"
+            :favorite-count="post.favoriteCount"
+          />
           <div v-if="post.images.length" class="image-grid">
             <img v-for="image in post.images" :key="image" :src="image" alt="动态图片" />
           </div>

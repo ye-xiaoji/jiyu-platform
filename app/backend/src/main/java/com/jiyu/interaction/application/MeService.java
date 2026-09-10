@@ -61,7 +61,7 @@ public class MeService {
   public void changePassword(Long userId, MeDtos.ChangePasswordRequest request) {
     UserDO user = requireUser(userId);
     if (!passwordEncoder.matches(request.oldPassword(), user.getPasswordHash())) {
-      throw new BizException(ErrorCode.CREDENTIALS_INVALID);
+      throw new BizException(ErrorCode.CREDENTIALS_INVALID, "旧密码不正确");
     }
     userMapper.updatePassword(userId, passwordEncoder.encode(request.newPassword()));
   }
