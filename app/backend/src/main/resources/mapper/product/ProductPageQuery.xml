@@ -15,6 +15,7 @@
       <arg name="totalStock" column="total_stock" javaType="long"/>
       <arg name="sales" column="sales" javaType="int"/>
       <arg name="favoriteCount" column="favorite_count" javaType="int"/>
+      <arg name="recommended" column="recommended" javaType="boolean"/>
       <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>
     </constructor>
   </resultMap>
@@ -22,7 +23,7 @@
     SELECT p.id, p.title, p.subtitle, p.brand, p.category_id, c.name AS category_name,
            p.cover_url, MIN(s.price_cents) AS price_min_cents,
            MAX(s.price_cents) AS price_max_cents, COALESCE(SUM(s.stock), 0) AS total_stock,
-           p.sales, p.favorite_count, p.created_at
+           p.sales, p.favorite_count, p.recommended, p.created_at
     FROM product p
     JOIN product_category c ON c.id = p.category_id AND c.status = 'ENABLED'
     LEFT JOIN product_sku s ON s.product_id = p.id AND s.status = 'ENABLED'
@@ -49,10 +50,49 @@
     </if>
     ORDER BY
     <choose>
+      <when test="query.sort == 'recommended'">p.recommended DESC, p.id DESC</when>
       <when test="query.sort == 'sales'">p.sales DESC, p.id DESC</when>
       <when test="query.sort == 'price_asc'">MIN(s.price_cents) ASC, p.id DESC</when>
       <when test="query.sort == 'price_desc'">MIN(s.price_cents) DESC, p.id DESC</when>
       <otherwise>p.id DESC</otherwise>
     </choose>
+  </select>
+
+  <resultMap id="ProductAdminPageRowMap" type="com.jiyu.product.infrastructure.persistence.ProductAdminPageRow">
+    <constructor>
+      <idArg name="id" column="id" javaType="long"/>
+      <arg name="title" column="title" javaType="string"/>
+      <arg name="brand" column="brand" javaType="string"/>
+      <arg name="categoryId" column="category_id" javaType="long"/>
+      <arg name="categoryName" column="category_name" javaType="string"/>
+      <arg name="coverUrl" column="cover_url" javaType="string"/>
+      <arg name="priceMinCents" column="price_min_cents" javaType="long"/>
+      <arg name="priceMaxCents" column="price_max_cents" javaType="long"/>
+      <arg name="totalStock" column="total_stock" javaType="long"/>
+      <arg name="skuCount" column="sku_count" javaType="long"/>
+      <arg name="sales" column="sales" javaType="int"/>
+      <arg name="favoriteCount" column="favorite_count" javaType="int"/>
+      <arg name="recommended" column="recommended" javaType="boolean"/>
+      <arg name="status" column="status" javaType="string"/>
+      <arg name="version" column="version" javaType="long"/>
+      <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>
+    </constructor>
+  </resultMap>
+
+  <select id="selectAdminPageQuery" resultMap="ProductAdminPageRowMap">
+    SELECT p.id, p.title, p.brand, p.category_id, c.name AS category_name, p.cover_url,
+           COALESCE(MIN(s.price_cents), 0) AS price_min_cents,
+           COALESCE(MAX(s.price_cents), 0) AS price_max_cents,
+           COALESCE(SUM(s.stock), 0) AS total_stock, COUNT(s.id) AS sku_count,
+           p.sales, p.favorite_count, p.recommended, p.status, p.version, p.created_at
+    FROM product p
+    LEFT JOIN product_category c ON c.id = p.category_id
+    LEFT JOIN product_sku s ON s.product_id = p.id
+    WHERE 1 = 1
+    <if test="categoryId != null">AND p.category_id = #{categoryId}</if>
+    <if test="status != null">AND p.status = #{status}</if>
+    <if test="recommended != null">AND p.recommended = #{recommended}</if>
+    GROUP BY p.id, c.name
+    ORDER BY p.id DESC
   </select>
 </mapper>

@@ -149,7 +149,10 @@ onMounted(loadProduct);
           </div>
         </div>
         <div class="product-info">
-          <span v-if="product.brand" class="brand-chip">{{ product.brand }}</span>
+          <div class="detail-tags">
+            <span v-if="product.recommended" class="recommended-tag">推荐</span>
+            <span v-if="product.brand" class="brand-chip">{{ product.brand }}</span>
+          </div>
           <h1>{{ product.title }}</h1>
           <p v-if="product.subtitle" class="subtitle">{{ product.subtitle }}</p>
           <div class="price">{{ price }}</div>
@@ -293,7 +296,8 @@ onMounted(loadProduct);
   padding: var(--jiyu-space-lg) 0;
 }
 .brand-chip,
-.sku-chip {
+.sku-chip,
+.recommended-tag {
   border-radius: var(--jiyu-radius-pill);
 }
 .brand-chip {
@@ -301,6 +305,18 @@ onMounted(loadProduct);
   color: var(--jiyu-color-primary);
   background: var(--jiyu-color-surface-soft);
   font-size: var(--jiyu-font-label);
+}
+.detail-tags {
+  display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-sm);
+}
+.recommended-tag {
+  padding: var(--jiyu-space-xs) var(--jiyu-space-sm);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-mint);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
 }
 h1 {
   margin: var(--jiyu-space-md) 0 var(--jiyu-space-sm);

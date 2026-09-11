@@ -28,7 +28,9 @@ export type ApiResponse<T> = {
 };
 
 export type StockLevel = "OUT_OF_STOCK" | "LOW" | "SUFFICIENT";
-export type ProductSort = "default" | "sales" | "price_asc" | "price_desc";
+export type ProductSort = "default" | "recommended" | "sales" | "price_asc" | "price_desc";
+export type ProductStatus = "ON_SALE" | "OFF_SHELF";
+export type SkuStatus = "ENABLED" | "DISABLED";
 
 export type CategoryView = {
   id: number;
@@ -51,6 +53,7 @@ export type ProductListView = {
   stockLevel: StockLevel;
   sales: number;
   createdAt: string;
+  recommended: boolean;
   favoriteCount: number;
   isFavorited: boolean;
 };
@@ -80,8 +83,62 @@ export type ProductDetailView = {
   scenario: string | null;
   sales: number;
   skus: ProductSkuView[];
+  recommended: boolean;
   favoriteCount: number;
   isFavorited: boolean;
+};
+
+export type AdminProductListView = {
+  id: number;
+  title: string;
+  brand: string | null;
+  categoryId: number;
+  categoryName: string | null;
+  coverUrl: string;
+  /** 金额单位：分。 */
+  priceMinCents: number;
+  /** 金额单位：分。 */
+  priceMaxCents: number;
+  totalStock: number;
+  skuCount: number;
+  sales: number;
+  favoriteCount: number;
+  recommended: boolean;
+  status: ProductStatus;
+  version: number;
+  createdAt: string;
+};
+
+export type AdminProductSkuView = {
+  id: number;
+  specLabel: string;
+  spec: Record<string, unknown>;
+  /** 金额单位：分。 */
+  priceCents: number;
+  stock: number;
+  status: SkuStatus;
+  version: number;
+};
+
+export type AdminProductDetailView = {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  brand: string | null;
+  categoryId: number;
+  categoryName: string | null;
+  coverUrl: string;
+  images: string[];
+  videoUrl: string | null;
+  description: string | null;
+  params: Record<string, unknown>;
+  scenario: string | null;
+  sales: number;
+  favoriteCount: number;
+  recommended: boolean;
+  status: ProductStatus;
+  version: number;
+  skus: AdminProductSkuView[];
 };
 
 export type PageResult<T> = {

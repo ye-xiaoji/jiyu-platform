@@ -16,4 +16,5 @@ public record ProductPageRow(
     Long totalStock,
     Integer sales,
     Integer favoriteCount,
+    Boolean recommended,
     Instant createdAt) {}

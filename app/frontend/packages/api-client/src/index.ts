@@ -2,6 +2,9 @@ import type {
   ApiResponse,
   AdminOrderDetailView,
   AdminOrderSummary,
+  AdminProductDetailView,
+  AdminProductListView,
+  AdminProductSkuView,
   AdminContentArticleView,
   AdminContentCommentView,
   AdminContentPostView,
@@ -29,6 +32,8 @@ import type {
   ProductDetailView,
   ProductListView,
   ProductSort,
+  ProductStatus,
+  SkuStatus,
   PostCreateRequest,
   PostDetailView,
   PostView,
@@ -118,6 +123,86 @@ export function getProductDetail(id: number) {
   return http.get<ApiResponse<ProductDetailView>>(`/products/${id}`).then(responseData);
 }
 
+export type AdminProductListQuery = {
+  page?: number;
+  size?: number;
+  categoryId?: number;
+  status?: ProductStatus;
+  recommended?: boolean;
+};
+
+export type AdminProductUpdateRequest = {
+  title: string;
+  subtitle?: string;
+  brand?: string;
+  categoryId: number;
+  coverUrl: string;
+  images?: string[];
+  videoUrl?: string;
+  description?: string;
+  params?: Record<string, unknown>;
+  scenario?: string;
+  status: ProductStatus;
+  version: number;
+};
+
+export type AdminSkuUpdateRequest = {
+  specLabel: string;
+  spec: Record<string, unknown>;
+  /** 金额单位：分。 */
+  priceCents: number;
+  stock: number;
+  status: SkuStatus;
+  version: number;
+};
+
+function adminProductParams(query: AdminProductListQuery = {}) {
+  return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined));
+}
+
+export function adminListProducts(query: AdminProductListQuery = {}) {
+  return http
+    .get<ApiResponse<PageResult<AdminProductListView>>>("/admin/products", {
+      params: adminProductParams(query),
+    })
+    .then(responseData);
+}
+
+export function adminGetProduct(id: number) {
+  return http.get<ApiResponse<AdminProductDetailView>>(`/admin/products/${id}`).then(responseData);
+}
+
+export function adminUpdateProduct(id: number, payload: AdminProductUpdateRequest) {
+  return http
+    .put<ApiResponse<AdminProductDetailView>>(`/admin/products/${id}`, payload)
+    .then(responseData);
+}
+
+export function adminSetProductRecommendation(id: number, recommended: boolean, version: number) {
+  return http
+    .patch<ApiResponse<AdminProductDetailView>>(`/admin/products/${id}/recommendation`, {
+      recommended,
+      version,
+    })
+    .then(responseData);
+}
+
+export function adminListProductSkus(id: number) {
+  return http
+    .get<ApiResponse<AdminProductSkuView[]>>(`/admin/products/${id}/skus`)
+    .then(responseData);
+}
+
+export function adminUpdateProductSku(
+  productId: number,
+  skuId: number,
+  payload: AdminSkuUpdateRequest,
+) {
+  return http
+    .put<ApiResponse<AdminProductSkuView>>(`/admin/products/${productId}/skus/${skuId}`, payload)
+    .then(responseData);
+}
+
 export function getCart() {
   return http.get<ApiResponse<CartSummary>>("/cart").then(responseData);
 }
@@ -203,7 +288,7 @@ function adminContentParams(query: AdminContentListQuery = {}) {
 
 export function adminListContentPosts(query: AdminContentListQuery = {}) {
   return http
-    .get<ApiResponse<PageResult<AdminContentPostView>>>('/admin/content/posts', {
+    .get<ApiResponse<PageResult<AdminContentPostView>>>("/admin/content/posts", {
       params: adminContentParams(query),
     })
     .then(responseData);
@@ -211,7 +296,7 @@ export function adminListContentPosts(query: AdminContentListQuery = {}) {
 
 export function adminListContentArticles(query: AdminContentListQuery = {}) {
   return http
-    .get<ApiResponse<PageResult<AdminContentArticleView>>>('/admin/content/articles', {
+    .get<ApiResponse<PageResult<AdminContentArticleView>>>("/admin/content/articles", {
       params: adminContentParams(query),
     })
     .then(responseData);
@@ -219,7 +304,7 @@ export function adminListContentArticles(query: AdminContentListQuery = {}) {
 
 export function adminListContentComments(query: AdminContentListQuery = {}) {
   return http
-    .get<ApiResponse<PageResult<AdminContentCommentView>>>('/admin/content/comments', {
+    .get<ApiResponse<PageResult<AdminContentCommentView>>>("/admin/content/comments", {
       params: adminContentParams(query),
     })
     .then(responseData);
@@ -233,19 +318,17 @@ export function adminSetPostVisibility(id: number, hidden: boolean) {
 
 export function adminSetArticleVisibility(id: number, hidden: boolean) {
   return http
-    .patch<ApiResponse<AdminContentArticleView>>(
-      `/admin/content/articles/${id}/visibility`,
-      { hidden },
-    )
+    .patch<ApiResponse<AdminContentArticleView>>(`/admin/content/articles/${id}/visibility`, {
+      hidden,
+    })
     .then(responseData);
 }
 
 export function adminSetCommentVisibility(id: number, hidden: boolean) {
   return http
-    .patch<ApiResponse<AdminContentCommentView>>(
-      `/admin/content/comments/${id}/visibility`,
-      { hidden },
-    )
+    .patch<ApiResponse<AdminContentCommentView>>(`/admin/content/comments/${id}/visibility`, {
+      hidden,
+    })
     .then(responseData);
 }
 

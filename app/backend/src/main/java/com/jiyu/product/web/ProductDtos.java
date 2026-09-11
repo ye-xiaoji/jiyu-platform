@@ -24,6 +24,7 @@ public final class ProductDtos {
       StockLevel stockLevel,
       Integer sales,
       Instant createdAt,
+      boolean recommended,
       int favoriteCount,
       boolean isFavorited) {}
 
@@ -50,6 +51,7 @@ public final class ProductDtos {
       String scenario,
       Integer sales,
       List<ProductSkuView> skus,
+      boolean recommended,
       int favoriteCount,
       boolean isFavorited) {}
 }

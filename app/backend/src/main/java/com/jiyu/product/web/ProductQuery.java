@@ -18,7 +18,7 @@ public record ProductQuery(
     @Min(0) Long minPriceCents,
     @Min(0) Long maxPriceCents,
     StockLevel stockLevel,
-    @Pattern(regexp = "default|sales|price_asc|price_desc") String sort) {
+    @Pattern(regexp = "default|recommended|sales|price_asc|price_desc") String sort) {
   public ProductQuery {
     sort = sort == null ? "default" : sort;
   }

@@ -83,6 +83,7 @@ public class ProductQueryService {
         product.getScenario(),
         product.getSales(),
         skus.stream().map(this::toSkuView).toList(),
+        Boolean.TRUE.equals(product.getRecommended()),
         product.getFavoriteCount() == null ? 0 : product.getFavoriteCount(),
         interactionService
             .favoritedIds(currentUserId, FavoriteTargetType.PRODUCT, List.of(id))
@@ -103,6 +104,7 @@ public class ProductQueryService {
         StockLevel.fromTotal(row.totalStock()),
         row.sales(),
         row.createdAt(),
+        Boolean.TRUE.equals(row.recommended()),
         row.favoriteCount() == null ? 0 : row.favoriteCount(),
         isFavorited);
   }

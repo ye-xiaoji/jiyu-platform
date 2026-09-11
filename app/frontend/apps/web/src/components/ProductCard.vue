@@ -22,7 +22,10 @@ function priceLabel(product: ProductListView) {
       <span class="image-placeholder">机域 / ROBOTICS</span>
     </div>
     <div class="product-content">
-      <span class="category-tag">{{ product.categoryName }}</span>
+      <div class="tag-row">
+        <span class="category-tag">{{ product.categoryName }}</span>
+        <span v-if="product.recommended" class="recommended-tag">推荐</span>
+      </div>
       <h2 :title="product.title">{{ product.title }}</h2>
       <p v-if="product.subtitle" class="subtitle">{{ product.subtitle }}</p>
       <div class="product-meta">
@@ -92,6 +95,19 @@ function priceLabel(product: ProductListView) {
 .category-tag {
   color: var(--jiyu-color-primary);
   font-size: var(--jiyu-font-label);
+}
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-xs);
+}
+.recommended-tag {
+  padding: 2px var(--jiyu-space-xs);
+  border-radius: var(--jiyu-radius-xs);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-mint);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
 }
 h2 {
   overflow: hidden;
