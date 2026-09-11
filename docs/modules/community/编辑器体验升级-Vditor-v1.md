@@ -27,7 +27,7 @@ apps/web 新增：vditor（+ 其样式 vditor/dist/index.css）
 4. **全屏**：工具栏保留 `fullscreen` 项；全屏进入/退出不得残留滚动锁定（退出后页面可正常滚动）。
 5. **字数统计与上限**：使用 Vditor 计数能力（如 `counter: { enable: true, max: 20000 }`）或 `input` 回调自算，页面 hint 显示 `字符数 / 20000`；超限前端拦截并提示，**后端 `@Size(max=20000)` 仍是最终防线**（后端不改）。
 6. **工具栏精简**：只保留技术写作所需项（标题、加粗、斜体、引用、列表、代码块、行内代码、链接、图片、表格、分割线、撤销重做、全屏、预览切换可不要——wysiwyg 下无需源码预览）；**不要**出现 KaTeX/Mermaid/目录/导出等无关项。
-7. **图片插入**：Vditor `upload.handler` 弹 `ElMessageBox.prompt` 输入 http(s) URL（校验非空与协议），成功即插入图片节点；取消时安全返回、不插入空图。
+7. **图片插入**：使用自定义 `insert-image` 工具栏按钮直接弹 `ElMessageBox.prompt` 输入 http(s) URL（校验非空与协议），成功即插入图片节点；不启用 Vditor 原生 `upload`，避免先打开系统文件选择框再丢弃用户选中的文件；取消时安全返回、不插入空图。
 8. **取值与存储**：提交时取 Vditor 的 Markdown 值（`getValue()`）作为 `content` 提交——**保证写入数据库的仍是 Markdown 源码**；新建提交走 `createArticle`、编辑走 `updateArticle`（接口不变）。
 9. **编辑回填与往返**：编辑模式先把既有 Markdown 灌入 Vditor（wysiwyg 自动转换），**必须验证往返**：拿一篇含标题、加粗、无序列表、代码块、图片的文章走"载入 → 原样保存"，对比保存前后 `content` 差异；若 Vditor 对 Markdown 做了规范化（列表符号、空行等），在 Review 记录差异样例并说明可接受性（不允许大范围无意义重排）。
 

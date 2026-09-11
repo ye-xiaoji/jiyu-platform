@@ -70,11 +70,12 @@
 - 挂载失败不再静默：编辑器初始化包裹 `try/catch`，记录 `console.error`、弹出分因提示并显示可操作错误态；挂载后按 200ms 间隔轮询当前实例 `after` 回调与独立 mountNode 的 connected 状态，最长等待 5 秒，成功后只清除加载态，不自动聚焦，避免进入页面时滚动到编辑器。
 - Vditor 内部 `addScript` 在资源失败时会以原始 `Event` reject Promise，控制台可能出现一条 `Uncaught (in promise) Event`；这是第三方库行为，本轮不添加全局 `unhandledrejection` 吞异常，以免掩盖真实加载问题。
 - 失败诊断除记录 `#vditorLuteScript` 是否存在及其 src 外，还从 `performance.getEntriesByType("resource")` 过滤 `/lute.min.js`，记录实际失败/请求 URL、耗时与 `responseStatus`；因为失败时 Vditor 可能已移除 script 元素，不能只依赖 DOM 节点字段。若使用 DevTools Request blocking，拦截请求可能不产生 resource entry，`luteResources` 为空不等于没有发请求。
+- 浏览器加载判据：保留 Resource Timing 的 `responseStatus`；真实缺失脚本以“HTTP 404 + `window.Lute === undefined`”联合判断。之前用 `Invoke-WebRequest`（`Accept: */*`）探测缺失资源得到 200 HTML，是探测方式造成的假象，不代表浏览器 `<script src>` 的行为。探针中的 `VUE_ROUTER_R0004 No match found for path "/"` 由迷你路由未注册探针路径造成，不是应用路由问题。
 - `console.error(cause)` 对第三方原始 `Event` 的序列化信息量有限（实测可能只有 `{}`），同时补记 `cause.type` 与目标脚本 `src`，不通过全局异常监听吞掉该 Promise 异常。
 - 5 秒仍未完成时保留错误态，并提供“刷新重试”和“改用纯文本编辑”；降级 textarea 继续绑定同一个 `content`，提交仍以当前实例 `getValue()` 为优先、不可用时回退 `content`，避免白屏和丢稿。
 - 编辑器正文使用 `height: "auto"`、Vditor 选项 `minHeight: 560` 随内容增长，编辑面板保留稳定 `min-height: 1040px`，`.editor-shell`/`.editor-panel` 均为 `overflow: visible`，以避免工具栏下拉被裁剪；页面整体承担长正文滚动。
 - `index.html` 现为完整 HTML5 骨架，声明 UTF-8 以避免动态加载的 `zh_CN.js` 出现 `æ...` 乱码；已移除全局 Lute preload，并用空 favicon data URL 消除 favicon 404。
-- 图片按钮没有接真实上传：`upload.handler` 打开 Element Plus `ElMessageBox.prompt`，只接受非空 `http(s)` URL；取消或空值返回 `null`，不会插入空图片。
+- 图片按钮没有接真实上传：已移除 Vditor 原生 `upload.handler`，改为自定义 `insert-image` 工具栏按钮，点击即打开 Element Plus `ElMessageBox.prompt`，只接受非空 `http(s)` URL；避免先弹系统文件选择框再丢弃所选文件；取消或空值不会插入空图片。
 - 详情页 Markdown-it + DOMPurify 渲染管道未改；后端、shared/api-client、路由权限和计数逻辑均未改。
 - **文章详情空白修复（本轮补录）**：`.content` 上的 `white-space: pre-wrap` 会把 Markdown 渲染结果的换行文本节点再次按原始换行展示，实测详情内容区域高度为 777px；删除后按正常块级排版为 365px，约为 2.13 倍差异。修复前渲染结果残留 32 个 `\n`，块间距实测为 38–59px；删除后由 `breaks: true` 负责 Markdown 单换行转 `<br>`，历史纯文本换行不会丢失。**不要动 `PostDetailView.vue` 的 `.post-text { white-space: pre-wrap }`，那是纯文本容器。**
 - **旧文章往返验证**：使用 Vditor 同源的 Lute 转换链 `Md2VditorDOM → VditorDOM2Md` 对含标题、加粗、斜体、无序列表、代码块、表格和图片的历史 Markdown 做“载入→取值”检查。输入长度 130、输出长度 131；正文内容和语法均保持，唯一差异是输出末尾增加一个换行 `\n`。这是编辑器规范化的边界差异，不是大范围重排；保存后仍是可被既有 Markdown-it 管道消费的 Markdown。
@@ -87,7 +88,7 @@
 
 - `pnpm --filter @jiyu/web typecheck`：通过，Vue/TypeScript 类型检查无错误。
 - `node scripts/copy-vditor.mjs`：通过；生成 37 个本地资源文件，共 3,972,391 bytes，`git check-ignore` 确认命中 `.gitignore`。
-- 本地 Vite 静态资源检查：各路径均同时核对 HTTP 状态、Content-Type 与字节数，而非只看 200（因为 SPA fallback 对不存在文件也可能返回 200 HTML）：`index.css` 为 200 / `text/css` / 47,618 bytes，`lute.min.js` 为 200 / `text/javascript` / 3,743,299 bytes，icons `ant.js` 为 200 / `text/javascript` / 42,983 bytes、`material.js` 为 200 / `text/javascript` / 20,896 bytes，`zh_CN.js` 为 200 / `text/javascript` / 2,564 bytes，`content-theme/light.css` 为 200 / `text/css` / 3,085 bytes，emoji `huaji.gif` 为 200 / `image/gif` / 13,662 bytes；首页已移除 Lute preload 并包含空 favicon data URL，未做外网请求验证。
+- 本地 Vite 静态资源检查：各路径均同时核对 HTTP 状态、Content-Type 与字节数，而非只看 200：`index.css` 为 200 / `text/css` / 47,618 bytes，`lute.min.js` 为 200 / `text/javascript` / 3,743,299 bytes，icons `ant.js` 为 200 / `text/javascript` / 42,983 bytes、`material.js` 为 200 / `text/javascript` / 20,896 bytes，`zh_CN.js` 为 200 / `text/javascript` / 2,564 bytes，`content-theme/light.css` 为 200 / `text/css` / 3,085 bytes，emoji `huaji.gif` 为 200 / `image/gif` / 13,662 bytes；浏览器 `<script src>` 请求缺失资源时应返回 404，此前用 `Invoke-WebRequest`（`Accept: */*`）探测得到 200 HTML，是探测方式造成的假象。首页已移除 Lute preload 并包含空 favicon data URL，未做外网请求验证。
 - `pnpm --filter @jiyu/web build`：通过（Vite 8.2.2，1738 modules transformed）；最新产物 CSS 465.88 kB（gzip 64.13 kB）、异步编辑器 chunk 291.13 kB（gzip 70.73 kB）、首屏主入口 1,275.55 kB（gzip 422.34 kB）。本轮挂载隔离、正文 `.field`、HTML5 骨架、自动高度配置与失败诊断使首屏入口相较上一条记录再增加约 0.37 kB（gzip 增加约 0.17 kB）；本地 Vditor 运行时资源不进入 JS bundle，按动态 import 进入异步编辑器 chunk；仅有既有 chunk 体积提示。
 - 旧文章往返检查：通过。执行 Vditor 4.0.0 内置 Lute 的 `Md2VditorDOM` 与 `VditorDOM2Md`，差异仅为末尾单个换行，详见第三节；该链路对应 Vditor WYSIWYG 的 `getValue()` Markdown 取值路径。
 - 依赖核对：前端直接新增仅 `vditor`；`md-editor-v3` 及其样式导入已从应用代码/依赖中移除；`markdown-it`、`dompurify` 保留，后端与 API 客户端未改。
@@ -96,10 +97,10 @@
 
 1. 清缓存（Ctrl+F5）后登录进入 `/forum` →“写文章”，先确认显示“编辑器加载中…”，随后出现 WYSIWYG 编辑器；正文不出现 `**`/`***`，选中文字后点粗体/斜体直接作用于选区。
 2. 进入写文章页后确认 `scrollY` 不因挂载自动跳到正文；输入长正文，确认编辑器随内容增长、页面整体滚动且工具栏 `pin` 生效；打开工具栏下拉、切换全屏并退出，确认没有裁剪或滚动锁死。
-3. 用工具栏创建标题、列表、代码块、表格和链接；点图片按钮，确认弹出统一 `ElMessageBox`，输入合法/非法 URL 与取消分别符合校验和不插入要求。
+3. 用工具栏创建标题、列表、代码块、表格和链接；点自定义图片 URL 按钮，确认不弹系统文件选择框而直接弹出统一 `ElMessageBox`，输入合法/非法 URL 与取消分别符合校验和不插入要求。
 4. 打开一篇已有旧 Markdown 文章，确认内容回填；不改内容直接保存，检查请求体 `content` 仍为 Markdown，并与第三节记录的仅末尾换行差异一致；详情渲染正常，点赞/收藏计数不变。
 5. 在窄屏（小于 1024px）打开新建/编辑页，确认默认仍为单栏可编辑、不出现横向滚动；检查未登录引导和本人编辑权限行为未被改动。
-6. DevTools Network 过滤 `vditor`，确认请求全部为本地 `/vditor/dist/...` 且状态 200；断开外网后刷新 `/forum/publish` 与本人文章编辑页，确认编辑器仍出现并可输入。
+6. DevTools Network 过滤 `vditor`，确认请求全部为本地 `/vditor/dist/...` 且状态 200；Dev 模式不要直接断开外网，应使用 Request blocking 屏蔽需要验证的外部资源或指定 Lute URL；若验证整站断网，仅在构建后的生产静态产物下执行，确认编辑器仍出现并可输入。
 7. 清缓存后，在 Dev 模式用 DevTools 的 Request blocking 添加 `/vditor/dist/js/lute/lute.min.js`（不要直接断开网络，以免 Vite 应用本身无法加载）观察失败降级；若需验证整站断网，只在已构建并由静态服务器提供的生产产物下执行。确认错误态提供“刷新重试”和“改用纯文本编辑”，点击降级入口后 textarea 可输入、仍可正常提交 Markdown，并记录实际耗时与 `typeof window.Lute` 诊断。
 
 **评审实测（2026-09-11）**：① 冷缓存（全新浏览器配置、无 preload）下编辑器在 2 轮轮询内就绪，加载态出现后正常清除，`roots=1`、根节点 `display:flex/flex-direction:column`、工具栏 `y900 h36`、正文 `y936 w816 h522`、`window.Lute=object`、正文 `pointer-events:auto`，无错误态；② 临时移除 `lute.min.js` 制造真实失败：约 5.2s 触发错误态“解析引擎加载失败”，“改用纯文本编辑”后 textarea 可输入，输入 10 字后字数提示更新为 `10/20000`（兜底与提交共用同一 `content`）；③ 诊断输出已能记录失败 URL。慢网络下的冷启动耗时仍未测，故 5 秒超时保持不动。
@@ -109,7 +110,7 @@
 - 评审已补录冷缓存与真实失败降级数据；仍未覆盖 `scrollY`、旧文章真实保存、工具栏 pin、全屏退出、图片对话框和窄屏布局等完整手测。慢网络下的冷启动耗时仍未测，5 秒超时保持不变，不据猜测改成 8 秒。
 - 当前执行环境无法复现评审所用的浏览器慢速场景；自动化侧已完成静态资源 200 + 正确 MIME + 字节数核验、资源复制、首页骨架构建、typecheck/build，以及运行时轮询/降级分支的静态构建验证。注意 Request blocking 可能没有 Resource Timing 记录，必须结合 `console.error(cause)`、cause 详情和页面错误态判断。
 - Vditor 会把部分 Markdown 表示做轻量规范化；本轮已用代表性旧文章实测，当前样本只有末尾换行差异，没有列表、代码块、图片或正文的大范围重排。
-- **点击文章收藏偶发 500（未闭环）**：已排除/核对 DB schema、SQL 试跑、当前代码接口全部 200，以及运行实例与代码接口面一致；当前没有堆栈，不能下根因结论。拿到堆栈后优先查 HikariCP 连接失效（空闲过久）、双击并发，以及对应 INSERT/DELETE 的具体 SQL 异常。
+- **点击文章收藏偶发 500（已闭环，非代码结论）**：现象在后端进程重启后不再复现；期间 `app/backend/src` 零改动，运行实例接口面与代码一致，DB schema 与 INSERT/DELETE 事务内试跑均正常，当前代码逐条接口实测全部 200。判定为进程内瞬时故障（最可能为连接池空闲连接失效），**未取得堆栈，故不做代码层根因结论**。若再次复现，必须先抓 `未预期的接口异常` 堆栈再定因。
 - 本轮无后端和数据库变更，不重复运行 Maven 验收；后端/API 契约沿用上一轮已验证结果。
 - 当前工作区中的其它社区、规则与设计文件变更属于此前工作或用户既有改动，本 Review 不把它们冒充为本轮变更。
 

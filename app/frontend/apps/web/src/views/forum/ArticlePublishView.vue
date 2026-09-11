@@ -48,7 +48,14 @@ const editorToolbar = [
   "code",
   "inline-code",
   "link",
-  "upload",
+  {
+    name: "insert-image",
+    tip: "插入图片 URL",
+    icon: '<svg><use xlink:href="#vditor-icon-upload"></use></svg>',
+    click: () => {
+      void uploadImageUrl();
+    },
+  },
   "table",
   "line",
   "undo",
@@ -192,13 +199,6 @@ async function mountEditor(): Promise<void> {
             ElMessage.warning("正文不能超过 20000 个字符");
           }
           if (length <= 20000) overLimitNotified = false;
-        },
-      },
-      upload: {
-        multiple: false,
-        handler: async () => {
-          await uploadImageUrl();
-          return null;
         },
       },
       input: (value) => {
