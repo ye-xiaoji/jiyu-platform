@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -50,6 +51,15 @@ public class CommunityController {
     return ApiResponse.success(communityService.createPost(userId(authentication), request));
   }
 
+  /** 仅允许本人编辑动态；计数、作者和创建时间由更新 SQL 明确排除。 */
+  @PutMapping("/posts/{id}")
+  public ApiResponse<CommunityDtos.PostDetailView> updatePost(
+      Authentication authentication,
+      @PathVariable Long id,
+      @Valid @RequestBody CommunityDtos.CreatePostRequest request) {
+    return ApiResponse.success(communityService.updatePost(userId(authentication), id, request));
+  }
+
   /** 仅本人删除动态，评论由应用事务级联清理。 */
   @DeleteMapping("/posts/{id}")
   public ApiResponse<Void> deletePost(Authentication authentication, @PathVariable Long id) {
@@ -81,6 +91,15 @@ public class CommunityController {
       Authentication authentication,
       @Valid @RequestBody CommunityDtos.CreateArticleRequest request) {
     return ApiResponse.success(communityService.createArticle(userId(authentication), request));
+  }
+
+  /** 仅允许本人编辑文章；计数、作者和创建时间由更新 SQL 明确排除。 */
+  @PutMapping("/articles/{id}")
+  public ApiResponse<CommunityDtos.ArticleDetailView> updateArticle(
+      Authentication authentication,
+      @PathVariable Long id,
+      @Valid @RequestBody CommunityDtos.CreateArticleRequest request) {
+    return ApiResponse.success(communityService.updateArticle(userId(authentication), id, request));
   }
 
   /** 仅本人删除文章，评论由应用事务级联清理。 */

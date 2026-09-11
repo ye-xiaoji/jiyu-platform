@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -232,6 +233,140 @@ class CommunityIntegrationTest extends AbstractIntegrationTest {
                 .content("{\"type\":\"DEVLOG\",\"text\":\"匿名\"}"))
         .andExpect(status().isUnauthorized());
     mockMvc.perform(delete("/api/comments/1")).andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(
+            put("/api/posts/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"type\":\"DEVLOG\",\"text\":\"匿名编辑\"}"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void ownerCanEditContentButOtherUsersCannotAndCountersRemain() throws Exception {
+    String postResponse =
+        mockMvc
+            .perform(
+                post("/api/posts")
+                    .header("Authorization", "Bearer " + userToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"type\":\"DEVLOG\",\"text\":\"编辑前\"}"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long postId =
+        JsonMapper.builder().build().readTree(postResponse).path("data").path("id").asLong();
+    String beforeCreatedAt =
+        jdbcTemplate.queryForObject(
+            "SELECT created_at::text FROM post WHERE id = ?", String.class, postId);
+    mockMvc
+        .perform(
+            post("/api/likes/toggle")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"POST\",\"targetId\":" + postId + "}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/favorites/toggle")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"POST\",\"targetId\":" + postId + "}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            put("/api/posts/" + postId)
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"type\":\"PROJECT\",\"text\":\"编辑后\",\"images\":[\"https://example.com/edited.png\"]}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.text").value("编辑后"))
+        .andExpect(jsonPath("$.data.likeCount").value(1))
+        .andExpect(jsonPath("$.data.favoriteCount").value(1));
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT user_id FROM post WHERE id = ?", Long.class, postId))
+        .isEqualTo(userId);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT created_at::text FROM post WHERE id = ?", String.class, postId))
+        .isEqualTo(beforeCreatedAt);
+    mockMvc
+        .perform(
+            put("/api/posts/" + postId)
+                .header("Authorization", "Bearer " + otherToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"type\":\"HELP\",\"text\":\"越权编辑\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("CONTENT_NOT_FOUND"));
+
+    String articleResponse =
+        mockMvc
+            .perform(
+                post("/api/articles")
+                    .header("Authorization", "Bearer " + userToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"category\":\"SOFTWARE\",\"title\":\"编辑前文章\",\"content\":\"旧正文\"}"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long articleId =
+        JsonMapper.builder().build().readTree(articleResponse).path("data").path("id").asLong();
+    mockMvc
+        .perform(
+            post("/api/comments")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"targetType\":\"ARTICLE\",\"targetId\":"
+                        + articleId
+                        + ",\"content\":\"保留的评论\"}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/likes/toggle")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"ARTICLE\",\"targetId\":" + articleId + "}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/favorites/toggle")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"ARTICLE\",\"targetId\":" + articleId + "}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            put("/api/articles/" + articleId)
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"category\":\"ALGORITHM\",\"title\":\"编辑后文章\",\"summary\":\"摘要\",\"content\":\"# 新正文\\n\\n```java\\nint x = 1;\\n```\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.title").value("编辑后文章"))
+        .andExpect(jsonPath("$.data.likeCount").value(1))
+        .andExpect(jsonPath("$.data.favoriteCount").value(1))
+        .andExpect(jsonPath("$.data.content").value("# 新正文\n\n```java\nint x = 1;\n```"));
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM comment WHERE target_type = 'ARTICLE' AND target_id = ?",
+                Integer.class,
+                articleId))
+        .isEqualTo(1);
+    mockMvc
+        .perform(
+            put("/api/articles/" + articleId)
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"category\":\"ALGORITHM\",\"title\":\"超长文章\",\"content\":\""
+                        + "a".repeat(20001)
+                        + "\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("正文过长"));
   }
 
   private long insertUser(String username, String email) {

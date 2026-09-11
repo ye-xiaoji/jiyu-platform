@@ -18,6 +18,18 @@ public interface PostMapper extends BaseMapper<PostDO> {
   @Options(useGeneratedKeys = true, keyProperty = "id")
   int insertCommunityPost(PostDO post);
 
+  @Update(
+      "UPDATE post SET type = #{type}, text = #{text}, images = CAST(#{images} AS jsonb), "
+          + "video_url = #{videoUrl}, updated_at = CURRENT_TIMESTAMP, version = version + 1 "
+          + "WHERE id = #{id} AND user_id = #{userId}")
+  int updateCommunityPost(
+      @Param("id") Long id,
+      @Param("userId") Long userId,
+      @Param("type") com.jiyu.community.domain.PostType type,
+      @Param("text") String text,
+      @Param("images") String images,
+      @Param("videoUrl") String videoUrl);
+
   @Update("UPDATE post SET like_count = like_count + 1, version = version + 1 WHERE id = #{id}")
   int incrementLikeCount(@Param("id") Long id);
 

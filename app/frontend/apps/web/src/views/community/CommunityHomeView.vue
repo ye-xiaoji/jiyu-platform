@@ -147,7 +147,13 @@ onMounted(load);
                   :favorite-count="post.favoriteCount"
                   @click.stop
                 />
-                <button v-if="post.isOwner" @click.stop="remove(post)">删除</button>
+                <RouterLink
+                  v-if="post.isOwner"
+                  class="edit-link"
+                  :to="`/posts/${post.id}/edit`"
+                  @click.stop
+                  >编辑</RouterLink
+                ><button v-if="post.isOwner" @click.stop="remove(post)">删除</button>
               </div>
             </div>
           </article>
@@ -323,6 +329,10 @@ onMounted(load);
   background: transparent;
   cursor: pointer;
   font: inherit;
+}
+.edit-link {
+  color: var(--jiyu-color-primary);
+  text-decoration: none;
 }
 .state {
   padding: var(--jiyu-space-section) var(--jiyu-space-lg);

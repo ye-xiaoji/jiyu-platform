@@ -137,12 +137,14 @@ watch(() => route.query.category, load);
               <p>{{ article.summary || "这篇文章还没有摘要，进入详情阅读全文。" }}</p>
               <div class="meta">
                 {{ author(article) }} · {{ date(article.createdAt)
-                }}<button
+                }}<RouterLink
                   v-if="article.isOwner"
-                  @click.stop="router.push(`/articles/${article.id}`)"
+                  class="edit-link"
+                  :to="`/articles/${article.id}/edit`"
+                  @click.stop
                 >
-                  查看并管理
-                </button>
+                  编辑
+                </RouterLink>
               </div>
               <ToggleActions
                 target-type="ARTICLE"
@@ -309,12 +311,13 @@ h1 {
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
 }
-.meta button {
+.meta a {
   border: 0;
   color: var(--jiyu-color-primary);
   background: transparent;
   cursor: pointer;
   font: inherit;
+  text-decoration: none;
 }
 .article-card img {
   width: 120px;

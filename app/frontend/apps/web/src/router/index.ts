@@ -32,9 +32,11 @@ export const router = createRouter({
     { path: "/community", component: CommunityHomeView },
     { path: "/community/publish", component: CommunityPublishView, meta: { requiresAuth: true } },
     { path: "/posts/:id(\\d+)", component: PostDetailView },
+    { path: "/posts/:id(\\d+)/edit", component: CommunityPublishView, meta: { requiresAuth: true } },
     { path: "/forum", component: ForumView },
     { path: "/forum/publish", component: ArticlePublishView, meta: { requiresAuth: true } },
     { path: "/articles/:id(\\d+)", component: ArticleDetailView },
+    { path: "/articles/:id(\\d+)/edit", component: ArticlePublishView, meta: { requiresAuth: true } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

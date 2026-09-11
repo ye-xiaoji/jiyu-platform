@@ -35,7 +35,7 @@ public final class CommunityDtos {
       @NotBlank @Size(max = 64) String title,
       @Size(max = 200) String summary,
       @Size(max = 512) String coverUrl,
-      @NotBlank String content) {}
+      @NotBlank @Size(max = 20000, message = "正文过长") String content) {}
 
   public record CreateCommentRequest(
       @NotNull CommentTargetType targetType,

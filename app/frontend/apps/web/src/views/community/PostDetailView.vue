@@ -60,6 +60,7 @@ onMounted(load);
           <div class="meta">
             <span class="type-chip">{{ POST_TYPE_TEXT[post.type] }}</span
             ><span>{{ authorName() }} · {{ date(post.createdAt) }}</span
+            ><RouterLink v-if="post.isOwner" :to="`/posts/${post.id}/edit`">编辑</RouterLink
             ><button v-if="post.isOwner" @click="remove">删除</button>
           </div>
           <p class="post-text">{{ post.text }}</p>
@@ -119,6 +120,14 @@ onMounted(load);
   background: transparent;
   cursor: pointer;
   font: inherit;
+}
+.meta a {
+  margin-left: auto;
+  color: var(--jiyu-color-primary);
+  text-decoration: none;
+}
+.meta a + button {
+  margin-left: 0;
 }
 .type-chip {
   padding: var(--jiyu-space-xs) var(--jiyu-space-sm);

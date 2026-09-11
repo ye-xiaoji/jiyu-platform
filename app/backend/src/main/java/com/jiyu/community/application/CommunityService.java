@@ -90,9 +90,7 @@ public class CommunityService {
       Long userId, CommunityDtos.CreatePostRequest request) {
     List<String> images = request.images() == null ? List.of() : request.images();
     String videoUrl = blankToNull(request.videoUrl());
-    if (!images.isEmpty() && videoUrl != null) {
-      throw new RequestValidationException("图片和视频不能同时使用");
-    }
+    validatePostMedia(images, videoUrl);
     PostDO post = new PostDO();
     post.setUserId(userId);
     post.setType(request.type());
@@ -101,6 +99,20 @@ public class CommunityService {
     post.setVideoUrl(videoUrl);
     postMapper.insertCommunityPost(post);
     return toPostDetail(post, userId, false, false);
+  }
+
+  /** 编辑动态只更新用户可编辑字段，并通过 user_id 条件保证本人隔离。 */
+  @Transactional
+  public CommunityDtos.PostDetailView updatePost(
+      Long userId, Long id, CommunityDtos.CreatePostRequest request) {
+    List<String> images = request.images() == null ? List.of() : request.images();
+    String videoUrl = blankToNull(request.videoUrl());
+    validatePostMedia(images, videoUrl);
+    int affected =
+        postMapper.updateCommunityPost(
+            id, userId, request.type(), request.text(), writeImages(images), videoUrl);
+    if (affected == 0) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    return postDetail(id, userId);
   }
 
   /** 仅允许本人删除动态，并在同一事务中删除其全部评论。 */
@@ -176,6 +188,23 @@ public class CommunityService {
     article.setContent(request.content());
     articleMapper.insert(article);
     return toArticleDetail(article, userId, false, false);
+  }
+
+  /** 编辑文章只更新用户可编辑字段，并通过 user_id 条件保证本人隔离。 */
+  @Transactional
+  public CommunityDtos.ArticleDetailView updateArticle(
+      Long userId, Long id, CommunityDtos.CreateArticleRequest request) {
+    int affected =
+        articleMapper.updateCommunityArticle(
+            id,
+            userId,
+            request.category(),
+            request.title(),
+            blankToNull(request.summary()),
+            blankToNull(request.coverUrl()),
+            request.content());
+    if (affected == 0) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    return articleDetail(id, userId);
   }
 
   /** 仅允许本人删除文章，并级联删除文章评论。 */
@@ -268,6 +297,12 @@ public class CommunityService {
             ? postMapper.selectById(targetId) != null
             : articleMapper.selectById(targetId) != null;
     if (!exists) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+  }
+
+  private void validatePostMedia(List<String> images, String videoUrl) {
+    if (!images.isEmpty() && videoUrl != null) {
+      throw new RequestValidationException("图片和视频不能同时使用");
+    }
   }
 
   private CommunityDtos.PostView toPostView(

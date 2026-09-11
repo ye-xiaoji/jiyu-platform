@@ -201,6 +201,10 @@ export function createPost(payload: PostCreateRequest) {
   return http.post<ApiResponse<PostDetailView>>("/posts", payload).then(responseData);
 }
 
+export function updatePost(id: number, payload: PostCreateRequest) {
+  return http.put<ApiResponse<PostDetailView>>(`/posts/${id}`, payload).then(responseData);
+}
+
 export function deletePost(id: number) {
   return http.delete<ApiResponse<void>>(`/posts/${id}`).then(responseData);
 }
@@ -219,6 +223,10 @@ export function getArticle(id: number) {
 
 export function createArticle(payload: ArticleCreateRequest) {
   return http.post<ApiResponse<ArticleDetailView>>("/articles", payload).then(responseData);
+}
+
+export function updateArticle(id: number, payload: ArticleCreateRequest) {
+  return http.put<ApiResponse<ArticleDetailView>>(`/articles/${id}`, payload).then(responseData);
 }
 
 export function deleteArticle(id: number) {

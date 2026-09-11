@@ -8,6 +8,19 @@ import org.apache.ibatis.annotations.Update;
 /** 技术文章数据访问接口。 */
 @Mapper
 public interface ArticleMapper extends BaseMapper<ArticleDO> {
+  @Update(
+      "UPDATE article SET category = #{category}, title = #{title}, summary = #{summary}, "
+          + "cover_url = #{coverUrl}, content = #{content}, updated_at = CURRENT_TIMESTAMP, "
+          + "version = version + 1 WHERE id = #{id} AND user_id = #{userId}")
+  int updateCommunityArticle(
+      @Param("id") Long id,
+      @Param("userId") Long userId,
+      @Param("category") com.jiyu.community.domain.ArticleCategory category,
+      @Param("title") String title,
+      @Param("summary") String summary,
+      @Param("coverUrl") String coverUrl,
+      @Param("content") String content);
+
   @Update("UPDATE article SET like_count = like_count + 1, version = version + 1 WHERE id = #{id}")
   int incrementLikeCount(@Param("id") Long id);
 
