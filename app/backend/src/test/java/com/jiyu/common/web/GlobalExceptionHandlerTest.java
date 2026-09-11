@@ -52,4 +52,14 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
             content()
                 .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("内部敏感信息"))));
   }
+
+  @Test
+  @WithMockUser
+  void unsupportedHttpMethodShouldReturn405() throws Exception {
+    mockMvc
+        .perform(post("/test/errors/method"))
+        .andExpect(status().isMethodNotAllowed())
+        .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"))
+        .andExpect(jsonPath("$.message").value("请求方法不被允许"));
+  }
 }

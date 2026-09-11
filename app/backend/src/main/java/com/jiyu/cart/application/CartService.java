@@ -13,6 +13,7 @@ import com.jiyu.common.error.ErrorCode;
 import com.jiyu.product.domain.ProductConstants;
 import com.jiyu.product.domain.ProductStatus;
 import com.jiyu.product.domain.SkuStatus;
+import com.jiyu.product.domain.StockLevel;
 import com.jiyu.product.infrastructure.persistence.ProductDO;
 import com.jiyu.product.infrastructure.persistence.ProductMapper;
 import com.jiyu.product.infrastructure.persistence.ProductSkuDO;
@@ -148,7 +149,7 @@ public class CartService {
   private CartDtos.CartItemView toView(CartItemRow row) {
     CartItemState state = stateOf(row);
     int maxBuyQty =
-        state == CartItemState.AVAILABLE ? Math.min(row.stock(), ProductConstants.MAX_BUY_QTY) : 0;
+        state == CartItemState.AVAILABLE ? maxBuyQty(StockLevel.fromTotal(row.stock())) : 0;
     long subtotal = state == CartItemState.AVAILABLE ? row.unitPriceCents() * row.quantity() : 0;
     return new CartDtos.CartItemView(
         row.id(),
@@ -172,6 +173,14 @@ public class CartService {
     if (!SkuStatus.ENABLED.name().equals(row.skuStatus())) return CartItemState.SKU_DISABLED;
     if (row.stock() <= 0) return CartItemState.OUT_OF_STOCK;
     return CartItemState.AVAILABLE;
+  }
+
+  private int maxBuyQty(StockLevel stockLevel) {
+    return switch (stockLevel) {
+      case OUT_OF_STOCK -> 0;
+      case LOW -> 10;
+      case SUFFICIENT -> ProductConstants.MAX_BUY_QTY;
+    };
   }
 
   private JsonNode parseSpec(String value) {

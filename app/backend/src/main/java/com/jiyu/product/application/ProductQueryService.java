@@ -110,13 +110,22 @@ public class ProductQueryService {
   }
 
   private ProductDtos.ProductSkuView toSkuView(ProductSkuDO sku) {
+    StockLevel stockLevel = StockLevel.fromTotal(sku.getStock());
     return new ProductDtos.ProductSkuView(
         sku.getId(),
         sku.getSpecLabel(),
         parseJsonOrEmpty(sku.getSpec()),
         sku.getPriceCents(),
-        StockLevel.fromTotal(sku.getStock()),
-        Math.min(sku.getStock(), ProductConstants.MAX_BUY_QTY));
+        stockLevel,
+        maxBuyQty(stockLevel));
+  }
+
+  private int maxBuyQty(StockLevel stockLevel) {
+    return switch (stockLevel) {
+      case OUT_OF_STOCK -> 0;
+      case LOW -> 10;
+      case SUFFICIENT -> ProductConstants.MAX_BUY_QTY;
+    };
   }
 
   /** JSONB 数据损坏时返回空对象，避免详情接口泄露解析异常或直接变成 500。 */

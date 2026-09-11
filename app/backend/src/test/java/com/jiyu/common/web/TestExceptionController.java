@@ -22,6 +22,11 @@ class TestExceptionController {
     throw new IllegalStateException("内部敏感信息");
   }
 
+  @GetMapping("/test/errors/method")
+  ApiResponse<Void> method() {
+    return ApiResponse.success(null);
+  }
+
   @PostMapping("/test/errors/validation")
   ApiResponse<Void> validation(@Valid @RequestBody TestRequest request) {
     return ApiResponse.success(null);

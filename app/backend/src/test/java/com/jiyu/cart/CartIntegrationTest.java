@@ -72,7 +72,7 @@ class CartIntegrationTest extends AbstractIntegrationTest {
         .andExpect(jsonPath("$.data.items[0].quantity").value(5))
         .andExpect(jsonPath("$.data.items[0].unitPriceCents").value(199900))
         .andExpect(jsonPath("$.data.items[0].state").value("AVAILABLE"))
-        .andExpect(jsonPath("$.data.items[0].maxBuyQty").value(5))
+        .andExpect(jsonPath("$.data.items[0].maxBuyQty").value(10))
         .andExpect(jsonPath("$.data.items[0].subtotalCents").value(999500))
         .andExpect(jsonPath("$.data.totalPriceCents").value(999500))
         .andExpect(jsonPath("$.data.items[0].stock").doesNotExist());
