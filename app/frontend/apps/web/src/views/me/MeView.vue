@@ -27,20 +27,26 @@ import type {
   PurchaseIntentView,
   StatsView,
 } from "@jiyu/shared";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
 
 type MeTab = "posts" | "articles" | "favorites" | "intents";
+const validTabs = new Set<MeTab>(["posts", "articles", "favorites", "intents"]);
 
 const router = useRouter();
+const route = useRoute();
 const auth = useAuthStore();
 const profile = ref<ProfileView>();
 const stats = ref<StatsView>();
 const profileLoading = ref(true);
 const statsLoading = ref(true);
-const tab = ref<MeTab>("posts");
+const tab = ref<MeTab>(
+  typeof route.query.tab === "string" && validTabs.has(route.query.tab as MeTab)
+    ? (route.query.tab as MeTab)
+    : "posts",
+);
 const favoriteType = ref<FavoriteTargetType>("PRODUCT");
 const posts = ref<PageResult<PostView>>({ items: [], page: 1, size: 12, total: 0 });
 const articles = ref<PageResult<ArticleView>>({ items: [], page: 1, size: 12, total: 0 });

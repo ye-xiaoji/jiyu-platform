@@ -91,10 +91,31 @@ class PurchaseIntentIntegrationTest extends AbstractIntegrationTest {
                 .header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
-                    "{\"productId\":" + productId + ",\"type\":\"PURCHASE\",\"message\":\"重复提交\"}"))
+                    "{\"productId\":"
+                        + productId
+                        + ",\"skuId\":"
+                        + skuId
+                        + ",\"type\":\"PURCHASE\",\"message\":\"需要用于实验室\",\"contact\":\"wx-intent\"}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.id").value(intentId))
         .andExpect(jsonPath("$.data.message").value("需要用于实验室"));
+
+    String updatedAtBeforeDuplicate = updatedAt(intentId);
+    mockMvc
+        .perform(
+            post("/api/purchase-intents")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"productId\":"
+                        + productId
+                        + ",\"skuId\":"
+                        + skuId
+                        + ",\"type\":\"PURCHASE\",\"message\":\"重复提交\",\"contact\":\"wx-intent\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("PURCHASE_INTENT_DUPLICATED"))
+        .andExpect(jsonPath("$.message").value("你对该商品的同类意向仍在处理中，可在“我的购买意愿”查看或撤回"));
+    assertThat(updatedAt(intentId)).isEqualTo(updatedAtBeforeDuplicate);
 
     mockMvc
         .perform(get("/api/me/purchase-intents").header("Authorization", "Bearer " + userToken))
@@ -197,6 +218,37 @@ class PurchaseIntentIntegrationTest extends AbstractIntegrationTest {
         .andExpect(jsonPath("$.code").value("PRODUCT_NOT_FOUND"));
   }
 
+  @Test
+  void disabledSkuCannotBeSelectedButProductIntentStillWorks() throws Exception {
+    jdbcTemplate.update("UPDATE product_sku SET status = 'DISABLED' WHERE id = ?", skuId);
+
+    mockMvc
+        .perform(
+            post("/api/purchase-intents")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"productId\":"
+                        + productId
+                        + ",\"skuId\":"
+                        + skuId
+                        + ",\"type\":\"PURCHASE\",\"message\":\"停用规格不应提交\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("SKU_UNAVAILABLE"));
+
+    mockMvc
+        .perform(
+            post("/api/purchase-intents")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"productId\":"
+                        + productId
+                        + ",\"type\":\"CONSULT\",\"message\":\"商品级咨询仍可提交\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("OK"));
+  }
+
   private int stock() {
     return jdbcTemplate.queryForObject(
         "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId);
@@ -205,6 +257,11 @@ class PurchaseIntentIntegrationTest extends AbstractIntegrationTest {
   private int sales() {
     return jdbcTemplate.queryForObject(
         "SELECT sales FROM product WHERE id = ?", Integer.class, productId);
+  }
+
+  private String updatedAt(long intentId) {
+    return jdbcTemplate.queryForObject(
+        "SELECT updated_at::text FROM purchase_intent WHERE id = ?", String.class, intentId);
   }
 
   private long orderItems() {

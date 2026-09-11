@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { addCartItem, ApiError, createPurchaseIntent, getProductDetail } from "@jiyu/api-client";
 import {
   formatPriceCents,
@@ -142,6 +142,19 @@ async function submitIntent() {
     intentDialog.value = false;
     ElMessage.success("购买意愿已提交，后台会尽快联系你");
   } catch (cause) {
+    if (cause instanceof ApiError && cause.code === "PURCHASE_INTENT_DUPLICATED") {
+      try {
+        await ElMessageBox.confirm(cause.message, "购买意愿处理中", {
+          confirmButtonText: "去我的购买意愿",
+          cancelButtonText: "留在当前页",
+          type: "warning",
+        });
+        await router.push({ path: "/me", query: { tab: "intents" } });
+      } catch {
+        // 用户选择留在当前页时保留弹窗和原输入。
+      }
+      return;
+    }
     ElMessage.error(cause instanceof ApiError ? cause.message : "提交失败，请重试");
   } finally {
     intentSubmitting.value = false;

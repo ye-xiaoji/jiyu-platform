@@ -13,8 +13,10 @@ import com.jiyu.intent.infrastructure.persistence.PurchaseIntentMapper;
 import com.jiyu.intent.infrastructure.persistence.PurchaseIntentPageRow;
 import com.jiyu.intent.web.PurchaseIntentDtos;
 import com.jiyu.product.domain.ProductStatus;
+import com.jiyu.product.domain.SkuStatus;
 import com.jiyu.product.infrastructure.persistence.ProductMapper;
 import com.jiyu.product.infrastructure.persistence.ProductSkuMapper;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,16 +33,20 @@ public class PurchaseIntentService {
   @Transactional
   public PurchaseIntentDtos.UserView create(Long userId, PurchaseIntentDtos.CreateRequest request) {
     ensureProductAndSku(request.productId(), request.skuId());
-    purchaseIntentMapper.insertPending(
-        userId,
-        request.productId(),
-        request.skuId(),
-        request.type(),
-        request.message(),
-        normalizeContact(request.contact()));
-    PurchaseIntentDO intent = findPending(userId, request.productId(), request.type());
+    String message = request.message();
+    String contact = normalizeContact(request.contact());
+    PurchaseIntentDO existing = findPending(userId, request.productId(), request.type());
+    if (existing != null)
+      return resolveDuplicate(existing, userId, request.skuId(), message, contact);
+
+    int inserted =
+        purchaseIntentMapper.insertPending(
+            userId, request.productId(), request.skuId(), request.type(), message, contact);
+    PurchaseIntentDO intent =
+        inserted == 1 ? findPending(userId, request.productId(), request.type()) : null;
+    if (intent == null) intent = findPending(userId, request.productId(), request.type());
     if (intent == null) throw new BizException(ErrorCode.INTERNAL_ERROR);
-    return toUserView(requireUserRow(intent.getId(), userId));
+    return resolveDuplicate(intent, userId, request.skuId(), message, contact);
   }
 
   @Transactional(readOnly = true)
@@ -113,7 +119,9 @@ public class PurchaseIntentService {
     }
     if (skuId != null) {
       var sku = productSkuMapper.selectById(skuId);
-      if (sku == null || !productId.equals(sku.getProductId())) {
+      if (sku == null
+          || !productId.equals(sku.getProductId())
+          || !SkuStatus.ENABLED.name().equals(sku.getStatus())) {
         throw new BizException(ErrorCode.SKU_UNAVAILABLE);
       }
     }
@@ -121,6 +129,16 @@ public class PurchaseIntentService {
 
   private String normalizeContact(String contact) {
     return contact == null || contact.isBlank() ? null : contact.trim();
+  }
+
+  private PurchaseIntentDtos.UserView resolveDuplicate(
+      PurchaseIntentDO existing, Long userId, Long skuId, String message, String contact) {
+    if (!Objects.equals(existing.getSkuId(), skuId)
+        || !Objects.equals(existing.getMessage(), message)
+        || !Objects.equals(existing.getContact(), contact)) {
+      throw new BizException(ErrorCode.PURCHASE_INTENT_DUPLICATED);
+    }
+    return toUserView(requireUserRow(existing.getId(), userId));
   }
 
   private PurchaseIntentDO findPending(

@@ -33,7 +33,8 @@ public enum ErrorCode {
   MOCK_PAYMENT_FAILED("模拟支付失败，请重试"),
   EMPTY_CART("没有可结算的商品"),
   CONTENT_NOT_FOUND("内容不存在或已删除"),
-  PURCHASE_INTENT_STATE_INVALID("购买意愿状态不允许该操作");
+  PURCHASE_INTENT_STATE_INVALID("购买意愿状态不允许该操作"),
+  PURCHASE_INTENT_DUPLICATED("你对该商品的同类意向仍在处理中，可在“我的购买意愿”查看或撤回");
 
   private final String defaultMessage;
 
