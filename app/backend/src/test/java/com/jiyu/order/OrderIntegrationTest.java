@@ -19,6 +19,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** 订单接口集成测试；覆盖来源、快照、幂等、库存回补、支付状态和用户隔离。 */
@@ -228,6 +229,8 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
                 .content(createBody("BUY_NOW", skuId, 1, "conflict-key-123456")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value("ORDER_STOCK_CONFLICT"));
+    // 业务异常会把当前测试事务标记为回滚；提前结束它，才能在事务外验证没有落单。
+    TestTransaction.end();
     org.assertj.core.api.Assertions.assertThat(
             jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM orders WHERE user_id = ?", Integer.class, userId))

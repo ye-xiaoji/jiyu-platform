@@ -26,8 +26,8 @@ onMounted(() => void auth.loadMe().catch(() => undefined));
       </div>
       <section class="empty-panel">
         <p class="label">NEXT STEP</p>
-        <h2>运营模块即将展开</h2>
-        <p>管理员身份已由后端校验，商品、订单与内容管理将在后续迭代接入。</p>
+        <h2>未交付模块</h2>
+        <p>用户管理与 AI 助手仍在规划中；商品、订单、内容和购买意愿已接入。</p>
       </section>
     </div>
   </AdminShell>
