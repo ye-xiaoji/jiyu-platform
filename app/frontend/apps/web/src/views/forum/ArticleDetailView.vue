@@ -7,6 +7,7 @@ import { ARTICLE_CATEGORY_TEXT, type ArticleDetailView as Article } from "@jiyu/
 import SiteHeader from "../../components/SiteHeader.vue";
 import CommunityComments from "../../components/CommunityComments.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
+import { renderMarkdown } from "../../utils/markdown";
 const route = useRoute();
 const router = useRouter();
 const article = ref<Article>();
@@ -74,10 +75,12 @@ onMounted(load);
           />
           <div class="meta">
             {{ author() }} · {{ date(article.createdAt)
-            }}<button v-if="article.isOwner" @click="remove">删除文章</button>
+            }}<RouterLink v-if="article.isOwner" :to="`/articles/${article.id}/edit`"
+              >编辑文章</RouterLink
+            ><button v-if="article.isOwner" @click="remove">删除文章</button>
           </div>
           <img v-if="article.coverUrl" class="cover" :src="article.coverUrl" :alt="article.title" />
-          <p class="content">{{ article.content }}</p>
+          <div class="content markdown-body" v-html="renderMarkdown(article.content)" />
         </article>
         <CommunityComments target-type="ARTICLE" :target-id="article.id"
       /></template>
@@ -97,6 +100,14 @@ onMounted(load);
 .back {
   color: var(--jiyu-color-primary);
   text-decoration: none;
+}
+.meta a {
+  margin-left: auto;
+  color: var(--jiyu-color-primary);
+  text-decoration: none;
+}
+.meta a + button {
+  margin-left: 0;
 }
 .article-detail {
   margin-top: var(--jiyu-space-xl);
@@ -146,9 +157,37 @@ h1 {
 }
 .content {
   margin: var(--jiyu-space-xl) 0 0;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.9;
+}
+.markdown-body :deep(h1),
+.markdown-body :deep(h2),
+.markdown-body :deep(h3) {
+  margin: var(--jiyu-space-lg) 0 var(--jiyu-space-sm);
+  color: var(--jiyu-color-primary-deep);
+}
+.markdown-body :deep(p) {
+  margin: var(--jiyu-space-sm) 0;
+  line-height: var(--jiyu-line-body);
+}
+.markdown-body :deep(pre) {
+  overflow-x: auto;
+  padding: var(--jiyu-space-md);
+  border-radius: var(--jiyu-radius-sm);
+  background: var(--jiyu-color-surface-soft);
+}
+.markdown-body :deep(code) {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.markdown-body :deep(a) {
+  color: var(--jiyu-color-primary);
+}
+.markdown-body :deep(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--jiyu-space-md) 0;
+  border-radius: var(--jiyu-radius-sm);
 }
 .state {
   margin-top: var(--jiyu-space-xl);
