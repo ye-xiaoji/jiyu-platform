@@ -62,4 +62,14 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
         .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"))
         .andExpect(jsonPath("$.message").value("请求方法不被允许"));
   }
+
+  @Test
+  @WithMockUser
+  void nonexistentApiShouldReturn404() throws Exception {
+    mockMvc
+        .perform(get("/api/nonexistent"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+        .andExpect(jsonPath("$.message").value("接口不存在"));
+  }
 }

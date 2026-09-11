@@ -12,6 +12,7 @@ import com.jiyu.intent.infrastructure.persistence.PurchaseIntentDO;
 import com.jiyu.intent.infrastructure.persistence.PurchaseIntentMapper;
 import com.jiyu.intent.infrastructure.persistence.PurchaseIntentPageRow;
 import com.jiyu.intent.web.PurchaseIntentDtos;
+import com.jiyu.product.domain.ProductStatus;
 import com.jiyu.product.infrastructure.persistence.ProductMapper;
 import com.jiyu.product.infrastructure.persistence.ProductSkuMapper;
 import lombok.RequiredArgsConstructor;
@@ -106,7 +107,8 @@ public class PurchaseIntentService {
   }
 
   private void ensureProductAndSku(Long productId, Long skuId) {
-    if (productMapper.selectById(productId) == null) {
+    var product = productMapper.selectById(productId);
+    if (product == null || !ProductStatus.ON_SALE.name().equals(product.getStatus())) {
       throw new BizException(ErrorCode.PRODUCT_NOT_FOUND);
     }
     if (skuId != null) {

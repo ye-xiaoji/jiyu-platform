@@ -50,7 +50,7 @@ class PurchaseIntentIntegrationTest extends AbstractIntegrationTest {
             "意向分类-" + suffix);
     productId =
         jdbcTemplate.queryForObject(
-            "INSERT INTO product(title, category_id, cover_url, sales, status) VALUES (?, ?, 'https://example.com/intent.png', 7, 'OFF_SHELF') RETURNING id",
+            "INSERT INTO product(title, category_id, cover_url, sales, status) VALUES (?, ?, 'https://example.com/intent.png', 7, 'ON_SALE') RETURNING id",
             Long.class,
             "意向商品-" + suffix,
             categoryId);
@@ -178,6 +178,23 @@ class PurchaseIntentIntegrationTest extends AbstractIntegrationTest {
                 .content("{\"status\":\"CLOSED\"}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.status").value("CLOSED"));
+  }
+
+  @Test
+  void cannotCreateIntentForOffShelfProduct() throws Exception {
+    jdbcTemplate.update("UPDATE product SET status = 'OFF_SHELF' WHERE id = ?", productId);
+
+    mockMvc
+        .perform(
+            post("/api/purchase-intents")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"productId\":"
+                        + productId
+                        + ",\"type\":\"CONSULT\",\"message\":\"下架商品不应提交\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("PRODUCT_NOT_FOUND"));
   }
 
   private int stock() {

@@ -31,11 +31,13 @@
 - `app/backend/src/main/java/com/jiyu/intent/web/PurchaseIntentController.java`：新增用户提交与撤回接口。
 - `app/backend/src/main/java/com/jiyu/intent/web/AdminPurchaseIntentController.java`：新增后台筛选/分页/状态接口；每个方法显式 ADMIN 权限。
 - `app/backend/src/main/java/com/jiyu/interaction/web/MeController.java`：新增 `/api/me/purchase-intents` 个人中心读取接口。
-- `app/backend/src/main/java/com/jiyu/common/error/ErrorCode.java`：新增 `PURCHASE_INTENT_STATE_INVALID`；跨用户仍复用 `CONTENT_NOT_FOUND`。
+- `app/backend/src/main/java/com/jiyu/common/error/ErrorCode.java`：新增 `NOT_FOUND`、`PURCHASE_INTENT_STATE_INVALID`；跨用户仍复用 `CONTENT_NOT_FOUND`。
+- `app/backend/src/main/java/com/jiyu/common/web/GlobalExceptionHandler.java`：新增 `NoResourceFoundException` → HTTP 404 处理。
 
 ### 测试
 
-- `app/backend/src/test/java/com/jiyu/intent/PurchaseIntentIntegrationTest.java`：覆盖提交幂等、联系方式/商品标题、跨用户反枚举、撤回幂等、后台筛选/状态推进、USER→403，以及 stock/sales/order_item 不变。
+- `app/backend/src/test/java/com/jiyu/intent/PurchaseIntentIntegrationTest.java`：覆盖提交幂等、联系方式/商品标题、跨用户反枚举、撤回幂等、下架商品拒绝新建、后台筛选/状态推进、USER→403，以及 stock/sales/order_item 不变。
+- `app/backend/src/test/java/com/jiyu/common/web/GlobalExceptionHandlerTest.java`：新增不存在 API 返回 HTTP 404/`NOT_FOUND` 回归断言。
 
 ### shared / api-client
 
@@ -77,14 +79,17 @@
 - 重复提交只复用仍为 PENDING 的同用户/商品/类型记录；已 CANCELED 记录不会阻止新建后续意向，历史撤回记录继续保留。
 - 用户撤回仅允许 PENDING；后台不提供删除，允许筛选 CANCELED；后台状态只正向推进 CONTACTED/CLOSED，重复设置同状态幂等。
 - 商品 LEFT JOIN 不带 ON_SALE 条件，所以商品下架后后台仍能看到意向；商品标题缺失时使用“商品已不存在”兜底。
+- 用户新建意向增加 `product.status = ON_SALE` 校验；下架商品新建返回 `PRODUCT_NOT_FOUND`，但不影响后台查看历史线索。
+- 全局不存在路径由兜底 500 修正为 HTTP 404/`NOT_FOUND`，方法存在但不匹配仍保持 HTTP 405。
 - 用户商品详情只新增意向入口和对话框，不改变购物车、立即购买、库存展示和订单请求。
 
 ## 四、自动化验证
 
 ### 命令与结果
 
-- `mvn -q -Dtest=PurchaseIntentIntegrationTest test`：通过；V15 测试库迁移成功，专项 2 项测试通过。
+- `mvn -q -Dtest=PurchaseIntentIntegrationTest test`：通过；V15 测试库迁移成功，专项 3 项测试通过。
 - `mvn -q verify`：通过；全量后端测试通过，Flyway 校验 15 个迁移，测试库当前 V15。
+- `mvn -q '-Dtest=GlobalExceptionHandlerTest,PurchaseIntentIntegrationTest' test`：通过；覆盖不存在路径 404 和下架商品拒绝新意向。
 - `pnpm --filter @jiyu/web typecheck`：通过。
 - `pnpm --filter @jiyu/web build`：通过，Vite 转换 1738 modules；CSS 466.75 kB（gzip 64.23 kB），编辑器独立 chunk 291.13 kB（gzip 70.74 kB），主 JS 1280.40 kB（gzip 423.66 kB）。
 - `pnpm --filter @jiyu/admin typecheck`：通过。
