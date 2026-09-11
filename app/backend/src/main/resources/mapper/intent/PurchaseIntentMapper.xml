@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.intent.infrastructure.persistence.PurchaseIntentMapper">
+  <resultMap id="PurchaseIntentPageRowMap" type="com.jiyu.intent.infrastructure.persistence.PurchaseIntentPageRow">
+    <constructor>
+      <idArg name="id" column="id" javaType="long"/>
+      <arg name="userId" column="user_id" javaType="long"/>
+      <arg name="username" column="username" javaType="string"/>
+      <arg name="nickname" column="nickname" javaType="string"/>
+      <arg name="email" column="email" javaType="string"/>
+      <arg name="productId" column="product_id" javaType="long"/>
+      <arg name="productTitle" column="product_title" javaType="string"/>
+      <arg name="skuId" column="sku_id" javaType="java.lang.Long"/>
+      <arg name="type" column="type" javaType="com.jiyu.intent.domain.PurchaseIntentType"/>
+      <arg name="message" column="message" javaType="string"/>
+      <arg name="contact" column="contact" javaType="string"/>
+      <arg name="status" column="status" javaType="com.jiyu.intent.domain.PurchaseIntentStatus"/>
+      <arg name="version" column="version" javaType="long"/>
+      <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>
+      <arg name="updatedAt" column="updated_at" javaType="java.time.Instant"/>
+    </constructor>
+  </resultMap>
+
+  <sql id="intentColumns">
+    i.id, i.user_id, u.username, u.nickname, u.email, i.product_id,
+    COALESCE(p.title, '商品已不存在') AS product_title, i.sku_id, i.type,
+    i.message, i.contact, i.status, i.version, i.created_at, i.updated_at
+  </sql>
+
+  <select id="selectUserPage" resultMap="PurchaseIntentPageRowMap">
+    SELECT <include refid="intentColumns"/>
+    FROM purchase_intent i
+    LEFT JOIN sys_user u ON u.id = i.user_id
+    LEFT JOIN product p ON p.id = i.product_id
+    WHERE i.user_id = #{userId}
+    ORDER BY i.created_at DESC, i.id DESC
+  </select>
+
+  <select id="selectAdminPage" resultMap="PurchaseIntentPageRowMap">
+    SELECT <include refid="intentColumns"/>
+    FROM purchase_intent i
+    LEFT JOIN sys_user u ON u.id = i.user_id
+    LEFT JOIN product p ON p.id = i.product_id
+    WHERE 1 = 1
+    <if test="status != null">AND i.status = #{status}</if>
+    <if test="type != null">AND i.type = #{type}</if>
+    <if test="productId != null">AND i.product_id = #{productId}</if>
+    ORDER BY i.created_at DESC, i.id DESC
+  </select>
+
+  <select id="selectUserById" resultMap="PurchaseIntentPageRowMap">
+    SELECT <include refid="intentColumns"/>
+    FROM purchase_intent i
+    LEFT JOIN sys_user u ON u.id = i.user_id
+    LEFT JOIN product p ON p.id = i.product_id
+    WHERE i.id = #{id} AND i.user_id = #{userId}
+  </select>
+
+  <select id="selectAdminById" resultMap="PurchaseIntentPageRowMap">
+    SELECT <include refid="intentColumns"/>
+    FROM purchase_intent i
+    LEFT JOIN sys_user u ON u.id = i.user_id
+    LEFT JOIN product p ON p.id = i.product_id
+    WHERE i.id = #{id}
+  </select>
+</mapper>

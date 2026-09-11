@@ -115,12 +115,15 @@
 
 - [管理后台商品管理轮-v1](modules/product/管理后台商品管理轮-v1.md)
 - [管理后台商品管理轮-v1-review](modules/product/管理后台商品管理轮-v1-review.md)
+- [购买意愿管理轮-v1](modules/product/购买意愿管理轮-v1.md)
+- [购买意愿管理轮-v1-review](modules/product/购买意愿管理轮-v1-review.md)
 
 ### 最新指针
 
 | 主题 | 最新指针 | 说明 |
 | --- | --- | --- |
 | 管理后台商品 | [管理后台商品管理轮-v1](modules/product/管理后台商品管理轮-v1.md) | V14 推荐标记、商品与 SKU 编辑、后台筛选与前台推荐优先 |
+| 购买意愿 | [购买意愿管理轮-v1](modules/product/购买意愿管理轮-v1.md) | V15 用户咨询/采购意向、个人中心撤回与后台状态跟进 |
 
 ## archive：历史与过期说明
 

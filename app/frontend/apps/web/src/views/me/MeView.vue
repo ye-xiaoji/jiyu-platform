@@ -4,13 +4,19 @@ import { ElMessage } from "element-plus";
 import {
   ApiError,
   changePassword,
+  cancelPurchaseIntent,
   getMyArticles,
   getMyFavorites,
+  getMyPurchaseIntents,
   getMyPosts,
   getMyProfile,
   getMyStats,
   updateMyProfile,
 } from "@jiyu/api-client";
+import {
+  PURCHASE_INTENT_STATUS_TEXT,
+  PURCHASE_INTENT_TYPE_TEXT,
+} from "@jiyu/shared";
 import type {
   ArticleView,
   FavoriteItemView,
@@ -18,6 +24,7 @@ import type {
   PageResult,
   PostView,
   ProfileView,
+  PurchaseIntentView,
   StatsView,
 } from "@jiyu/shared";
 import { useRouter } from "vue-router";
@@ -25,7 +32,7 @@ import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
 
-type MeTab = "posts" | "articles" | "favorites";
+type MeTab = "posts" | "articles" | "favorites" | "intents";
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -38,6 +45,8 @@ const favoriteType = ref<FavoriteTargetType>("PRODUCT");
 const posts = ref<PageResult<PostView>>({ items: [], page: 1, size: 12, total: 0 });
 const articles = ref<PageResult<ArticleView>>({ items: [], page: 1, size: 12, total: 0 });
 const favorites = ref<PageResult<FavoriteItemView>>({ items: [], page: 1, size: 12, total: 0 });
+const intents = ref<PageResult<PurchaseIntentView>>({ items: [], page: 1, size: 12, total: 0 });
+const intentActionId = ref<number | null>(null);
 const initialLoading = ref(true);
 const refreshing = ref(false);
 const error = ref("");
@@ -55,6 +64,7 @@ const tabs: Array<{ key: MeTab; label: string }> = [
   { key: "posts", label: "我的动态" },
   { key: "articles", label: "我的文章" },
   { key: "favorites", label: "我的收藏" },
+  { key: "intents", label: "我的购买意愿" },
 ];
 const favoriteTypes: Array<{ value: FavoriteTargetType; label: string }> = [
   { value: "PRODUCT", label: "商品" },
@@ -65,16 +75,19 @@ const favoriteTypes: Array<{ value: FavoriteTargetType; label: string }> = [
 const activePage = computed(() => {
   if (tab.value === "posts") return posts.value.page;
   if (tab.value === "articles") return articles.value.page;
+  if (tab.value === "intents") return intents.value.page;
   return favorites.value.page;
 });
 const activeTotal = computed(() => {
   if (tab.value === "posts") return posts.value.total;
   if (tab.value === "articles") return articles.value.total;
+  if (tab.value === "intents") return intents.value.total;
   return favorites.value.total;
 });
 const activeItems = computed(() => {
   if (tab.value === "posts") return posts.value.items;
   if (tab.value === "articles") return articles.value.items;
+  if (tab.value === "intents") return intents.value.items;
   return favorites.value.items;
 });
 const initialLetter = computed(() =>
@@ -135,6 +148,10 @@ async function loadContent(page = 1) {
       const response = await getMyArticles(page, 12);
       if (currentSeq !== requestSeq) return;
       articles.value = response.data;
+    } else if (tab.value === "intents") {
+      const response = await getMyPurchaseIntents(page, 12);
+      if (currentSeq !== requestSeq) return;
+      intents.value = response.data;
     } else {
       const response = await getMyFavorites(favoriteType.value, page, 12);
       if (currentSeq !== requestSeq) return;
@@ -150,6 +167,21 @@ async function loadContent(page = 1) {
       initialLoading.value = false;
       refreshing.value = false;
     }
+  }
+}
+
+async function withdrawIntent(intent: PurchaseIntentView) {
+  if (intent.status !== "PENDING" || intentActionId.value !== null) return;
+  intentActionId.value = intent.id;
+  try {
+    const response = await cancelPurchaseIntent(intent.id);
+    const index = intents.value.items.findIndex((item) => item.id === intent.id);
+    if (index >= 0) intents.value.items[index] = response.data;
+    ElMessage.success("购买意愿已撤回");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "撤回失败，请重试");
+  } finally {
+    intentActionId.value = null;
   }
 }
 
@@ -366,20 +398,28 @@ onMounted(() => {
           <div v-else-if="!activeItems.length" class="state-card">
             <h2>
               {{
-                tab === "favorites" ? "还没有收藏" : tab === "posts" ? "还没有动态" : "还没有文章"
+                tab === "favorites"
+                  ? "还没有收藏"
+                  : tab === "intents"
+                    ? "还没有购买意愿"
+                    : tab === "posts"
+                      ? "还没有动态"
+                      : "还没有文章"
               }}
             </h2>
             <p>
               {{
                 tab === "favorites"
                   ? "看到喜欢的商品或技术内容，可以在这里集中查看。"
-                  : "去技术社区留下你的第一条内容吧。"
+                  : tab === "intents"
+                    ? "在商品详情页提交咨询或采购意向，后续可在这里跟进。"
+                    : "去技术社区留下你的第一条内容吧。"
               }}
             </p>
-            <el-button v-if="tab !== 'favorites'" type="primary" @click="router.push('/community')"
+            <el-button v-if="tab === 'posts' || tab === 'articles'" type="primary" @click="router.push('/community')"
               >去技术社区</el-button
             >
-            <el-button v-else type="primary" @click="router.push('/mall')">去商城看看</el-button>
+            <el-button v-else-if="tab === 'favorites'" type="primary" @click="router.push('/mall')">去商城看看</el-button>
           </div>
           <div v-else-if="tab === 'posts'" class="content-list">
             <article
@@ -427,6 +467,23 @@ onMounted(() => {
                 @click.stop
               />
               <span class="arrow">→</span>
+            </article>
+          </div>
+          <div v-else-if="tab === 'intents'" class="content-list">
+            <article v-for="intent in intents.items" :key="intent.id" class="content-row intent-row">
+              <div class="row-copy">
+                <span class="type-label">{{ PURCHASE_INTENT_TYPE_TEXT[intent.type] }} · {{ PURCHASE_INTENT_STATUS_TEXT[intent.status] }}</span>
+                <h3>{{ intent.productTitle }}</h3>
+                <p>{{ intent.message }} · 提交于 {{ formatDate(intent.createdAt) }}</p>
+              </div>
+              <el-button
+                v-if="intent.status === 'PENDING'"
+                type="danger"
+                link
+                :loading="intentActionId === intent.id"
+                @click="withdrawIntent(intent)"
+                >撤回</el-button
+              >
             </article>
           </div>
           <div v-else class="content-list">

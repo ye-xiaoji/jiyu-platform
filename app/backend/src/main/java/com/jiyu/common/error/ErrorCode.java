@@ -31,7 +31,8 @@ public enum ErrorCode {
   VERSION_CONFLICT("数据已被其他操作修改，请刷新后重试"),
   MOCK_PAYMENT_FAILED("模拟支付失败，请重试"),
   EMPTY_CART("没有可结算的商品"),
-  CONTENT_NOT_FOUND("内容不存在或已删除");
+  CONTENT_NOT_FOUND("内容不存在或已删除"),
+  PURCHASE_INTENT_STATE_INVALID("购买意愿状态不允许该操作");
 
   private final String defaultMessage;
 

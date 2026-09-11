@@ -31,6 +31,8 @@ export type StockLevel = "OUT_OF_STOCK" | "LOW" | "SUFFICIENT";
 export type ProductSort = "default" | "recommended" | "sales" | "price_asc" | "price_desc";
 export type ProductStatus = "ON_SALE" | "OFF_SHELF";
 export type SkuStatus = "ENABLED" | "DISABLED";
+export type PurchaseIntentType = "CONSULT" | "PURCHASE";
+export type PurchaseIntentStatus = "PENDING" | "CONTACTED" | "CLOSED" | "CANCELED";
 
 export type CategoryView = {
   id: number;
@@ -160,6 +162,18 @@ export const STOCK_LEVEL_TEXT: Record<StockLevel, string> = {
   SUFFICIENT: "库存充足",
   LOW: "库存紧张",
   OUT_OF_STOCK: "暂时无货",
+};
+
+export const PURCHASE_INTENT_TYPE_TEXT: Record<PurchaseIntentType, string> = {
+  CONSULT: "咨询",
+  PURCHASE: "采购",
+};
+
+export const PURCHASE_INTENT_STATUS_TEXT: Record<PurchaseIntentStatus, string> = {
+  PENDING: "待处理",
+  CONTACTED: "已联系",
+  CLOSED: "已关闭",
+  CANCELED: "已撤回",
 };
 
 export type CartItemState = "AVAILABLE" | "PRODUCT_OFF_SHELF" | "SKU_DISABLED" | "OUT_OF_STOCK";
@@ -428,4 +442,25 @@ export type StatsView = {
   articleCount: number;
   favoriteCount: number;
   likeReceived: number;
+};
+
+export type PurchaseIntentView = {
+  id: number;
+  productId: number;
+  productTitle: string;
+  skuId: number | null;
+  type: PurchaseIntentType;
+  message: string;
+  contact: string | null;
+  status: PurchaseIntentStatus;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminPurchaseIntentView = PurchaseIntentView & {
+  userId: number;
+  username: string;
+  nickname: string | null;
+  email: string;
 };

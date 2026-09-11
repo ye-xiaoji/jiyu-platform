@@ -33,6 +33,10 @@ import type {
   ProductListView,
   ProductSort,
   ProductStatus,
+  PurchaseIntentStatus,
+  PurchaseIntentType,
+  PurchaseIntentView,
+  AdminPurchaseIntentView,
   SkuStatus,
   PostCreateRequest,
   PostDetailView,
@@ -452,4 +456,53 @@ export function getMyFavorites(targetType: FavoriteTargetType, page = 1, size = 
 
 export function getMyStats() {
   return http.get<ApiResponse<StatsView>>("/me/stats").then(responseData);
+}
+
+export type CreatePurchaseIntentRequest = {
+  productId: number;
+  skuId?: number;
+  type: PurchaseIntentType;
+  message: string;
+  contact?: string;
+};
+
+export function createPurchaseIntent(payload: CreatePurchaseIntentRequest) {
+  return http
+    .post<ApiResponse<PurchaseIntentView>>("/purchase-intents", payload)
+    .then(responseData);
+}
+
+export function getMyPurchaseIntents(page = 1, size = 12) {
+  return http
+    .get<ApiResponse<PageResult<PurchaseIntentView>>>("/me/purchase-intents", {
+      params: { page, size },
+    })
+    .then(responseData);
+}
+
+export function cancelPurchaseIntent(id: number) {
+  return http
+    .post<ApiResponse<PurchaseIntentView>>(`/purchase-intents/${id}/cancel`)
+    .then(responseData);
+}
+
+export type AdminPurchaseIntentListQuery = {
+  page?: number;
+  size?: number;
+  status?: PurchaseIntentStatus;
+  type?: PurchaseIntentType;
+  productId?: number;
+};
+
+export function adminListPurchaseIntents(query: AdminPurchaseIntentListQuery = {}) {
+  const params = Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined));
+  return http
+    .get<ApiResponse<PageResult<AdminPurchaseIntentView>>>("/admin/purchase-intents", { params })
+    .then(responseData);
+}
+
+export function adminUpdatePurchaseIntentStatus(id: number, status: PurchaseIntentStatus) {
+  return http
+    .patch<ApiResponse<AdminPurchaseIntentView>>(`/admin/purchase-intents/${id}/status`, { status })
+    .then(responseData);
 }

@@ -11,6 +11,7 @@ const auth = useAuthStore();
 const orderActive = computed(() => route.path.startsWith("/orders"));
 const contentActive = computed(() => route.path.startsWith("/content"));
 const productActive = computed(() => route.path.startsWith("/products"));
+const intentActive = computed(() => route.path.startsWith("/purchase-intents"));
 
 async function signOut() {
   await auth.signOut();
@@ -34,7 +35,9 @@ async function signOut() {
       <RouterLink class="nav-item" :class="{ active: orderActive }" to="/orders"
         >订单管理</RouterLink
       >
-      <button class="nav-item nav-item-muted" disabled>购买意愿</button>
+      <RouterLink class="nav-item" :class="{ active: intentActive }" to="/purchase-intents"
+        >购买意愿</RouterLink
+      >
       <p class="sidebar-label">内容与系统</p>
       <RouterLink class="nav-item" :class="{ active: contentActive }" to="/content"
         >内容管理</RouterLink

@@ -4,6 +4,8 @@ import com.jiyu.common.web.ApiResponse;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
 import com.jiyu.community.domain.ArticleCategory;
+import com.jiyu.intent.application.PurchaseIntentService;
+import com.jiyu.intent.web.PurchaseIntentDtos;
 import com.jiyu.interaction.application.MeService;
 import com.jiyu.interaction.domain.FavoriteTargetType;
 import jakarta.validation.Valid;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class MeController {
   private final MeService meService;
+  private final PurchaseIntentService purchaseIntentService;
 
   @GetMapping("/profile")
   public ApiResponse<MeDtos.ProfileView> profile(Authentication authentication) {
@@ -68,6 +71,12 @@ public class MeController {
   @GetMapping("/stats")
   public ApiResponse<MeDtos.StatsView> stats(Authentication authentication) {
     return ApiResponse.success(meService.stats(userId(authentication)));
+  }
+
+  @GetMapping("/purchase-intents")
+  public ApiResponse<PageResult<PurchaseIntentDtos.UserView>> purchaseIntents(
+      Authentication authentication, @Valid @ModelAttribute PageQuery query) {
+    return ApiResponse.success(purchaseIntentService.listMine(userId(authentication), query));
   }
 
   private Long userId(Authentication authentication) {

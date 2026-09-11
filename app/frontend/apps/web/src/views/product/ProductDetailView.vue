@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
-import { addCartItem, ApiError, getProductDetail } from "@jiyu/api-client";
+import { addCartItem, ApiError, createPurchaseIntent, getProductDetail } from "@jiyu/api-client";
 import {
   formatPriceCents,
   STOCK_LEVEL_TEXT,
+  type PurchaseIntentType,
   type ProductDetailView as ProductDetail,
   type ProductSkuView,
 } from "@jiyu/shared";
@@ -26,6 +27,10 @@ const loading = ref(true);
 const notFound = ref(false);
 const error = ref(false);
 const adding = ref(false);
+const intentDialog = ref(false);
+const intentSubmitting = ref(false);
+const intentSkuId = ref<number | "">("");
+const intentForm = reactive({ type: "CONSULT" as PurchaseIntentType, message: "", contact: "" });
 
 const stockText = computed(() =>
   selectedSku.value ? STOCK_LEVEL_TEXT[selectedSku.value.stockLevel] : "",
@@ -102,6 +107,47 @@ async function buyNow() {
   });
 }
 
+async function openIntentDialog() {
+  if (!auth.isAuthenticated) {
+    ElMessage.info("请先登录后提交购买意愿");
+    await router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
+  intentForm.type = "CONSULT";
+  intentForm.message = "";
+  intentForm.contact = "";
+  intentSkuId.value = "";
+  intentDialog.value = true;
+}
+
+async function submitIntent() {
+  const message = intentForm.message.trim();
+  if (!message) {
+    ElMessage.warning("请填写意向说明");
+    return;
+  }
+  if (message.length > 500) {
+    ElMessage.warning("意向说明最多 500 个字符");
+    return;
+  }
+  intentSubmitting.value = true;
+  try {
+    await createPurchaseIntent({
+      productId: product.value!.id,
+      skuId: intentSkuId.value || undefined,
+      type: intentForm.type,
+      message,
+      contact: intentForm.contact.trim() || undefined,
+    });
+    intentDialog.value = false;
+    ElMessage.success("购买意愿已提交，后台会尽快联系你");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "提交失败，请重试");
+  } finally {
+    intentSubmitting.value = false;
+  }
+}
+
 onMounted(loadProduct);
 </script>
 
@@ -163,6 +209,7 @@ onMounted(loadProduct);
             :favorite-count="product.favoriteCount"
             :show-like="false"
           />
+          <el-button class="intent-button" @click="openIntentDialog">咨询 / 采购意向</el-button>
           <div class="spec-section">
             <span class="field-label">选择规格</span>
             <div class="sku-options">
@@ -226,6 +273,44 @@ onMounted(loadProduct);
         </section>
       </div>
     </section>
+    <el-dialog v-model="intentDialog" title="咨询 / 采购意向" width="520px">
+      <p class="dialog-note">提交后会保留在个人中心，工作人员将根据你的说明联系。</p>
+      <el-form label-position="top">
+        <el-form-item label="意向类型" required>
+          <el-radio-group v-model="intentForm.type">
+            <el-radio value="CONSULT">咨询</el-radio>
+            <el-radio value="PURCHASE">采购</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="意向说明" required>
+          <el-input
+            v-model="intentForm.message"
+            type="textarea"
+            :rows="5"
+            maxlength="500"
+            show-word-limit
+            placeholder="请说明想了解的功能、数量或使用场景"
+          />
+        </el-form-item>
+        <el-form-item label="目标规格（可选）">
+          <el-select v-model="intentSkuId" clearable placeholder="不指定规格" style="width: 100%">
+            <el-option
+              v-for="sku in product?.skus"
+              :key="sku.id"
+              :label="sku.specLabel"
+              :value="sku.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="联系方式（可选）">
+          <el-input v-model="intentForm.contact" maxlength="128" placeholder="手机号、微信或其他联系方式" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="intentDialog = false">取消</el-button>
+        <el-button type="primary" :loading="intentSubmitting" @click="submitIntent">提交意向</el-button>
+      </template>
+    </el-dialog>
   </main>
 </template>
 
@@ -394,6 +479,14 @@ h1 {
 }
 .action-row .el-button {
   min-width: 140px;
+}
+.intent-button {
+  margin-top: var(--jiyu-space-md);
+}
+.dialog-note {
+  margin: 0 0 var(--jiyu-space-lg);
+  color: var(--jiyu-color-muted);
+  line-height: var(--jiyu-line-body);
 }
 .detail-copy {
   display: grid;
