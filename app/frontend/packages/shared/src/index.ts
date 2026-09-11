@@ -214,6 +214,7 @@ export type ArticleCategory =
   | "MECHANICAL_STRUCTURE"
   | "PROJECT_SHOWCASE";
 export type CommentTargetType = "POST" | "ARTICLE";
+export type ContentVisibilityStatus = "VISIBLE" | "HIDDEN";
 export type LikeTargetType = "POST" | "ARTICLE";
 export type FavoriteTargetType = "POST" | "ARTICLE" | "PRODUCT";
 export type LikeToggleView = { liked: boolean; likeCount: number };
@@ -278,6 +279,40 @@ export type CommentView = {
   author: CommunityAuthor;
   createdAt: string;
   isOwner: boolean;
+};
+
+export type AdminContentPostView = {
+  id: number;
+  type: PostType;
+  text: string;
+  author: CommunityAuthor;
+  createdAt: string;
+  visibilityStatus: ContentVisibilityStatus;
+  likeCount: number;
+  favoriteCount: number;
+};
+
+export type AdminContentArticleView = {
+  id: number;
+  category: ArticleCategory;
+  title: string;
+  summary: string | null;
+  author: CommunityAuthor;
+  createdAt: string;
+  visibilityStatus: ContentVisibilityStatus;
+  likeCount: number;
+  favoriteCount: number;
+};
+
+export type AdminContentCommentView = {
+  id: number;
+  targetType: CommentTargetType;
+  targetId: number;
+  parentId: number | null;
+  content: string;
+  author: CommunityAuthor;
+  createdAt: string;
+  visibilityStatus: ContentVisibilityStatus;
 };
 export type PostCreateRequest = {
   type: PostType;

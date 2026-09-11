@@ -2,6 +2,7 @@ package com.jiyu.community.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.jiyu.community.domain.CommentTargetType;
+import com.jiyu.community.domain.ContentVisibilityStatus;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -13,4 +14,10 @@ public interface CommentMapper extends BaseMapper<CommentDO> {
   @Delete("DELETE FROM comment WHERE target_type = #{targetType} AND target_id = #{targetId}")
   int deleteByTarget(
       @Param("targetType") CommentTargetType targetType, @Param("targetId") Long targetId);
+
+  /** 重复隐藏或恢复不更新版本和审计时间，保证状态操作本身幂等。 */
+  @org.apache.ibatis.annotations.Update(
+      "UPDATE comment SET visibility_status = #{status}, updated_at = CURRENT_TIMESTAMP, "
+          + "version = version + 1 WHERE id = #{id} AND visibility_status <> #{status}")
+  int updateVisibility(@Param("id") Long id, @Param("status") ContentVisibilityStatus status);
 }

@@ -1,0 +1,191 @@
+package com.jiyu.community.application;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.jiyu.common.error.BizException;
+import com.jiyu.common.error.ErrorCode;
+import com.jiyu.common.web.PageQuery;
+import com.jiyu.common.web.PageResult;
+import com.jiyu.community.domain.ContentVisibilityStatus;
+import com.jiyu.community.infrastructure.persistence.ArticleDO;
+import com.jiyu.community.infrastructure.persistence.ArticleMapper;
+import com.jiyu.community.infrastructure.persistence.CommentDO;
+import com.jiyu.community.infrastructure.persistence.CommentMapper;
+import com.jiyu.community.infrastructure.persistence.PostDO;
+import com.jiyu.community.infrastructure.persistence.PostMapper;
+import com.jiyu.community.web.AdminContentDtos;
+import com.jiyu.community.web.CommunityDtos;
+import com.jiyu.user.infrastructure.persistence.UserDO;
+import com.jiyu.user.infrastructure.persistence.UserMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 管理后台内容管理用例；隐藏只改可见状态，删除复用社区级联助手。 */
+@Service
+@RequiredArgsConstructor
+public class AdminContentService {
+  private final PostMapper postMapper;
+  private final ArticleMapper articleMapper;
+  private final CommentMapper commentMapper;
+  private final UserMapper userMapper;
+  private final CommunityService communityService;
+
+  @Transactional(readOnly = true)
+  public PageResult<AdminContentDtos.PostView> listPosts(
+      PageQuery query, ContentVisibilityStatus status) {
+    IPage<PostDO> page =
+        postMapper.selectPage(
+            new Page<>(query.page(), query.size()),
+            new LambdaQueryWrapper<PostDO>()
+                .eq(status != null, PostDO::getVisibilityStatus, status)
+                .orderByDesc(PostDO::getCreatedAt)
+                .orderByDesc(PostDO::getId));
+    return new PageResult<>(
+        page.getRecords().stream().map(this::toPostView).toList(),
+        page.getCurrent(),
+        page.getSize(),
+        page.getTotal());
+  }
+
+  @Transactional(readOnly = true)
+  public PageResult<AdminContentDtos.ArticleView> listArticles(
+      PageQuery query, ContentVisibilityStatus status) {
+    IPage<ArticleDO> page =
+        articleMapper.selectPage(
+            new Page<>(query.page(), query.size()),
+            new LambdaQueryWrapper<ArticleDO>()
+                .eq(status != null, ArticleDO::getVisibilityStatus, status)
+                .orderByDesc(ArticleDO::getCreatedAt)
+                .orderByDesc(ArticleDO::getId));
+    return new PageResult<>(
+        page.getRecords().stream().map(this::toArticleView).toList(),
+        page.getCurrent(),
+        page.getSize(),
+        page.getTotal());
+  }
+
+  @Transactional(readOnly = true)
+  public PageResult<AdminContentDtos.CommentView> listComments(
+      PageQuery query, ContentVisibilityStatus status) {
+    IPage<CommentDO> page =
+        commentMapper.selectPage(
+            new Page<>(query.page(), query.size()),
+            new LambdaQueryWrapper<CommentDO>()
+                .eq(status != null, CommentDO::getVisibilityStatus, status)
+                .orderByDesc(CommentDO::getCreatedAt)
+                .orderByDesc(CommentDO::getId));
+    return new PageResult<>(
+        page.getRecords().stream().map(this::toCommentView).toList(),
+        page.getCurrent(),
+        page.getSize(),
+        page.getTotal());
+  }
+
+  @Transactional
+  public AdminContentDtos.PostView setPostVisibility(Long id, boolean hidden) {
+    requirePost(id);
+    postMapper.updateVisibility(id, visibility(hidden));
+    return toPostView(requirePost(id));
+  }
+
+  @Transactional
+  public AdminContentDtos.ArticleView setArticleVisibility(Long id, boolean hidden) {
+    requireArticle(id);
+    articleMapper.updateVisibility(id, visibility(hidden));
+    return toArticleView(requireArticle(id));
+  }
+
+  @Transactional
+  public AdminContentDtos.CommentView setCommentVisibility(Long id, boolean hidden) {
+    requireComment(id);
+    commentMapper.updateVisibility(id, visibility(hidden));
+    return toCommentView(requireComment(id));
+  }
+
+  @Transactional
+  public void deletePost(Long id) {
+    communityService.deletePostCascade(id);
+  }
+
+  @Transactional
+  public void deleteArticle(Long id) {
+    communityService.deleteArticleCascade(id);
+  }
+
+  @Transactional
+  public void deleteComment(Long id) {
+    communityService.deleteCommentCascade(id);
+  }
+
+  private PostDO requirePost(Long id) {
+    PostDO post = postMapper.selectById(id);
+    if (post == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    return post;
+  }
+
+  private ArticleDO requireArticle(Long id) {
+    ArticleDO article = articleMapper.selectById(id);
+    if (article == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    return article;
+  }
+
+  private CommentDO requireComment(Long id) {
+    CommentDO comment = commentMapper.selectById(id);
+    if (comment == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    return comment;
+  }
+
+  private ContentVisibilityStatus visibility(boolean hidden) {
+    return hidden ? ContentVisibilityStatus.HIDDEN : ContentVisibilityStatus.VISIBLE;
+  }
+
+  private AdminContentDtos.PostView toPostView(PostDO post) {
+    return new AdminContentDtos.PostView(
+        post.getId(),
+        post.getType(),
+        post.getText(),
+        author(post.getUserId()),
+        post.getCreatedAt(),
+        post.getVisibilityStatus(),
+        count(post.getLikeCount()),
+        count(post.getFavoriteCount()));
+  }
+
+  private AdminContentDtos.ArticleView toArticleView(ArticleDO article) {
+    return new AdminContentDtos.ArticleView(
+        article.getId(),
+        article.getCategory(),
+        article.getTitle(),
+        article.getSummary(),
+        author(article.getUserId()),
+        article.getCreatedAt(),
+        article.getVisibilityStatus(),
+        count(article.getLikeCount()),
+        count(article.getFavoriteCount()));
+  }
+
+  private AdminContentDtos.CommentView toCommentView(CommentDO comment) {
+    return new AdminContentDtos.CommentView(
+        comment.getId(),
+        comment.getTargetType(),
+        comment.getTargetId(),
+        comment.getParentId(),
+        comment.getContent(),
+        author(comment.getUserId()),
+        comment.getCreatedAt(),
+        comment.getVisibilityStatus());
+  }
+
+  private CommunityDtos.AuthorView author(Long userId) {
+    UserDO user = userMapper.selectById(userId);
+    return user == null
+        ? new CommunityDtos.AuthorView(userId, "unknown", "未知用户")
+        : new CommunityDtos.AuthorView(user.getId(), user.getUsername(), user.getNickname());
+  }
+
+  private int count(Integer value) {
+    return value == null ? 0 : value;
+  }
+}

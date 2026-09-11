@@ -5,6 +5,7 @@ import AdminLoginView from "../views/login/AdminLoginView.vue";
 import AdminHomeView from "../views/home/AdminHomeView.vue";
 import AdminOrderListView from "../views/orders/AdminOrderListView.vue";
 import AdminOrderDetailView from "../views/orders/AdminOrderDetailView.vue";
+import AdminContentView from "../views/content/AdminContentView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -13,6 +14,7 @@ export const router = createRouter({
     { path: "/", component: AdminHomeView, meta: { requiresAuth: true } },
     { path: "/orders", component: AdminOrderListView, meta: { requiresAuth: true } },
     { path: "/orders/:id", component: AdminOrderDetailView, meta: { requiresAuth: true } },
+    { path: "/content", component: AdminContentView, meta: { requiresAuth: true } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

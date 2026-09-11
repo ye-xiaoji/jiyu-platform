@@ -7,6 +7,7 @@ import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
 import com.jiyu.community.application.CommunityService;
 import com.jiyu.community.domain.ArticleCategory;
+import com.jiyu.community.domain.ContentVisibilityStatus;
 import com.jiyu.community.infrastructure.persistence.ArticleDO;
 import com.jiyu.community.infrastructure.persistence.ArticleMapper;
 import com.jiyu.community.infrastructure.persistence.PostDO;
@@ -119,10 +120,15 @@ public class MeService {
   public MeDtos.StatsView stats(Long userId) {
     requireUser(userId);
     long postCount =
-        postMapper.selectCount(new LambdaQueryWrapper<PostDO>().eq(PostDO::getUserId, userId));
+        postMapper.selectCount(
+            new LambdaQueryWrapper<PostDO>()
+                .eq(PostDO::getUserId, userId)
+                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
     long articleCount =
         articleMapper.selectCount(
-            new LambdaQueryWrapper<ArticleDO>().eq(ArticleDO::getUserId, userId));
+            new LambdaQueryWrapper<ArticleDO>()
+                .eq(ArticleDO::getUserId, userId)
+                .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
     return new MeDtos.StatsView(
         postCount,
         articleCount,

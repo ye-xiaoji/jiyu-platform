@@ -40,7 +40,9 @@ public interface ContentLikeMapper extends BaseMapper<ContentLikeDO> {
       "SELECT COUNT(*) FROM content_like l "
           + "LEFT JOIN post p ON l.target_type = 'POST' AND p.id = l.target_id "
           + "LEFT JOIN article a ON l.target_type = 'ARTICLE' AND a.id = l.target_id "
-          + "WHERE (l.target_type = 'POST' AND p.user_id = #{userId}) "
-          + "OR (l.target_type = 'ARTICLE' AND a.user_id = #{userId})")
+          + "WHERE (l.target_type = 'POST' AND p.user_id = #{userId} "
+          + "AND p.visibility_status = 'VISIBLE') "
+          + "OR (l.target_type = 'ARTICLE' AND a.user_id = #{userId} "
+          + "AND a.visibility_status = 'VISIBLE')")
   long countReceivedByAuthor(@Param("userId") Long userId);
 }

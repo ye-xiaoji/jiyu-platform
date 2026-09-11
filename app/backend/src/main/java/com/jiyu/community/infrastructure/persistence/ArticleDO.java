@@ -3,6 +3,7 @@ package com.jiyu.community.infrastructure.persistence;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.jiyu.common.persistence.BaseDO;
 import com.jiyu.community.domain.ArticleCategory;
+import com.jiyu.community.domain.ContentVisibilityStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -17,6 +18,7 @@ public class ArticleDO extends BaseDO {
   private String coverUrl;
   private String summary;
   private String content;
+  private ContentVisibilityStatus visibilityStatus;
   private Integer likeCount;
   private Integer favoriteCount;
 }

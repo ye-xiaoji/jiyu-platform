@@ -13,6 +13,7 @@ import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
 import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.community.domain.CommentTargetType;
+import com.jiyu.community.domain.ContentVisibilityStatus;
 import com.jiyu.community.infrastructure.persistence.ArticleDO;
 import com.jiyu.community.infrastructure.persistence.ArticleMapper;
 import com.jiyu.community.infrastructure.persistence.CommentDO;
@@ -50,6 +51,7 @@ public class CommunityService {
         postMapper.selectPage(
             new Page<>(query.page(), query.size()),
             new LambdaQueryWrapper<PostDO>()
+                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)
                 .eq(authorId != null, PostDO::getUserId, authorId)
                 .orderByDesc(PostDO::getCreatedAt));
     Set<Long> postIds =
@@ -120,11 +122,12 @@ public class CommunityService {
   public void deletePost(Long userId, Long id) {
     PostDO post =
         postMapper.selectOne(
-            new LambdaQueryWrapper<PostDO>().eq(PostDO::getId, id).eq(PostDO::getUserId, userId));
+            new LambdaQueryWrapper<PostDO>()
+                .eq(PostDO::getId, id)
+                .eq(PostDO::getUserId, userId)
+                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
     if (post == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
-    commentMapper.deleteByTarget(CommentTargetType.POST, id);
-    interactionService.clearPost(id);
-    postMapper.deleteById(id);
+    deletePostCascade(id);
   }
 
   /** 分页读取文章，分类为空时读取全部文章。 */
@@ -135,6 +138,7 @@ public class CommunityService {
         articleMapper.selectPage(
             new Page<>(query.page(), query.size()),
             new LambdaQueryWrapper<ArticleDO>()
+                .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)
                 .eq(category != null, ArticleDO::getCategory, category)
                 .eq(authorId != null, ArticleDO::getUserId, authorId)
                 .orderByDesc(ArticleDO::getCreatedAt));
@@ -214,11 +218,10 @@ public class CommunityService {
         articleMapper.selectOne(
             new LambdaQueryWrapper<ArticleDO>()
                 .eq(ArticleDO::getId, id)
-                .eq(ArticleDO::getUserId, userId));
+                .eq(ArticleDO::getUserId, userId)
+                .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
     if (article == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
-    commentMapper.deleteByTarget(CommentTargetType.ARTICLE, id);
-    interactionService.clearArticle(id);
-    articleMapper.deleteById(id);
+    deleteArticleCascade(id);
   }
 
   /** 分页平铺读取一级评论和回复，按创建时间正序。 */
@@ -232,6 +235,15 @@ public class CommunityService {
             new LambdaQueryWrapper<CommentDO>()
                 .eq(CommentDO::getTargetType, targetType)
                 .eq(CommentDO::getTargetId, targetId)
+                .eq(CommentDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)
+                .and(
+                    wrapper ->
+                        wrapper
+                            .isNull(CommentDO::getParentId)
+                            .or()
+                            .notInSql(
+                                CommentDO::getParentId,
+                                "SELECT id FROM comment WHERE visibility_status = 'HIDDEN'"))
                 .orderByAsc(CommentDO::getCreatedAt)
                 .orderByAsc(CommentDO::getId));
     return new PageResult<>(
@@ -248,8 +260,13 @@ public class CommunityService {
     ensureTarget(request.targetType(), request.targetId());
     if (request.parentId() != null) {
       CommentDO parent = commentMapper.selectById(request.parentId());
-      if (parent == null
-          || parent.getTargetType() != request.targetType()
+      if (parent == null) {
+        throw new RequestValidationException("回复必须指向同一目标的一级评论");
+      }
+      if (parent.getVisibilityStatus() != ContentVisibilityStatus.VISIBLE) {
+        throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+      }
+      if (parent.getTargetType() != request.targetType()
           || !parent.getTargetId().equals(request.targetId())
           || parent.getParentId() != null) {
         throw new RequestValidationException("回复必须指向同一目标的一级评论");
@@ -274,19 +291,51 @@ public class CommunityService {
                 .eq(CommentDO::getId, id)
                 .eq(CommentDO::getUserId, userId));
     if (comment == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
-    commentMapper.delete(
-        new LambdaQueryWrapper<CommentDO>().eq(CommentDO::getParentId, comment.getId()));
+    deleteCommentCascade(id);
+  }
+
+  /** 物理删除动态及其评论、互动关系；用户删除和管理员删除共用该事务级联助手。 */
+  @Transactional
+  public void deletePostCascade(Long id) {
+    if (postMapper.selectById(id) == null) return;
+    commentMapper.deleteByTarget(CommentTargetType.POST, id);
+    interactionService.clearPost(id);
+    postMapper.deleteById(id);
+  }
+
+  /** 物理删除文章及其评论、互动关系；用户删除和管理员删除共用该事务级联助手。 */
+  @Transactional
+  public void deleteArticleCascade(Long id) {
+    if (articleMapper.selectById(id) == null) return;
+    commentMapper.deleteByTarget(CommentTargetType.ARTICLE, id);
+    interactionService.clearArticle(id);
+    articleMapper.deleteById(id);
+  }
+
+  /** 物理删除评论及其直接子回复；重复删除视为成功，保证管理员动作幂等。 */
+  @Transactional
+  public void deleteCommentCascade(Long id) {
+    if (commentMapper.selectById(id) == null) return;
+    commentMapper.delete(new LambdaQueryWrapper<CommentDO>().eq(CommentDO::getParentId, id));
     commentMapper.deleteById(id);
   }
 
   private PostDO requirePost(Long id) {
-    PostDO post = postMapper.selectById(id);
+    PostDO post =
+        postMapper.selectOne(
+            new LambdaQueryWrapper<PostDO>()
+                .eq(PostDO::getId, id)
+                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
     if (post == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
     return post;
   }
 
   private ArticleDO requireArticle(Long id) {
-    ArticleDO article = articleMapper.selectById(id);
+    ArticleDO article =
+        articleMapper.selectOne(
+            new LambdaQueryWrapper<ArticleDO>()
+                .eq(ArticleDO::getId, id)
+                .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
     if (article == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
     return article;
   }
@@ -294,8 +343,16 @@ public class CommunityService {
   private void ensureTarget(CommentTargetType targetType, Long targetId) {
     boolean exists =
         targetType == CommentTargetType.POST
-            ? postMapper.selectById(targetId) != null
-            : articleMapper.selectById(targetId) != null;
+            ? postMapper.selectOne(
+                    new LambdaQueryWrapper<PostDO>()
+                        .eq(PostDO::getId, targetId)
+                        .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE))
+                != null
+            : articleMapper.selectOne(
+                    new LambdaQueryWrapper<ArticleDO>()
+                        .eq(ArticleDO::getId, targetId)
+                        .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE))
+                != null;
     if (!exists) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
   }
 

@@ -2,6 +2,9 @@ import type {
   ApiResponse,
   AdminOrderDetailView,
   AdminOrderSummary,
+  AdminContentArticleView,
+  AdminContentCommentView,
+  AdminContentPostView,
   ArticleCategory,
   ArticleCreateRequest,
   ArticleDetailView,
@@ -12,6 +15,7 @@ import type {
   CommentCreateRequest,
   CommentTargetType,
   CommentView,
+  ContentVisibilityStatus,
   FavoriteItemView,
   FavoriteTargetType,
   FavoriteToggleView,
@@ -185,6 +189,76 @@ export function completeOrder(id: number) {
   return http
     .post<ApiResponse<AdminOrderDetailView>>(`/admin/orders/${id}/complete`)
     .then(responseData);
+}
+
+export type AdminContentListQuery = {
+  page?: number;
+  size?: number;
+  status?: ContentVisibilityStatus;
+};
+
+function adminContentParams(query: AdminContentListQuery = {}) {
+  return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined));
+}
+
+export function adminListContentPosts(query: AdminContentListQuery = {}) {
+  return http
+    .get<ApiResponse<PageResult<AdminContentPostView>>>('/admin/content/posts', {
+      params: adminContentParams(query),
+    })
+    .then(responseData);
+}
+
+export function adminListContentArticles(query: AdminContentListQuery = {}) {
+  return http
+    .get<ApiResponse<PageResult<AdminContentArticleView>>>('/admin/content/articles', {
+      params: adminContentParams(query),
+    })
+    .then(responseData);
+}
+
+export function adminListContentComments(query: AdminContentListQuery = {}) {
+  return http
+    .get<ApiResponse<PageResult<AdminContentCommentView>>>('/admin/content/comments', {
+      params: adminContentParams(query),
+    })
+    .then(responseData);
+}
+
+export function adminSetPostVisibility(id: number, hidden: boolean) {
+  return http
+    .patch<ApiResponse<AdminContentPostView>>(`/admin/content/posts/${id}/visibility`, { hidden })
+    .then(responseData);
+}
+
+export function adminSetArticleVisibility(id: number, hidden: boolean) {
+  return http
+    .patch<ApiResponse<AdminContentArticleView>>(
+      `/admin/content/articles/${id}/visibility`,
+      { hidden },
+    )
+    .then(responseData);
+}
+
+export function adminSetCommentVisibility(id: number, hidden: boolean) {
+  return http
+    .patch<ApiResponse<AdminContentCommentView>>(
+      `/admin/content/comments/${id}/visibility`,
+      { hidden },
+    )
+    .then(responseData);
+}
+
+export function adminDeletePost(id: number) {
+  return http.delete<ApiResponse<void>>(`/admin/content/posts/${id}`).then(responseData);
+}
+
+export function adminDeleteArticle(id: number) {
+  return http.delete<ApiResponse<void>>(`/admin/content/articles/${id}`).then(responseData);
+}
+
+export function adminDeleteComment(id: number) {
+  return http.delete<ApiResponse<void>>(`/admin/content/comments/${id}`).then(responseData);
 }
 
 export function listPosts(page = 1, size = 12) {

@@ -7,7 +7,10 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.community.domain.ContentVisibilityStatus;
+import com.jiyu.community.infrastructure.persistence.ArticleDO;
 import com.jiyu.community.infrastructure.persistence.ArticleMapper;
+import com.jiyu.community.infrastructure.persistence.PostDO;
 import com.jiyu.community.infrastructure.persistence.PostMapper;
 import com.jiyu.interaction.domain.FavoriteTargetType;
 import com.jiyu.interaction.domain.LikeTargetType;
@@ -110,21 +113,24 @@ public class InteractionService {
   @Transactional(readOnly = true)
   public PageResult<FavoriteDO> pageFavorites(
       Long userId, PageQuery query, FavoriteTargetType targetType) {
+    LambdaQueryWrapper<FavoriteDO> wrapper =
+        new LambdaQueryWrapper<FavoriteDO>()
+            .eq(FavoriteDO::getUserId, userId)
+            .eq(targetType != null, FavoriteDO::getTargetType, targetType)
+            .orderByDesc(FavoriteDO::getCreatedAt)
+            .orderByDesc(FavoriteDO::getId);
+    applyVisibleFavoriteTargetFilter(wrapper);
     IPage<FavoriteDO> page =
-        favoriteMapper.selectPage(
-            new Page<>(query.page(), query.size()),
-            new LambdaQueryWrapper<FavoriteDO>()
-                .eq(FavoriteDO::getUserId, userId)
-                .eq(targetType != null, FavoriteDO::getTargetType, targetType)
-                .orderByDesc(FavoriteDO::getCreatedAt)
-                .orderByDesc(FavoriteDO::getId));
+        favoriteMapper.selectPage(new Page<>(query.page(), query.size()), wrapper);
     return new PageResult<>(page.getRecords(), page.getCurrent(), page.getSize(), page.getTotal());
   }
 
   @Transactional(readOnly = true)
   public long countFavorites(Long userId) {
-    return favoriteMapper.selectCount(
-        new LambdaQueryWrapper<FavoriteDO>().eq(FavoriteDO::getUserId, userId));
+    LambdaQueryWrapper<FavoriteDO> wrapper =
+        new LambdaQueryWrapper<FavoriteDO>().eq(FavoriteDO::getUserId, userId);
+    applyVisibleFavoriteTargetFilter(wrapper);
+    return favoriteMapper.selectCount(wrapper);
   }
 
   @Transactional(readOnly = true)
@@ -132,19 +138,57 @@ public class InteractionService {
     return contentLikeMapper.countReceivedByAuthor(userId);
   }
 
+  private void applyVisibleFavoriteTargetFilter(LambdaQueryWrapper<FavoriteDO> wrapper) {
+    wrapper.and(
+        group ->
+            group
+                .eq(FavoriteDO::getTargetType, FavoriteTargetType.PRODUCT)
+                .or(
+                    post ->
+                        post.eq(FavoriteDO::getTargetType, FavoriteTargetType.POST)
+                            .inSql(
+                                FavoriteDO::getTargetId,
+                                "SELECT id FROM post WHERE visibility_status = 'VISIBLE'"))
+                .or(
+                    article ->
+                        article
+                            .eq(FavoriteDO::getTargetType, FavoriteTargetType.ARTICLE)
+                            .inSql(
+                                FavoriteDO::getTargetId,
+                                "SELECT id FROM article WHERE visibility_status = 'VISIBLE'")));
+  }
+
   private void ensureLikeTarget(LikeTargetType targetType, Long targetId) {
     boolean exists =
         targetType == LikeTargetType.POST
-            ? postMapper.selectById(targetId) != null
-            : articleMapper.selectById(targetId) != null;
+            ? postMapper.selectOne(
+                    new LambdaQueryWrapper<PostDO>()
+                        .eq(PostDO::getId, targetId)
+                        .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE))
+                != null
+            : articleMapper.selectOne(
+                    new LambdaQueryWrapper<ArticleDO>()
+                        .eq(ArticleDO::getId, targetId)
+                        .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE))
+                != null;
     if (!exists) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
   }
 
   private void ensureFavoriteTarget(FavoriteTargetType targetType, Long targetId) {
     boolean exists =
         switch (targetType) {
-          case POST -> postMapper.selectById(targetId) != null;
-          case ARTICLE -> articleMapper.selectById(targetId) != null;
+          case POST ->
+              postMapper.selectOne(
+                      new LambdaQueryWrapper<PostDO>()
+                          .eq(PostDO::getId, targetId)
+                          .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE))
+                  != null;
+          case ARTICLE ->
+              articleMapper.selectOne(
+                      new LambdaQueryWrapper<ArticleDO>()
+                          .eq(ArticleDO::getId, targetId)
+                          .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE))
+                  != null;
           case PRODUCT -> productMapper.selectById(targetId) != null;
         };
     if (!exists) {

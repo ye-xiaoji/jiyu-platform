@@ -9,6 +9,7 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const orderActive = computed(() => route.path.startsWith("/orders"));
+const contentActive = computed(() => route.path.startsWith("/content"));
 
 async function signOut() {
   await auth.signOut();
@@ -32,7 +33,7 @@ async function signOut() {
       >
       <button class="nav-item nav-item-muted" disabled>购买意愿</button>
       <p class="sidebar-label">内容与系统</p>
-      <button class="nav-item nav-item-muted" disabled>内容管理</button>
+      <RouterLink class="nav-item" :class="{ active: contentActive }" to="/content">内容管理</RouterLink>
       <button class="nav-item nav-item-muted" disabled>用户管理</button>
     </aside>
     <section class="admin-main">

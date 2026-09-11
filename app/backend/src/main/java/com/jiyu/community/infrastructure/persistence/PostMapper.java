@@ -1,6 +1,7 @@
 package com.jiyu.community.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.jiyu.community.domain.ContentVisibilityStatus;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
@@ -21,7 +22,7 @@ public interface PostMapper extends BaseMapper<PostDO> {
   @Update(
       "UPDATE post SET type = #{type}, text = #{text}, images = CAST(#{images} AS jsonb), "
           + "video_url = #{videoUrl}, updated_at = CURRENT_TIMESTAMP, version = version + 1 "
-          + "WHERE id = #{id} AND user_id = #{userId}")
+          + "WHERE id = #{id} AND user_id = #{userId} AND visibility_status = 'VISIBLE'")
   int updateCommunityPost(
       @Param("id") Long id,
       @Param("userId") Long userId,
@@ -29,6 +30,12 @@ public interface PostMapper extends BaseMapper<PostDO> {
       @Param("text") String text,
       @Param("images") String images,
       @Param("videoUrl") String videoUrl);
+
+  /** 重复隐藏或恢复不更新版本和审计时间，保证状态操作本身幂等。 */
+  @Update(
+      "UPDATE post SET visibility_status = #{status}, updated_at = CURRENT_TIMESTAMP, "
+          + "version = version + 1 WHERE id = #{id} AND visibility_status <> #{status}")
+  int updateVisibility(@Param("id") Long id, @Param("status") ContentVisibilityStatus status);
 
   @Update("UPDATE post SET like_count = like_count + 1, version = version + 1 WHERE id = #{id}")
   int incrementLikeCount(@Param("id") Long id);

@@ -3,6 +3,7 @@ package com.jiyu.community.infrastructure.persistence;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.jiyu.common.persistence.BaseDO;
 import com.jiyu.community.domain.CommentTargetType;
+import com.jiyu.community.domain.ContentVisibilityStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -16,4 +17,5 @@ public class CommentDO extends BaseDO {
   private Long parentId;
   private Long userId;
   private String content;
+  private ContentVisibilityStatus visibilityStatus;
 }

@@ -83,12 +83,15 @@
 - [内容编辑与富文本轮-v1-review](modules/community/内容编辑与富文本轮-v1-review.md)
 - [编辑器体验升级-Vditor-v1](modules/community/编辑器体验升级-Vditor-v1.md)
 - [编辑器体验升级-Vditor-v1-review](modules/community/编辑器体验升级-Vditor-v1-review.md)
+- [管理后台内容管理轮-v1](modules/community/管理后台内容管理轮-v1.md)
+- [管理后台内容管理轮-v1-review](modules/community/管理后台内容管理轮-v1-review.md)
 
 ### 最新指针
 
 | 主题 | 最新指针 | 说明 |
 | --- | --- | --- |
 | 技术社区内容编辑 | [编辑器体验升级-Vditor-v1](modules/community/编辑器体验升级-Vditor-v1.md) | Vditor 所见即所得编辑、Markdown 存储与既有安全渲染；无迁移 |
+| 管理后台内容管理 | [管理后台内容管理轮-v1](modules/community/管理后台内容管理轮-v1.md) | V13 可见状态、管理员隐藏/恢复/物理删除与用户端反枚举 |
 
 ## modules/personal：点赞收藏与个人中心
 
