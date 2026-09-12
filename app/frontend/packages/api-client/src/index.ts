@@ -8,6 +8,8 @@ import type {
   AdminContentArticleView,
   AdminContentCommentView,
   AdminContentPostView,
+  AdminOverviewView,
+  AdminUserView,
   ArticleCategory,
   ArticleCreateRequest,
   ArticleDetailView,
@@ -47,6 +49,7 @@ import type {
   TokenResponse,
   UpdateMyProfileRequest,
   UserView,
+  UserStatus,
 } from "@jiyu/shared";
 import { http } from "./http";
 
@@ -205,6 +208,33 @@ export function adminUpdateProductSku(
   return http
     .put<ApiResponse<AdminProductSkuView>>(`/admin/products/${productId}/skus/${skuId}`, payload)
     .then(responseData);
+}
+
+export type AdminUserListQuery = {
+  page?: number;
+  size?: number;
+  status?: UserStatus;
+  keyword?: string;
+  sort?: "created_desc" | "created_asc" | "username_asc" | "email_asc" | "status";
+};
+
+export function adminListUsers(query: AdminUserListQuery = {}) {
+  const params = Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined && value !== ""),
+  );
+  return http
+    .get<ApiResponse<PageResult<AdminUserView>>>("/admin/users", { params })
+    .then(responseData);
+}
+
+export function adminUpdateUserStatus(id: number, status: UserStatus) {
+  return http
+    .patch<ApiResponse<AdminUserView>>(`/admin/users/${id}/status`, { status })
+    .then(responseData);
+}
+
+export function adminGetOverview() {
+  return http.get<ApiResponse<AdminOverviewView>>("/admin/overview").then(responseData);
 }
 
 export function getCart() {

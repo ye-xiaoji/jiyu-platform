@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.admin.infrastructure.persistence.AdminOverviewMapper">
+  <resultMap id="AdminOverviewRowMap" type="com.jiyu.admin.infrastructure.persistence.AdminOverviewRow">
+    <result property="userTotal" column="user_total"/>
+    <result property="userNormal" column="user_normal"/>
+    <result property="userDisabled" column="user_disabled"/>
+    <result property="userUnverified" column="user_unverified"/>
+    <result property="productOnSale" column="product_on_sale"/>
+    <result property="productOffShelf" column="product_off_shelf"/>
+    <result property="productRecommended" column="product_recommended"/>
+    <result property="skuTotal" column="sku_total"/>
+    <result property="orderTotal" column="order_total"/>
+    <result property="orderPendingPayment" column="order_pending_payment"/>
+    <result property="orderPaid" column="order_paid"/>
+    <result property="orderShipped" column="order_shipped"/>
+    <result property="orderCompleted" column="order_completed"/>
+    <result property="orderCancelled" column="order_cancelled"/>
+    <result property="orderPendingProcessing" column="order_pending_processing"/>
+    <result property="intentTotal" column="intent_total"/>
+    <result property="intentPending" column="intent_pending"/>
+    <result property="intentContacted" column="intent_contacted"/>
+    <result property="intentClosed" column="intent_closed"/>
+    <result property="intentCanceled" column="intent_canceled"/>
+    <result property="postTotal" column="post_total"/>
+    <result property="postVisible" column="post_visible"/>
+    <result property="postHidden" column="post_hidden"/>
+    <result property="articleTotal" column="article_total"/>
+    <result property="articleVisible" column="article_visible"/>
+    <result property="articleHidden" column="article_hidden"/>
+    <result property="commentTotal" column="comment_total"/>
+    <result property="commentVisible" column="comment_visible"/>
+    <result property="commentHidden" column="comment_hidden"/>
+  </resultMap>
+
+  <select id="selectOverview" resultMap="AdminOverviewRowMap">
+    SELECT
+      (SELECT COUNT(*) FROM sys_user) AS user_total,
+      (SELECT COUNT(*) FROM sys_user WHERE status = 'NORMAL') AS user_normal,
+      (SELECT COUNT(*) FROM sys_user WHERE status = 'DISABLED') AS user_disabled,
+      (SELECT COUNT(*) FROM sys_user WHERE status = 'UNVERIFIED') AS user_unverified,
+      (SELECT COUNT(*) FROM product WHERE status = 'ON_SALE') AS product_on_sale,
+      (SELECT COUNT(*) FROM product WHERE status = 'OFF_SHELF') AS product_off_shelf,
+      (SELECT COUNT(*) FROM product WHERE recommended = TRUE) AS product_recommended,
+      (SELECT COUNT(*) FROM product_sku) AS sku_total,
+      (SELECT COUNT(*) FROM orders) AS order_total,
+      (SELECT COUNT(*) FROM orders WHERE status = 'PENDING_PAYMENT') AS order_pending_payment,
+      (SELECT COUNT(*) FROM orders WHERE status = 'PAID') AS order_paid,
+      (SELECT COUNT(*) FROM orders WHERE status = 'SHIPPED') AS order_shipped,
+      (SELECT COUNT(*) FROM orders WHERE status = 'COMPLETED') AS order_completed,
+      (SELECT COUNT(*) FROM orders WHERE status = 'CANCELLED') AS order_cancelled,
+      (SELECT COUNT(*) FROM orders WHERE status IN ('PENDING_PAYMENT', 'PAID', 'SHIPPED')) AS order_pending_processing,
+      (SELECT COUNT(*) FROM purchase_intent) AS intent_total,
+      (SELECT COUNT(*) FROM purchase_intent WHERE status = 'PENDING') AS intent_pending,
+      (SELECT COUNT(*) FROM purchase_intent WHERE status = 'CONTACTED') AS intent_contacted,
+      (SELECT COUNT(*) FROM purchase_intent WHERE status = 'CLOSED') AS intent_closed,
+      (SELECT COUNT(*) FROM purchase_intent WHERE status = 'CANCELED') AS intent_canceled,
+      (SELECT COUNT(*) FROM post) AS post_total,
+      (SELECT COUNT(*) FROM post WHERE visibility_status = 'VISIBLE') AS post_visible,
+      (SELECT COUNT(*) FROM post WHERE visibility_status = 'HIDDEN') AS post_hidden,
+      (SELECT COUNT(*) FROM article) AS article_total,
+      (SELECT COUNT(*) FROM article WHERE visibility_status = 'VISIBLE') AS article_visible,
+      (SELECT COUNT(*) FROM article WHERE visibility_status = 'HIDDEN') AS article_hidden,
+      (SELECT COUNT(*) FROM comment) AS comment_total,
+      (SELECT COUNT(*) FROM comment WHERE visibility_status = 'VISIBLE') AS comment_visible,
+      (SELECT COUNT(*) FROM comment WHERE visibility_status = 'HIDDEN') AS comment_hidden
+  </select>
+</mapper>

@@ -1,10 +1,29 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
+import { ApiError, adminGetOverview } from "@jiyu/api-client";
+import type { AdminOverviewView } from "@jiyu/shared";
 import { useAuthStore } from "../../stores/auth";
 import AdminShell from "../../components/AdminShell.vue";
 
 const auth = useAuthStore();
+const overview = ref<AdminOverviewView | null>(null);
+const loading = ref(true);
+const error = ref("");
+
+async function loadOverview() {
+  loading.value = true;
+  error.value = "";
+  try {
+    overview.value = (await adminGetOverview()).data;
+  } catch (cause) {
+    error.value = cause instanceof ApiError ? cause.message : "概览数据加载失败，请重试";
+  } finally {
+    loading.value = false;
+  }
+}
+
 onMounted(() => void auth.loadMe().catch(() => undefined));
+onMounted(() => void loadOverview());
 </script>
 
 <template>
@@ -18,16 +37,32 @@ onMounted(() => void auth.loadMe().catch(() => undefined));
         </div>
         <span class="date-chip">系统服务在线</span>
       </div>
-      <div class="metrics">
-        <p class="metrics-note">概览指标未接入：以下卡片暂为占位，不代表实时业务数据。</p>
-        <article><span>用户总数</span><strong>—</strong><small>占位，待概览数据接口接入</small></article>
-        <article><span>待处理订单</span><strong>—</strong><small>占位，待概览数据接口接入</small></article>
-        <article><span>内容动态</span><strong>—</strong><small>占位，待概览数据接口接入</small></article>
+      <section v-if="loading" class="overview-state" aria-live="polite">正在加载概览数据…</section>
+      <section v-else-if="error" class="overview-state overview-error">
+        <p>{{ error }}</p>
+        <el-button type="primary" @click="loadOverview">重新加载</el-button>
+      </section>
+      <div v-else-if="overview" class="metrics">
+        <article>
+          <span>用户总数</span>
+          <strong>{{ overview.users.total }}</strong>
+          <small>正常 {{ overview.users.normal }} · 禁用 {{ overview.users.disabled }}</small>
+        </article>
+        <article>
+          <span>待处理订单</span>
+          <strong>{{ overview.orders.pendingProcessing }}</strong>
+          <small>待支付 / 已支付 / 已发货</small>
+        </article>
+        <article>
+          <span>动态总数</span>
+          <strong>{{ overview.content.postTotal }}</strong>
+          <small>可见 {{ overview.content.postVisible }} · 已隐藏 {{ overview.content.postHidden }}</small>
+        </article>
       </div>
       <section class="empty-panel">
         <p class="label">NEXT STEP</p>
         <h2>未交付模块</h2>
-        <p>用户管理与 AI 助手仍在规划中；商品、订单、内容和购买意愿已接入。</p>
+        <p>AI 助手与文件管理仍未交付；商品、订单、内容、购买意愿和用户管理已接入。</p>
       </section>
     </div>
   </AdminShell>
@@ -73,11 +108,23 @@ h1 {
   gap: var(--jiyu-space-md);
   margin-top: var(--jiyu-space-xl);
 }
-.metrics-note {
-  grid-column: 1 / -1;
-  margin: 0;
+.overview-state {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  margin-top: var(--jiyu-space-xl);
+  padding: var(--jiyu-space-xl);
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-md);
   color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
+  background: var(--jiyu-color-surface);
+  text-align: center;
+}
+.overview-error {
+  gap: var(--jiyu-space-md);
+}
+.overview-error p {
+  margin: 0;
 }
 .metrics article {
   display: grid;

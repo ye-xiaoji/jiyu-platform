@@ -12,6 +12,51 @@ export type UserView = {
   createdAt: string;
 };
 
+export type AdminUserView = UserView;
+
+export type AdminOverviewView = {
+  users: {
+    total: number;
+    normal: number;
+    disabled: number;
+    unverified: number;
+  };
+  products: {
+    onSale: number;
+    offShelf: number;
+    recommended: number;
+    skuTotal: number;
+  };
+  orders: {
+    total: number;
+    pendingPayment: number;
+    paid: number;
+    shipped: number;
+    completed: number;
+    cancelled: number;
+    pendingProcessing: number;
+    pendingStatuses: OrderStatus[];
+  };
+  purchaseIntents: {
+    total: number;
+    pending: number;
+    contacted: number;
+    closed: number;
+    canceled: number;
+  };
+  content: {
+    postTotal: number;
+    postVisible: number;
+    postHidden: number;
+    articleTotal: number;
+    articleVisible: number;
+    articleHidden: number;
+    commentTotal: number;
+    commentVisible: number;
+    commentHidden: number;
+  };
+};
+
 export type TokenResponse = {
   accessToken: string;
   refreshToken: string;

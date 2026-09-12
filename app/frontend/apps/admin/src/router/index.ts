@@ -9,6 +9,7 @@ import AdminContentView from "../views/content/AdminContentView.vue";
 import AdminProductListView from "../views/products/AdminProductListView.vue";
 import AdminProductEditView from "../views/products/AdminProductEditView.vue";
 import AdminPurchaseIntentView from "../views/intents/AdminPurchaseIntentView.vue";
+import AdminUserListView from "../views/users/AdminUserListView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -21,6 +22,7 @@ export const router = createRouter({
     { path: "/products", component: AdminProductListView, meta: { requiresAuth: true } },
     { path: "/products/:id", component: AdminProductEditView, meta: { requiresAuth: true } },
     { path: "/purchase-intents", component: AdminPurchaseIntentView, meta: { requiresAuth: true } },
+    { path: "/users", component: AdminUserListView, meta: { requiresAuth: true } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

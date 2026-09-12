@@ -12,6 +12,7 @@ const orderActive = computed(() => route.path.startsWith("/orders"));
 const contentActive = computed(() => route.path.startsWith("/content"));
 const productActive = computed(() => route.path.startsWith("/products"));
 const intentActive = computed(() => route.path.startsWith("/purchase-intents"));
+const userActive = computed(() => route.path.startsWith("/users"));
 
 async function signOut() {
   await auth.signOut();
@@ -42,7 +43,11 @@ async function signOut() {
       <RouterLink class="nav-item" :class="{ active: contentActive }" to="/content"
         >内容管理</RouterLink
       >
-      <button class="nav-item nav-item-muted" disabled>用户管理</button>
+      <RouterLink class="nav-item" :class="{ active: userActive }" to="/users"
+        >用户管理</RouterLink
+      >
+      <button class="nav-item nav-item-muted" disabled>AI 助手</button>
+      <button class="nav-item nav-item-muted" disabled>文件管理</button>
     </aside>
     <section class="admin-main">
       <header>
