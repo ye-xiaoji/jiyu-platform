@@ -1,5 +1,7 @@
 package com.jiyu.interaction.web;
 
+import com.jiyu.auth.application.AuthService;
+import com.jiyu.auth.web.AuthDtos;
 import com.jiyu.common.web.ApiResponse;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
@@ -11,6 +13,7 @@ import com.jiyu.interaction.domain.FavoriteTargetType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -24,9 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/me")
 @RequiredArgsConstructor
+@Validated
 public class MeController {
   private final MeService meService;
   private final PurchaseIntentService purchaseIntentService;
+  private final AuthService authService;
 
   @GetMapping("/profile")
   public ApiResponse<MeDtos.ProfileView> profile(Authentication authentication) {
@@ -44,6 +49,19 @@ public class MeController {
       Authentication authentication, @Valid @RequestBody MeDtos.ChangePasswordRequest request) {
     meService.changePassword(userId(authentication), request);
     return ApiResponse.success(null);
+  }
+
+  @PostMapping("/email/send-code")
+  public ApiResponse<Void> sendEmailCode(
+      Authentication authentication, @Valid @RequestBody MeDtos.SendEmailCodeRequest request) {
+    authService.sendChangeEmailCode(userId(authentication), request.newEmail(), request.password());
+    return ApiResponse.success(null);
+  }
+
+  @PatchMapping("/email")
+  public ApiResponse<AuthDtos.UserView> changeEmail(
+      Authentication authentication, @Valid @RequestBody AuthDtos.ChangeEmailRequest request) {
+    return ApiResponse.success(authService.changeEmail(userId(authentication), request));
   }
 
   @GetMapping("/posts")
@@ -77,6 +95,16 @@ public class MeController {
   public ApiResponse<PageResult<PurchaseIntentDtos.UserView>> purchaseIntents(
       Authentication authentication, @Valid @ModelAttribute PageQuery query) {
     return ApiResponse.success(purchaseIntentService.listMine(userId(authentication), query));
+  }
+
+  @GetMapping("/comments")
+  public ApiResponse<PageResult<MeDtos.CommentView>> comments(
+      Authentication authentication,
+      @Valid @ModelAttribute PageQuery query,
+      @RequestParam(defaultValue = "created_desc")
+          @jakarta.validation.constraints.Pattern(regexp = "created_desc|created_asc")
+          String sort) {
+    return ApiResponse.success(meService.comments(userId(authentication), query, sort));
   }
 
   private Long userId(Authentication authentication) {

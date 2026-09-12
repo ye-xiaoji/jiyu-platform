@@ -31,6 +31,7 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
 
   private long userId;
   private long otherId;
+  private String userEmail;
   private String userToken;
   private String otherToken;
   private long productId;
@@ -38,8 +39,8 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
   @BeforeEach
   void setUp() {
     String suffix = UUID.randomUUID().toString().substring(0, 8);
-    userId =
-        insertUser("interaction-user-" + suffix, "interaction-user-" + suffix + "@example.com");
+    userEmail = "interaction-user-" + suffix + "@example.com";
+    userId = insertUser("interaction-user-" + suffix, userEmail);
     otherId =
         insertUser("interaction-other-" + suffix, "interaction-other-" + suffix + "@example.com");
     userToken = jwtTokenProvider.createAccessToken(userId, "USER");
@@ -197,6 +198,41 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
                 .content("{\"oldPassword\":\"wrong\",\"newPassword\":\"NewPass123\"}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
+    String loginResponse =
+        mockMvc
+            .perform(
+                post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"identifier\":\"" + userEmail + "\",\"password\":\"OldPass123\"}"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String refreshToken =
+        JsonMapper.builder()
+            .build()
+            .readTree(loginResponse)
+            .path("data")
+            .path("refreshToken")
+            .asText();
+    String rotatedResponse =
+        mockMvc
+            .perform(
+                post("/api/auth/refresh")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value("OK"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String rotatedRefreshToken =
+        JsonMapper.builder()
+            .build()
+            .readTree(rotatedResponse)
+            .path("data")
+            .path("refreshToken")
+            .asText();
     mockMvc
         .perform(
             post("/api/me/password")
@@ -212,6 +248,13 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"oldPassword\":\"OldPass123\",\"newPassword\":\"NewPass123\"}"))
         .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("REFRESH_TOKEN_INVALID"));
     mockMvc
         .perform(
             post("/api/me/password")

@@ -396,6 +396,16 @@ export type CommentView = {
   createdAt: string;
   isOwner: boolean;
 };
+export type MyCommentView = {
+  id: number;
+  targetType: CommentTargetType;
+  targetId: number;
+  targetTitle: string | null;
+  targetExists: boolean;
+  visibilityStatus: ContentVisibilityStatus;
+  content: string;
+  createdAt: string;
+};
 
 export type AdminContentPostView = {
   id: number;
@@ -471,6 +481,12 @@ export type UpdateMyProfileRequest = {
 export type ChangePasswordRequest = {
   oldPassword: string;
   newPassword: string;
+};
+
+export type ChangeEmailRequest = {
+  newEmail: string;
+  password: string;
+  code: string;
 };
 
 export type FavoriteItemView = {

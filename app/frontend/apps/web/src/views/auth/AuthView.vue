@@ -190,6 +190,9 @@ async function resend() {
           <el-button class="primary-action" native-type="submit" :loading="loading"
             >登录机域 <span>→</span></el-button
           >
+          <button class="text-action" type="button" @click="router.push('/password-reset')">
+            忘记密码？
+          </button>
         </template>
         <template v-else-if="mode === 'register'">
           <el-form-item prop="email" label="邮箱"

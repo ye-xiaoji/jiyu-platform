@@ -11,6 +11,7 @@
 | [`modules/auth/`](modules/auth/) | 登录鉴权域及其前后端、持久化、API client 与 Review 记录 | 当前开发模块 |
 | [`modules/order/`](modules/order/) | 用户侧订单、模拟支付与管理后台订单履约 | 当前开发模块 |
 | [`modules/personal/`](modules/personal/) | 点赞收藏与个人中心后端 | 当前开发模块 |
+| [`modules/account/`](modules/account/) | 账号安全与个人中心补齐（我的评论、改邮箱、忘记密码） | 本轮开发模块 |
 | [`archive/`](archive/) | 历史阶段记录、交接摘要与已过期背景 | 只读参考，不作为指令源 |
 
 ## rules：治理与规范
@@ -108,6 +109,22 @@
 | --- | --- | --- |
 | 点赞收藏与个人中心后端 | [点赞收藏与个人中心-后端-v1](modules/personal/点赞收藏与个人中心-后端-v1.md) | V12 互动关系、计数与本人中心接口 |
 | 点赞收藏与个人中心前端 | [点赞收藏与个人中心-前端-v1](modules/personal/点赞收藏与个人中心-前端-v1.md) | 用户端互动按钮、个人中心与会话重登 |
+
+## modules/account：账号安全与个人中心补齐
+
+### 文件清单
+
+- [账号与个人中心闭环轮-v1](modules/account/账号与个人中心闭环轮-v1.md)
+- [账号与个人中心闭环轮-v1-review](modules/account/账号与个人中心闭环轮-v1-review.md)
+- [账号凭据存储与前端凭据表单修缮轮-v1](modules/account/账号凭据存储与前端凭据表单修缮轮-v1.md)
+- [账号凭据存储与前端凭据表单修缮轮-v1-review](modules/account/账号凭据存储与前端凭据表单修缮轮-v1-review.md)
+
+### 最新指针
+
+| 主题 | 最新指针 | 说明 |
+| --- | --- | --- |
+| 账号安全与个人中心补齐 | [账号与个人中心闭环轮-v1](modules/account/账号与个人中心闭环轮-v1.md) | 验证码用途隔离、我的评论、改邮箱、忘记密码与按用户吊销会话；无迁移 |
+| 账号凭据存储与凭据表单修缮 | [账号凭据存储与前端凭据表单修缮轮-v1](modules/account/账号凭据存储与前端凭据表单修缮轮-v1.md) | Redis 键名规范化（`jiyu:` 前缀 + sha256 定长化）、存储门面、弹窗保存密码提示修复；无迁移 |
 
 ## modules/product：商品域与管理后台商品
 

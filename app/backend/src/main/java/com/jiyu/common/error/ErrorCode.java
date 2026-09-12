@@ -10,6 +10,7 @@ public enum ErrorCode {
   VALIDATION_ERROR("参数校验失败"),
   USERNAME_TAKEN("用户名已被占用"),
   EMAIL_TAKEN("该邮箱已注册"),
+  EMAIL_UNCHANGED("新邮箱不能与当前邮箱相同"),
   EMAIL_NOT_VERIFIED("请先完成邮箱验证"),
   ACCOUNT_DISABLED("账号已被禁用"),
   USER_NOT_FOUND("用户不存在"),

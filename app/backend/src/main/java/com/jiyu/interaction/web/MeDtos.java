@@ -40,6 +40,20 @@ public final class MeDtos {
       @NotBlank @Size(min = 8, max = 64) @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$")
           String newPassword) {}
 
+  public record SendEmailCodeRequest(
+      @NotBlank @jakarta.validation.constraints.Email @Size(max = 128) String newEmail,
+      @NotBlank String password) {}
+
+  public record CommentView(
+      Long id,
+      com.jiyu.community.domain.CommentTargetType targetType,
+      Long targetId,
+      String targetTitle,
+      boolean targetExists,
+      com.jiyu.community.domain.ContentVisibilityStatus visibilityStatus,
+      String content,
+      Instant createdAt) {}
+
   public record FavoriteItemView(
       Long favoriteId,
       FavoriteTargetType targetType,

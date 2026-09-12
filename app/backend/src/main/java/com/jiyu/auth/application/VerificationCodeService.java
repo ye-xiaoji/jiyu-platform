@@ -1,5 +1,6 @@
 package com.jiyu.auth.application;
 
+import com.jiyu.auth.domain.CodePurpose;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.user.application.UserAccountService;
@@ -28,28 +29,29 @@ public class VerificationCodeService {
   /**
    * 发送验证码；重发场景开启冷却校验，注册首次发送可关闭该校验。
    *
+   * @param purpose 验证码用途
    * @param email 接收验证码的邮箱
    * @param enforceCooldown 是否拒绝仍处于冷却期的重发请求
    */
-  public void send(String email, boolean enforceCooldown) {
+  public void send(CodePurpose purpose, String email, boolean enforceCooldown) {
     String normalized = users.normalizeEmail(email);
-    if (enforceCooldown && store.isCoolingDown(normalized))
+    if (enforceCooldown && store.isCoolingDown(purpose, normalized))
       throw new BizException(ErrorCode.RESEND_TOO_FREQUENT);
     String code = "%06d".formatted(random.nextInt(1_000_000));
-    store.save(normalized, code, CODE_TTL);
-    store.markCoolingDown(normalized, COOLDOWN);
+    store.save(purpose, normalized, code, CODE_TTL);
+    store.markCoolingDown(purpose, normalized, COOLDOWN);
     emailSender.sendVerificationCode(normalized, code);
   }
 
-  public void verify(String email, String code) {
+  public void verify(CodePurpose purpose, String email, String code) {
     String normalized = users.normalizeEmail(email);
-    String saved = store.find(normalized);
+    String saved = store.find(purpose, normalized);
     if (saved == null) throw new BizException(ErrorCode.VERIFICATION_CODE_INVALID);
     if (!saved.equals(code)) {
-      if (store.incrementAttempts(normalized, CODE_TTL) >= VERIFY_MAX_ATTEMPTS)
-        store.delete(normalized);
+      if (store.incrementAttempts(purpose, normalized, CODE_TTL) >= VERIFY_MAX_ATTEMPTS)
+        store.delete(purpose, normalized);
       throw new BizException(ErrorCode.VERIFICATION_CODE_INVALID);
     }
-    store.delete(normalized);
+    store.delete(purpose, normalized);
   }
 }

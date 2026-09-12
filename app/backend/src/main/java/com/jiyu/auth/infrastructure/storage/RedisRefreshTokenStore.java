@@ -1,47 +1,40 @@
 package com.jiyu.auth.infrastructure.storage;
 
 import com.jiyu.auth.application.RefreshTokenStore;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 /** Redis 刷新令牌存储。 */
 @Component
 @Profile("!test")
+@RequiredArgsConstructor
 public class RedisRefreshTokenStore implements RefreshTokenStore {
-  private static final String KEY_PREFIX = "auth:refresh:";
-  private final StringRedisTemplate redis;
-
-  public RedisRefreshTokenStore(StringRedisTemplate redis) {
-    this.redis = redis;
-  }
+  private final RedisStringStore redis;
 
   public void save(String token, Long userId, Duration ttl) {
-    redis.opsForValue().set(key(token), userId.toString(), ttl);
+    String tokenKey = AuthRedisKeys.refreshToken(token);
+    redis.set(tokenKey, userId.toString(), ttl);
+    redis.addToSet(AuthRedisKeys.refreshUser(userId), tokenKey, ttl);
   }
 
   public Long findUserId(String token) {
-    String value = redis.opsForValue().get(key(token));
+    String value = redis.get(AuthRedisKeys.refreshToken(token));
     return value == null ? null : Long.valueOf(value);
   }
 
   public void delete(String token) {
-    redis.delete(key(token));
+    Long userId = findUserId(token);
+    String tokenKey = AuthRedisKeys.refreshToken(token);
+    redis.delete(tokenKey);
+    if (userId != null) redis.removeFromSet(AuthRedisKeys.refreshUser(userId), tokenKey);
   }
 
-  private String key(String token) {
-    try {
-      byte[] bytes =
-          MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-      StringBuilder result = new StringBuilder();
-      for (byte value : bytes) result.append(String.format("%02x", value));
-      return KEY_PREFIX + result;
-    } catch (NoSuchAlgorithmException exception) {
-      throw new IllegalStateException(exception);
-    }
+  public void deleteAllForUser(Long userId) {
+    Set<String> tokenKeys = redis.membersOfSet(AuthRedisKeys.refreshUser(userId));
+    if (tokenKeys != null) redis.deleteKeys(tokenKeys);
+    redis.delete(AuthRedisKeys.refreshUser(userId));
   }
 }

@@ -38,6 +38,20 @@ public class AuthController {
     return ApiResponse.success(null);
   }
 
+  @PostMapping("/password-reset/send-code")
+  public ApiResponse<Void> sendPasswordResetCode(
+      @Valid @RequestBody AuthDtos.PasswordResetSendCodeRequest request) {
+    authService.sendPasswordResetCode(request.email());
+    return ApiResponse.success(null);
+  }
+
+  @PostMapping("/password-reset/confirm")
+  public ApiResponse<Void> resetPassword(
+      @Valid @RequestBody AuthDtos.PasswordResetConfirmRequest request) {
+    authService.resetPassword(request);
+    return ApiResponse.success(null);
+  }
+
   @PostMapping("/login")
   public ApiResponse<AuthDtos.TokenResponse> login(
       @Valid @RequestBody AuthDtos.LoginRequest request) {

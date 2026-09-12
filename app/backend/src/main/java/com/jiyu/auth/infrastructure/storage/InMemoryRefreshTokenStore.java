@@ -31,5 +31,9 @@ public class InMemoryRefreshTokenStore implements RefreshTokenStore {
     values.remove(token);
   }
 
+  public void deleteAllForUser(Long userId) {
+    values.entrySet().removeIf(entry -> entry.getValue().userId().equals(userId));
+  }
+
   private record Entry(Long userId, Instant expiresAt) {}
 }

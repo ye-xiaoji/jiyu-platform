@@ -77,6 +77,10 @@ public class UserAccountService {
     return userMapper.selectById(id);
   }
 
+  public UserDO findByEmail(String email) {
+    return userMapper.selectForAuthByEmail(normalizeEmail(email));
+  }
+
   public String normalizeEmail(String email) {
     return email.trim().toLowerCase(Locale.ROOT);
   }

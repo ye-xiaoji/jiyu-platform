@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.community.infrastructure.persistence.CommentMapper">
+  <resultMap id="MeCommentPageRowMap" type="com.jiyu.interaction.infrastructure.persistence.MeCommentPageRow">
+    <constructor>
+      <idArg name="id" column="id" javaType="long"/>
+      <arg name="targetType" column="target_type" javaType="com.jiyu.community.domain.CommentTargetType"/>
+      <arg name="targetId" column="target_id" javaType="long"/>
+      <arg name="targetTitle" column="target_title" javaType="string"/>
+      <arg name="targetExists" column="target_exists" javaType="boolean"/>
+      <arg name="visibilityStatus" column="visibility_status" javaType="com.jiyu.community.domain.ContentVisibilityStatus"/>
+      <arg name="content" column="content" javaType="string"/>
+      <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>
+    </constructor>
+  </resultMap>
+
+  <select id="selectMinePage" resultMap="MeCommentPageRowMap">
+    SELECT c.id, c.target_type, c.target_id,
+      CASE WHEN c.target_type = 'POST' THEN LEFT(p.text, 80) ELSE a.title END AS target_title,
+      CASE WHEN c.target_type = 'POST' THEN p.id IS NOT NULL ELSE a.id IS NOT NULL END AS target_exists,
+      c.visibility_status, c.content, c.created_at
+    FROM comment c
+    LEFT JOIN post p ON c.target_type = 'POST' AND p.id = c.target_id
+    LEFT JOIN article a ON c.target_type = 'ARTICLE' AND a.id = c.target_id
+    WHERE c.user_id = #{userId}
+    <choose>
+      <when test="sort == 'created_asc'">ORDER BY c.created_at ASC, c.id ASC</when>
+      <otherwise>ORDER BY c.created_at DESC, c.id DESC</otherwise>
+    </choose>
+  </select>
+</mapper>

@@ -1,6 +1,9 @@
 package com.jiyu.interaction.application;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.jiyu.auth.application.RefreshTokenStore;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
@@ -10,10 +13,12 @@ import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.community.domain.ContentVisibilityStatus;
 import com.jiyu.community.infrastructure.persistence.ArticleDO;
 import com.jiyu.community.infrastructure.persistence.ArticleMapper;
+import com.jiyu.community.infrastructure.persistence.CommentMapper;
 import com.jiyu.community.infrastructure.persistence.PostDO;
 import com.jiyu.community.infrastructure.persistence.PostMapper;
 import com.jiyu.interaction.domain.FavoriteTargetType;
 import com.jiyu.interaction.infrastructure.persistence.FavoriteDO;
+import com.jiyu.interaction.infrastructure.persistence.MeCommentPageRow;
 import com.jiyu.interaction.web.MeDtos;
 import com.jiyu.product.infrastructure.persistence.ProductDO;
 import com.jiyu.product.infrastructure.persistence.ProductMapper;
@@ -34,6 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class MeService {
   private final UserMapper userMapper;
+  private final CommentMapper commentMapper;
+  private final RefreshTokenStore refreshTokens;
   private final PasswordEncoder passwordEncoder;
   private final PostMapper postMapper;
   private final ArticleMapper articleMapper;
@@ -57,7 +64,7 @@ public class MeService {
     return toProfile(requireUser(userId));
   }
 
-  /** 修改密码成功后不主动吊销现有 refresh token；当前约定由前端清会话并重新登录。 */
+  /** 修改密码成功后吊销用户的全部刷新令牌，避免旧会话继续刷新出新访问令牌。 */
   @Transactional
   public void changePassword(Long userId, MeDtos.ChangePasswordRequest request) {
     UserDO user = requireUser(userId);
@@ -65,6 +72,31 @@ public class MeService {
       throw new BizException(ErrorCode.CREDENTIALS_INVALID, "旧密码不正确");
     }
     userMapper.updatePassword(userId, passwordEncoder.encode(request.newPassword()));
+    refreshTokens.deleteAllForUser(userId);
+  }
+
+  /** 分页读取本人评论；目标被删除时保留评论并通过 targetExists 标记。 */
+  @Transactional(readOnly = true)
+  public PageResult<MeDtos.CommentView> comments(Long userId, PageQuery query, String sort) {
+    IPage<MeCommentPageRow> page =
+        commentMapper.selectMinePage(new Page<>(query.page(), query.size()), userId, sort);
+    return new PageResult<>(
+        page.getRecords().stream()
+            .map(
+                row ->
+                    new MeDtos.CommentView(
+                        row.id(),
+                        row.targetType(),
+                        row.targetId(),
+                        row.targetTitle(),
+                        Boolean.TRUE.equals(row.targetExists()),
+                        row.visibilityStatus(),
+                        row.content(),
+                        row.createdAt()))
+            .toList(),
+        page.getCurrent(),
+        page.getSize(),
+        page.getTotal());
   }
 
   @Transactional(readOnly = true)

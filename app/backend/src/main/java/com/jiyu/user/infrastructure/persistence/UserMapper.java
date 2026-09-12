@@ -51,4 +51,17 @@ public interface UserMapper extends BaseMapper<UserDO> {
       "UPDATE sys_user SET password_hash = #{passwordHash}, version = version + 1, "
           + "updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
   int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
+
+  @Update(
+      "UPDATE sys_user SET email = #{email}, email_verified = TRUE, "
+          + "status = CASE WHEN status = 'UNVERIFIED' THEN 'NORMAL' ELSE status END, "
+          + "version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
+  int updateEmail(@Param("id") Long id, @Param("email") String email);
+
+  @Update(
+      "UPDATE sys_user SET password_hash = #{passwordHash}, email_verified = CASE "
+          + "WHEN status = 'UNVERIFIED' THEN TRUE ELSE email_verified END, "
+          + "status = CASE WHEN status = 'UNVERIFIED' THEN 'NORMAL' ELSE status END, "
+          + "version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
+  int resetPassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 }

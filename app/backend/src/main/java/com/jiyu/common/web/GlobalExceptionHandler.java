@@ -16,6 +16,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -64,6 +65,7 @@ public class GlobalExceptionHandler {
     MethodArgumentNotValidException.class,
     BindException.class,
     ConstraintViolationException.class,
+    HandlerMethodValidationException.class,
     MethodArgumentTypeMismatchException.class,
     HttpMessageNotReadableException.class
   })
@@ -82,6 +84,13 @@ public class GlobalExceptionHandler {
     if (exception instanceof ConstraintViolationException violationException) {
       return violationException.getConstraintViolations().stream()
           .map(ConstraintViolation::getMessage)
+          .filter(message -> message != null && !message.isBlank())
+          .findFirst()
+          .orElse(ErrorCode.VALIDATION_ERROR.getDefaultMessage());
+    }
+    if (exception instanceof HandlerMethodValidationException methodValidationException) {
+      return methodValidationException.getAllErrors().stream()
+          .map(error -> error.getDefaultMessage())
           .filter(message -> message != null && !message.isBlank())
           .findFirst()
           .orElse(ErrorCode.VALIDATION_ERROR.getDefaultMessage());

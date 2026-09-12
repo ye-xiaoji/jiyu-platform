@@ -28,6 +28,19 @@ public final class AuthDtos {
 
   public record RefreshRequest(@NotBlank String refreshToken) {}
 
+  public record PasswordResetSendCodeRequest(@NotBlank @Email @Size(max = 128) String email) {}
+
+  public record PasswordResetConfirmRequest(
+      @NotBlank @Email @Size(max = 128) String email,
+      @NotBlank @Pattern(regexp = "\\d{6}") String code,
+      @NotBlank @Size(min = 8, max = 64) @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$")
+          String newPassword) {}
+
+  public record ChangeEmailRequest(
+      @NotBlank @Email @Size(max = 128) String newEmail,
+      @NotBlank String password,
+      @NotBlank @Pattern(regexp = "\\d{6}") String code) {}
+
   public record TokenResponse(
       String accessToken, String refreshToken, String tokenType, long expiresIn, UserView user) {}
 

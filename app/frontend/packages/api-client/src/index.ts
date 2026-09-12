@@ -17,9 +17,11 @@ import type {
   CategoryView,
   CartSummary,
   ChangePasswordRequest,
+  ChangeEmailRequest,
   CommentCreateRequest,
   CommentTargetType,
   CommentView,
+  MyCommentView,
   ContentVisibilityStatus,
   FavoriteItemView,
   FavoriteTargetType,
@@ -77,6 +79,18 @@ export function sendVerificationCode(email: string) {
 
 export function verifyEmail(email: string, code: string) {
   return http.post<ApiResponse<void>>("/auth/verify-email", { email, code }).then(responseData);
+}
+
+export function sendPasswordResetCode(email: string) {
+  return http
+    .post<ApiResponse<void>>("/auth/password-reset/send-code", { email })
+    .then(responseData);
+}
+
+export function confirmPasswordReset(email: string, code: string, newPassword: string) {
+  return http
+    .post<ApiResponse<void>>("/auth/password-reset/confirm", { email, code, newPassword })
+    .then(responseData);
 }
 
 export function login(identifier: string, password: string) {
@@ -464,6 +478,16 @@ export function changePassword(payload: ChangePasswordRequest) {
   return http.post<ApiResponse<void>>("/me/password", payload).then(responseData);
 }
 
+export function sendChangeEmailCode(newEmail: string, password: string) {
+  return http
+    .post<ApiResponse<void>>("/me/email/send-code", { newEmail, password })
+    .then(responseData);
+}
+
+export function changeMyEmail(payload: ChangeEmailRequest) {
+  return http.patch<ApiResponse<UserView>>("/me/email", payload).then(responseData);
+}
+
 export function getMyPosts(page = 1, size = 12) {
   return http
     .get<ApiResponse<PageResult<PostView>>>("/me/posts", { params: { page, size } })
@@ -486,6 +510,18 @@ export function getMyFavorites(targetType: FavoriteTargetType, page = 1, size = 
 
 export function getMyStats() {
   return http.get<ApiResponse<StatsView>>("/me/stats").then(responseData);
+}
+
+export function getMyComments(
+  page = 1,
+  size = 12,
+  sort: "created_desc" | "created_asc" = "created_desc",
+) {
+  return http
+    .get<ApiResponse<PageResult<MyCommentView>>>("/me/comments", {
+      params: { page, size, sort },
+    })
+    .then(responseData);
 }
 
 export type CreatePurchaseIntentRequest = {

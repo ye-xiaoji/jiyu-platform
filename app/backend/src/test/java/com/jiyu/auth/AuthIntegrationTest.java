@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.AbstractIntegrationTest;
+import com.jiyu.auth.domain.CodePurpose;
 import com.jiyu.auth.infrastructure.storage.InMemoryVerificationCodeStore;
 import com.jiyu.user.domain.UserStatus;
 import com.jiyu.user.infrastructure.persistence.UserDO;
@@ -191,7 +192,7 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
 
   private void registerAndVerify(String email, String username) throws Exception {
     register(email, username).andExpect(status().isOk());
-    String code = codeStore.find(email);
+    String code = codeStore.find(CodePurpose.VERIFY_EMAIL, email);
     mockMvc
         .perform(
             post("/api/auth/verify-email")

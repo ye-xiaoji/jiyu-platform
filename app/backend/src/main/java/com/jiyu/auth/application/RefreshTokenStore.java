@@ -9,4 +9,6 @@ public interface RefreshTokenStore {
   Long findUserId(String token);
 
   void delete(String token);
+
+  void deleteAllForUser(Long userId);
 }

@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import {
   ApiError,
   changePassword,
   cancelPurchaseIntent,
   getMyArticles,
+  getMyComments,
   getMyFavorites,
   getMyPurchaseIntents,
   getMyPosts,
   getMyProfile,
   getMyStats,
   updateMyProfile,
+  changeMyEmail,
+  sendChangeEmailCode,
 } from "@jiyu/api-client";
 import {
   PURCHASE_INTENT_STATUS_TEXT,
@@ -26,14 +29,16 @@ import type {
   ProfileView,
   PurchaseIntentView,
   StatsView,
+  MyCommentView,
 } from "@jiyu/shared";
 import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
+import { useResendCountdown } from "../../composables/useResendCountdown";
 
-type MeTab = "posts" | "articles" | "favorites" | "intents";
-const validTabs = new Set<MeTab>(["posts", "articles", "favorites", "intents"]);
+type MeTab = "posts" | "articles" | "favorites" | "intents" | "comments";
+const validTabs = new Set<MeTab>(["posts", "articles", "favorites", "intents", "comments"]);
 
 const router = useRouter();
 const route = useRoute();
@@ -52,6 +57,7 @@ const posts = ref<PageResult<PostView>>({ items: [], page: 1, size: 12, total: 0
 const articles = ref<PageResult<ArticleView>>({ items: [], page: 1, size: 12, total: 0 });
 const favorites = ref<PageResult<FavoriteItemView>>({ items: [], page: 1, size: 12, total: 0 });
 const intents = ref<PageResult<PurchaseIntentView>>({ items: [], page: 1, size: 12, total: 0 });
+const comments = ref<PageResult<MyCommentView>>({ items: [], page: 1, size: 12, total: 0 });
 const intentActionId = ref<number | null>(null);
 const initialLoading = ref(true);
 const refreshing = ref(false);
@@ -65,12 +71,22 @@ const profileForm = reactive({ nickname: "", avatarUrl: "", bio: "" });
 const passwordDialog = ref(false);
 const passwordSaving = ref(false);
 const passwordForm = reactive({ oldPassword: "", newPassword: "", confirmPassword: "" });
+const emailDialog = ref(false);
+const emailSaving = ref(false);
+const emailCodeSending = ref(false);
+const emailForm = reactive({ newEmail: "", password: "", code: "" });
+const {
+  remaining: emailCountdown,
+  start: startEmailCountdown,
+  isCoolingDown: isEmailCoolingDown,
+} = useResendCountdown();
 
 const tabs: Array<{ key: MeTab; label: string }> = [
   { key: "posts", label: "我的动态" },
   { key: "articles", label: "我的文章" },
   { key: "favorites", label: "我的收藏" },
   { key: "intents", label: "我的购买意愿" },
+  { key: "comments", label: "我的评论" },
 ];
 const favoriteTypes: Array<{ value: FavoriteTargetType; label: string }> = [
   { value: "PRODUCT", label: "商品" },
@@ -82,18 +98,21 @@ const activePage = computed(() => {
   if (tab.value === "posts") return posts.value.page;
   if (tab.value === "articles") return articles.value.page;
   if (tab.value === "intents") return intents.value.page;
+  if (tab.value === "comments") return comments.value.page;
   return favorites.value.page;
 });
 const activeTotal = computed(() => {
   if (tab.value === "posts") return posts.value.total;
   if (tab.value === "articles") return articles.value.total;
   if (tab.value === "intents") return intents.value.total;
+  if (tab.value === "comments") return comments.value.total;
   return favorites.value.total;
 });
 const activeItems = computed(() => {
   if (tab.value === "posts") return posts.value.items;
   if (tab.value === "articles") return articles.value.items;
   if (tab.value === "intents") return intents.value.items;
+  if (tab.value === "comments") return comments.value.items;
   return favorites.value.items;
 });
 const initialLetter = computed(() =>
@@ -158,6 +177,10 @@ async function loadContent(page = 1) {
       const response = await getMyPurchaseIntents(page, 12);
       if (currentSeq !== requestSeq) return;
       intents.value = response.data;
+    } else if (tab.value === "comments") {
+      const response = await getMyComments(page, 12);
+      if (currentSeq !== requestSeq) return;
+      comments.value = response.data;
     } else {
       const response = await getMyFavorites(favoriteType.value, page, 12);
       if (currentSeq !== requestSeq) return;
@@ -239,11 +262,85 @@ async function saveProfile() {
   }
 }
 
+function openEmailDialog() {
+  emailForm.newEmail = profile.value?.email ?? "";
+  emailForm.password = "";
+  emailForm.code = "";
+  emailDialog.value = true;
+}
+
+function clearEmailForm() {
+  emailForm.newEmail = "";
+  emailForm.password = "";
+  emailForm.code = "";
+}
+
+async function closeEmailDialog(done?: (cancel?: boolean) => void) {
+  emailForm.password = "";
+  emailForm.code = "";
+  await nextTick();
+  if (done) done();
+  else emailDialog.value = false;
+}
+
+async function sendEmailCode() {
+  const newEmail = emailForm.newEmail.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    ElMessage.warning("请输入合法的新邮箱地址");
+    return;
+  }
+  if (!emailForm.password) {
+    ElMessage.warning("请输入当前密码");
+    return;
+  }
+  if (isEmailCoolingDown()) return;
+  emailCodeSending.value = true;
+  try {
+    await sendChangeEmailCode(newEmail, emailForm.password);
+    startEmailCountdown();
+    ElMessage.success("验证码已发送，请查看开发环境日志");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "验证码发送失败，请重试");
+  } finally {
+    emailCodeSending.value = false;
+  }
+}
+
+async function saveEmail() {
+  const newEmail = emailForm.newEmail.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    ElMessage.warning("请输入合法的新邮箱地址");
+    return;
+  }
+  if (!emailForm.password || !/^\d{6}$/.test(emailForm.code)) {
+    ElMessage.warning("请输入当前密码和 6 位验证码");
+    return;
+  }
+  emailSaving.value = true;
+  try {
+    await changeMyEmail({ newEmail, password: emailForm.password, code: emailForm.code });
+    await closeEmailDialog();
+    ElMessage.success("邮箱已更新，其他设备需重新登录");
+    auth.clear();
+    await router.push("/login");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "邮箱更新失败，请重试");
+  } finally {
+    emailSaving.value = false;
+  }
+}
+
 function openPasswordDialog() {
   passwordForm.oldPassword = "";
   passwordForm.newPassword = "";
   passwordForm.confirmPassword = "";
   passwordDialog.value = true;
+}
+
+function clearPasswordForm() {
+  passwordForm.oldPassword = "";
+  passwordForm.newPassword = "";
+  passwordForm.confirmPassword = "";
 }
 
 async function savePassword() {
@@ -318,6 +415,7 @@ onMounted(() => {
         </div>
         <div class="heading-actions">
           <el-button @click="openProfileDialog">编辑资料</el-button>
+          <el-button @click="openEmailDialog">修改邮箱</el-button>
           <el-button type="primary" @click="openPasswordDialog">修改密码</el-button>
         </div>
       </div>
@@ -408,6 +506,8 @@ onMounted(() => {
                   ? "还没有收藏"
                   : tab === "intents"
                     ? "还没有购买意愿"
+                    : tab === "comments"
+                      ? "还没有评论"
                     : tab === "posts"
                       ? "还没有动态"
                       : "还没有文章"
@@ -419,10 +519,12 @@ onMounted(() => {
                   ? "看到喜欢的商品或技术内容，可以在这里集中查看。"
                   : tab === "intents"
                     ? "在商品详情页提交咨询或采购意向，后续可在这里跟进。"
+                    : tab === "comments"
+                      ? "参与动态或文章讨论后，你的评论会集中显示在这里。"
                     : "去技术社区留下你的第一条内容吧。"
               }}
             </p>
-            <el-button v-if="tab === 'posts' || tab === 'articles'" type="primary" @click="router.push('/community')"
+            <el-button v-if="tab === 'posts' || tab === 'articles' || tab === 'comments'" type="primary" @click="router.push('/community')"
               >去技术社区</el-button
             >
             <el-button v-else-if="tab === 'favorites'" type="primary" @click="router.push('/mall')">去商城看看</el-button>
@@ -490,6 +592,25 @@ onMounted(() => {
                 @click="withdrawIntent(intent)"
                 >撤回</el-button
               >
+            </article>
+          </div>
+          <div v-else-if="tab === 'comments'" class="content-list">
+            <article v-for="comment in comments.items" :key="comment.id" class="content-row comment-row">
+              <div class="row-copy">
+                <span class="type-label">
+                  {{ comment.targetType === "POST" ? "动态评论" : "文章评论" }}
+                  <em v-if="comment.visibilityStatus === 'HIDDEN'">已隐藏</em>
+                </span>
+                <component
+                  :is="comment.targetExists ? 'RouterLink' : 'span'"
+                  class="comment-target"
+                  :class="{ 'is-deleted': !comment.targetExists }"
+                  :to="comment.targetExists ? (comment.targetType === 'POST' ? `/posts/${comment.targetId}` : `/articles/${comment.targetId}`) : undefined"
+                >
+                  {{ comment.targetExists ? comment.targetTitle : "目标已删除" }}
+                </component>
+                <p>{{ comment.content }} · 评论于 {{ formatDate(comment.createdAt) }}</p>
+              </div>
             </article>
           </div>
           <div v-else class="content-list">
@@ -560,14 +681,14 @@ onMounted(() => {
       >
     </el-dialog>
 
-    <el-dialog v-model="passwordDialog" title="修改密码" width="520px">
-      <el-form label-position="top">
+    <el-dialog v-model="passwordDialog" title="修改密码" width="520px" @closed="clearPasswordForm">
+      <el-form label-position="top" autocomplete="off">
         <el-form-item label="旧密码"
           ><el-input
             v-model="passwordForm.oldPassword"
             type="password"
             show-password
-            autocomplete="current-password"
+            autocomplete="off"
         /></el-form-item>
         <el-form-item label="新密码"
           ><el-input
@@ -592,6 +713,36 @@ onMounted(() => {
           >确认修改</el-button
         ></template
       >
+    </el-dialog>
+
+    <el-dialog
+      v-model="emailDialog"
+      title="修改邮箱"
+      width="520px"
+      :before-close="closeEmailDialog"
+      @closed="clearEmailForm"
+    >
+      <el-form label-position="top" autocomplete="off" @submit.prevent="saveEmail">
+        <el-form-item label="新邮箱">
+          <el-input v-model="emailForm.newEmail" type="text" inputmode="email" autocomplete="off" />
+        </el-form-item>
+        <el-form-item label="当前密码">
+          <el-input v-model="emailForm.password" type="password" show-password autocomplete="off" />
+        </el-form-item>
+        <el-form-item label="验证码">
+          <div class="code-row">
+            <el-input v-model="emailForm.code" maxlength="6" inputmode="numeric" />
+            <el-button :loading="emailCodeSending" :disabled="emailCountdown > 0" @click="sendEmailCode">
+              {{ emailCountdown > 0 ? `${emailCountdown}s 后重发` : "发送验证码" }}
+            </el-button>
+          </div>
+        </el-form-item>
+      </el-form>
+      <p class="dialog-note">验证码会发送到新邮箱；成功后其他设备需重新登录。</p>
+      <template #footer>
+        <el-button @click="closeEmailDialog()">取消</el-button>
+        <el-button type="primary" :loading="emailSaving" @click="saveEmail">确认修改</el-button>
+      </template>
     </el-dialog>
   </main>
 </template>
@@ -634,6 +785,7 @@ h1 {
 .heading-actions {
   display: flex;
   gap: var(--jiyu-space-sm);
+  flex-wrap: wrap;
 }
 .profile-panel,
 .content-panel,
@@ -841,6 +993,32 @@ h1 {
   border-radius: var(--jiyu-radius-sm);
   color: var(--jiyu-color-primary);
   background: var(--jiyu-color-surface-soft);
+}
+.code-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--jiyu-space-sm);
+}
+.comment-target {
+  color: var(--jiyu-color-primary-deep);
+  font-weight: var(--jiyu-font-weight-title);
+  text-decoration: none;
+}
+.comment-target:hover {
+  text-decoration: underline;
+}
+.comment-target.is-deleted {
+  color: var(--jiyu-color-muted);
+}
+.type-label em {
+  margin-left: var(--jiyu-space-xs);
+  color: var(--jiyu-color-danger);
+  font-style: normal;
+}
+@media (max-width: 680px) {
+  .code-row {
+    grid-template-columns: 1fr;
+  }
 }
 .favorite-cover img {
   width: 100%;

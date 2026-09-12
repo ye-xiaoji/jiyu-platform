@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { pinia } from "../stores";
 import AuthView from "../views/auth/AuthView.vue";
+import PasswordResetView from "../views/auth/PasswordResetView.vue";
 import HomeView from "../views/home/HomeView.vue";
 import MallListView from "../views/mall/MallListView.vue";
 import ProductDetailView from "../views/product/ProductDetailView.vue";
@@ -21,6 +22,7 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/login", component: AuthView, meta: { guestOnly: true } },
+    { path: "/password-reset", component: PasswordResetView, meta: { guestOnly: true } },
     { path: "/", component: HomeView, meta: { requiresAuth: true } },
     { path: "/mall", component: MallListView },
     { path: "/products/:id(\\d+)", component: ProductDetailView },
