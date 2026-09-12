@@ -24,11 +24,17 @@ public class JwtTokenProvider {
   }
 
   public String createAccessToken(Long userId, String role) {
+    return createAccessToken(userId, role, false);
+  }
+
+  /** 签发带首次改密标记的 access token；标记来自用户状态，不在 token 外另查数据库。 */
+  public String createAccessToken(Long userId, String role, boolean mustChangePassword) {
     Instant now = Instant.now();
     return Jwts.builder()
         .subject(userId.toString())
         .claim("role", role)
         .claim("type", "access")
+        .claim("mustChangePassword", mustChangePassword)
         .issuedAt(Date.from(now))
         .expiration(Date.from(now.plus(properties.accessTtl())))
         .signWith(key)

@@ -52,5 +52,6 @@ public final class AuthDtos {
       UserRole role,
       UserStatus status,
       Boolean emailVerified,
+      Boolean mustChangePassword,
       Instant createdAt) {}
 }

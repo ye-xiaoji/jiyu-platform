@@ -70,6 +70,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
     String suffix = UUID.randomUUID().toString().replace("-", "");
     String email = "reset-" + suffix + "@example.com";
     long userId = insertUser("reset" + suffix.substring(0, 8), email, UserStatus.NORMAL);
+    jdbc.update("UPDATE sys_user SET must_change_password = TRUE WHERE id = ?", userId);
     JsonNode session =
         data(login(email, PASSWORD).andExpect(jsonPath("$.code").value("OK")).andReturn());
     String oldRefreshToken = session.get("refreshToken").asText();
@@ -85,6 +86,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
                 + "\",\"newPassword\":\"Newpass123\"}")
         .andExpect(jsonPath("$.code").value("OK"));
     assertThat(userMapper.selectById(userId).getStatus()).isEqualTo(UserStatus.NORMAL);
+    assertThat(userMapper.selectById(userId).getMustChangePassword()).isFalse();
     refresh(oldRefreshToken).andExpect(jsonPath("$.code").value("REFRESH_TOKEN_INVALID"));
     login(email, PASSWORD).andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
     login(email, "Newpass123").andExpect(jsonPath("$.code").value("OK"));

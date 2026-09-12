@@ -19,6 +19,7 @@ public class UserDO extends BaseDO {
   private UserRole role;
   private UserStatus status;
   private Boolean emailVerified;
+  private Boolean mustChangePassword;
   private String avatarUrl;
   private String bio;
 }

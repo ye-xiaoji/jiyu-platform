@@ -155,7 +155,9 @@ public class AuthService {
   }
 
   private AuthDtos.TokenResponse issueTokens(UserDO user) {
-    String access = jwt.createAccessToken(user.getId(), user.getRole().name());
+    String access =
+        jwt.createAccessToken(
+            user.getId(), user.getRole().name(), Boolean.TRUE.equals(user.getMustChangePassword()));
     byte[] bytes = new byte[32];
     random.nextBytes(bytes);
     String refresh = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -173,6 +175,7 @@ public class AuthService {
         user.getRole(),
         user.getStatus(),
         user.getEmailVerified(),
+        user.getMustChangePassword(),
         user.getCreatedAt());
   }
 

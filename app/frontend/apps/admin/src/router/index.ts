@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { pinia } from "../stores";
 import AdminLoginView from "../views/login/AdminLoginView.vue";
+import AdminPasswordChangeView from "../views/login/AdminPasswordChangeView.vue";
 import AdminHomeView from "../views/home/AdminHomeView.vue";
 import AdminOrderListView from "../views/orders/AdminOrderListView.vue";
 import AdminOrderDetailView from "../views/orders/AdminOrderDetailView.vue";
@@ -15,6 +16,7 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/login", component: AdminLoginView, meta: { guestOnly: true } },
+    { path: "/change-password", component: AdminPasswordChangeView, meta: { requiresAuth: true } },
     { path: "/", component: AdminHomeView, meta: { requiresAuth: true } },
     { path: "/orders", component: AdminOrderListView, meta: { requiresAuth: true } },
     { path: "/orders/:id", component: AdminOrderDetailView, meta: { requiresAuth: true } },
@@ -30,6 +32,10 @@ export const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore(pinia);
   if (to.meta.requiresAuth && !auth.isAuthenticated) return "/login";
+  if (auth.isAuthenticated && auth.user?.mustChangePassword && to.path !== "/change-password") {
+    return "/change-password";
+  }
   if (to.meta.guestOnly && auth.isAuthenticated) return "/";
+  if (to.path === "/change-password" && !auth.user?.mustChangePassword) return "/";
   return true;
 });

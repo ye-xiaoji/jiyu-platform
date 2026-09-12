@@ -48,7 +48,8 @@ public interface UserMapper extends BaseMapper<UserDO> {
       @Param("bio") String bio);
 
   @Update(
-      "UPDATE sys_user SET password_hash = #{passwordHash}, version = version + 1, "
+      "UPDATE sys_user SET password_hash = #{passwordHash}, must_change_password = FALSE, "
+          + "version = version + 1, "
           + "updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
   int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 
@@ -61,6 +62,7 @@ public interface UserMapper extends BaseMapper<UserDO> {
   @Update(
       "UPDATE sys_user SET password_hash = #{passwordHash}, email_verified = CASE "
           + "WHEN status = 'UNVERIFIED' THEN TRUE ELSE email_verified END, "
+          + "must_change_password = FALSE, "
           + "status = CASE WHEN status = 'UNVERIFIED' THEN 'NORMAL' ELSE status END, "
           + "version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
   int resetPassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);

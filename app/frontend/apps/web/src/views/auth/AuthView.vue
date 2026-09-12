@@ -89,7 +89,12 @@ async function submit() {
     if (mode.value === "login") {
       await auth.signIn(form.identifier, form.password);
       ElMessage.success("登录成功");
-      await router.push("/");
+      if (auth.user?.mustChangePassword) {
+        ElMessage.warning("首次登录需先修改密码，请进入个人中心完成修改");
+        await router.push("/me");
+      } else {
+        await router.push("/");
+      }
     } else if (mode.value === "register") {
       await auth.signUp({
         email: form.email,

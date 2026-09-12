@@ -47,6 +47,7 @@ public class AdminAccountInitializer implements ApplicationRunner {
     admin.setRole(UserRole.ADMIN);
     admin.setStatus(UserStatus.NORMAL);
     admin.setEmailVerified(true);
+    admin.setMustChangePassword(true);
     mapper.insert(admin);
     log.info("管理员账号 {} 初始化完成", properties.username());
   }

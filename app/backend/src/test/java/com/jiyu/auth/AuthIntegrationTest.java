@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.auth.domain.CodePurpose;
 import com.jiyu.auth.infrastructure.storage.InMemoryVerificationCodeStore;
+import com.jiyu.user.domain.UserRole;
 import com.jiyu.user.domain.UserStatus;
 import com.jiyu.user.infrastructure.persistence.UserDO;
 import com.jiyu.user.infrastructure.persistence.UserMapper;
@@ -101,7 +102,8 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     mockMvc
         .perform(get("/api/auth/me").with(bearer(usernameLogin.get("accessToken").asText())))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.username").value(username));
+        .andExpect(jsonPath("$.data.username").value(username))
+        .andExpect(jsonPath("$.data.mustChangePassword").value(false));
     login(username, "WrongPass123").andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
     String pendingEmail = "pending-" + suffix + "@example.com";
     String pendingUsername = userName("pending", suffix);
@@ -114,6 +116,81 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     user.setStatus(UserStatus.DELETED);
     userMapper.updateById(user);
     login(username, PASSWORD).andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
+  }
+
+  @Test
+  void firstLoginPasswordChangeClaimBlocksBusinessUntilNewLogin() throws Exception {
+    String suffix = Long.toString(System.nanoTime());
+    String username = userName("first-admin", suffix);
+    UserDO admin = new UserDO();
+    admin.setUsername(username);
+    admin.setEmail("first-admin-" + suffix + "@example.com");
+    admin.setPasswordHash(passwordEncoder.encode(PASSWORD));
+    admin.setNickname(username);
+    admin.setRole(UserRole.ADMIN);
+    admin.setStatus(UserStatus.NORMAL);
+    admin.setEmailVerified(true);
+    admin.setMustChangePassword(true);
+    userMapper.insert(admin);
+
+    JsonNode firstLogin =
+        data(
+            login(username, PASSWORD)
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.user.mustChangePassword").value(true))
+                .andReturn());
+    String firstAccess = firstLogin.get("accessToken").asText();
+    String firstRefresh = firstLogin.get("refreshToken").asText();
+    mockMvc
+        .perform(get("/api/admin/overview").with(bearer(firstAccess)))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("PASSWORD_CHANGE_REQUIRED"));
+    mockMvc
+        .perform(get("/api/me/posts").with(bearer(firstAccess)))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("PASSWORD_CHANGE_REQUIRED"));
+    mockMvc.perform(get("/api/me/profile").with(bearer(firstAccess))).andExpect(status().isOk());
+
+    JsonNode rotated =
+        data(refresh(firstRefresh).andExpect(jsonPath("$.code").value("OK")).andReturn());
+    mockMvc
+        .perform(
+            post("/api/auth/logout")
+                .with(bearer(rotated.get("accessToken").asText()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"refreshToken\":\"" + rotated.get("refreshToken").asText() + "\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("OK"));
+
+    JsonNode secondLogin =
+        data(login(username, PASSWORD).andExpect(jsonPath("$.code").value("OK")).andReturn());
+    String secondAccess = secondLogin.get("accessToken").asText();
+    String secondRefresh = secondLogin.get("refreshToken").asText();
+    String newPassword = "NewPassw0rd456";
+    mockMvc
+        .perform(
+            post("/api/me/password")
+                .with(bearer(secondAccess))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"oldPassword\":\""
+                        + PASSWORD
+                        + "\",\"newPassword\":\""
+                        + newPassword
+                        + "\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("OK"));
+    refresh(secondRefresh).andExpect(jsonPath("$.code").value("REFRESH_TOKEN_INVALID"));
+
+    JsonNode finalLogin =
+        data(
+            login(username, newPassword)
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.user.mustChangePassword").value(false))
+                .andReturn());
+    mockMvc
+        .perform(get("/api/me/posts").with(bearer(finalLogin.get("accessToken").asText())))
+        .andExpect(status().isOk());
   }
 
   @Test

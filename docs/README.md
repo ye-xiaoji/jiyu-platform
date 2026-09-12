@@ -118,6 +118,8 @@
 - [账号与个人中心闭环轮-v1-review](modules/account/账号与个人中心闭环轮-v1-review.md)
 - [账号凭据存储与前端凭据表单修缮轮-v1](modules/account/账号凭据存储与前端凭据表单修缮轮-v1.md)
 - [账号凭据存储与前端凭据表单修缮轮-v1-review](modules/account/账号凭据存储与前端凭据表单修缮轮-v1-review.md)
+- [账号合规收尾轮-v1](modules/account/账号合规收尾轮-v1.md)
+- [账号合规收尾轮-v1-review](modules/account/账号合规收尾轮-v1-review.md)
 
 ### 最新指针
 
@@ -125,6 +127,7 @@
 | --- | --- | --- |
 | 账号安全与个人中心补齐 | [账号与个人中心闭环轮-v1](modules/account/账号与个人中心闭环轮-v1.md) | 验证码用途隔离、我的评论、改邮箱、忘记密码与按用户吊销会话；无迁移 |
 | 账号凭据存储与凭据表单修缮 | [账号凭据存储与前端凭据表单修缮轮-v1](modules/account/账号凭据存储与前端凭据表单修缮轮-v1.md) | Redis 键名规范化（`jiyu:` 前缀 + sha256 定长化）、存储门面、弹窗保存密码提示修复；无迁移 |
+| 账号合规收尾 | [账号合规收尾轮-v1](modules/account/账号合规收尾轮-v1.md) | V16 首次登录强制改密（claims 方案 + 403 拦截）、修改密码弹窗收口补齐 |
 
 ## modules/product：商品域与管理后台商品
 

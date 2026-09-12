@@ -13,6 +13,7 @@ public enum ErrorCode {
   EMAIL_UNCHANGED("新邮箱不能与当前邮箱相同"),
   EMAIL_NOT_VERIFIED("请先完成邮箱验证"),
   ACCOUNT_DISABLED("账号已被禁用"),
+  PASSWORD_CHANGE_REQUIRED("首次登录需先修改密码"),
   USER_NOT_FOUND("用户不存在"),
   USER_STATUS_INVALID("用户状态不允许该操作"),
   SELF_STATUS_CHANGE_FORBIDDEN("不能禁用或解禁当前账号"),

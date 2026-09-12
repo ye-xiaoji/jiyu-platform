@@ -14,7 +14,7 @@ async function submit() {
   loading.value = true;
   try {
     await auth.signIn(form.identifier, form.password);
-    await router.push("/");
+    await router.push(auth.user?.mustChangePassword ? "/change-password" : "/");
   } catch (error) {
     ElMessage.error(error instanceof ApiError ? error.message : (error as Error).message);
   } finally {

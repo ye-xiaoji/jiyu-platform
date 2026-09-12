@@ -343,6 +343,15 @@ function clearPasswordForm() {
   passwordForm.confirmPassword = "";
 }
 
+async function closePasswordDialog(done?: (cancel?: boolean) => void) {
+  passwordForm.oldPassword = "";
+  passwordForm.newPassword = "";
+  passwordForm.confirmPassword = "";
+  await nextTick();
+  if (done) done();
+  else passwordDialog.value = false;
+}
+
 async function savePassword() {
   if (!passwordForm.oldPassword) {
     ElMessage.warning("请输入旧密码");
@@ -362,7 +371,7 @@ async function savePassword() {
       oldPassword: passwordForm.oldPassword,
       newPassword: passwordForm.newPassword,
     });
-    passwordDialog.value = false;
+    await closePasswordDialog();
     ElMessage.success("密码已修改，请重新登录");
     auth.clear();
     await router.push("/login");
@@ -681,7 +690,13 @@ onMounted(() => {
       >
     </el-dialog>
 
-    <el-dialog v-model="passwordDialog" title="修改密码" width="520px" @closed="clearPasswordForm">
+    <el-dialog
+      v-model="passwordDialog"
+      title="修改密码"
+      width="520px"
+      :before-close="closePasswordDialog"
+      @closed="clearPasswordForm"
+    >
       <el-form label-position="top" autocomplete="off">
         <el-form-item label="旧密码"
           ><el-input
@@ -708,7 +723,7 @@ onMounted(() => {
       </el-form>
       <p class="dialog-note">修改成功后将清除当前会话，并返回登录页重新登录。</p>
       <template #footer
-        ><el-button @click="passwordDialog = false">取消</el-button
+        ><el-button @click="closePasswordDialog()">取消</el-button
         ><el-button type="primary" :loading="passwordSaving" @click="savePassword"
           >确认修改</el-button
         ></template

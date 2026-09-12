@@ -9,6 +9,7 @@ export type UserView = {
   role: UserRole;
   status: UserStatus;
   emailVerified: boolean;
+  mustChangePassword: boolean;
   createdAt: string;
 };
 
