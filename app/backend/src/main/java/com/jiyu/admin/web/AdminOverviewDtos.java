@@ -12,7 +12,8 @@ public final class AdminOverviewDtos {
       Products products,
       Orders orders,
       PurchaseIntents purchaseIntents,
-      Content content) {}
+      Content content,
+      Ai ai) {}
 
   public record Users(long total, long normal, long disabled, long unverified) {}
 
@@ -41,4 +42,6 @@ public final class AdminOverviewDtos {
       long commentTotal,
       long commentVisible,
       long commentHidden) {}
+
+  public record Ai(long callToday, long callTotal, long sessionTotal, long failedTotal) {}
 }

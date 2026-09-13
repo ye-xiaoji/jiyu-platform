@@ -1,0 +1,35 @@
+package com.jiyu.ai.web;
+
+import com.jiyu.ai.domain.AiMessageRole;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.time.Instant;
+import java.util.List;
+
+/** AI 用户端接口请求与响应 DTO。 */
+public final class AiDtos {
+  private AiDtos() {}
+
+  public record StatusView(
+      boolean configured, long dailyUsed, long dailyRemaining, long dailyLimit) {}
+
+  public record CreateSessionRequest(@Size(max = 2000) String message) {}
+
+  public record SendMessageRequest(@NotBlank @Size(max = 2000) String content) {}
+
+  public record SessionSummary(Long id, String title, Instant createdAt, Instant updatedAt) {}
+
+  public record MessageView(
+      Long id,
+      AiMessageRole role,
+      String content,
+      int promptTokens,
+      int completionTokens,
+      Instant createdAt) {}
+
+  public record SessionDetail(
+      Long id, String title, Instant createdAt, Instant updatedAt, List<MessageView> messages) {}
+
+  public record SendMessageView(
+      Long sessionId, MessageView userMessage, MessageView assistantMessage) {}
+}

@@ -40,7 +40,13 @@ public enum ErrorCode {
   EMPTY_CART("没有可结算的商品"),
   CONTENT_NOT_FOUND("内容不存在或已删除"),
   PURCHASE_INTENT_STATE_INVALID("购买意愿状态不允许该操作"),
-  PURCHASE_INTENT_DUPLICATED("你对该商品的同类意向仍在处理中，可在“我的购买意愿”查看或撤回");
+  PURCHASE_INTENT_DUPLICATED("你对该商品的同类意向仍在处理中，可在“我的购买意愿”查看或撤回"),
+  AI_NOT_CONFIGURED("AI 助手尚未配置，请联系管理员"),
+  AI_UNAVAILABLE("AI 服务暂时不可用，请稍后重试"),
+  AI_QUOTA_EXCEEDED("今日 AI 调用次数已用完，请明天再试"),
+  AI_MESSAGE_TOO_LONG("消息过长，请控制在 2000 个字符以内"),
+  AI_SESSION_MESSAGE_LIMIT("该会话消息数已达上限，请新建会话"),
+  AI_SESSION_NOT_FOUND("AI 会话不存在");
 
   private final String defaultMessage;
 

@@ -56,6 +56,12 @@ export type AdminOverviewView = {
     commentVisible: number;
     commentHidden: number;
   };
+  ai: {
+    callToday: number;
+    callTotal: number;
+    sessionTotal: number;
+    failedTotal: number;
+  };
 };
 
 export type TokenResponse = {
@@ -504,6 +510,46 @@ export type StatsView = {
   articleCount: number;
   favoriteCount: number;
   likeReceived: number;
+};
+
+export type AiMessageRole = "USER" | "ASSISTANT";
+export type AiStatusView = {
+  configured: boolean;
+  dailyUsed: number;
+  dailyRemaining: number;
+  dailyLimit: number;
+};
+export type AiSessionSummary = {
+  id: number;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+};
+export type AiMessageView = {
+  id: number;
+  role: AiMessageRole;
+  content: string;
+  promptTokens: number;
+  completionTokens: number;
+  createdAt: string;
+};
+export type AiSessionDetail = AiSessionSummary & { messages: AiMessageView[] };
+export type AiSendMessageView = {
+  sessionId: number;
+  userMessage: AiMessageView;
+  assistantMessage: AiMessageView;
+};
+export type AdminAiStatsView = {
+  callTotal: number;
+  sessionTotal: number;
+  successTotal: number;
+  failedTotal: number;
+  averageLatencyMs: number;
+  promptTokens: number;
+  completionTokens: number;
+  reasoningTokens: number;
+  errorCounts: Array<{ errorCode: string; count: number }>;
+  trend: Array<{ day: string; calls: number; successes: number; failures: number }>;
 };
 
 export type PurchaseIntentView = {

@@ -58,6 +58,11 @@ onMounted(() => void loadOverview());
           <strong>{{ overview.content.postTotal }}</strong>
           <small>可见 {{ overview.content.postVisible }} · 已隐藏 {{ overview.content.postHidden }}</small>
         </article>
+        <article>
+          <span>AI 今日调用</span>
+          <strong>{{ overview.ai.callToday }}</strong>
+          <small>累计 {{ overview.ai.callTotal }} · 失败 {{ overview.ai.failedTotal }}</small>
+        </article>
       </div>
       <section class="empty-panel">
         <p class="label">NEXT STEP</p>

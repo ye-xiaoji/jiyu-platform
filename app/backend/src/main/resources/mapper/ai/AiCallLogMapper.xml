@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.ai.infrastructure.persistence.AiCallLogMapper">
+  <resultMap id="AiStatsRowMap" type="com.jiyu.ai.infrastructure.persistence.AiStatsRow">
+    <result property="callTotal" column="call_total"/>
+    <result property="successTotal" column="success_total"/>
+    <result property="failedTotal" column="failed_total"/>
+    <result property="averageLatencyMs" column="average_latency_ms"/>
+    <result property="promptTokens" column="prompt_tokens"/>
+    <result property="completionTokens" column="completion_tokens"/>
+    <result property="reasoningTokens" column="reasoning_tokens"/>
+  </resultMap>
+
+  <resultMap id="AiErrorCountRowMap" type="com.jiyu.ai.infrastructure.persistence.AiErrorCountRow">
+    <result property="errorCode" column="error_code"/>
+    <result property="count" column="count"/>
+  </resultMap>
+
+  <resultMap id="AiTrendRowMap" type="com.jiyu.ai.infrastructure.persistence.AiTrendRow">
+    <result property="day" column="day"/>
+    <result property="calls" column="calls"/>
+    <result property="successes" column="successes"/>
+    <result property="failures" column="failures"/>
+  </resultMap>
+
+  <select id="selectStats" resultMap="AiStatsRowMap">
+    SELECT COUNT(*) AS call_total,
+           COUNT(*) FILTER (WHERE status = 'SUCCESS') AS success_total,
+           COUNT(*) FILTER (WHERE status = 'FAILED') AS failed_total,
+           COALESCE(AVG(latency_ms), 0)::bigint AS average_latency_ms,
+           COALESCE(SUM(prompt_tokens), 0) AS prompt_tokens,
+           COALESCE(SUM(completion_tokens), 0) AS completion_tokens,
+           COALESCE(SUM(reasoning_tokens), 0) AS reasoning_tokens
+    FROM ai_call_log
+  </select>
+
+  <select id="selectErrorCounts" resultMap="AiErrorCountRowMap">
+    SELECT error_code, COUNT(*) AS count
+    FROM ai_call_log
+    WHERE status = 'FAILED' AND error_code IS NOT NULL
+    GROUP BY error_code
+    ORDER BY count DESC, error_code ASC
+  </select>
+
+  <select id="selectTrend" resultMap="AiTrendRowMap">
+    SELECT created_at::date AS day,
+           COUNT(*) AS calls,
+           COUNT(*) FILTER (WHERE status = 'SUCCESS') AS successes,
+           COUNT(*) FILTER (WHERE status = 'FAILED') AS failures
+    FROM ai_call_log
+    WHERE created_at &gt;= #{from}
+    GROUP BY created_at::date
+    ORDER BY day ASC
+  </select>
+</mapper>

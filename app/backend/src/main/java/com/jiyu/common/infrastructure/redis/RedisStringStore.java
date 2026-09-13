@@ -1,4 +1,4 @@
-package com.jiyu.auth.infrastructure.storage;
+package com.jiyu.common.infrastructure.redis;
 
 import java.time.Duration;
 import java.util.Collection;
@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-/** 认证域 Redis 字符串/集合操作门面；写入 TTL 必须由调用方显式传入。 */
+/** Redis 字符串/集合操作门面；写入 TTL 必须由调用方显式传入。 */
 @Component
 @RequiredArgsConstructor
 public class RedisStringStore {

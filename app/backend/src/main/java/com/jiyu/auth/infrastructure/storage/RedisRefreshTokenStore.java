@@ -1,6 +1,7 @@
 package com.jiyu.auth.infrastructure.storage;
 
 import com.jiyu.auth.application.RefreshTokenStore;
+import com.jiyu.common.infrastructure.redis.RedisStringStore;
 import java.time.Duration;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;

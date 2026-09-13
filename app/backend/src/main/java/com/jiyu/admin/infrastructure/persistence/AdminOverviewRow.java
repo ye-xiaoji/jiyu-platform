@@ -36,4 +36,8 @@ public class AdminOverviewRow {
   private long commentTotal;
   private long commentVisible;
   private long commentHidden;
+  private long aiCallToday;
+  private long aiCallTotal;
+  private long aiSessionTotal;
+  private long aiFailedTotal;
 }

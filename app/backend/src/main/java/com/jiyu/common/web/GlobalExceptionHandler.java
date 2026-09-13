@@ -26,8 +26,12 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
   @ExceptionHandler(BizException.class)
   public ResponseEntity<ApiResponse<Void>> handleBizException(BizException exception) {
-    return ResponseEntity.ok(
-        ApiResponse.error(exception.getErrorCode().name(), exception.getMessage()));
+    HttpStatus status =
+        exception.getErrorCode() == ErrorCode.AI_SESSION_NOT_FOUND
+            ? HttpStatus.NOT_FOUND
+            : HttpStatus.OK;
+    return ResponseEntity.status(status)
+        .body(ApiResponse.error(exception.getErrorCode().name(), exception.getMessage()));
   }
 
   @ExceptionHandler(RequestValidationException.class)

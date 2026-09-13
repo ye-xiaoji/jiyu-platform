@@ -20,6 +20,9 @@ TRUNCATE TABLE
     content_like,
     favorite,
     purchase_intent,
+    ai_message,
+    ai_call_log,
+    ai_session,
     product_sku,
     product,
     product_category
@@ -90,6 +93,9 @@ UNION ALL SELECT 'orders', COUNT(*) FROM orders
 UNION ALL SELECT 'order_item', COUNT(*) FROM order_item
 UNION ALL SELECT 'favorite', COUNT(*) FROM favorite
 UNION ALL SELECT 'content_like', COUNT(*) FROM content_like
+UNION ALL SELECT 'ai_session', COUNT(*) FROM ai_session
+UNION ALL SELECT 'ai_message', COUNT(*) FROM ai_message
+UNION ALL SELECT 'ai_call_log', COUNT(*) FROM ai_call_log
 UNION ALL SELECT 'product_category', COUNT(*) FROM product_category
 UNION ALL SELECT 'product', COUNT(*) FROM product
 UNION ALL SELECT 'product_sku', COUNT(*) FROM product_sku

@@ -9,11 +9,16 @@ import type {
   AdminContentCommentView,
   AdminContentPostView,
   AdminOverviewView,
+  AdminAiStatsView,
   AdminUserView,
   ArticleCategory,
   ArticleCreateRequest,
   ArticleDetailView,
   ArticleView,
+  AiSendMessageView,
+  AiSessionDetail,
+  AiSessionSummary,
+  AiStatusView,
   CategoryView,
   CartSummary,
   ChangePasswordRequest,
@@ -249,6 +254,40 @@ export function adminUpdateUserStatus(id: number, status: UserStatus) {
 
 export function adminGetOverview() {
   return http.get<ApiResponse<AdminOverviewView>>("/admin/overview").then(responseData);
+}
+
+export function getAiStatus() {
+  return http.get<ApiResponse<AiStatusView>>("/ai/status").then(responseData);
+}
+
+export function createAiSession(message?: string) {
+  return http
+    .post<ApiResponse<AiSessionDetail>>("/ai/sessions", message ? { message } : {})
+    .then(responseData);
+}
+
+export function listAiSessions(page = 1, size = 12) {
+  return http
+    .get<ApiResponse<PageResult<AiSessionSummary>>>("/ai/sessions", { params: { page, size } })
+    .then(responseData);
+}
+
+export function getAiSession(id: number) {
+  return http.get<ApiResponse<AiSessionDetail>>(`/ai/sessions/${id}`).then(responseData);
+}
+
+export function sendAiMessage(id: number, content: string) {
+  return http
+    .post<ApiResponse<AiSendMessageView>>(`/ai/sessions/${id}/messages`, { content })
+    .then(responseData);
+}
+
+export function deleteAiSession(id: number) {
+  return http.delete<ApiResponse<void>>(`/ai/sessions/${id}`).then(responseData);
+}
+
+export function adminGetAiStats() {
+  return http.get<ApiResponse<AdminAiStatsView>>("/admin/ai/stats").then(responseData);
 }
 
 export function getCart() {

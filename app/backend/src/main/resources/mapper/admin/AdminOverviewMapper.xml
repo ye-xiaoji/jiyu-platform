@@ -31,6 +31,10 @@
     <result property="commentTotal" column="comment_total"/>
     <result property="commentVisible" column="comment_visible"/>
     <result property="commentHidden" column="comment_hidden"/>
+    <result property="aiCallToday" column="ai_call_today"/>
+    <result property="aiCallTotal" column="ai_call_total"/>
+    <result property="aiSessionTotal" column="ai_session_total"/>
+    <result property="aiFailedTotal" column="ai_failed_total"/>
   </resultMap>
 
   <select id="selectOverview" resultMap="AdminOverviewRowMap">
@@ -63,6 +67,10 @@
       (SELECT COUNT(*) FROM article WHERE visibility_status = 'HIDDEN') AS article_hidden,
       (SELECT COUNT(*) FROM comment) AS comment_total,
       (SELECT COUNT(*) FROM comment WHERE visibility_status = 'VISIBLE') AS comment_visible,
-      (SELECT COUNT(*) FROM comment WHERE visibility_status = 'HIDDEN') AS comment_hidden
+      (SELECT COUNT(*) FROM comment WHERE visibility_status = 'HIDDEN') AS comment_hidden,
+      (SELECT COUNT(*) FROM ai_call_log WHERE created_at >= CURRENT_DATE) AS ai_call_today,
+      (SELECT COUNT(*) FROM ai_call_log) AS ai_call_total,
+      (SELECT COUNT(*) FROM ai_session) AS ai_session_total,
+      (SELECT COUNT(*) FROM ai_call_log WHERE status = 'FAILED') AS ai_failed_total
   </select>
 </mapper>

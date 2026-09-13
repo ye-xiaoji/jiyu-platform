@@ -56,6 +56,11 @@ public class AdminOverviewService {
             row.getArticleHidden(),
             row.getCommentTotal(),
             row.getCommentVisible(),
-            row.getCommentHidden()));
+            row.getCommentHidden()),
+        new AdminOverviewDtos.Ai(
+            row.getAiCallToday(),
+            row.getAiCallTotal(),
+            row.getAiSessionTotal(),
+            row.getAiFailedTotal()));
   }
 }

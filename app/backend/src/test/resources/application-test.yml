@@ -8,6 +8,9 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+  ai:
+    openai:
+      api-key: test-placeholder-not-a-secret
 
 jiyu:
   security:

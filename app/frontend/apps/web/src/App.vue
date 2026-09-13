@@ -1,3 +1,10 @@
+<script setup lang="ts">
+import AiAssistant from "./components/AiAssistant.vue";
+import { useAuthStore } from "./stores/auth";
+
+const auth = useAuthStore();
+</script>
+
 <template>
   <RouterView v-slot="{ Component }">
     <Transition name="fade">
@@ -6,6 +13,7 @@
       </div>
     </Transition>
   </RouterView>
+  <AiAssistant v-if="auth.isAuthenticated" />
 </template>
 
 <style>

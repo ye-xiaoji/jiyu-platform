@@ -6,6 +6,18 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  ai:
+    retry:
+      max-attempts: 2
+      exclude-on-http-codes: [400, 401, 403, 404, 422, 429, 500, 502, 503, 504]
+    openai:
+      base-url: https://api.xiaomimimo.com
+      api-key: ${MIMO_KEY:not-configured}
+      chat:
+        options:
+          model: mimo-v2.5
+          temperature: 0.2
+          max-tokens: 2048
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
@@ -13,6 +25,13 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 jiyu:
+  ai:
+    provider: mimo
+    model: mimo-v2.5
+    daily-quota: 20
+    message-max-length: 2000
+    session-message-max: 50
+    read-timeout: 75s
   security:
     jwt:
       secret: ${JWT_SECRET}

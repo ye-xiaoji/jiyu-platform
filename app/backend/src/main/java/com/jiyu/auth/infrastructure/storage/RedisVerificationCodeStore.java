@@ -2,6 +2,7 @@ package com.jiyu.auth.infrastructure.storage;
 
 import com.jiyu.auth.application.VerificationCodeStore;
 import com.jiyu.auth.domain.CodePurpose;
+import com.jiyu.common.infrastructure.redis.RedisStringStore;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;

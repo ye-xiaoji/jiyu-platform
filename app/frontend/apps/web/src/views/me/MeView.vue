@@ -34,11 +34,19 @@ import type {
 import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
+import MyAiSessions from "../../components/MyAiSessions.vue";
 import { useAuthStore } from "../../stores/auth";
 import { useResendCountdown } from "../../composables/useResendCountdown";
 
-type MeTab = "posts" | "articles" | "favorites" | "intents" | "comments";
-const validTabs = new Set<MeTab>(["posts", "articles", "favorites", "intents", "comments"]);
+type MeTab = "posts" | "articles" | "favorites" | "intents" | "comments" | "ai";
+const validTabs = new Set<MeTab>([
+  "posts",
+  "articles",
+  "favorites",
+  "intents",
+  "comments",
+  "ai",
+]);
 
 const router = useRouter();
 const route = useRoute();
@@ -87,6 +95,7 @@ const tabs: Array<{ key: MeTab; label: string }> = [
   { key: "favorites", label: "我的收藏" },
   { key: "intents", label: "我的购买意愿" },
   { key: "comments", label: "我的评论" },
+  { key: "ai", label: "我的 AI 会话" },
 ];
 const favoriteTypes: Array<{ value: FavoriteTargetType; label: string }> = [
   { value: "PRODUCT", label: "商品" },
@@ -217,6 +226,7 @@ async function withdrawIntent(intent: PurchaseIntentView) {
 function selectTab(next: MeTab) {
   if (tab.value === next) return;
   tab.value = next;
+  if (next === "ai") return;
   void loadContent(1);
 }
 
@@ -496,7 +506,9 @@ onMounted(() => {
           </button>
         </div>
 
-        <div
+        <MyAiSessions v-if="tab === 'ai'" />
+
+        <div v-else
           class="content-results"
           :class="{ 'is-refreshing': refreshing }"
           :aria-busy="refreshing"
