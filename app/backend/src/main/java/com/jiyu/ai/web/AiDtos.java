@@ -13,7 +13,8 @@ public final class AiDtos {
   public record StatusView(
       boolean configured, long dailyUsed, long dailyRemaining, long dailyLimit) {}
 
-  public record CreateSessionRequest(@Size(max = 2000) String message) {}
+  public record CreateSessionRequest(
+      @Size(max = 2000) String message, @jakarta.validation.constraints.Positive Long productId) {}
 
   public record SendMessageRequest(@NotBlank @Size(max = 2000) String content) {}
 
@@ -25,10 +26,18 @@ public final class AiDtos {
       String content,
       int promptTokens,
       int completionTokens,
-      Instant createdAt) {}
+      Instant createdAt,
+      List<SourceView> sources) {}
+
+  public record SourceView(String type, Long id, String title) {}
 
   public record SessionDetail(
-      Long id, String title, Instant createdAt, Instant updatedAt, List<MessageView> messages) {}
+      Long id,
+      String title,
+      Instant createdAt,
+      Instant updatedAt,
+      Long contextProductId,
+      List<MessageView> messages) {}
 
   public record SendMessageView(
       Long sessionId, MessageView userMessage, MessageView assistantMessage) {}

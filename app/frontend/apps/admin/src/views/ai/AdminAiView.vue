@@ -29,7 +29,7 @@ onMounted(() => void load());
 
 <template>
   <AdminShell title="AI 管理" eyebrow="AI ASSISTANT">
-    <div class="page-heading"><div><p class="eyebrow">调用统计</p><h1>AI 管理</h1><p>仅展示调用元数据与趋势，不展示任何聊天正文。</p><p>累计调用为历史累计，不随会话删除减少；会话数为当前现存会话。</p></div></div>
+    <div class="page-heading"><div><p class="eyebrow">调用统计</p><h1>AI 管理</h1><p>仅展示调用元数据与趋势，不展示任何聊天正文。</p><p>累计调用为历史累计，不随会话删除减少；会话数为当前现存会话。</p><p>额度口径：真正到达模型的调用，成功或失败都计一次；未到达模型的不计。</p></div></div>
     <section v-if="loading" class="state-panel">正在加载 AI 统计…</section>
     <section v-else-if="error" class="state-panel"><p>{{ error }}</p><el-button type="primary" @click="load">重新加载</el-button></section>
     <template v-else-if="stats">

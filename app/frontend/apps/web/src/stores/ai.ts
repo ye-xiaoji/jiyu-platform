@@ -15,6 +15,7 @@ export const useAiStore = defineStore("web-ai", () => {
   const sessions = ref<AiSessionSummary[]>([]);
   const current = ref<AiSessionDetail | null>(null);
   const status = ref<AiStatusView | null>(null);
+  const open = ref(false);
   const loading = ref(false);
   const sending = ref(false);
   const error = ref("");
@@ -51,11 +52,19 @@ export const useAiStore = defineStore("web-ai", () => {
     }
   }
 
-  async function createSession() {
+  function openPanel() {
+    open.value = true;
+  }
+
+  function closePanel() {
+    open.value = false;
+  }
+
+  async function createSession(productId?: number) {
     loading.value = true;
     error.value = "";
     try {
-      const response = await createAiSession();
+      const response = await createAiSession(productId ? { productId } : {});
       current.value = response.data;
       sessions.value = [
         {
@@ -153,10 +162,13 @@ export const useAiStore = defineStore("web-ai", () => {
     sessions,
     current,
     status,
+    open,
     loading,
     sending,
     error,
     hasSessions,
+    openPanel,
+    closePanel,
     loadStatus,
     loadSessions,
     createSession,

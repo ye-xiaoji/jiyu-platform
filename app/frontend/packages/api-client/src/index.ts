@@ -16,6 +16,7 @@ import type {
   ArticleDetailView,
   ArticleView,
   AiSendMessageView,
+  AiCreateSessionRequest,
   AiSessionDetail,
   AiSessionSummary,
   AiStatusView,
@@ -260,9 +261,9 @@ export function getAiStatus() {
   return http.get<ApiResponse<AiStatusView>>("/ai/status").then(responseData);
 }
 
-export function createAiSession(message?: string) {
+export function createAiSession(payload: AiCreateSessionRequest = {}) {
   return http
-    .post<ApiResponse<AiSessionDetail>>("/ai/sessions", message ? { message } : {})
+    .post<ApiResponse<AiSessionDetail>>("/ai/sessions", payload)
     .then(responseData);
 }
 

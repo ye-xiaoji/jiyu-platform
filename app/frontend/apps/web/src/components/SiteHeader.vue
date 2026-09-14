@@ -2,11 +2,13 @@
 import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { useAiStore } from "../stores/ai";
 import { useCartStore } from "../stores/cart";
 
 const props = defineProps<{ bordered?: boolean }>();
 const route = useRoute();
 const auth = useAuthStore();
+const ai = useAiStore();
 const cart = useCartStore();
 const activeGroup = computed(() => {
   const path = route.path;
@@ -44,7 +46,7 @@ onMounted(() => {
       <RouterLink to="/community" :class="{ active: activeGroup === 'community' }"
         >技术社区</RouterLink
       >
-      <span>AI 助手</span>
+      <button v-if="auth.isAuthenticated" type="button" @click="ai.openPanel">AI 助手</button>
     </nav>
     <div class="site-actions">
       <RouterLink class="cart-link" to="/cart">
@@ -120,6 +122,14 @@ onMounted(() => {
 .site-nav a {
   color: inherit;
   text-decoration: none;
+}
+.site-nav button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
 }
 .site-nav a.active {
   color: var(--jiyu-color-primary-deep);

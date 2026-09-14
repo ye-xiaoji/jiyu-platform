@@ -13,11 +13,13 @@ import {
 import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
+import { useAiStore } from "../../stores/ai";
 import { useCartStore } from "../../stores/cart";
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const ai = useAiStore();
 const cart = useCartStore();
 const product = ref<ProductDetail>();
 const selectedSku = ref<ProductSkuView>();
@@ -118,6 +120,20 @@ async function openIntentDialog() {
   intentForm.contact = "";
   intentSkuId.value = "";
   intentDialog.value = true;
+}
+
+async function openAiConsult() {
+  if (!auth.isAuthenticated) {
+    ElMessage.info("请先登录后使用 AI 快捷咨询");
+    await router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
+  try {
+    await ai.createSession(product.value!.id);
+    ai.openPanel();
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "AI 会话创建失败，请重试");
+  }
 }
 
 async function submitIntent() {
@@ -223,6 +239,7 @@ onMounted(loadProduct);
             :show-like="false"
           />
           <el-button class="intent-button" @click="openIntentDialog">咨询 / 采购意向</el-button>
+          <el-button class="ai-consult-button" @click="openAiConsult">AI 快捷咨询</el-button>
           <div class="spec-section">
             <span class="field-label">选择规格</span>
             <div class="sku-options">

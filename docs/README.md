@@ -137,6 +137,8 @@
 - [AI助手底座轮-v1](modules/ai/AI助手底座轮-v1.md)
 - [AI助手底座轮-v1-review](modules/ai/AI助手底座轮-v1-review.md)
 - [AI助手底座小修轮-v1](modules/ai/AI助手底座小修轮-v1.md)
+- [AI助手底座小修轮-v1-review](modules/ai/AI助手底座小修轮-v1-review.md)
+- [AI助手增强轮-v1](modules/ai/AI助手增强轮-v1.md)
 
 ### 最新指针
 
@@ -144,6 +146,7 @@
 | --- | --- | --- |
 | AI 助手底座 | [AI助手底座轮-v1](modules/ai/AI助手底座轮-v1.md) | V17 会话/消息/调用日志三表、**Spring AI 1.0.3（BOM 锁定 + OpenAI 兼容端点）**、限额与降级、统计与正文分表；先跑依赖兼容前置轮；检索增强留 AI-2 |
 | AI 助手底座小修 | [AI助手底座小修轮-v1](modules/ai/AI助手底座小修轮-v1.md) | V18 调用日志与会话解耦（`ON DELETE SET NULL` + 统计不缩水回归）、前端 AI 会话状态抽共享 Pinia store 实现删除联动 |
+| AI 助手增强 | [AI助手增强轮-v1](modules/ai/AI助手增强轮-v1.md) | V19 引用来源与会话商品上下文、商品/文章服务端召回注入（价格不得编造）、顶部与商品页入口、上下文裁剪、额度口径；流式留 AI-3 |
 
 ## modules/product：商品域与管理后台商品
 

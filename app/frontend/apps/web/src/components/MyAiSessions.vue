@@ -7,6 +7,10 @@ import { useAiStore } from "../stores/ai";
 const ai = useAiStore();
 const actionId = ref<number | null>(null);
 
+function sourcePath(source: { type: "PRODUCT" | "ARTICLE"; id: number }) {
+  return source.type === "PRODUCT" ? `/products/${source.id}` : `/articles/${source.id}`;
+}
+
 function formatDate(value: string) {
   return new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 }
@@ -66,7 +70,7 @@ onMounted(() => void load());
       <div class="detail-heading"><strong>{{ ai.current.title }}</strong><span v-if="ai.loading">加载中…</span></div>
       <div class="detail-messages">
         <div v-for="message in ai.current.messages" :key="message.id" class="ai-message" :class="message.role.toLowerCase()">
-          <span>{{ message.role === "USER" ? "我" : "AI" }}</span><p>{{ message.content }}</p>
+          <span>{{ message.role === "USER" ? "我" : "AI" }}</span><div><p>{{ message.content }}</p><div v-if="message.sources.length" class="ai-sources"><span>引用：</span><RouterLink v-for="source in message.sources" :key="`${source.type}-${source.id}`" :to="sourcePath(source)">{{ source.title }}</RouterLink></div></div>
         </div>
       </div>
     </div>
@@ -90,5 +94,7 @@ onMounted(() => void load());
 .ai-message > span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; color: var(--jiyu-color-on-dark); background: var(--jiyu-color-primary); font-size: var(--jiyu-font-label); }
 .ai-message.assistant > span { color: var(--jiyu-color-primary-deep); background: var(--jiyu-color-mint); }
 .ai-message p { margin: 0; padding: var(--jiyu-space-sm) var(--jiyu-space-md); border-radius: var(--jiyu-radius-sm); background: var(--jiyu-color-surface-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-sources { display: flex; flex-wrap: wrap; gap: var(--jiyu-space-xs); margin-top: var(--jiyu-space-xs); color: var(--jiyu-color-muted); font-size: var(--jiyu-font-label); }
+.ai-sources a { color: var(--jiyu-color-primary); }
 @media (max-width: 760px) { .ai-sessions { grid-template-columns: 1fr; } .ai-session-list { border-right: 0; border-bottom: 1px solid var(--jiyu-color-border); } }
 </style>

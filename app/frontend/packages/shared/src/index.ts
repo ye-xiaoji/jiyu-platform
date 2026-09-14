@@ -525,6 +525,11 @@ export type AiSessionSummary = {
   createdAt: string;
   updatedAt: string;
 };
+export type AiSourceView = {
+  type: "PRODUCT" | "ARTICLE";
+  id: number;
+  title: string;
+};
 export type AiMessageView = {
   id: number;
   role: AiMessageRole;
@@ -532,8 +537,16 @@ export type AiMessageView = {
   promptTokens: number;
   completionTokens: number;
   createdAt: string;
+  sources: AiSourceView[];
 };
-export type AiSessionDetail = AiSessionSummary & { messages: AiMessageView[] };
+export type AiSessionDetail = AiSessionSummary & {
+  contextProductId: number | null;
+  messages: AiMessageView[];
+};
+export type AiCreateSessionRequest = {
+  message?: string;
+  productId?: number;
+};
 export type AiSendMessageView = {
   sessionId: number;
   userMessage: AiMessageView;

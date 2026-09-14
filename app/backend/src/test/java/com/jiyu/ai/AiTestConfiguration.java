@@ -1,7 +1,9 @@
 package com.jiyu.ai;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.Usage;
@@ -24,17 +26,35 @@ public class AiTestConfiguration {
     return new FakeChatModel();
   }
 
-  private static final class FakeChatModel implements ChatModel {
+  static final class FakeChatModel implements ChatModel {
+    private final List<String> prompts = new CopyOnWriteArrayList<>();
+    private volatile String answer = "这是测试环境的固定中文回答。";
+
+    void clearPrompts() {
+      prompts.clear();
+      answer = "这是测试环境的固定中文回答。";
+    }
+
+    void setAnswer(String answer) {
+      this.answer = answer;
+    }
+
+    String lastPrompt() {
+      return prompts.get(prompts.size() - 1);
+    }
+
     @Override
     public ChatResponse call(Prompt prompt) {
-      String contents = prompt.getContents();
+      String contents =
+          prompt.getInstructions().stream().map(Message::getText).reduce("", (a, b) -> a + b);
+      prompts.add(contents);
       if (contents.contains("__AI_FAILURE__")) {
         throw new org.springframework.ai.retry.TransientAiException("test network failure");
       }
       if (contents.contains("__AI_LENGTH__")) {
         return response("", "length");
       }
-      return response("这是测试环境的固定中文回答。", "stop");
+      return response(answer, "stop");
     }
 
     private ChatResponse response(String content, String finishReason) {

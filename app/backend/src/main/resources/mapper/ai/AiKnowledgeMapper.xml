@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.ai.infrastructure.persistence.AiKnowledgeMapper">
+  <select id="searchProducts" resultType="com.jiyu.ai.infrastructure.persistence.ProductSearchRow">
+    SELECT p.id, p.title, p.brand, c.name AS category_name,
+           COALESCE(MIN(s.price_cents), 0) AS price_cents,
+           p.recommended, p.status,
+           (
+             <foreach collection="keywords" item="keyword" separator=" + ">
+               (CASE WHEN p.title ILIKE CONCAT('%', #{keyword}, '%') THEN 100 ELSE 0 END)
+               + (CASE WHEN p.subtitle ILIKE CONCAT('%', #{keyword}, '%') THEN 40 ELSE 0 END)
+               + (CASE WHEN p.brand ILIKE CONCAT('%', #{keyword}, '%') THEN 30 ELSE 0 END)
+               + (CASE WHEN p.description ILIKE CONCAT('%', #{keyword}, '%') THEN 10 ELSE 0 END)
+               + (CASE WHEN c.name ILIKE CONCAT('%', #{keyword}, '%') THEN 20 ELSE 0 END)
+             </foreach>
+           ) AS match_score
+    FROM product p
+    LEFT JOIN product_category c ON c.id = p.category_id
+    LEFT JOIN product_sku s ON s.product_id = p.id AND s.status = 'ENABLED'
+    WHERE p.status = 'ON_SALE'
+      AND (
+        <foreach collection="keywords" item="keyword" separator=" OR ">
+          p.title ILIKE CONCAT('%', #{keyword}, '%')
+          OR p.subtitle ILIKE CONCAT('%', #{keyword}, '%')
+          OR p.brand ILIKE CONCAT('%', #{keyword}, '%')
+          OR p.description ILIKE CONCAT('%', #{keyword}, '%')
+          OR c.name ILIKE CONCAT('%', #{keyword}, '%')
+        </foreach>
+      )
+    GROUP BY p.id, c.name
+    ORDER BY match_score DESC, p.recommended DESC, p.id DESC
+    LIMIT 5
+  </select>
+
+  <select id="findProduct" resultType="com.jiyu.ai.infrastructure.persistence.ProductSearchRow">
+    SELECT p.id, p.title, p.brand, c.name AS category_name,
+           COALESCE(MIN(s.price_cents), 0) AS price_cents,
+           p.recommended, p.status
+    FROM product p
+    LEFT JOIN product_category c ON c.id = p.category_id
+    LEFT JOIN product_sku s ON s.product_id = p.id AND s.status = 'ENABLED'
+    WHERE p.id = #{id}
+    GROUP BY p.id, c.name
+  </select>
+
+  <select id="searchArticles" resultType="com.jiyu.ai.infrastructure.persistence.ArticleSearchRow">
+    SELECT a.id, a.title, a.summary,
+           (
+             <foreach collection="keywords" item="keyword" separator=" + ">
+               (CASE WHEN a.title ILIKE CONCAT('%', #{keyword}, '%') THEN 100 ELSE 0 END)
+               + (CASE WHEN a.summary ILIKE CONCAT('%', #{keyword}, '%') THEN 40 ELSE 0 END)
+               + (CASE WHEN a.content ILIKE CONCAT('%', #{keyword}, '%') THEN 1 ELSE 0 END)
+             </foreach>
+           ) AS match_score
+    FROM article a
+    WHERE a.visibility_status = 'VISIBLE'
+      AND (
+        <foreach collection="keywords" item="keyword" separator=" OR ">
+          a.title ILIKE CONCAT('%', #{keyword}, '%')
+          OR a.summary ILIKE CONCAT('%', #{keyword}, '%')
+          OR a.content ILIKE CONCAT('%', #{keyword}, '%')
+        </foreach>
+      )
+    ORDER BY match_score DESC, a.id DESC
+    LIMIT 3
+  </select>
+</mapper>

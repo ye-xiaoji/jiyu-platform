@@ -10,6 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.jiyu.AbstractIntegrationTest;
+import com.jiyu.ai.domain.AiMessageRole;
+import com.jiyu.ai.infrastructure.persistence.AiMessageDO;
+import com.jiyu.ai.infrastructure.persistence.AiMessageMapper;
 import com.jiyu.ai.infrastructure.redis.AiQuotaStore;
 import com.jiyu.common.security.JwtTokenProvider;
 import java.time.LocalDate;
@@ -31,6 +34,8 @@ class AiIntegrationTest extends AbstractIntegrationTest {
   @Autowired private JwtTokenProvider jwt;
   @Autowired private PasswordEncoder passwordEncoder;
   @Autowired private AiQuotaStore quotaStore;
+  @Autowired private AiMessageMapper messageMapper;
+  @Autowired private AiTestConfiguration.FakeChatModel fakeChatModel;
 
   private long userId;
   private long otherId;
@@ -44,6 +49,7 @@ class AiIntegrationTest extends AbstractIntegrationTest {
     otherId = insertUser("ai-other-" + suffix, "ai-other-" + suffix + "@example.com", "USER");
     token = jwt.createAccessToken(userId, "USER");
     otherToken = jwt.createAccessToken(otherId, "USER");
+    fakeChatModel.clearPrompts();
   }
 
   @Test
@@ -91,6 +97,7 @@ class AiIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void modelFailureAndLengthFailureDoNotSaveAssistantMessage() throws Exception {
+    long quotaBefore = quotaStore.current(userId, LocalDate.now());
     long lengthSession = createSession();
     mockMvc
         .perform(
@@ -129,6 +136,233 @@ class AiIntegrationTest extends AbstractIntegrationTest {
                 String.class,
                 networkSession))
         .isEqualTo("NETWORK_ERROR");
+    assertThat(quotaStore.current(userId, LocalDate.now())).isEqualTo(quotaBefore + 2);
+  }
+
+  @Test
+  void retrievalCapturesFactsAndPersistsOnlyInjectedSources() throws Exception {
+    long sessionId = createSession();
+    String title =
+        jdbc.queryForObject("SELECT title FROM product WHERE title = '灵巧人形机器人'", String.class);
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"灵巧人形机器人价格\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].type").value("PRODUCT"))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].title").value(title));
+    assertThat(fakeChatModel.lastPrompt()).contains(title, "1999.00元");
+
+    String detail =
+        mockMvc
+            .perform(
+                get("/api/ai/sessions/" + sessionId).header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertThat(detail).contains("灵巧人形机器人");
+    assertThat(detail).contains("PRODUCT");
+  }
+
+  @Test
+  void retrievalMissDoesNotInjectEmptyReferenceOrSources() throws Exception {
+    long sessionId = createSession();
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"量子烹饪银河蓝图\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources").isEmpty());
+    assertThat(fakeChatModel.lastPrompt()).doesNotContain("【数据库参考资料】");
+  }
+
+  @Test
+  void productContextIsInjectedFirstEvenWithoutKeywordHit() throws Exception {
+    long productId =
+        jdbc.queryForObject("SELECT id FROM product WHERE title = '灵巧人形机器人'", Long.class);
+    String response =
+        mockMvc
+            .perform(
+                post("/api/ai/sessions")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"productId\":" + productId + "}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.contextProductId").value(productId))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long sessionId =
+        JsonMapper.builder().build().readTree(response).path("data").path("id").asLong();
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"完全无关的天气问题\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].id").value(productId));
+    assertThat(fakeChatModel.lastPrompt()).contains("灵巧人形机器人");
+  }
+
+  @Test
+  void contextProductQuestionUsesThemeAndSuppressesOtherProducts() throws Exception {
+    long productId =
+        jdbc.queryForObject("SELECT id FROM product WHERE title = '灵巧人形机器人'", Long.class);
+    String productTitle =
+        jdbc.queryForObject("SELECT title FROM product WHERE id = ?", String.class, productId);
+    String otherTitle =
+        jdbc.queryForObject(
+            "SELECT title FROM product WHERE id <> ? AND status = 'ON_SALE' ORDER BY id LIMIT 1",
+            String.class,
+            productId);
+    long sessionId = createSession(productId);
+    fakeChatModel.setAnswer(productTitle + " 当前价格是 1999.00元。");
+
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"这个商品价格是多少？\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources.length()").value(1))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].id").value(productId));
+    assertThat(fakeChatModel.lastPrompt())
+        .contains("【本次对话主题】商品：" + productTitle)
+        .contains("默认只回答该主题商品")
+        .doesNotContain(otherTitle);
+  }
+
+  @Test
+  void contextProductArticleQuestionKeepsOnlyArticleCitation() throws Exception {
+    String articleTitle = "谐波减速器优点指南-" + UUID.randomUUID().toString().substring(0, 8);
+    insertArticle(articleTitle);
+    long productId =
+        jdbc.queryForObject("SELECT id FROM product WHERE title = '灵巧人形机器人'", Long.class);
+    long sessionId = createSession(productId);
+    fakeChatModel.setAnswer(articleTitle + " 介绍了结构紧凑和传动精度高等优点。");
+
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"谐波减速器有什么优点？\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources.length()").value(1))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].type").value("ARTICLE"))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].title").value(articleTitle));
+  }
+
+  @Test
+  void ordinaryArticleQuestionKeepsOnlyArticleCitation() throws Exception {
+    String articleTitle = "普通文章检索-" + UUID.randomUUID().toString().substring(0, 8);
+    insertArticle(articleTitle);
+    long sessionId = createSession();
+    fakeChatModel.setAnswer(articleTitle + " 是一篇技术文章。");
+
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"普通文章检索\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources.length()").value(1))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].type").value("ARTICLE"))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].title").value(articleTitle));
+  }
+
+  @Test
+  void comparisonKeywordAllowsOtherProductCandidates() throws Exception {
+    long productId =
+        jdbc.queryForObject("SELECT id FROM product WHERE title = '灵巧人形机器人'", Long.class);
+    String productTitle =
+        jdbc.queryForObject("SELECT title FROM product WHERE id = ?", String.class, productId);
+    String otherTitle =
+        jdbc.queryForObject(
+            "SELECT title FROM product WHERE id <> ? AND status = 'ON_SALE' ORDER BY id LIMIT 1",
+            String.class,
+            productId);
+    long sessionId = createSession(productId);
+    fakeChatModel.setAnswer(productTitle + " 与 " + otherTitle + " 比较后各有适用场景。");
+
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"" + productTitle + "和" + otherTitle + "比较\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources.length()").value(2));
+    assertThat(fakeChatModel.lastPrompt()).contains(productTitle, otherTitle);
+  }
+
+  @Test
+  void sourcesUseCitedTitlesAndFallbackToInjectedCandidates() throws Exception {
+    long productId =
+        jdbc.queryForObject("SELECT id FROM product WHERE title = '灵巧人形机器人'", Long.class);
+    String productTitle =
+        jdbc.queryForObject("SELECT title FROM product WHERE id = ?", String.class, productId);
+    long sessionId = createSession(productId);
+    fakeChatModel.setAnswer(productTitle.substring(0, 2) + " " + productTitle.substring(2));
+
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"这个商品怎么样？\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources.length()").value(1));
+
+    fakeChatModel.setAnswer("我暂时无法复述参考资料中的标题。");
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"这个商品的详情呢？\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.assistantMessage.sources.length()").value(1))
+        .andExpect(jsonPath("$.data.assistantMessage.sources[0].id").value(productId));
+  }
+
+  @Test
+  void modelContextUsesOnlyMostRecentTwentyMessages() throws Exception {
+    long sessionId = createSession();
+    for (int index = 0; index < 22; index++) {
+      String role = index % 2 == 0 ? "USER" : "ASSISTANT";
+      AiMessageDO message = new AiMessageDO();
+      message.setSessionId(sessionId);
+      message.setRole(AiMessageRole.valueOf(role));
+      message.setContent("history-marker-" + String.format("%03d", index));
+      message.setPromptTokens(0);
+      message.setCompletionTokens(0);
+      message.setSources(JsonMapper.builder().build().createArrayNode());
+      messageMapper.insertMessage(message);
+    }
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT COUNT(*) FROM ai_message WHERE session_id = ?", Integer.class, sessionId))
+        .isEqualTo(22);
+    mockMvc
+        .perform(
+            post("/api/ai/sessions/" + sessionId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"history-current\"}"))
+        .andExpect(status().isOk());
+    assertThat(fakeChatModel.lastPrompt())
+        .contains("history-marker-002", "history-marker-021", "history-current");
+    assertThat(fakeChatModel.lastPrompt())
+        .doesNotContain("history-marker-000", "history-marker-001");
   }
 
   @Test
@@ -235,18 +469,34 @@ class AiIntegrationTest extends AbstractIntegrationTest {
   }
 
   private long createSession() throws Exception {
+    return createSession(null);
+  }
+
+  private long createSession(Long productId) throws Exception {
+    String body = productId == null ? "{}" : "{\"productId\":" + productId + "}";
     String response =
         mockMvc
             .perform(
                 post("/api/ai/sessions")
                     .header("Authorization", "Bearer " + token)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{}"))
+                    .content(body))
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
             .getContentAsString();
     return JsonMapper.builder().build().readTree(response).path("data").path("id").asLong();
+  }
+
+  private long insertArticle(String title) {
+    return jdbc.queryForObject(
+        "INSERT INTO article(user_id, category, title, summary, content, visibility_status) "
+            + "VALUES (?, 'SOFTWARE', ?, ?, ?, 'VISIBLE') RETURNING id",
+        Long.class,
+        userId,
+        title,
+        "摘要：" + title,
+        "正文：" + title);
   }
 
   private JsonNode jsonData(

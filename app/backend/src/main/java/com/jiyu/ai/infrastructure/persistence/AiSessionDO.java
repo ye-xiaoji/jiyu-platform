@@ -17,6 +17,7 @@ public class AiSessionDO {
 
   private Long userId;
   private String title;
+  private Long contextProductId;
 
   @TableField(fill = FieldFill.INSERT)
   private Instant createdAt;
