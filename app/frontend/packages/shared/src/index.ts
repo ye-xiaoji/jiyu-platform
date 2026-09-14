@@ -526,9 +526,16 @@ export type MediaView = {
 export type AdminMediaView = {
   media: MediaView;
   ownerId: number | null;
+  ownerUsername: string | null;
   referenceCount: number;
   orphan: boolean;
   association: string;
+  references: {
+    type: "POST" | "ARTICLE" | "USER";
+    targetId: number;
+    title: string | null;
+    url: string;
+  }[];
 };
 
 export type AiMessageRole = "USER" | "ASSISTANT";

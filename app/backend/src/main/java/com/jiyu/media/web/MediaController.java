@@ -49,24 +49,23 @@ public class MediaController {
     headers.set(HttpHeaders.CONTENT_LENGTH, String.valueOf(length));
     headers.set(HttpHeaders.CACHE_CONTROL, "public, max-age=3600");
     headers.set("X-Content-Type-Options", "nosniff");
+    headers.set(HttpHeaders.ACCEPT_RANGES, "bytes");
     if (media.getMediaType() == com.jiyu.media.domain.MediaType.VIDEO
         && range != null
         && range.startsWith("bytes=")) {
-      long start = Long.parseLong(range.substring(6).split("-", 2)[0]);
-      long end =
-          Math.min(
-              length - 1,
-              range.substring(6).split("-", 2).length > 1 && !range.endsWith("-")
-                  ? Long.parseLong(range.substring(6).split("-", 2)[1])
-                  : length - 1);
-      if (start < 0 || start > end || start >= length)
+      ByteRange requested = parseRange(range, length);
+      if (requested == null) {
+        headers.set(HttpHeaders.CONTENT_RANGE, "bytes */" + length);
         return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
             .headers(headers)
             .build();
+      }
+      long start = requested.start();
+      long end = requested.end();
       headers.set(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + length);
       headers.set(HttpHeaders.CONTENT_LENGTH, String.valueOf(end - start + 1));
       InputStream stream = Files.newInputStream(path);
-      stream.skip(start);
+      stream.skipNBytes(start);
       return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
           .headers(headers)
           .body(
@@ -75,6 +74,29 @@ public class MediaController {
     }
     return ResponseEntity.ok().headers(headers).body(new FileSystemResource(path));
   }
+
+  private ByteRange parseRange(String header, long length) {
+    try {
+      String value = header.substring("bytes=".length());
+      if (value.isBlank() || value.indexOf(',') >= 0) return null;
+      String[] parts = value.split("-", -1);
+      if (parts.length != 2) return null;
+      if (parts[0].isBlank()) {
+        long suffixLength = Long.parseLong(parts[1]);
+        if (suffixLength <= 0) return null;
+        long start = Math.max(0, length - suffixLength);
+        return new ByteRange(start, length - 1);
+      }
+      long start = Long.parseLong(parts[0]);
+      long end = parts[1].isBlank() ? length - 1 : Long.parseLong(parts[1]);
+      if (start < 0 || start >= length || end < start) return null;
+      return new ByteRange(start, Math.min(end, length - 1));
+    } catch (NumberFormatException | ArithmeticException ex) {
+      return null;
+    }
+  }
+
+  private record ByteRange(long start, long end) {}
 
   @DeleteMapping("/{id}")
   public ApiResponse<Void> delete(Authentication authentication, @PathVariable Long id) {

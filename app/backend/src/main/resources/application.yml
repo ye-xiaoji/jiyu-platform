@@ -6,6 +6,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # 必须覆盖最大的视频单文件；图片/视频类型上限由 jiyu.media.* 再按类型执行。
+      max-file-size: 60MB
+      max-request-size: 60MB
   ai:
     retry:
       max-attempts: 2

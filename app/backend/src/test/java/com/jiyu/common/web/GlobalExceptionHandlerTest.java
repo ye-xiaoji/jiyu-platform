@@ -1,5 +1,6 @@
 package com.jiyu.common.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -13,10 +14,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @AutoConfigureMockMvc
 class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
   @Autowired private MockMvc mockMvc;
+  @Autowired private GlobalExceptionHandler exceptionHandler;
 
   @Test
   @WithMockUser
@@ -71,5 +74,13 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOT_FOUND"))
         .andExpect(jsonPath("$.message").value("接口不存在"));
+  }
+
+  @Test
+  void multipartLimitShouldReturnMediaTooLargeBusinessCode() {
+    var response =
+        exceptionHandler.handleMaxUploadSizeExceeded(new MaxUploadSizeExceededException(5));
+    assertThat(response.getStatusCode().value()).isEqualTo(200);
+    assertThat(response.getBody().code()).isEqualTo("MEDIA_TOO_LARGE");
   }
 }

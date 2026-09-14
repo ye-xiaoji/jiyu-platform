@@ -190,13 +190,21 @@ public class MediaService {
   }
 
   private MediaDtos.AdminView adminView(MediaFileDO media) {
-    long references = mediaFileMapper.countReferences(media.getId());
+    List<MediaDtos.ReferenceView> references =
+        mediaFileMapper.selectReferences(media.getId()).stream()
+            .map(
+                row ->
+                    new MediaDtos.ReferenceView(
+                        row.getTargetType(), row.getTargetId(), row.getTitle(), row.getUrl()))
+            .toList();
     return new MediaDtos.AdminView(
         view(media),
         media.getOwnerId(),
-        references,
-        references == 0,
-        references == 0 ? "未关联" : "已关联");
+        media.getOwnerId() == null ? null : mediaFileMapper.selectOwnerUsername(media.getOwnerId()),
+        references.size(),
+        references.isEmpty(),
+        references.isEmpty() ? "未关联" : "已关联",
+        references);
   }
 
   private MediaDtos.View view(MediaFileDO media) {

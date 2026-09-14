@@ -2,6 +2,7 @@ package com.jiyu.media.web;
 
 import com.jiyu.media.domain.MediaType;
 import java.time.Instant;
+import java.util.List;
 
 /** 媒体接口 DTO。 */
 public final class MediaDtos {
@@ -19,7 +20,15 @@ public final class MediaDtos {
       Instant createdAt) {}
 
   public record AdminView(
-      View media, Long ownerId, long referenceCount, boolean orphan, String association) {}
+      View media,
+      Long ownerId,
+      String ownerUsername,
+      long referenceCount,
+      boolean orphan,
+      String association,
+      List<ReferenceView> references) {}
+
+  public record ReferenceView(String type, Long targetId, String title, String url) {}
 
   public record CleanupResult(long count) {}
 }
