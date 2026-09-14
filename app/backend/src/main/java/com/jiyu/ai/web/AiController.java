@@ -6,6 +6,7 @@ import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** 登录用户的 AI 会话接口。 */
 @RestController
@@ -54,6 +56,16 @@ public class AiController {
       @Valid @RequestBody AiDtos.SendMessageRequest request) {
     return ApiResponse.success(
         aiService.sendMessage(userId(authentication), id, request.content()));
+  }
+
+  @PostMapping(
+      value = "/sessions/{id}/messages/stream",
+      produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public SseEmitter stream(
+      Authentication authentication,
+      @PathVariable Long id,
+      @Valid @RequestBody AiDtos.SendMessageRequest request) {
+    return aiService.streamMessage(userId(authentication), id, request.content());
   }
 
   @DeleteMapping("/sessions/{id}")

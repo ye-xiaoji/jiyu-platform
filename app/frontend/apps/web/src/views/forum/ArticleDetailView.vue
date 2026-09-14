@@ -79,7 +79,7 @@ onMounted(load);
               >编辑文章</RouterLink
             ><button v-if="article.isOwner" @click="remove">删除文章</button>
           </div>
-          <img v-if="article.coverUrl" class="cover" :src="article.coverUrl" :alt="article.title" />
+          <img v-if="article.coverUrl" class="cover" :src="article.coverUrl" :alt="article.title" loading="lazy" />
           <div class="content markdown-body" v-html="renderMarkdown(article.content)" />
         </article>
         <CommunityComments target-type="ARTICLE" :target-id="article.id"

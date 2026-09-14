@@ -19,6 +19,7 @@ TRUNCATE TABLE
     comment,
     content_like,
     favorite,
+    media_file,
     purchase_intent,
     ai_message,
     ai_call_log,
@@ -96,6 +97,7 @@ UNION ALL SELECT 'content_like', COUNT(*) FROM content_like
 UNION ALL SELECT 'ai_session', COUNT(*) FROM ai_session
 UNION ALL SELECT 'ai_message', COUNT(*) FROM ai_message
 UNION ALL SELECT 'ai_call_log', COUNT(*) FROM ai_call_log
+UNION ALL SELECT 'media_file', COUNT(*) FROM media_file
 UNION ALL SELECT 'product_category', COUNT(*) FROM product_category
 UNION ALL SELECT 'product', COUNT(*) FROM product
 UNION ALL SELECT 'product_sku', COUNT(*) FROM product_sku

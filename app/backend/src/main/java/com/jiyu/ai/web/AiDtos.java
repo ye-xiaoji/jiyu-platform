@@ -27,7 +27,8 @@ public final class AiDtos {
       int promptTokens,
       int completionTokens,
       Instant createdAt,
-      List<SourceView> sources) {}
+      List<SourceView> sources,
+      boolean incomplete) {}
 
   public record SourceView(String type, Long id, String title) {}
 
@@ -41,4 +42,11 @@ public final class AiDtos {
 
   public record SendMessageView(
       Long sessionId, MessageView userMessage, MessageView assistantMessage) {}
+
+  public record StreamDelta(String text) {}
+
+  public record StreamDone(
+      Long messageId, List<SourceView> sources, int promptTokens, int completionTokens) {}
+
+  public record StreamError(String code, String message) {}
 }

@@ -511,6 +511,25 @@ export type StatsView = {
   favoriteCount: number;
   likeReceived: number;
 };
+export type MediaType = "IMAGE" | "VIDEO";
+export type MediaView = {
+  id: number;
+  url: string;
+  mediaType: MediaType;
+  mimeType: string;
+  sizeBytes: number;
+  width: number | null;
+  height: number | null;
+  originalName?: string | null;
+  createdAt?: string;
+};
+export type AdminMediaView = {
+  media: MediaView;
+  ownerId: number | null;
+  referenceCount: number;
+  orphan: boolean;
+  association: string;
+};
 
 export type AiMessageRole = "USER" | "ASSISTANT";
 export type AiStatusView = {
@@ -538,6 +557,7 @@ export type AiMessageView = {
   completionTokens: number;
   createdAt: string;
   sources: AiSourceView[];
+  incomplete: boolean;
 };
 export type AiSessionDetail = AiSessionSummary & {
   contextProductId: number | null;

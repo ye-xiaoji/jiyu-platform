@@ -5,5 +5,5 @@ import MarkdownIt from "markdown-it";
 const renderer = new MarkdownIt({ html: false, linkify: true, breaks: true });
 
 export function renderMarkdown(source: string) {
-  return DOMPurify.sanitize(renderer.render(source || ""));
+  return DOMPurify.sanitize(renderer.render(source || "")).replaceAll("<img ", '<img loading="lazy" ');
 }

@@ -73,11 +73,9 @@ onMounted(load);
             :favorite-count="post.favoriteCount"
           />
           <div v-if="post.images.length" class="image-grid">
-            <img v-for="image in post.images" :key="image" :src="image" alt="动态图片" />
+            <img v-for="image in post.images" :key="image" :src="image" alt="动态图片" loading="lazy" />
           </div>
-          <a v-if="post.videoUrl" :href="post.videoUrl" target="_blank" rel="noreferrer"
-            >查看视频链接 ↗</a
-          >
+          <video v-if="post.videoUrl" class="post-video" :src="post.videoUrl" controls preload="metadata" />
         </article>
         <CommunityComments target-type="POST" :target-id="post.id"
       /></template>
@@ -152,6 +150,14 @@ onMounted(load);
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: var(--jiyu-radius-xs);
+}
+.post-video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  margin-top: var(--jiyu-space-md);
+  border-radius: var(--jiyu-radius-sm);
+  background: #111;
 }
 .state {
   margin-top: var(--jiyu-space-xl);

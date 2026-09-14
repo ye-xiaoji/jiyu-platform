@@ -84,10 +84,10 @@ async function removeCurrent() {
         <div class="ai-toolbar"><select :value="ai.current?.id ?? ''" aria-label="选择会话" @change="onSessionChange"><option v-if="!ai.sessions.length" value="">暂无会话</option><option v-for="session in ai.sessions" :key="session.id" :value="session.id">{{ session.title }}</option></select><button type="button" @click="newSession">新建</button><button v-if="ai.current" type="button" @click="removeCurrent">删除</button></div>
         <div v-if="!ai.current" class="ai-state"><strong>开始一次新对话</strong><p v-if="ai.error" class="ai-error">{{ ai.error }}</p><button type="button" @click="newSession">新建会话</button></div>
         <div v-else class="ai-chat">
-          <div class="ai-messages"><div v-for="message in ai.current.messages" :key="message.id" class="ai-message" :class="message.role.toLowerCase()"><span>{{ message.role === "USER" ? "我" : "AI" }}</span><div><p>{{ message.content }}</p><div v-if="message.sources.length" class="ai-sources"><span>引用：</span><RouterLink v-for="source in message.sources" :key="`${source.type}-${source.id}`" :to="sourcePath(source)">{{ source.title }}</RouterLink></div></div></div></div>
+          <div class="ai-messages"><div v-for="message in ai.current.messages" :key="message.id" class="ai-message" :class="message.role.toLowerCase()"><span>{{ message.role === "USER" ? "我" : "AI" }}</span><div><p>{{ message.content }}<span v-if="message.incomplete">（未完成）</span></p><div v-if="message.sources.length" class="ai-sources"><span>引用：</span><RouterLink v-for="source in message.sources" :key="`${source.type}-${source.id}`" :to="sourcePath(source)">{{ source.title }}</RouterLink></div></div></div></div>
           <p v-if="ai.error" class="ai-error">{{ ai.error }}</p>
           <p class="quota">今日剩余 {{ ai.status?.dailyRemaining ?? 0 }} 次（到达模型的调用，失败也计一次；未到达模型的不计）</p>
-          <div class="ai-compose"><textarea v-model="input" :disabled="!canSend || ai.sending" maxlength="2000" placeholder="输入你的技术问题…" @keydown.enter.exact.prevent="send" /><button type="button" :disabled="!canSend || !input.trim() || ai.sending" @click="send">{{ ai.sending ? "思考中…" : "发送" }}</button></div>
+          <div class="ai-compose"><textarea v-model="input" :disabled="!canSend || ai.sending" maxlength="2000" placeholder="输入你的技术问题…" @keydown.enter.exact.prevent="send" /><button v-if="ai.sending" type="button" @click="ai.stopStreaming">停止</button><button v-else type="button" :disabled="!canSend || !input.trim()" @click="send">发送</button></div>
         </div>
       </template>
     </template>

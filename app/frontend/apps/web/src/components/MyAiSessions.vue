@@ -70,7 +70,7 @@ onMounted(() => void load());
       <div class="detail-heading"><strong>{{ ai.current.title }}</strong><span v-if="ai.loading">加载中…</span></div>
       <div class="detail-messages">
         <div v-for="message in ai.current.messages" :key="message.id" class="ai-message" :class="message.role.toLowerCase()">
-          <span>{{ message.role === "USER" ? "我" : "AI" }}</span><div><p>{{ message.content }}</p><div v-if="message.sources.length" class="ai-sources"><span>引用：</span><RouterLink v-for="source in message.sources" :key="`${source.type}-${source.id}`" :to="sourcePath(source)">{{ source.title }}</RouterLink></div></div>
+          <span>{{ message.role === "USER" ? "我" : "AI" }}</span><div><p>{{ message.content }}<span v-if="message.incomplete">（未完成）</span></p><div v-if="message.sources.length" class="ai-sources"><span>引用：</span><RouterLink v-for="source in message.sources" :key="`${source.type}-${source.id}`" :to="sourcePath(source)">{{ source.title }}</RouterLink></div></div>
         </div>
       </div>
     </div>

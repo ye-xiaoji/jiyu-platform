@@ -32,6 +32,7 @@ Thumbs.db
 # Generated JavaScript entry files (TypeScript sources are canonical)
 **/src/main.js
 app/frontend/apps/web/public/vditor/
+app/backend/var/media/
 
 # Local environment configuration
 application-local.yml

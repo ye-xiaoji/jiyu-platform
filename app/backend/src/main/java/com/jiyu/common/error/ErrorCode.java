@@ -46,7 +46,13 @@ public enum ErrorCode {
   AI_QUOTA_EXCEEDED("今日 AI 调用次数已用完，请明天再试"),
   AI_MESSAGE_TOO_LONG("消息过长，请控制在 2000 个字符以内"),
   AI_SESSION_MESSAGE_LIMIT("该会话消息数已达上限，请新建会话"),
-  AI_SESSION_NOT_FOUND("AI 会话不存在");
+  AI_SESSION_NOT_FOUND("AI 会话不存在"),
+  MEDIA_TYPE_NOT_ALLOWED("媒体类型不被允许"),
+  MEDIA_TOO_LARGE("媒体文件超过大小限制"),
+  MEDIA_INVALID_IMAGE("图片内容无效"),
+  MEDIA_NOT_FOUND("媒体不存在"),
+  MEDIA_IN_USE("媒体正在被引用，不能删除"),
+  MEDIA_STORAGE_FAILED("媒体存储操作失败");
 
   private final String defaultMessage;
 

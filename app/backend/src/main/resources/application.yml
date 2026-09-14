@@ -40,3 +40,9 @@ jiyu:
     admin:
       username: ${ADMIN_USERNAME:admin}
       initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  media:
+    root: ${JIYU_MEDIA_ROOT:var/media}
+    image-max-size: 5MB
+    video-max-size: 50MB
+    max-pixels: 50000000
+    orphan-grace-period: 24h

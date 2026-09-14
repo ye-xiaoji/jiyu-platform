@@ -15,6 +15,7 @@ import {
   updateMyProfile,
   changeMyEmail,
   sendChangeEmailCode,
+  uploadMedia,
 } from "@jiyu/api-client";
 import {
   PURCHASE_INTENT_STATUS_TEXT,
@@ -76,6 +77,8 @@ let requestSeq = 0;
 const profileDialog = ref(false);
 const profileSaving = ref(false);
 const profileForm = reactive({ nickname: "", avatarUrl: "", bio: "" });
+const avatarInput = ref<HTMLInputElement>();
+const avatarUploading = ref(false);
 const passwordDialog = ref(false);
 const passwordSaving = ref(false);
 const passwordForm = reactive({ oldPassword: "", newPassword: "", confirmPassword: "" });
@@ -269,6 +272,21 @@ async function saveProfile() {
     ElMessage.error(cause instanceof ApiError ? cause.message : "资料更新失败，请重试");
   } finally {
     profileSaving.value = false;
+  }
+}
+
+async function uploadAvatar(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  avatarUploading.value = true;
+  try {
+    profileForm.avatarUrl = (await uploadMedia(file)).data.url;
+    ElMessage.success("头像已上传，保存资料后生效");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "头像上传失败，请重试");
+  } finally {
+    avatarUploading.value = false;
+    (event.target as HTMLInputElement).value = "";
   }
 }
 
@@ -642,7 +660,7 @@ onMounted(() => {
               :to="favoritePath(item)"
             >
               <div class="favorite-cover">
-                <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" /><span v-else
+                <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" loading="lazy" /><span v-else
                   >机域</span
                 >
               </div>
@@ -682,8 +700,8 @@ onMounted(() => {
         <el-form-item label="昵称"
           ><el-input v-model="profileForm.nickname" maxlength="64" show-word-limit
         /></el-form-item>
-        <el-form-item label="头像 URL"
-          ><el-input v-model="profileForm.avatarUrl" maxlength="512" placeholder="https://…"
+        <el-form-item label="头像"
+          ><input ref="avatarInput" hidden type="file" accept="image/*" @change="uploadAvatar" /><el-button type="button" :loading="avatarUploading" @click="avatarInput?.click()">选择头像</el-button><img v-if="profileForm.avatarUrl" class="profile-avatar-preview" :src="profileForm.avatarUrl" alt="头像预览" loading="lazy"
         /></el-form-item>
         <el-form-item label="个人简介"
           ><el-input

@@ -8,7 +8,7 @@ declare module "axios" {
   }
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export type AuthContext = {
   getAccessToken: () => string | null;
@@ -24,6 +24,10 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
 
 let authContext: AuthContext | undefined;
 let refreshPromise: Promise<boolean> | undefined;
+
+export function getAccessToken(): string | null {
+  return authContext?.getAccessToken() ?? null;
+}
 
 export class ApiError extends Error {
   constructor(

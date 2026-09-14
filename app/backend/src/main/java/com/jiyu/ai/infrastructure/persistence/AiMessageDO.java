@@ -27,6 +27,8 @@ public class AiMessageDO {
   @TableField(typeHandler = JacksonTypeHandler.class)
   private JsonNode sources;
 
+  private Boolean incomplete;
+
   @TableField(fill = FieldFill.INSERT)
   private Instant createdAt;
 }

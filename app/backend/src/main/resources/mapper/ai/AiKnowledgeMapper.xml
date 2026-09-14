@@ -44,7 +44,7 @@
   </select>
 
   <select id="searchArticles" resultType="com.jiyu.ai.infrastructure.persistence.ArticleSearchRow">
-    SELECT a.id, a.title, a.summary,
+    SELECT a.id, a.title, a.summary, a.content,
            (
              <foreach collection="keywords" item="keyword" separator=" + ">
                (CASE WHEN a.title ILIKE CONCAT('%', #{keyword}, '%') THEN 100 ELSE 0 END)

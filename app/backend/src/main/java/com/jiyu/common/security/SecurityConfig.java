@@ -1,5 +1,6 @@
 package com.jiyu.common.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,7 +43,9 @@ public class SecurityConfig {
                 exceptions.authenticationEntryPoint(entryPoint).accessDeniedHandler(deniedHandler))
         .authorizeHttpRequests(
             auth ->
-                auth.requestMatchers(
+                auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR)
+                    .permitAll()
+                    .requestMatchers(
                         "/api/health",
                         "/api/auth/register",
                         "/api/auth/send-verification-code",
@@ -61,7 +64,8 @@ public class SecurityConfig {
                         "/api/products/**",
                         "/api/posts/**",
                         "/api/articles/**",
-                        "/api/comments/**")
+                        "/api/comments/**",
+                        "/api/media/**")
                     .permitAll()
                     .requestMatchers(HttpMethod.OPTIONS, "/**")
                     .permitAll()

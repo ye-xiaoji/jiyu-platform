@@ -7,9 +7,9 @@ import {
   getAiSession,
   getAiStatus,
   listAiSessions,
-  sendAiMessage,
+  streamAiMessage,
 } from "@jiyu/api-client";
-import type { AiSessionDetail, AiSessionSummary, AiStatusView } from "@jiyu/shared";
+import type { AiMessageView, AiSessionDetail, AiSessionSummary, AiStatusView } from "@jiyu/shared";
 
 export const useAiStore = defineStore("web-ai", () => {
   const sessions = ref<AiSessionSummary[]>([]);
@@ -19,6 +19,7 @@ export const useAiStore = defineStore("web-ai", () => {
   const loading = ref(false);
   const sending = ref(false);
   const error = ref("");
+  const abortController = ref<AbortController | null>(null);
 
   const hasSessions = computed(() => sessions.value.length > 0);
 
@@ -108,19 +109,88 @@ export const useAiStore = defineStore("web-ai", () => {
     if (!current.value) return;
     sending.value = true;
     error.value = "";
+    const sessionId = current.value.id;
+    const controller = new AbortController();
+    abortController.value = controller;
+    const now = new Date().toISOString();
+    const userMessage: AiMessageView = {
+      id: -Date.now(),
+      role: "USER",
+      content,
+      promptTokens: 0,
+      completionTokens: 0,
+      createdAt: now,
+      sources: [],
+      incomplete: false,
+    };
+    const assistantMessage: AiMessageView = {
+      id: userMessage.id - 1,
+      role: "ASSISTANT",
+      content: "",
+      promptTokens: 0,
+      completionTokens: 0,
+      createdAt: now,
+      sources: [],
+      incomplete: false,
+    };
+    current.value.messages.push(userMessage, assistantMessage);
+    const streamed = current.value.messages[current.value.messages.length - 1];
     try {
-      const response = await sendAiMessage(current.value.id, content);
-      current.value.messages.push(response.data.userMessage, response.data.assistantMessage);
-      if (status.value) {
-        status.value = {
-          ...status.value,
-          dailyUsed: status.value.dailyUsed + 1,
-          dailyRemaining: Math.max(0, status.value.dailyRemaining - 1),
+      const response = await streamAiMessage(sessionId, content, controller.signal);
+      if (!response.body) throw new Error("浏览器不支持流式响应");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let finished = false;
+      const consume = (raw: string) => {
+        const lines = raw.split(/\r?\n/);
+        let event = "message";
+        let data = "";
+        for (const line of lines) {
+          if (line.startsWith("event:")) event = line.slice(6).trim();
+          if (line.startsWith("data:")) data += line.slice(5).trim();
+        }
+        if (!data) return;
+        const payload = JSON.parse(data) as {
+          text?: string;
+          messageId?: number;
+          sources?: AiMessageView["sources"];
+          promptTokens?: number;
+          completionTokens?: number;
+          code?: string;
+          message?: string;
         };
+        if (event === "delta" && payload.text) streamed.content += payload.text;
+        if (event === "done") {
+          streamed.id = payload.messageId ?? streamed.id;
+          streamed.sources = payload.sources ?? [];
+          streamed.promptTokens = payload.promptTokens ?? 0;
+          streamed.completionTokens = payload.completionTokens ?? 0;
+          finished = true;
+        }
+        if (event === "error") {
+          throw new ApiError(payload.message ?? "AI 服务暂时不可用，请重试", 200, payload.code);
+        }
+      };
+      while (!finished) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop() ?? "";
+        for (const frame of frames) consume(frame);
       }
-      return response.data;
+      if (buffer.trim()) consume(buffer);
+      if (!finished && !controller.signal.aborted) throw new Error("流式响应提前结束");
+      if (finished) {
+        const fresh = (await getAiSession(sessionId)).data;
+        if (current.value?.id === sessionId) current.value = fresh;
+      }
     } catch (cause) {
-      if (isMissingSession(cause)) {
+      await reloadSession(sessionId);
+      if (controller.signal.aborted) {
+        error.value = "回答已停止";
+      } else if (isMissingSession(cause)) {
         current.value = null;
         await loadSessions();
         error.value = "该 AI 会话已不存在，会话列表已刷新";
@@ -129,8 +199,30 @@ export const useAiStore = defineStore("web-ai", () => {
       }
       throw cause;
     } finally {
+      abortController.value = null;
       sending.value = false;
+      try {
+        status.value = (await getAiStatus()).data;
+      } catch {
+        // 保留原错误，状态刷新失败不覆盖用户可见提示。
+      }
     }
+  }
+
+  async function reloadSession(id: number) {
+    try {
+      const fresh = (await getAiSession(id)).data;
+      if (current.value?.id === id) current.value = fresh;
+    } catch (cause) {
+      if (isMissingSession(cause)) {
+        current.value = null;
+        await loadSessions();
+      }
+    }
+  }
+
+  function stopStreaming() {
+    abortController.value?.abort();
   }
 
   async function deleteSession(id: number) {
@@ -165,6 +257,7 @@ export const useAiStore = defineStore("web-ai", () => {
     open,
     loading,
     sending,
+    abortController,
     error,
     hasSessions,
     openPanel,
@@ -174,6 +267,7 @@ export const useAiStore = defineStore("web-ai", () => {
     createSession,
     selectSession,
     sendMessage,
+    stopStreaming,
     deleteSession,
   };
 });

@@ -156,7 +156,7 @@ watch(() => route.query.category, load);
                 @click.stop
               />
             </div>
-            <img v-if="article.coverUrl" :src="article.coverUrl" :alt="article.title" /><span
+            <img v-if="article.coverUrl" :src="article.coverUrl" :alt="article.title" loading="lazy" /><span
               class="arrow"
               >→</span
             >

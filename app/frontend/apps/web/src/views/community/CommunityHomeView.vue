@@ -123,18 +123,10 @@ onMounted(load);
             <p class="post-text">{{ post.text }}</p>
             <div v-if="post.images.length" class="image-grid">
               <div v-for="image in post.images" :key="image" class="image-frame">
-                <img :src="image" alt="动态图片" @error="hideImage" />
+                <img :src="image" alt="动态图片" loading="lazy" @error="hideImage" />
               </div>
             </div>
-            <a
-              v-if="post.videoUrl"
-              class="video-link"
-              :href="post.videoUrl"
-              target="_blank"
-              rel="noreferrer"
-              @click.stop
-              >查看视频链接 ↗</a
-            >
+              <video v-if="post.videoUrl" class="post-video" :src="post.videoUrl" controls preload="metadata" @click.stop />
             <div class="post-footer">
               <span>进入详情，参与讨论 →</span>
               <div class="post-footer-actions">
@@ -307,6 +299,14 @@ onMounted(load);
   display: inline-block;
   margin-top: var(--jiyu-space-sm);
   color: var(--jiyu-color-primary);
+}
+.post-video {
+  display: block;
+  width: min(100%, 640px);
+  max-height: 360px;
+  margin-top: var(--jiyu-space-sm);
+  border-radius: var(--jiyu-radius-sm);
+  background: #111;
 }
 .post-footer {
   display: flex;

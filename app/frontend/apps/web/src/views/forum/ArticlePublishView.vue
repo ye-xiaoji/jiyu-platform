@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { ApiError, createArticle, getArticle, updateArticle } from "@jiyu/api-client";
+import { ApiError, createArticle, getArticle, updateArticle, uploadMedia } from "@jiyu/api-client";
 import { ARTICLE_CATEGORY_TEXT, type ArticleCategory } from "@jiyu/shared";
 import "vditor/dist/index.css";
 import SiteHeader from "../../components/SiteHeader.vue";
@@ -17,6 +17,7 @@ const category = ref<ArticleCategory>("HARDWARE");
 const title = ref("");
 const summary = ref("");
 const coverUrl = ref("");
+const coverInput = ref<HTMLInputElement>();
 const content = ref("");
 const saving = ref(false);
 const initialLoading = ref(isEdit.value);
@@ -24,6 +25,7 @@ const loadError = ref("");
 const editorError = ref("");
 const editorLoading = ref(false);
 const plainTextMode = ref(false);
+const uploadingCover = ref(false);
 const editorHost = ref<HTMLElement>();
 const editorLength = ref(0);
 const vditor = ref<{
@@ -76,6 +78,20 @@ async function uploadImageUrl() {
     if (url) vditor.value?.insertMD(`![图片](${url})`);
   } catch {
     // 取消插入时保持编辑器内容和焦点不变。
+  }
+}
+
+async function uploadCover(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  uploadingCover.value = true;
+  try {
+    coverUrl.value = (await uploadMedia(file)).data.url;
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "封面上传失败，请重试");
+  } finally {
+    uploadingCover.value = false;
+    (event.target as HTMLInputElement).value = "";
   }
 }
 
@@ -204,6 +220,21 @@ async function mountEditor(): Promise<void> {
       input: (value) => {
         content.value = value;
         editorLength.value = value.length;
+      },
+      upload: {
+        accept: "image/*",
+        multiple: false,
+        handler: async (files) => {
+          const file = files[0];
+          if (!file) return null;
+          try {
+            const media = (await uploadMedia(file)).data;
+            vditor.value?.insertMD(`![${file.name}](${media.url})`);
+          } catch (cause) {
+            ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
+          }
+          return null;
+        },
       },
     });
     vditor.value = instance;
@@ -364,8 +395,9 @@ onBeforeUnmount(() => {
               :rows="3"
               placeholder="用一两句话说明文章解决了什么问题。" /></label
           ><label
-            >封面 URL <span class="hint">可选，不提供上传</span
-            ><el-input v-model="coverUrl" placeholder="https://…" /></label
+            >封面 <span class="hint">可选，上传后使用本地媒体地址</span
+            ><input ref="coverInput" hidden type="file" accept="image/*" @change="uploadCover" /><el-button type="button" :loading="uploadingCover" @click="coverInput?.click()">选择封面</el-button
+            ><img v-if="coverUrl" class="cover-preview" :src="coverUrl" alt="文章封面预览" loading="lazy" /></label
           ><div class="field"
             ><span class="field-label"
               >正文
@@ -482,6 +514,7 @@ label {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-regular);
 }
+.cover-preview { display: block; width: min(100%, 360px); max-height: 200px; object-fit: cover; border-radius: var(--jiyu-radius-sm); }
 .vditor-host.is-hidden {
   opacity: 0;
   pointer-events: none;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { ApiError, createPost, getPost, updatePost } from "@jiyu/api-client";
+import { ApiError, createPost, getPost, updatePost, uploadMedia } from "@jiyu/api-client";
 import { POST_TYPE_TEXT, type PostType } from "@jiyu/shared";
 import SiteHeader from "../../components/SiteHeader.vue";
 import { useRoute, useRouter } from "vue-router";
@@ -14,18 +14,48 @@ const backPath = computed(() => (isEdit.value ? `/posts/${postId.value}` : "/com
 const pageTitle = computed(() => (isEdit.value ? "编辑动态" : "发布动态"));
 const type = ref<PostType>("DEVLOG");
 const text = ref("");
-const imageInput = ref("");
 const images = ref<string[]>([]);
 const videoUrl = ref("");
+const imageFileInput = ref<HTMLInputElement>();
+const videoFileInput = ref<HTMLInputElement>();
+const uploading = ref(false);
 const saving = ref(false);
 const initialLoading = ref(isEdit.value);
 const loadError = ref("");
 
-function addImage() {
-  const value = imageInput.value.trim();
-  if (value && images.value.length < 9) {
-    images.value.push(value);
-    imageInput.value = "";
+async function uploadImages(event: Event) {
+  const files = Array.from((event.target as HTMLInputElement).files ?? []);
+  if (!files.length) return;
+  if (files.length + images.value.length > 9 || videoUrl.value) {
+    ElMessage.warning("最多上传 9 张图片，且不能同时上传视频");
+    return;
+  }
+  uploading.value = true;
+  try {
+    for (const file of files) images.value.push((await uploadMedia(file)).data.url);
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
+  } finally {
+    uploading.value = false;
+    (event.target as HTMLInputElement).value = "";
+  }
+}
+
+async function uploadVideo(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  if (images.value.length) {
+    ElMessage.warning("图片和视频不能同时添加");
+    return;
+  }
+  uploading.value = true;
+  try {
+    videoUrl.value = (await uploadMedia(file)).data.url;
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "视频上传失败，请重试");
+  } finally {
+    uploading.value = false;
+    (event.target as HTMLInputElement).value = "";
   }
 }
 
@@ -115,24 +145,18 @@ onMounted(load);
               show-word-limit
               placeholder="今天在机器人开发中有什么新发现？" /></label
           ><label
-            >图片 URL <span class="hint">可添加最多 9 张，与视频二选一</span>
-            <div class="input-line">
-              <el-input
-                v-model="imageInput"
-                placeholder="https://…"
-                @keyup.enter.prevent="addImage"
-              /><el-button type="button" @click="addImage">添加</el-button>
-            </div>
+            >图片 <span class="hint">最多 9 张，与视频二选一</span>
+            <input ref="imageFileInput" hidden type="file" accept="image/*" multiple @change="uploadImages" />
+            <el-button type="button" :loading="uploading" :disabled="Boolean(videoUrl)" @click="imageFileInput?.click()">选择图片</el-button>
             <div class="url-chips">
-              <span v-for="(image, index) in images" :key="image"
-                >{{ image }} <button type="button" @click="removeImage(index)">×</button></span
-              >
+              <span v-for="(image, index) in images" :key="image" class="media-chip"
+                ><img :src="image" alt="图片预览" loading="lazy" /><button type="button" @click="removeImage(index)">×</button></span
+            >
             </div></label
           ><label
-            >视频 URL <span class="hint">填写视频后不能添加图片</span
-            ><el-input v-model="videoUrl" placeholder="https://…" :disabled="images.length > 0"
-          /></label>
-          <p v-if="images.length && videoUrl.trim()" class="error">图片和视频不能同时添加。</p>
+            >视频 <span class="hint">最多 1 个，不能与图片同时添加</span
+            ><input ref="videoFileInput" hidden type="file" accept="video/mp4,video/webm" @change="uploadVideo" /><el-button type="button" :loading="uploading" :disabled="images.length > 0" @click="videoFileInput?.click()">选择视频</el-button
+            ><video v-if="videoUrl" :src="videoUrl" controls preload="metadata" class="video-preview" /><button v-if="videoUrl" type="button" class="remove-media" @click="videoUrl = ''">移除视频</button></label>
           <div class="actions">
             <el-button @click="router.push(backPath)">取消</el-button
             ><el-button
@@ -219,13 +243,6 @@ label {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-regular);
 }
-.input-line {
-  display: flex;
-  gap: var(--jiyu-space-sm);
-}
-.input-line .el-input {
-  flex: 1;
-}
 .url-chips {
   display: flex;
   flex-wrap: wrap;
@@ -236,6 +253,10 @@ label {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-regular);
 }
+.media-chip { display: inline-flex; align-items: center; gap: var(--jiyu-space-xs); }
+.media-chip img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--jiyu-radius-sm); }
+.video-preview { display: block; width: min(100%, 420px); max-height: 240px; margin-top: var(--jiyu-space-sm); border-radius: var(--jiyu-radius-sm); background: #111; }
+.remove-media { width: fit-content; border: 0; color: var(--jiyu-color-danger); background: transparent; cursor: pointer; }
 .url-chips button {
   border: 0;
   background: transparent;
@@ -264,10 +285,6 @@ label {
 @media (max-width: 600px) {
   .editor-panel {
     padding: var(--jiyu-space-lg);
-  }
-  .input-line {
-    align-items: stretch;
-    flex-direction: column;
   }
 }
 </style>

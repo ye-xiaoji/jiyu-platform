@@ -11,6 +11,8 @@ import type {
   AdminOverviewView,
   AdminAiStatsView,
   AdminUserView,
+  AdminMediaView,
+  MediaView,
   ArticleCategory,
   ArticleCreateRequest,
   ArticleDetailView,
@@ -59,7 +61,7 @@ import type {
   UserView,
   UserStatus,
 } from "@jiyu/shared";
-import { http } from "./http";
+import { API_BASE_URL, ApiError, getAccessToken, http, refreshSession } from "./http";
 
 export { ApiError, configureAuth, refreshSession } from "./http";
 export type { AuthContext } from "./http";
@@ -117,6 +119,30 @@ export function me() {
 
 export function logout(refreshToken: string) {
   return http.post<ApiResponse<void>>("/auth/logout", { refreshToken }).then(responseData);
+}
+
+export function uploadMedia(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return http
+    .post<ApiResponse<MediaView>>("/media", form, { headers: { "Content-Type": "multipart/form-data" } })
+    .then(responseData);
+}
+
+export function adminListMedia(query: { page?: number; size?: number; type?: "IMAGE" | "VIDEO"; orphan?: boolean; sort?: "created_asc" | "created_desc" } = {}) {
+  return http.get<ApiResponse<import("@jiyu/shared").PageResult<AdminMediaView>>>("/admin/media", { params: query }).then(responseData);
+}
+
+export function adminDeleteMedia(id: number) {
+  return http.delete<ApiResponse<void>>(`/admin/media/${id}`).then(responseData);
+}
+
+export function adminPreviewMediaCleanup() {
+  return http.get<ApiResponse<{ count: number }>>("/admin/media/orphans/preview").then(responseData);
+}
+
+export function adminCleanupMedia() {
+  return http.post<ApiResponse<{ count: number }>>("/admin/media/orphans/cleanup").then(responseData);
 }
 
 export function getCategories() {
@@ -281,6 +307,36 @@ export function sendAiMessage(id: number, content: string) {
   return http
     .post<ApiResponse<AiSendMessageView>>(`/ai/sessions/${id}/messages`, { content })
     .then(responseData);
+}
+
+export async function streamAiMessage(
+  id: number,
+  content: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const request = () =>
+    fetch(`${API_BASE_URL}/ai/sessions/${id}/messages/stream`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      },
+      body: JSON.stringify({ content }),
+      signal,
+    });
+  let response = await request();
+  if (response.status === 401 && (await refreshSession())) response = await request();
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => undefined)) as
+      | Partial<ApiResponse<unknown>>
+      | undefined;
+    throw new ApiError(
+      payload?.message ?? `请求失败：${response.status}`,
+      response.status,
+      payload?.code,
+    );
+  }
+  return response;
 }
 
 export function deleteAiSession(id: number) {

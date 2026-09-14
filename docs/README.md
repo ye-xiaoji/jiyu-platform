@@ -13,6 +13,7 @@
 | [`modules/personal/`](modules/personal/) | 点赞收藏与个人中心后端 | 当前开发模块 |
 | [`modules/account/`](modules/account/) | 账号安全与个人中心补齐（我的评论、改邮箱、忘记密码） | 当前开发模块 |
 | [`modules/ai/`](modules/ai/) | AI 助手底座（模型接入、会话持久化、限额与统计） | 本轮开发模块 |
+| [`modules/media/`](modules/media/) | 本地媒体存储、上传读取、Range、引用保护与文件管理 | 本轮开发模块 |
 | [`archive/`](archive/) | 历史阶段记录、交接摘要与已过期背景 | 只读参考，不作为指令源 |
 
 ## rules：治理与规范
@@ -139,6 +140,9 @@
 - [AI助手底座小修轮-v1](modules/ai/AI助手底座小修轮-v1.md)
 - [AI助手底座小修轮-v1-review](modules/ai/AI助手底座小修轮-v1-review.md)
 - [AI助手增强轮-v1](modules/ai/AI助手增强轮-v1.md)
+- [AI助手增强轮-v1-review](modules/ai/AI助手增强轮-v1-review.md)
+- [AI助手流式与检索深化轮-v1](modules/ai/AI助手流式与检索深化轮-v1.md)
+- [AI助手流式与检索深化轮-v1-review](modules/ai/AI助手流式与检索深化轮-v1-review.md)
 
 ### 最新指针
 
@@ -147,6 +151,20 @@
 | AI 助手底座 | [AI助手底座轮-v1](modules/ai/AI助手底座轮-v1.md) | V17 会话/消息/调用日志三表、**Spring AI 1.0.3（BOM 锁定 + OpenAI 兼容端点）**、限额与降级、统计与正文分表；先跑依赖兼容前置轮；检索增强留 AI-2 |
 | AI 助手底座小修 | [AI助手底座小修轮-v1](modules/ai/AI助手底座小修轮-v1.md) | V18 调用日志与会话解耦（`ON DELETE SET NULL` + 统计不缩水回归）、前端 AI 会话状态抽共享 Pinia store 实现删除联动 |
 | AI 助手增强 | [AI助手增强轮-v1](modules/ai/AI助手增强轮-v1.md) | V19 引用来源与会话商品上下文、商品/文章服务端召回注入（价格不得编造）、顶部与商品页入口、上下文裁剪、额度口径；流式留 AI-3 |
+| AI 助手流式与检索深化 | [AI助手流式与检索深化轮-v1](modules/ai/AI助手流式与检索深化轮-v1.md) | V20 `incomplete` 标记、SSE 流式（不引依赖/不改 WebFlux、断开须取消上游）、文章正文命中片段注入 |
+
+## modules/media：内容与媒体
+
+### 文件清单
+
+- [内容与媒体轮-v1](modules/media/内容与媒体轮-v1.md)
+- [内容与媒体轮-v1-review](modules/media/内容与媒体轮-v1-review.md)
+
+### 最新指针
+
+| 主题 | 最新指针 | 说明 |
+| --- | --- | --- |
+| 内容与媒体 | [内容与媒体轮-v1](modules/media/内容与媒体轮-v1.md) | V21 本地媒体上传、公开读取、Range、引用保护、孤立清理与三处前端接入 |
 
 ## modules/product：商品域与管理后台商品
 

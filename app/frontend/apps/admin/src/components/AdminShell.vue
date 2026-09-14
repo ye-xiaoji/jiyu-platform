@@ -48,7 +48,7 @@ async function signOut() {
         >用户管理</RouterLink
       >
       <RouterLink class="nav-item" :class="{ active: aiActive }" to="/ai">AI 助手</RouterLink>
-      <button class="nav-item nav-item-muted" disabled>文件管理</button>
+      <RouterLink class="nav-item" :class="{ active: route.path.startsWith('/media') }" to="/media">文件管理</RouterLink>
     </aside>
     <section class="admin-main">
       <header>

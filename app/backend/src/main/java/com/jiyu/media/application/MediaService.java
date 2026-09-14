@@ -1,0 +1,299 @@
+package com.jiyu.media.application;
+
+import com.jiyu.common.error.BizException;
+import com.jiyu.common.error.ErrorCode;
+import com.jiyu.common.web.PageQuery;
+import com.jiyu.common.web.PageResult;
+import com.jiyu.media.domain.MediaType;
+import com.jiyu.media.infrastructure.MediaProperties;
+import com.jiyu.media.infrastructure.persistence.MediaFileDO;
+import com.jiyu.media.infrastructure.persistence.MediaFileMapper;
+import com.jiyu.media.infrastructure.storage.MediaStorage;
+import com.jiyu.media.web.MediaDtos;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import javax.imageio.ImageIO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+/** 媒体上传、读取、删除与孤立清理。 */
+@Service
+@RequiredArgsConstructor
+public class MediaService {
+  private final MediaFileMapper mediaFileMapper;
+  private final MediaStorage mediaStorage;
+  private final MediaProperties properties;
+
+  @Transactional
+  public MediaDtos.View upload(Long ownerId, MultipartFile file) {
+    if (file == null || file.isEmpty() || file.getOriginalFilename() == null) {
+      throw new BizException(ErrorCode.MEDIA_TYPE_NOT_ALLOWED, "媒体文件不能为空");
+    }
+    String extension = extension(file.getOriginalFilename());
+    MediaType type = mediaType(extension);
+    long maxSize =
+        type == MediaType.IMAGE
+            ? properties.getImageMaxSize().toBytes()
+            : properties.getVideoMaxSize().toBytes();
+    Path temp = null;
+    String storageKey = null;
+    try {
+      temp = mediaStorage.createTemp();
+      try (InputStream input = file.getInputStream()) {
+        Files.copy(input, temp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      }
+      long size = Files.size(temp);
+      if (size <= 0 || size > maxSize) {
+        throw new BizException(ErrorCode.MEDIA_TOO_LARGE, "媒体文件超过大小限制");
+      }
+      String mime = sniffMime(temp, type, extension);
+      Integer width = null;
+      Integer height = null;
+      if (type == MediaType.IMAGE) {
+        BufferedImage image = ImageIO.read(temp.toFile());
+        if (image == null && extension.equals("webp")) {
+          int[] dimensions = webpDimensions(Files.readAllBytes(temp));
+          if (dimensions != null) {
+            width = dimensions[0];
+            height = dimensions[1];
+          }
+        }
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+          if (width == null || height == null) {
+            throw new BizException(ErrorCode.MEDIA_INVALID_IMAGE, "图片内容无法解析");
+          }
+        }
+        int imageWidth = image == null ? width : image.getWidth();
+        int imageHeight = image == null ? height : image.getHeight();
+        if ((long) imageWidth * imageHeight > properties.getMaxPixels()) {
+          throw new BizException(ErrorCode.MEDIA_INVALID_IMAGE, "图片像素总数超过限制");
+        }
+        width = imageWidth;
+        height = imageHeight;
+      }
+      YearMonth month = YearMonth.now();
+      storageKey =
+          String.format(
+              "%04d/%02d/%s.%s",
+              month.getYear(), month.getMonthValue(), UUID.randomUUID(), extension);
+      mediaStorage.save(temp, storageKey);
+      temp = null;
+      MediaFileDO media = new MediaFileDO();
+      media.setOwnerId(ownerId);
+      media.setMediaType(type);
+      media.setStorageKey(storageKey);
+      media.setOriginalName(file.getOriginalFilename());
+      media.setMimeType(mime);
+      media.setSizeBytes(size);
+      media.setWidth(width);
+      media.setHeight(height);
+      mediaFileMapper.insert(media);
+      return view(media);
+    } catch (BizException ex) {
+      deleteQuietly(temp, storageKey);
+      throw ex;
+    } catch (IOException | RuntimeException ex) {
+      deleteQuietly(temp, storageKey);
+      throw new BizException(ErrorCode.MEDIA_STORAGE_FAILED, "媒体文件处理失败");
+    }
+  }
+
+  public MediaFileDO getActive(Long id) {
+    MediaFileDO media = mediaFileMapper.selectActiveById(id);
+    if (media == null || !mediaStorage.exists(media.getStorageKey())) {
+      throw new BizException(ErrorCode.MEDIA_NOT_FOUND);
+    }
+    return media;
+  }
+
+  public Path readPath(Long id) {
+    MediaFileDO media = getActive(id);
+    try {
+      return mediaStorage.resolve(media.getStorageKey());
+    } catch (IOException ex) {
+      throw new BizException(ErrorCode.MEDIA_NOT_FOUND);
+    }
+  }
+
+  @Transactional
+  public void delete(Long userId, boolean admin, Long id) {
+    MediaFileDO media = mediaFileMapper.selectActiveById(id);
+    if (media == null || (!admin && !userId.equals(media.getOwnerId()))) {
+      throw new BizException(ErrorCode.MEDIA_NOT_FOUND);
+    }
+    if (mediaFileMapper.countReferences(id) > 0) {
+      throw new BizException(ErrorCode.MEDIA_IN_USE);
+    }
+    try {
+      mediaStorage.delete(media.getStorageKey());
+      mediaFileMapper.softDelete(id);
+    } catch (IOException ex) {
+      throw new BizException(ErrorCode.MEDIA_STORAGE_FAILED, "媒体文件删除失败，请稍后重试");
+    }
+  }
+
+  public PageResult<MediaDtos.AdminView> listAdmin(
+      PageQuery query, MediaType type, Boolean orphan, String sort) {
+    List<MediaDtos.AdminView> all =
+        mediaFileMapper.selectActive().stream().map(this::adminView).toList();
+    List<MediaDtos.AdminView> filtered =
+        all.stream()
+            .filter(view -> type == null || view.media().mediaType() == type)
+            .filter(view -> orphan == null || view.orphan() == orphan)
+            .toList();
+    if ("created_asc".equals(sort)) {
+      filtered =
+          filtered.stream()
+              .sorted(java.util.Comparator.comparing(view -> view.media().createdAt()))
+              .toList();
+    }
+    int from = Math.min((query.page() - 1) * query.size(), filtered.size());
+    int to = Math.min(from + query.size(), filtered.size());
+    return new PageResult<>(
+        filtered.subList(from, to), query.page(), query.size(), filtered.size());
+  }
+
+  public long orphanCount() {
+    return orphanMedia().size();
+  }
+
+  @Transactional
+  public long cleanupOrphans() {
+    long count = 0;
+    for (MediaFileDO media : orphanMedia()) {
+      try {
+        mediaStorage.delete(media.getStorageKey());
+        count += mediaFileMapper.softDelete(media.getId());
+      } catch (IOException ignored) {
+        // 文件删除失败保留元数据，下一次清理可重试。
+      }
+    }
+    return count;
+  }
+
+  private List<MediaFileDO> orphanMedia() {
+    Instant cutoff = Instant.now().minus(properties.getOrphanGracePeriod());
+    return mediaFileMapper.selectActive().stream()
+        .filter(media -> media.getCreatedAt() != null && media.getCreatedAt().isBefore(cutoff))
+        .filter(media -> mediaFileMapper.countReferences(media.getId()) == 0)
+        .toList();
+  }
+
+  private MediaDtos.AdminView adminView(MediaFileDO media) {
+    long references = mediaFileMapper.countReferences(media.getId());
+    return new MediaDtos.AdminView(
+        view(media),
+        media.getOwnerId(),
+        references,
+        references == 0,
+        references == 0 ? "未关联" : "已关联");
+  }
+
+  private MediaDtos.View view(MediaFileDO media) {
+    return new MediaDtos.View(
+        media.getId(),
+        "/api/media/" + media.getId(),
+        media.getMediaType(),
+        media.getMimeType(),
+        media.getSizeBytes(),
+        media.getWidth(),
+        media.getHeight(),
+        media.getOriginalName(),
+        media.getCreatedAt());
+  }
+
+  private MediaType mediaType(String extension) {
+    if (List.of("jpg", "jpeg", "png", "gif", "webp").contains(extension)) return MediaType.IMAGE;
+    if (List.of("mp4", "webm").contains(extension)) return MediaType.VIDEO;
+    throw new BizException(ErrorCode.MEDIA_TYPE_NOT_ALLOWED, "媒体扩展名不被允许");
+  }
+
+  private String sniffMime(Path file, MediaType type, String extension) throws IOException {
+    byte[] bytes = Files.readAllBytes(file);
+    boolean matches =
+        switch (extension) {
+          case "jpg", "jpeg" ->
+              bytes.length >= 3
+                  && (bytes[0] & 255) == 255
+                  && (bytes[1] & 255) == 216
+                  && (bytes[2] & 255) == 255;
+          case "png" -> startsWith(bytes, new byte[] {(byte) 137, 80, 78, 71});
+          case "gif" -> startsWith(bytes, new byte[] {'G', 'I', 'F'});
+          case "webp" ->
+              bytes.length >= 12
+                  && startsWith(bytes, new byte[] {'R', 'I', 'F', 'F'})
+                  && bytes[8] == 'W'
+                  && bytes[9] == 'E'
+                  && bytes[10] == 'B'
+                  && bytes[11] == 'P';
+          case "mp4" ->
+              bytes.length >= 8
+                  && bytes[4] == 'f'
+                  && bytes[5] == 't'
+                  && bytes[6] == 'y'
+                  && bytes[7] == 'p';
+          case "webm" -> startsWith(bytes, new byte[] {0x1A, 0x45, (byte) 0xDF, (byte) 0xA3});
+          default -> false;
+        };
+    if (!matches)
+      throw new BizException(
+          type == MediaType.IMAGE
+              ? ErrorCode.MEDIA_INVALID_IMAGE
+              : ErrorCode.MEDIA_TYPE_NOT_ALLOWED,
+          "媒体内容与扩展名不匹配");
+    return switch (extension) {
+      case "jpg", "jpeg" -> "image/jpeg";
+      case "png" -> "image/png";
+      case "gif" -> "image/gif";
+      case "webp" -> "image/webp";
+      case "mp4" -> "video/mp4";
+      case "webm" -> "video/webm";
+      default -> throw new BizException(ErrorCode.MEDIA_TYPE_NOT_ALLOWED);
+    };
+  }
+
+  private boolean startsWith(byte[] value, byte[] prefix) {
+    if (value.length < prefix.length) return false;
+    for (int i = 0; i < prefix.length; i++) if (value[i] != prefix[i]) return false;
+    return true;
+  }
+
+  private String extension(String name) {
+    int dot = name.lastIndexOf('.');
+    if (dot < 0 || dot == name.length() - 1)
+      throw new BizException(ErrorCode.MEDIA_TYPE_NOT_ALLOWED, "媒体扩展名不被允许");
+    return name.substring(dot + 1).toLowerCase(Locale.ROOT);
+  }
+
+  private int[] webpDimensions(byte[] bytes) {
+    if (bytes.length < 30) return null;
+    String chunk = new String(bytes, 12, 4, java.nio.charset.StandardCharsets.US_ASCII);
+    if ("VP8X".equals(chunk)) {
+      int width = 1 + (bytes[24] & 255) | (bytes[25] & 255) << 8 | (bytes[26] & 255) << 16;
+      int height = 1 + (bytes[27] & 255) | (bytes[28] & 255) << 8 | (bytes[29] & 255) << 16;
+      return new int[] {width, height};
+    }
+    return null;
+  }
+
+  private void deleteQuietly(Path temp, String key) {
+    try {
+      if (temp != null) Files.deleteIfExists(temp);
+    } catch (IOException ignored) {
+    }
+    try {
+      if (key != null) mediaStorage.delete(key);
+    } catch (IOException ignored) {
+    }
+  }
+}
