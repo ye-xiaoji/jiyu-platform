@@ -26,7 +26,7 @@
 
 1. 安装 JDK 21、Maven、Node.js/pnpm、PostgreSQL 18、Redis，并确认 `java -version`、`mvn -version`、`node --version`、`pnpm --version`、`psql --version`、`redis-cli ping` 可用。
 2. 创建 `jiyu` 与 `jiyu_test` 数据库；首次启动后端会由 Flyway 自动迁移到 V21，不需手工执行迁移 SQL。
-3. 复制 `.env.example` 为本地环境配置，填入数据库、JWT、管理员和可选 `MIMO_KEY`；不要提交 `.env`。
+3. 复制 `.env.example` 作为填写模板，将变量导入 shell/IDE 运行配置（Spring Boot 不会自动读取 `.env`）；不要提交 `.env`。
 4. 在 `app/backend` 下执行 `mvn spring-boot:run`（必须在此目录启动，避免媒体目录落到仓库根）。
 5. 在 `app/frontend` 执行 `pnpm install`，再分别执行 `pnpm dev:web`（5173）和 `pnpm dev:admin`（5174）。
 6. 详细依赖、环境变量、排查和演示步骤见 [`docs/modules/ops/运行手册-v1.md`](docs/modules/ops/运行手册-v1.md) 与 [`docs/modules/ops/演示动线-v1.md`](docs/modules/ops/演示动线-v1.md)。
