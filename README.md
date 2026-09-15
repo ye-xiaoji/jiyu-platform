@@ -4,11 +4,11 @@
 
 ## 项目结构
 
-- `frontend/apps/web`：用户端，默认端口 `5173`
-- `frontend/apps/admin`：管理端，默认端口 `5174`
-- `frontend/packages/shared`：前端公共类型和常量
-- `frontend/packages/api-client`：前端 API 请求基础封装
-- `backend`：Spring Boot 模块化单体后端
+- `app/frontend/apps/web`：用户端，默认端口 `5173`
+- `app/frontend/apps/admin`：管理端，默认端口 `5174`
+- `app/frontend/packages/shared`：前端公共类型和常量
+- `app/frontend/packages/api-client`：前端 API 请求基础封装
+- `app/backend`：Spring Boot 模块化单体后端
 - `ui-prototype`：独立 UI 原型，仅作视觉与交互参考
 - `docs/README.md`：文档地图、分类索引与各模块最新指针
 - `docs/rules`：治理、规范与工程骨架
@@ -21,3 +21,12 @@
 正式前端不会直接修改 `ui-prototype`。用户端、管理端和后端独立启动，但统一放在本仓库中维护。
 
 开始文档阅读请先打开 [`docs/README.md`](docs/README.md)，按其中“给新会话/新 Codex 的阅读顺序”执行。
+
+## 快速开始
+
+1. 安装 JDK 21、Maven、Node.js/pnpm、PostgreSQL 18、Redis，并确认 `java -version`、`mvn -version`、`node --version`、`pnpm --version`、`psql --version`、`redis-cli ping` 可用。
+2. 创建 `jiyu` 与 `jiyu_test` 数据库；首次启动后端会由 Flyway 自动迁移到 V21，不需手工执行迁移 SQL。
+3. 复制 `.env.example` 为本地环境配置，填入数据库、JWT、管理员和可选 `MIMO_KEY`；不要提交 `.env`。
+4. 在 `app/backend` 下执行 `mvn spring-boot:run`（必须在此目录启动，避免媒体目录落到仓库根）。
+5. 在 `app/frontend` 执行 `pnpm install`，再分别执行 `pnpm dev:web`（5173）和 `pnpm dev:admin`（5174）。
+6. 详细依赖、环境变量、排查和演示步骤见 [`docs/modules/ops/运行手册-v1.md`](docs/modules/ops/运行手册-v1.md) 与 [`docs/modules/ops/演示动线-v1.md`](docs/modules/ops/演示动线-v1.md)。

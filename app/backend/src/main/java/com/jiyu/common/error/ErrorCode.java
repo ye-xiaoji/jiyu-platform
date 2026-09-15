@@ -48,6 +48,7 @@ public enum ErrorCode {
   AI_SESSION_MESSAGE_LIMIT("该会话消息数已达上限，请新建会话"),
   AI_SESSION_NOT_FOUND("AI 会话不存在"),
   MEDIA_TYPE_NOT_ALLOWED("媒体类型不被允许"),
+  MEDIA_EMPTY_FILE("媒体文件不能为空"),
   MEDIA_TOO_LARGE("媒体文件超过大小限制"),
   MEDIA_INVALID_IMAGE("图片内容无效"),
   MEDIA_NOT_FOUND("媒体不存在"),

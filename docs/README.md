@@ -12,8 +12,9 @@
 | [`modules/order/`](modules/order/) | 用户侧订单、模拟支付与管理后台订单履约 | 当前开发模块 |
 | [`modules/personal/`](modules/personal/) | 点赞收藏与个人中心后端 | 当前开发模块 |
 | [`modules/account/`](modules/account/) | 账号安全与个人中心补齐（我的评论、改邮箱、忘记密码） | 当前开发模块 |
-| [`modules/ai/`](modules/ai/) | AI 助手底座（模型接入、会话持久化、限额与统计） | 本轮开发模块 |
-| [`modules/media/`](modules/media/) | 本地媒体存储、上传读取、Range、引用保护与文件管理 | 本轮开发模块 |
+| [`modules/ai/`](modules/ai/) | AI 助手底座（模型接入、会话持久化、限额与统计） | 已完成（含流式与检索深化） |
+| [`modules/media/`](modules/media/) | 本地媒体存储、上传读取、Range、引用保护与文件管理 | 已完成（含修订 1–4） |
+| [`modules/ops/`](modules/ops/) | 运行手册、演示动线与收尾（可复现启动、构建体积、技术债清账） | 本轮开发模块 |
 | [`archive/`](archive/) | 历史阶段记录、交接摘要与已过期背景 | 只读参考，不作为指令源 |
 
 ## rules：治理与规范
@@ -165,6 +166,21 @@
 | 主题 | 最新指针 | 说明 |
 | --- | --- | --- |
 | 内容与媒体 | [内容与媒体轮-v1](modules/media/内容与媒体轮-v1.md) | V21 本地媒体上传、公开读取、Range、引用保护、孤立清理与三处前端接入 |
+
+## modules/ops：运行、演示与收尾
+
+### 文件清单
+
+- [收尾与演示轮-v1](modules/ops/收尾与演示轮-v1.md)
+- [运行手册-v1](modules/ops/运行手册-v1.md)
+- [演示动线-v1](modules/ops/演示动线-v1.md)
+- [收尾与演示轮-v1-review](modules/ops/收尾与演示轮-v1-review.md)
+
+### 最新指针
+
+| 主题 | 最新指针 | 说明 |
+| --- | --- | --- |
+| 运行与演示 | [收尾与演示轮-v1](modules/ops/收尾与演示轮-v1.md) | 运行手册、演示动线、构建体积分包与媒体轮 R3 清账（本轮） |
 
 ## modules/product：商品域与管理后台商品
 

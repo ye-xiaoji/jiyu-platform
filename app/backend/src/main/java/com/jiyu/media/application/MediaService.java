@@ -8,6 +8,8 @@ import com.jiyu.media.domain.MediaType;
 import com.jiyu.media.infrastructure.MediaProperties;
 import com.jiyu.media.infrastructure.persistence.MediaFileDO;
 import com.jiyu.media.infrastructure.persistence.MediaFileMapper;
+import com.jiyu.media.infrastructure.persistence.MediaOwnerRow;
+import com.jiyu.media.infrastructure.persistence.MediaReferenceRow;
 import com.jiyu.media.infrastructure.storage.MediaStorage;
 import com.jiyu.media.web.MediaDtos;
 import java.awt.image.BufferedImage;
@@ -17,9 +19,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.YearMonth;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,7 +43,7 @@ public class MediaService {
   @Transactional
   public MediaDtos.View upload(Long ownerId, MultipartFile file) {
     if (file == null || file.isEmpty() || file.getOriginalFilename() == null) {
-      throw new BizException(ErrorCode.MEDIA_TYPE_NOT_ALLOWED, "媒体文件不能为空");
+      throw new BizException(ErrorCode.MEDIA_EMPTY_FILE);
     }
     String extension = extension(file.getOriginalFilename());
     MediaType type = mediaType(extension);
@@ -53,16 +59,15 @@ public class MediaService {
         Files.copy(input, temp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
       }
       long size = Files.size(temp);
-      if (size <= 0 || size > maxSize) {
-        throw new BizException(ErrorCode.MEDIA_TOO_LARGE, "媒体文件超过大小限制");
-      }
+      if (size <= 0) throw new BizException(ErrorCode.MEDIA_EMPTY_FILE);
+      if (size > maxSize) throw new BizException(ErrorCode.MEDIA_TOO_LARGE);
       String mime = sniffMime(temp, type, extension);
       Integer width = null;
       Integer height = null;
       if (type == MediaType.IMAGE) {
         BufferedImage image = ImageIO.read(temp.toFile());
         if (image == null && extension.equals("webp")) {
-          int[] dimensions = webpDimensions(Files.readAllBytes(temp));
+          int[] dimensions = webpDimensions(readHeader(temp, 32));
           if (dimensions != null) {
             width = dimensions[0];
             height = dimensions[1];
@@ -144,8 +149,11 @@ public class MediaService {
 
   public PageResult<MediaDtos.AdminView> listAdmin(
       PageQuery query, MediaType type, Boolean orphan, String sort) {
+    List<MediaFileDO> active = mediaFileMapper.selectActive();
+    Map<Long, List<MediaDtos.ReferenceView>> references = batchReferences(active);
+    Map<Long, String> ownerNames = batchOwnerNames(active);
     List<MediaDtos.AdminView> all =
-        mediaFileMapper.selectActive().stream().map(this::adminView).toList();
+        active.stream().map(media -> adminView(media, references, ownerNames)).toList();
     List<MediaDtos.AdminView> filtered =
         all.stream()
             .filter(view -> type == null || view.media().mediaType() == type)
@@ -183,27 +191,56 @@ public class MediaService {
 
   private List<MediaFileDO> orphanMedia() {
     Instant cutoff = Instant.now().minus(properties.getOrphanGracePeriod());
-    return mediaFileMapper.selectActive().stream()
+    List<MediaFileDO> active = mediaFileMapper.selectActive();
+    if (active.isEmpty()) return List.of();
+    Set<Long> referencedIds =
+        mediaFileMapper
+            .selectReferencesByMediaIds(active.stream().map(MediaFileDO::getId).toList())
+            .stream()
+            .map(MediaReferenceRow::getMediaId)
+            .collect(Collectors.toSet());
+    return active.stream()
         .filter(media -> media.getCreatedAt() != null && media.getCreatedAt().isBefore(cutoff))
-        .filter(media -> mediaFileMapper.countReferences(media.getId()) == 0)
+        .filter(media -> !referencedIds.contains(media.getId()))
         .toList();
   }
 
-  private MediaDtos.AdminView adminView(MediaFileDO media) {
+  private Map<Long, List<MediaDtos.ReferenceView>> batchReferences(List<MediaFileDO> media) {
+    if (media.isEmpty()) return Collections.emptyMap();
+    return mediaFileMapper
+        .selectReferencesByMediaIds(media.stream().map(MediaFileDO::getId).toList())
+        .stream()
+        .collect(
+            Collectors.groupingBy(
+                MediaReferenceRow::getMediaId,
+                Collectors.mapping(
+                    row ->
+                        new MediaDtos.ReferenceView(
+                            row.getTargetType(),
+                            row.getTargetId(),
+                            row.getTitle(),
+                            absoluteWebUrl(row.getUrl())),
+                    Collectors.toList())));
+  }
+
+  private Map<Long, String> batchOwnerNames(List<MediaFileDO> media) {
+    List<Long> ownerIds =
+        media.stream().map(MediaFileDO::getOwnerId).filter(id -> id != null).distinct().toList();
+    if (ownerIds.isEmpty()) return Collections.emptyMap();
+    return mediaFileMapper.selectOwnerUsernames(ownerIds).stream()
+        .collect(Collectors.toMap(MediaOwnerRow::getId, MediaOwnerRow::getUsername));
+  }
+
+  private MediaDtos.AdminView adminView(
+      MediaFileDO media,
+      Map<Long, List<MediaDtos.ReferenceView>> referencesByMedia,
+      Map<Long, String> ownerNames) {
     List<MediaDtos.ReferenceView> references =
-        mediaFileMapper.selectReferences(media.getId()).stream()
-            .map(
-                row ->
-                    new MediaDtos.ReferenceView(
-                        row.getTargetType(),
-                        row.getTargetId(),
-                        row.getTitle(),
-                        absoluteWebUrl(row.getUrl())))
-            .toList();
+        referencesByMedia.getOrDefault(media.getId(), Collections.emptyList());
     return new MediaDtos.AdminView(
         view(media),
         media.getOwnerId(),
-        media.getOwnerId() == null ? null : mediaFileMapper.selectOwnerUsername(media.getOwnerId()),
+        ownerNames.get(media.getOwnerId()),
         references.size(),
         references.isEmpty(),
         references.isEmpty() ? "未关联" : "已关联",
@@ -238,7 +275,7 @@ public class MediaService {
   }
 
   private String sniffMime(Path file, MediaType type, String extension) throws IOException {
-    byte[] bytes = Files.readAllBytes(file);
+    byte[] bytes = readHeader(file, 32);
     boolean matches =
         switch (extension) {
           case "jpg", "jpeg" ->
@@ -303,6 +340,20 @@ public class MediaService {
       return new int[] {width, height};
     }
     return null;
+  }
+
+  private byte[] readHeader(Path file, int maxBytes) throws IOException {
+    byte[] header = new byte[maxBytes];
+    int offset = 0;
+    try (InputStream input = Files.newInputStream(file)) {
+      while (offset < maxBytes) {
+        int read = input.read(header, offset, maxBytes - offset);
+        if (read < 0) break;
+        if (read == 0) continue;
+        offset += read;
+      }
+    }
+    return offset == maxBytes ? header : java.util.Arrays.copyOf(header, offset);
   }
 
   private void deleteQuietly(Path temp, String key) {

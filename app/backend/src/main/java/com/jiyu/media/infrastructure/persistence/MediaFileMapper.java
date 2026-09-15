@@ -22,23 +22,35 @@ public interface MediaFileMapper extends BaseMapper<MediaFileDO> {
   long countReferences(@Param("id") Long id);
 
   @Select(
-      "SELECT 'POST' AS target_type, p.id AS target_id, "
+      "<script>"
+          + "SELECT m.id AS media_id, 'POST' AS target_type, p.id AS target_id, "
           + "LEFT(REGEXP_REPLACE(COALESCE(p.text, ''), '\\s+', ' ', 'g'), 120) AS title, "
-          + "('/posts/' || p.id) AS url FROM post p "
-          + "WHERE p.images::text ~ ('/api/media/' || #{id} || '([^0-9]|$)') "
-          + "OR p.video_url = CONCAT('/api/media/', #{id}) "
+          + "('/posts/' || p.id) AS url FROM media_file m CROSS JOIN post p "
+          + "WHERE m.id IN "
+          + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> "
+          + "AND (p.images::text ~ ('/api/media/' || m.id || '([^0-9]|$)') "
+          + "OR p.video_url = CONCAT('/api/media/', m.id)) "
           + "UNION ALL "
-          + "SELECT 'ARTICLE' AS target_type, a.id AS target_id, a.title AS title, "
-          + "('/articles/' || a.id) AS url FROM article a "
-          + "WHERE a.cover_url = CONCAT('/api/media/', #{id}) "
-          + "OR a.content ~ ('/api/media/' || #{id} || '([^0-9]|$)') "
+          + "SELECT m.id AS media_id, 'ARTICLE' AS target_type, a.id AS target_id, a.title AS title, "
+          + "('/articles/' || a.id) AS url FROM media_file m CROSS JOIN article a "
+          + "WHERE m.id IN "
+          + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> "
+          + "AND (a.cover_url = CONCAT('/api/media/', m.id) "
+          + "OR a.content ~ ('/api/media/' || m.id || '([^0-9]|$)')) "
           + "UNION ALL "
-          + "SELECT 'USER' AS target_type, u.id AS target_id, COALESCE(u.nickname, u.username) AS title, "
-          + "'/me' AS url FROM sys_user u WHERE u.avatar_url = CONCAT('/api/media/', #{id})")
-  List<MediaReferenceRow> selectReferences(@Param("id") Long id);
+          + "SELECT m.id AS media_id, 'USER' AS target_type, u.id AS target_id, "
+          + "COALESCE(u.nickname, u.username) AS title, '/me' AS url FROM media_file m CROSS JOIN sys_user u "
+          + "WHERE m.id IN "
+          + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> "
+          + "AND u.avatar_url = CONCAT('/api/media/', m.id)"
+          + "</script>")
+  List<MediaReferenceRow> selectReferencesByMediaIds(@Param("ids") List<Long> ids);
 
-  @Select("SELECT username FROM sys_user WHERE id = #{id}")
-  String selectOwnerUsername(@Param("id") Long id);
+  @Select(
+      "<script>SELECT id, username FROM sys_user WHERE id IN "
+          + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>"
+          + "</script>")
+  List<MediaOwnerRow> selectOwnerUsernames(@Param("ids") List<Long> ids);
 
   @Select("SELECT * FROM media_file WHERE deleted_at IS NULL ORDER BY created_at DESC")
   List<MediaFileDO> selectActive();

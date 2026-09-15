@@ -235,6 +235,19 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void emptyFileReturnsDedicatedBusinessCodeWithoutResidualFiles() throws Exception {
+    long filesBefore = regularFileCount();
+    mockMvc
+        .perform(
+            multipart("/api/media")
+                .file(new MockMultipartFile("file", "empty.png", "image/png", new byte[0]))
+                .header("Authorization", "Bearer " + token))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("MEDIA_EMPTY_FILE"));
+    assertThat(regularFileCount()).isEqualTo(filesBefore);
+  }
+
+  @Test
   void malformedAndMultiRangeHeadersReturn416InsteadOf500() throws Exception {
     long id = uploadMinimalVideo();
     for (String range : List.of("bytes=abc", "bytes=999999-", "bytes=0-1,2-3")) {
