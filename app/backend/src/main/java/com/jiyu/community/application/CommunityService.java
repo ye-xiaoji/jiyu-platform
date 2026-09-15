@@ -14,6 +14,8 @@ import com.jiyu.common.web.PageResult;
 import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.community.domain.CommentTargetType;
 import com.jiyu.community.domain.ContentVisibilityStatus;
+import com.jiyu.community.domain.HelpStatus;
+import com.jiyu.community.domain.PostType;
 import com.jiyu.community.infrastructure.persistence.ArticleDO;
 import com.jiyu.community.infrastructure.persistence.ArticleMapper;
 import com.jiyu.community.infrastructure.persistence.CommentDO;
@@ -43,17 +45,12 @@ public class CommunityService {
   private final ObjectMapper objectMapper;
   private final InteractionService interactionService;
 
-  /** 分页读取动态，按创建时间倒序；匿名访问时 isOwner 恒为 false。 */
+  /** 分页读取动态并按白名单排序；匿名访问时 isOwner 恒为 false。 */
   @Transactional(readOnly = true)
   public PageResult<CommunityDtos.PostView> listPosts(
-      PageQuery query, Long currentUserId, Long authorId) {
+      PageQuery query, Long currentUserId, Long authorId, String sort) {
     IPage<PostDO> page =
-        postMapper.selectPage(
-            new Page<>(query.page(), query.size()),
-            new LambdaQueryWrapper<PostDO>()
-                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)
-                .eq(authorId != null, PostDO::getUserId, authorId)
-                .orderByDesc(PostDO::getCreatedAt));
+        postMapper.selectPageBySort(new Page<>(query.page(), query.size()), authorId, sort);
     Set<Long> postIds =
         page.getRecords().stream().map(PostDO::getId).collect(java.util.stream.Collectors.toSet());
     Set<Long> likedIds = interactionService.likedIds(currentUserId, LikeTargetType.POST, postIds);
@@ -96,6 +93,7 @@ public class CommunityService {
     PostDO post = new PostDO();
     post.setUserId(userId);
     post.setType(request.type());
+    post.setHelpStatus(request.type() == PostType.HELP ? HelpStatus.OPEN : null);
     post.setText(request.text());
     post.setImages(writeImages(images));
     post.setVideoUrl(videoUrl);
@@ -107,13 +105,46 @@ public class CommunityService {
   @Transactional
   public CommunityDtos.PostDetailView updatePost(
       Long userId, Long id, CommunityDtos.CreatePostRequest request) {
+    PostDO existing =
+        postMapper.selectOne(
+            new LambdaQueryWrapper<PostDO>()
+                .eq(PostDO::getId, id)
+                .eq(PostDO::getUserId, userId)
+                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
+    if (existing == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
     List<String> images = request.images() == null ? List.of() : request.images();
     String videoUrl = blankToNull(request.videoUrl());
     validatePostMedia(images, videoUrl);
     int affected =
         postMapper.updateCommunityPost(
-            id, userId, request.type(), request.text(), writeImages(images), videoUrl);
+            id,
+            userId,
+            request.type(),
+            request.text(),
+            writeImages(images),
+            videoUrl,
+            request.type() == PostType.HELP
+                ? (existing.getHelpStatus() == null ? HelpStatus.OPEN : existing.getHelpStatus())
+                : null);
     if (affected == 0) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    return postDetail(id, userId);
+  }
+
+  /** 仅作者可幂等切换技术求助状态；非 HELP 动态不接受状态写入。 */
+  @Transactional
+  public CommunityDtos.PostDetailView updateHelpStatus(
+      Long userId, Long id, HelpStatus helpStatus) {
+    PostDO post =
+        postMapper.selectOne(
+            new LambdaQueryWrapper<PostDO>()
+                .eq(PostDO::getId, id)
+                .eq(PostDO::getUserId, userId)
+                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE));
+    if (post == null) throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+    if (post.getType() != PostType.HELP) {
+      throw new RequestValidationException("只有技术求助动态可以设置求助状态");
+    }
+    postMapper.updateHelpStatus(id, userId, helpStatus);
     return postDetail(id, userId);
   }
 
@@ -367,6 +398,7 @@ public class CommunityService {
     return new CommunityDtos.PostView(
         post.getId(),
         post.getType(),
+        post.getHelpStatus(),
         post.getText(),
         readImages(post.getImages()),
         post.getVideoUrl(),
@@ -384,6 +416,7 @@ public class CommunityService {
     return new CommunityDtos.PostDetailView(
         post.getId(),
         post.getType(),
+        post.getHelpStatus(),
         post.getText(),
         readImages(post.getImages()),
         post.getVideoUrl(),

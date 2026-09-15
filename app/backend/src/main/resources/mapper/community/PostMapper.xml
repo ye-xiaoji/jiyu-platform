@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiyu.community.infrastructure.persistence.PostMapper">
+  <select id="selectPageBySort" resultType="com.jiyu.community.infrastructure.persistence.PostDO">
+    SELECT p.*
+    FROM post p
+    WHERE p.visibility_status = 'VISIBLE'
+    <if test="authorId != null">
+      AND p.user_id = #{authorId}
+    </if>
+    <choose>
+      <when test="sort == 'hot'">
+        ORDER BY
+        CASE WHEN EXISTS (
+          SELECT 1
+          FROM post recent
+          WHERE recent.visibility_status = 'VISIBLE'
+          <if test="authorId != null">
+            AND recent.user_id = #{authorId}
+          </if>
+          AND recent.created_at &gt;= CURRENT_TIMESTAMP - INTERVAL '7 days'
+        ) AND p.created_at &lt; CURRENT_TIMESTAMP - INTERVAL '7 days' THEN 1 ELSE 0 END,
+        (
+          p.like_count + p.favorite_count * 2
+          + (
+            SELECT COUNT(*) * 3
+            FROM comment c
+            WHERE c.target_type = 'POST'
+              AND c.target_id = p.id
+              AND c.visibility_status = 'VISIBLE'
+          )
+        ) DESC, p.created_at DESC
+      </when>
+      <when test="sort == 'recommended'">
+        ORDER BY (
+          p.like_count + p.favorite_count * 2
+          + (
+            SELECT COUNT(*) * 3
+            FROM comment c
+            WHERE c.target_type = 'POST'
+              AND c.target_id = p.id
+              AND c.visibility_status = 'VISIBLE'
+          )
+        ) DESC, p.created_at DESC
+      </when>
+      <otherwise>
+        ORDER BY p.created_at DESC
+      </otherwise>
+    </choose>
+  </select>
+</mapper>

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { ApiError, deletePost, listPosts } from "@jiyu/api-client";
-import { POST_TYPE_TEXT, type PageResult, type PostView } from "@jiyu/shared";
+import { ApiError, deletePost, listPosts, updatePostHelpStatus } from "@jiyu/api-client";
+import {
+  HELP_STATUS_TEXT,
+  POST_TYPE_TEXT,
+  type PageResult,
+  type PostSort,
+  type PostView,
+} from "@jiyu/shared";
 import CommunityTabs from "../../components/CommunityTabs.vue";
 import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
@@ -15,8 +21,14 @@ const posts = ref<PageResult<PostView>>({ items: [], page: 1, size: 12, total: 0
 const initialLoading = ref(true);
 const refreshing = ref(false);
 const error = ref("");
+const sort = ref<PostSort>("latest");
 let postRequestSeq = 0;
 let hasLoadedPosts = false;
+const sortOptions: Array<{ value: PostSort; label: string }> = [
+  { value: "recommended", label: "推荐" },
+  { value: "latest", label: "最新" },
+  { value: "hot", label: "热门" },
+];
 
 function authorName(post: PostView) {
   return post.author.nickname || post.author.username;
@@ -24,14 +36,14 @@ function authorName(post: PostView) {
 function formatDate(value: string) {
   return new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 }
-async function load() {
+async function load(page = 1) {
   const requestSeq = ++postRequestSeq;
   const isInitialLoad = !hasLoadedPosts;
   if (isInitialLoad) initialLoading.value = true;
   else refreshing.value = true;
   error.value = "";
   try {
-    const response = await listPosts();
+    const response = await listPosts(page, 12, sort.value);
     if (requestSeq !== postRequestSeq) return;
     posts.value = response.data;
     hasLoadedPosts = true;
@@ -49,6 +61,11 @@ async function load() {
       refreshing.value = false;
     }
   }
+}
+function selectSort(next: PostSort) {
+  if (sort.value === next && posts.value.page === 1) return;
+  sort.value = next;
+  void load(1);
 }
 function hideImage(event: Event) {
   (event.currentTarget as HTMLImageElement).hidden = true;
@@ -76,6 +93,18 @@ async function remove(post: PostView) {
       ElMessage.error(cause instanceof ApiError ? cause.message : "删除失败，请重试");
   }
 }
+async function toggleHelpStatus(post: PostView) {
+  if (post.type !== "HELP" || !post.isOwner || !post.helpStatus) return;
+  try {
+    const next = post.helpStatus === "OPEN" ? "RESOLVED" : "OPEN";
+    const response = await updatePostHelpStatus(post.id, next);
+    const index = posts.value.items.findIndex((item) => item.id === post.id);
+    if (index >= 0) posts.value.items[index] = response.data;
+    ElMessage.success(`求助已${next === "RESOLVED" ? "标记为已解决" : "恢复为待解决"}`);
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "状态更新失败，请重试");
+  }
+}
 onMounted(load);
 </script>
 <template>
@@ -91,6 +120,21 @@ onMounted(load);
         <el-button type="primary" @click="publish">发布动态</el-button>
       </div>
       <CommunityTabs />
+      <div class="post-toolbar">
+        <span id="post-sort-label">动态排序</span>
+        <div class="sort-options" role="group" aria-labelledby="post-sort-label">
+          <button
+            v-for="option in sortOptions"
+            :key="option.value"
+            type="button"
+            :class="{ active: sort === option.value }"
+            :aria-pressed="sort === option.value"
+            @click="selectSort(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
       <div class="post-results" :class="{ 'is-refreshing': refreshing }" :aria-busy="refreshing">
         <div v-if="initialLoading" class="post-list post-skeleton-list" aria-label="动态加载中">
           <div v-for="index in 3" :key="index" class="post-skeleton-card">
@@ -118,6 +162,9 @@ onMounted(load);
           >
             <div class="post-meta">
               <span class="type-chip">{{ POST_TYPE_TEXT[post.type] }}</span
+              ><span v-if="post.type === 'HELP' && post.helpStatus" class="help-chip">
+                {{ HELP_STATUS_TEXT[post.helpStatus] }}
+              </span
               ><span>{{ authorName(post) }} · {{ formatDate(post.createdAt) }}</span>
             </div>
             <p class="post-text">{{ post.text }}</p>
@@ -145,11 +192,29 @@ onMounted(load);
                   :to="`/posts/${post.id}/edit`"
                   @click.stop
                   >编辑</RouterLink
-                ><button v-if="post.isOwner" @click.stop="remove(post)">删除</button>
+                ><button
+                  v-if="post.type === 'HELP' && post.isOwner && post.helpStatus"
+                  type="button"
+                  class="help-action"
+                  @click.stop="toggleHelpStatus(post)"
+                >
+                  {{ post.helpStatus === "OPEN" ? "标记已解决" : "恢复待解决" }}
+                </button>
+                ><button v-if="post.isOwner" type="button" @click.stop="remove(post)">删除</button>
               </div>
             </div>
           </article>
         </div>
+        <el-pagination
+          v-if="posts.total > posts.size"
+          class="pagination"
+          background
+          layout="prev, pager, next"
+          :current-page="posts.page"
+          :page-size="posts.size"
+          :total="posts.total"
+          @current-change="load"
+        />
       </div>
     </section>
   </main>
@@ -191,6 +256,39 @@ onMounted(load);
 .hero p:last-child {
   margin: 0;
   color: var(--jiyu-color-muted);
+}
+.post-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jiyu-space-md);
+  margin-bottom: var(--jiyu-space-md);
+  color: var(--jiyu-color-primary-deep);
+  font-weight: var(--jiyu-font-weight-title);
+}
+.sort-options {
+  display: inline-flex;
+  gap: var(--jiyu-space-xs);
+}
+.sort-options button {
+  padding: var(--jiyu-space-xs) var(--jiyu-space-md);
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-pill);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+  cursor: pointer;
+  font: inherit;
+}
+.sort-options button.active {
+  border-color: var(--jiyu-color-primary);
+  color: var(--jiyu-color-surface);
+  background: var(--jiyu-color-primary);
+}
+.sort-options button:focus-visible,
+.post-footer button:focus-visible,
+.edit-link:focus-visible {
+  outline: 2px solid var(--jiyu-color-primary);
+  outline-offset: 2px;
 }
 .post-list {
   display: grid;
@@ -270,6 +368,12 @@ onMounted(load);
   color: var(--jiyu-color-primary-deep);
   background: var(--jiyu-color-surface-soft);
 }
+.help-chip {
+  padding: var(--jiyu-space-xs) var(--jiyu-space-sm);
+  border-radius: var(--jiyu-radius-pill);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-brand-soft);
+}
 .post-text {
   margin: var(--jiyu-space-md) 0;
   white-space: pre-wrap;
@@ -330,6 +434,13 @@ onMounted(load);
   cursor: pointer;
   font: inherit;
 }
+.help-action {
+  color: var(--jiyu-color-primary) !important;
+}
+.pagination {
+  justify-content: center;
+  margin-top: var(--jiyu-space-lg);
+}
 .edit-link {
   color: var(--jiyu-color-primary);
   text-decoration: none;
@@ -357,6 +468,15 @@ onMounted(load);
   }
   .hero h1 {
     font-size: 2.5rem;
+  }
+  .post-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-card {
+    transition: none;
   }
 }
 </style>

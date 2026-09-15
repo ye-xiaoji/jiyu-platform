@@ -2,8 +2,8 @@
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { ApiError, deletePost, getPost } from "@jiyu/api-client";
-import { POST_TYPE_TEXT, type PostDetailView as Post } from "@jiyu/shared";
+import { ApiError, deletePost, getPost, updatePostHelpStatus } from "@jiyu/api-client";
+import { HELP_STATUS_TEXT, POST_TYPE_TEXT, type PostDetailView as Post } from "@jiyu/shared";
 import SiteHeader from "../../components/SiteHeader.vue";
 import CommunityComments from "../../components/CommunityComments.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
@@ -43,6 +43,16 @@ async function remove() {
       ElMessage.error(cause instanceof ApiError ? cause.message : "删除失败，请重试");
   }
 }
+async function toggleHelpStatus() {
+  if (!post.value?.isOwner || post.value.type !== "HELP" || !post.value.helpStatus) return;
+  try {
+    const next = post.value.helpStatus === "OPEN" ? "RESOLVED" : "OPEN";
+    post.value = (await updatePostHelpStatus(post.value.id, next)).data;
+    ElMessage.success(`求助已${next === "RESOLVED" ? "标记为已解决" : "恢复为待解决"}`);
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "状态更新失败，请重试");
+  }
+}
 onMounted(load);
 </script>
 <template>
@@ -59,9 +69,20 @@ onMounted(load);
         ><article class="post-detail">
           <div class="meta">
             <span class="type-chip">{{ POST_TYPE_TEXT[post.type] }}</span
+            ><span v-if="post.type === 'HELP' && post.helpStatus" class="help-chip">
+              {{ HELP_STATUS_TEXT[post.helpStatus] }}
+            </span
             ><span>{{ authorName() }} · {{ date(post.createdAt) }}</span
             ><RouterLink v-if="post.isOwner" :to="`/posts/${post.id}/edit`">编辑</RouterLink
-            ><button v-if="post.isOwner" @click="remove">删除</button>
+            ><button
+              v-if="post.type === 'HELP' && post.isOwner && post.helpStatus"
+              type="button"
+              class="help-action"
+              @click="toggleHelpStatus"
+            >
+              {{ post.helpStatus === "OPEN" ? "标记已解决" : "恢复待解决" }}
+            </button>
+            ><button v-if="post.isOwner" type="button" @click="remove">删除</button>
           </div>
           <p class="post-text">{{ post.text }}</p>
           <ToggleActions
@@ -132,6 +153,25 @@ onMounted(load);
   border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-primary-deep);
   background: var(--jiyu-color-surface-soft);
+}
+.help-chip {
+  padding: var(--jiyu-space-xs) var(--jiyu-space-sm);
+  border-radius: var(--jiyu-radius-pill);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-brand-soft);
+}
+.help-action {
+  border: 0;
+  color: var(--jiyu-color-primary);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.help-action:focus-visible,
+.meta button:focus-visible,
+.meta a:focus-visible {
+  outline: 2px solid var(--jiyu-color-primary);
+  outline-offset: 2px;
 }
 .post-text {
   margin: var(--jiyu-space-xl) 0;

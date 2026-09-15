@@ -3,6 +3,7 @@ package com.jiyu.community.infrastructure.persistence;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.jiyu.common.persistence.BaseDO;
 import com.jiyu.community.domain.ContentVisibilityStatus;
+import com.jiyu.community.domain.HelpStatus;
 import com.jiyu.community.domain.PostType;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,6 +15,7 @@ import lombok.EqualsAndHashCode;
 public class PostDO extends BaseDO {
   private Long userId;
   private PostType type;
+  private HelpStatus helpStatus;
   private String text;
   private String images;
   private String videoUrl;

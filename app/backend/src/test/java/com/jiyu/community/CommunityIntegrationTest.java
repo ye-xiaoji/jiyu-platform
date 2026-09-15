@@ -3,6 +3,7 @@ package com.jiyu.community;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -225,6 +226,118 @@ class CommunityIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void postSortsUseInteractionScoreAndKeepVisibleTotalConsistent() throws Exception {
+    long oldPopularId = createPost(userToken, "DEVLOG", "旧帖高互动");
+    long newQuietId = createPost(userToken, "DEVLOG", "新帖低互动");
+    mockMvc
+        .perform(
+            post("/api/likes/toggle")
+                .header("Authorization", "Bearer " + otherToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"POST\",\"targetId\":" + oldPopularId + "}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/favorites/toggle")
+                .header("Authorization", "Bearer " + otherToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"POST\",\"targetId\":" + oldPopularId + "}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/comments")
+                .header("Authorization", "Bearer " + otherToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"targetType\":\"POST\",\"targetId\":"
+                        + oldPopularId
+                        + ",\"content\":\"高互动评论\"}"))
+        .andExpect(status().isOk());
+    jdbcTemplate.update(
+        "UPDATE post SET created_at = CURRENT_TIMESTAMP - INTERVAL '8 days' WHERE id = ?",
+        oldPopularId);
+
+    mockMvc
+        .perform(get("/api/posts"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.items[0].id").value(newQuietId))
+        .andExpect(jsonPath("$.data.total").value(2));
+    mockMvc
+        .perform(get("/api/posts").param("sort", "recommended"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.items[0].id").value(oldPopularId))
+        .andExpect(jsonPath("$.data.total").value(2));
+    mockMvc
+        .perform(get("/api/posts").param("sort", "hot"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.items[0].id").value(newQuietId))
+        .andExpect(jsonPath("$.data.total").value(2));
+    mockMvc
+        .perform(get("/api/posts").param("sort", "invalid"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+  }
+
+  @Test
+  void helpPostStatusDefaultsIsIdempotentAndOwnerOnly() throws Exception {
+    String response =
+        mockMvc
+            .perform(
+                post("/api/posts")
+                    .header("Authorization", "Bearer " + userToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"type\":\"HELP\",\"text\":\"求助状态\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.helpStatus").value("OPEN"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long postId = JsonMapper.builder().build().readTree(response).path("data").path("id").asLong();
+    mockMvc
+        .perform(
+            patch("/api/posts/" + postId + "/help-status")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"RESOLVED\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.helpStatus").value("RESOLVED"));
+    mockMvc
+        .perform(
+            patch("/api/posts/" + postId + "/help-status")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"RESOLVED\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.helpStatus").value("RESOLVED"));
+    mockMvc
+        .perform(
+            patch("/api/posts/" + postId + "/help-status")
+                .header("Authorization", "Bearer " + otherToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"OPEN\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("CONTENT_NOT_FOUND"));
+
+    long regularPostId = createPost(userToken, "DEVLOG", "普通动态");
+    mockMvc
+        .perform(
+            patch("/api/posts/" + regularPostId + "/help-status")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"RESOLVED\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    mockMvc
+        .perform(get("/api/posts/" + postId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.helpStatus").value("RESOLVED"));
+    mockMvc
+        .perform(get("/api/posts/" + regularPostId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.helpStatus").value(org.hamcrest.Matchers.nullValue()));
+  }
+
+  @Test
   void writeEndpointsRequireAuthentication() throws Exception {
     mockMvc
         .perform(
@@ -375,5 +488,20 @@ class CommunityIntegrationTest extends AbstractIntegrationTest {
         Long.class,
         username,
         email);
+  }
+
+  private long createPost(String token, String type, String text) throws Exception {
+    String response =
+        mockMvc
+            .perform(
+                post("/api/posts")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"type\":\"" + type + "\",\"text\":\"" + text + "\"}"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return JsonMapper.builder().build().readTree(response).path("data").path("id").asLong();
   }
 }

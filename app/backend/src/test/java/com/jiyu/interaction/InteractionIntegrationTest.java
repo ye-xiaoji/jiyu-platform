@@ -186,6 +186,30 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
             patch("/api/me/profile")
                 .header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"techDirection\":\"HARDWARE\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.techDirection").value("HARDWARE"));
+    mockMvc
+        .perform(
+            patch("/api/me/profile")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"techDirection\":\"INVALID\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    mockMvc
+        .perform(
+            patch("/api/me/profile")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"techDirection\":\"\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.techDirection").value(org.hamcrest.Matchers.nullValue()));
+    mockMvc
+        .perform(
+            patch("/api/me/profile")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"nickname\":\"仅改昵称\",\"avatarUrl\":\"\"}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.nickname").value("仅改昵称"))

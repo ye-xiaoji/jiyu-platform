@@ -3,6 +3,7 @@ package com.jiyu.user.infrastructure.persistence;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.jiyu.admin.infrastructure.persistence.AdminUserPageRow;
+import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.user.domain.UserStatus;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -40,12 +41,14 @@ public interface UserMapper extends BaseMapper<UserDO> {
 
   @Update(
       "UPDATE sys_user SET nickname = #{nickname}, avatar_url = #{avatarUrl}, bio = #{bio}, "
+          + "tech_direction = #{techDirection}, "
           + "version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
   int updateProfile(
       @Param("id") Long id,
       @Param("nickname") String nickname,
       @Param("avatarUrl") String avatarUrl,
-      @Param("bio") String bio);
+      @Param("bio") String bio,
+      @Param("techDirection") ArticleCategory techDirection);
 
   @Update(
       "UPDATE sys_user SET password_hash = #{passwordHash}, must_change_password = FALSE, "

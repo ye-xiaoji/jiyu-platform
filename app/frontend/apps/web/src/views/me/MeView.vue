@@ -18,10 +18,12 @@ import {
   uploadMedia,
 } from "@jiyu/api-client";
 import {
+  ARTICLE_CATEGORY_TEXT,
   PURCHASE_INTENT_STATUS_TEXT,
   PURCHASE_INTENT_TYPE_TEXT,
 } from "@jiyu/shared";
 import type {
+  ArticleCategory,
   ArticleView,
   FavoriteItemView,
   FavoriteTargetType,
@@ -76,7 +78,12 @@ let requestSeq = 0;
 
 const profileDialog = ref(false);
 const profileSaving = ref(false);
-const profileForm = reactive({ nickname: "", avatarUrl: "", bio: "" });
+const profileForm = reactive<{
+  nickname: string;
+  avatarUrl: string;
+  bio: string;
+  techDirection: ArticleCategory | "";
+}>({ nickname: "", avatarUrl: "", bio: "", techDirection: "" });
 const avatarInput = ref<HTMLInputElement>();
 const avatarUploading = ref(false);
 const passwordDialog = ref(false);
@@ -244,6 +251,7 @@ function openProfileDialog() {
   profileForm.nickname = profile.value.nickname;
   profileForm.avatarUrl = profile.value.avatarUrl ?? "";
   profileForm.bio = profile.value.bio ?? "";
+  profileForm.techDirection = profile.value.techDirection ?? "";
   profileDialog.value = true;
 }
 
@@ -267,7 +275,12 @@ async function saveProfile() {
   }
   profileSaving.value = true;
   try {
-    profile.value = (await updateMyProfile({ nickname, avatarUrl, bio })).data;
+    profile.value = (await updateMyProfile({
+      nickname,
+      avatarUrl,
+      bio,
+      techDirection: profileForm.techDirection,
+    })).data;
     profileDialog.value = false;
     ElMessage.success("资料已更新");
   } catch (cause) {
@@ -480,6 +493,9 @@ onMounted(() => {
           </div>
         </div>
         <p class="bio">{{ profile.bio || "还没有写个人简介。" }}</p>
+        <p v-if="profile.techDirection" class="tech-direction">
+          技术方向：{{ ARTICLE_CATEGORY_TEXT[profile.techDirection] }}
+        </p>
         <div class="stats-grid" aria-label="个人统计">
           <div>
             <strong>{{ statsLoading ? "—" : (stats?.postCount ?? 0) }}</strong
@@ -713,6 +729,21 @@ onMounted(() => {
             maxlength="200"
             show-word-limit
         /></el-form-item>
+        <el-form-item label="技术方向">
+          <el-select
+            v-model="profileForm.techDirection"
+            clearable
+            placeholder="选择你的技术方向"
+            aria-label="技术方向"
+          >
+            <el-option
+              v-for="(label, value) in ARTICLE_CATEGORY_TEXT"
+              :key="value"
+              :label="label"
+              :value="value"
+            />
+          </el-select>
+        </el-form-item>
       </el-form>
       <template #footer
         ><el-button @click="profileDialog = false">取消</el-button
@@ -885,6 +916,11 @@ h1 {
 .bio {
   max-width: 32ch;
   overflow-wrap: anywhere;
+}
+.tech-direction {
+  margin: var(--jiyu-space-sm) 0 0;
+  color: var(--jiyu-color-primary-deep);
+  font-size: var(--jiyu-font-label);
 }
 .stats-grid {
   display: grid;

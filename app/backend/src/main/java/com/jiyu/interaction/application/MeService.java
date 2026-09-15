@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.jiyu.auth.application.RefreshTokenStore;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
+import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
 import com.jiyu.community.application.CommunityService;
@@ -56,11 +57,13 @@ public class MeService {
   @Transactional
   public MeDtos.ProfileView updateProfile(Long userId, MeDtos.UpdateProfileRequest request) {
     UserDO user = requireUser(userId);
+    ArticleCategory techDirection = parseTechDirection(request.techDirection(), user);
     userMapper.updateProfile(
         userId,
         request.nickname() == null ? user.getNickname() : request.nickname(),
         request.avatarUrl() == null ? user.getAvatarUrl() : request.avatarUrl(),
-        request.bio() == null ? user.getBio() : request.bio());
+        request.bio() == null ? user.getBio() : request.bio(),
+        techDirection);
     return toProfile(requireUser(userId));
   }
 
@@ -102,7 +105,7 @@ public class MeService {
   @Transactional(readOnly = true)
   public PageResult<com.jiyu.community.web.CommunityDtos.PostView> posts(
       Long userId, PageQuery query) {
-    return communityService.listPosts(query, userId, userId);
+    return communityService.listPosts(query, userId, userId, "latest");
   }
 
   @Transactional(readOnly = true)
@@ -179,6 +182,17 @@ public class MeService {
     return user;
   }
 
+  /** 技术方向只接受文章分类枚举；空串表示清除，null 表示沿用未提交字段。 */
+  private ArticleCategory parseTechDirection(String value, UserDO user) {
+    if (value == null) return user.getTechDirection();
+    if (value.isBlank()) return null;
+    try {
+      return ArticleCategory.valueOf(value);
+    } catch (IllegalArgumentException exception) {
+      throw new RequestValidationException("技术方向不在可选领域内");
+    }
+  }
+
   private MeDtos.ProfileView toProfile(UserDO user) {
     return new MeDtos.ProfileView(
         user.getId(),
@@ -186,6 +200,7 @@ public class MeService {
         user.getNickname(),
         user.getAvatarUrl(),
         user.getBio(),
+        user.getTechDirection(),
         user.getEmail(),
         user.getRole(),
         user.getStatus(),

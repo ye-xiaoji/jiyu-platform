@@ -326,6 +326,8 @@ export const APP_NAME = "机域";
 export const API_BASE_URL = "/api";
 
 export type PostType = "DEVLOG" | "PROJECT" | "TECH_DEMO" | "HELP";
+export type HelpStatus = "OPEN" | "RESOLVED";
+export type PostSort = "latest" | "hot" | "recommended";
 export type ArticleCategory =
   | "HARDWARE"
   | "SOFTWARE"
@@ -350,6 +352,11 @@ export const POST_TYPE_TEXT: Record<PostType, string> = {
   HELP: "技术求助",
 };
 
+export const HELP_STATUS_TEXT: Record<HelpStatus, string> = {
+  OPEN: "待解决",
+  RESOLVED: "已解决",
+};
+
 export const ARTICLE_CATEGORY_TEXT: Record<ArticleCategory, string> = {
   HARDWARE: "硬件",
   SOFTWARE: "软件",
@@ -366,6 +373,7 @@ export type CommunityAuthor = { id: number; username: string; nickname: string |
 export type PostView = {
   id: number;
   type: PostType;
+  helpStatus: HelpStatus | null;
   text: string;
   images: string[];
   videoUrl: string | null;
@@ -473,6 +481,7 @@ export type ProfileView = {
   nickname: string;
   avatarUrl: string | null;
   bio: string | null;
+  techDirection: ArticleCategory | null;
   email: string;
   role: UserRole;
   status: UserStatus;
@@ -483,6 +492,7 @@ export type UpdateMyProfileRequest = {
   nickname?: string;
   avatarUrl?: string;
   bio?: string;
+  techDirection?: ArticleCategory | "";
 };
 
 export type ChangePasswordRequest = {

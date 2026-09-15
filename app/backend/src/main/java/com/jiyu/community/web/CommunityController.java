@@ -7,11 +7,13 @@ import com.jiyu.community.application.CommunityService;
 import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.community.domain.CommentTargetType;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,9 +34,12 @@ public class CommunityController {
   public ApiResponse<PageResult<CommunityDtos.PostView>> listPosts(
       @Valid @ModelAttribute PageQuery query,
       @RequestParam(required = false) Long authorId,
+      @RequestParam(defaultValue = "latest")
+          @Pattern(regexp = "latest|hot|recommended", message = "排序参数不正确")
+          String sort,
       Authentication authentication) {
     return ApiResponse.success(
-        communityService.listPosts(query, optionalUserId(authentication), authorId));
+        communityService.listPosts(query, optionalUserId(authentication), authorId, sort));
   }
 
   /** 公开读取动态详情。 */
@@ -65,6 +70,16 @@ public class CommunityController {
   public ApiResponse<Void> deletePost(Authentication authentication, @PathVariable Long id) {
     communityService.deletePost(userId(authentication), id);
     return ApiResponse.success(null);
+  }
+
+  /** 作者标记或撤销技术求助的已解决状态；重复设置保持幂等。 */
+  @PatchMapping("/posts/{id}/help-status")
+  public ApiResponse<CommunityDtos.PostDetailView> updateHelpStatus(
+      Authentication authentication,
+      @PathVariable Long id,
+      @Valid @RequestBody CommunityDtos.UpdateHelpStatusRequest request) {
+    return ApiResponse.success(
+        communityService.updateHelpStatus(userId(authentication), id, request.status()));
   }
 
   /** 公开分页读取文章，可按分类筛选。 */

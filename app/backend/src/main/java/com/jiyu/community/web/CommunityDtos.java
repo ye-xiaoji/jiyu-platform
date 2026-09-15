@@ -3,6 +3,7 @@ package com.jiyu.community.web;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.community.domain.CommentTargetType;
+import com.jiyu.community.domain.HelpStatus;
 import com.jiyu.community.domain.PostType;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +31,8 @@ public final class CommunityDtos {
     }
   }
 
+  public record UpdateHelpStatusRequest(@NotNull HelpStatus status) {}
+
   public record CreateArticleRequest(
       @NotNull ArticleCategory category,
       @NotBlank @Size(max = 64) String title,
@@ -46,6 +49,7 @@ public final class CommunityDtos {
   public record PostView(
       Long id,
       PostType type,
+      HelpStatus helpStatus,
       String text,
       List<String> images,
       String videoUrl,
@@ -60,6 +64,7 @@ public final class CommunityDtos {
   public record PostDetailView(
       Long id,
       PostType type,
+      HelpStatus helpStatus,
       String text,
       List<String> images,
       String videoUrl,

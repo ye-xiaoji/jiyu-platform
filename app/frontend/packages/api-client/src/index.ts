@@ -33,6 +33,7 @@ import type {
   ContentVisibilityStatus,
   FavoriteItemView,
   FavoriteTargetType,
+  HelpStatus,
   FavoriteToggleView,
   LikeTargetType,
   LikeToggleView,
@@ -53,6 +54,7 @@ import type {
   PostCreateRequest,
   PostDetailView,
   PostView,
+  PostSort,
   ProfileView,
   StatsView,
   StockLevel,
@@ -488,9 +490,9 @@ export function adminDeleteComment(id: number) {
   return http.delete<ApiResponse<void>>(`/admin/content/comments/${id}`).then(responseData);
 }
 
-export function listPosts(page = 1, size = 12) {
+export function listPosts(page = 1, size = 12, sort: PostSort = "latest") {
   return http
-    .get<ApiResponse<PageResult<PostView>>>("/posts", { params: { page, size } })
+    .get<ApiResponse<PageResult<PostView>>>("/posts", { params: { page, size, sort } })
     .then(responseData);
 }
 
@@ -508,6 +510,12 @@ export function updatePost(id: number, payload: PostCreateRequest) {
 
 export function deletePost(id: number) {
   return http.delete<ApiResponse<void>>(`/posts/${id}`).then(responseData);
+}
+
+export function updatePostHelpStatus(id: number, status: HelpStatus) {
+  return http
+    .patch<ApiResponse<PostDetailView>>(`/posts/${id}/help-status`, { status })
+    .then(responseData);
 }
 
 export function listArticles(page = 1, size = 12, category?: ArticleCategory) {

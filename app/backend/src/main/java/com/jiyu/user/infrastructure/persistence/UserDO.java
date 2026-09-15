@@ -2,6 +2,7 @@ package com.jiyu.user.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.jiyu.common.persistence.BaseDO;
+import com.jiyu.community.domain.ArticleCategory;
 import com.jiyu.user.domain.UserRole;
 import com.jiyu.user.domain.UserStatus;
 import lombok.Data;
@@ -22,4 +23,5 @@ public class UserDO extends BaseDO {
   private Boolean mustChangePassword;
   private String avatarUrl;
   private String bio;
+  private ArticleCategory techDirection;
 }
