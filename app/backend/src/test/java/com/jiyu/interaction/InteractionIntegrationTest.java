@@ -133,6 +133,22 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void techDirectionSupportsRosRos2Vocabulary() throws Exception {
+    mockMvc
+        .perform(
+            patch("/api/me/profile")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"techDirection\":\"ROS_ROS2\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.techDirection").value("ROS_ROS2"));
+    mockMvc
+        .perform(get("/api/me/profile").header("Authorization", "Bearer " + userToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.techDirection").value("ROS_ROS2"));
+  }
+
+  @Test
   void meProfilePasswordFavoritesStatsAndCascadeAreIsolated() throws Exception {
     long postId = createPost(userToken, "我的动态");
     createPost(otherToken, "他人动态");

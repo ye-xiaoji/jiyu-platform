@@ -113,3 +113,88 @@
 - 浏览器截图、真实数据库 `psql` 采样尚未取得，留给评审独立复核；其余自动化构建与迁移日志证据如上。
 
 本自述到此停下，评审结论及结论段落由评审方维护。
+
+---
+
+# 评审结论（评审方，独立复核 commit f9c59bf）
+
+## 一、结论
+
+**通过。** 三处 PRD 缺口均已实现，并做了**接口层 + 浏览器层**双重验证；另建议补 1 项 P2（词表缺 ROS/ROS2）与 2 项 P3。合规项：**未创建 PRODUCT.md**（遵守《代码质量规范》第 136/148 行）。
+
+## 二、复核环境
+
+评审实例 8086 / `jiyu_test` / Redis DB 5；两个自建 USER（作者 + 非作者）；前端 5180（Vite 代理经去 `Origin` 转发层）；无头 Chrome + CDP。
+
+## 三、动态排序（通过）
+
+**接口层实测**（数据：A=旧帖高互动〔赞1/藏1/评1 → score=6，回退 8 天〕、B=新帖零互动、C=HELP 新帖）：
+
+| 请求 | 结果 | 判定 |
+| --- | --- | --- |
+| 不传 `sort` | `first3=[3,2,1] total=3` | 与改动前一致（时间倒序）✓ **向后兼容** |
+| `sort=latest` | `first3=[3,2,1] total=3` | ✓ |
+| `sort=recommended` | **`first3=[1,3,2]`** | 高分旧帖置顶，score 公式生效 ✓ |
+| `sort=hot` | `first3=[3,2,1]` | 8 天前的 A 被降权，7 天窗口生效 ✓ |
+| 三者 `total` | 均为 3 | 口径一致 ✓ |
+| `sort=zzz` | **HTTP 400** | 不静默回退 ✓（Spring 6.1+ 内置控制器方法校验生效，无需类级 `@Validated`） |
+
+**浏览器实测**（严格选择器读首张卡片）：`latest` → `help status probe`；`recommended` → `A old popular`；`hot` → `help status probe`；切回 `latest` 恢复首条一致 ✓；三视图**可区分** ✓。
+
+**无障碍基线实测**：`.sort-options` 为 `role="group"` + `aria-labelledby="动态排序"`，三个选项均为真实 `<button type="button">` 且带 `aria-pressed`（实测 `推荐:false | 最新:true | 热门:false`）✓；聚焦后 `outline-width: 3px`（焦点可见）✓。
+
+## 四、技术求助状态（通过）
+
+| 验证点 | 结果 |
+| --- | --- |
+| 发布 HELP 动态 | `helpStatus=OPEN` ✓ |
+| 作者标记已解决 / 重复标记 | `RESOLVED` / 仍 `RESOLVED`（幂等）✓ |
+| 非作者标记他人求助 | 被拒（HTTP 200 + 业务码 `CONTENT_NOT_FOUND`，符合项目约定）✓ |
+| 给非 HELP 动态设状态 | **HTTP 400** + `只有技术求助动态可以设置求助状态` ✓ |
+| **伪状态检查（DB 实测）** | `1 DEVLOG NULL / 2 DEVLOG NULL / 3 HELP RESOLVED` ✓ 非 HELP 严格 NULL |
+| 浏览器：徽标 | `.help-chip` 显示**文字**"已解决"（非仅颜色）✓ |
+| 浏览器：作者切换 + 持久化 | 点 `.help-action` → `已解决 → 待解决`，刷新后仍为"待解决" ✓ |
+
+## 五、个人资料技术方向（通过）
+
+| 验证点 | 结果 |
+| --- | --- |
+| 复用文章分类词表 | `ArticleCategory` 枚举，**未引入第二套领域体系** ✓ |
+| 合法值写入 | `HARDWARE` → 200 且回读一致 ✓ |
+| 非法值 | `NOT_A_DOMAIN` → **HTTP 400** `技术方向不在可选领域内` ✓ |
+| 清空 | `""` → DB 回读 `NULL` ✓ |
+| 浏览器：可访问名 | `input[aria-label="技术方向"]` ✓ |
+| 浏览器：保存 + 持久化 | 选"计算机视觉" → toast「资料已更新」→ **刷新后显示 `技术方向：计算机视觉`** ✓ |
+
+## 六、迁移与门禁（通过）
+
+- V22：`post.help_status` + `sys_user.tech_direction`，`help_status` 带 `CHECK IN ('OPEN','RESOLVED')`，两列均有中文 `COMMENT` ✓；未改 V1–V21 ✓；
+- **双库迁移版本（评审 `psql` 采样）**：`jiyu` 与 `jiyu_test` 均 **V22** ✓（执行员本机无 `psql.exe`，已如实声明留待评审）；
+- `mvn -q clean verify` **exit 0**；`@jiyu/web`、`@jiyu/admin` 的 typecheck 与 build 均 **exit 0**，构建无 `chunks larger than 500 kB` 警告 ✓。
+
+## 七、建议（不阻断）
+
+1. ~~**P2 词表缺「ROS / ROS2」**~~ **【评审已撤回，此条为评审误报】** 经执行员指正与评审复核：`ArticleCategory` **自最初的社区轮 `c875ee9` 起就包含 `ROS_ROS2("ROS / ROS2")`**，共 9 个枚举值；`git show` 三处提交（`b19028e`/`f9c59bf`/`HEAD`）实测均为 `enumValues=9 hasROS=1`。shared 层 `ARTICLE_CATEGORY_TEXT` 同步包含该值，文章发布页自动渲染，**不存在缺口，无需改动**。执行员为此补了回归测试 `InteractionIntegrationTest.techDirectionSupportsRosRos2Vocabulary`（写入 `ROS_ROS2` 后回读断言 200 + 原值）——这是比"按评审要求加一个已存在的枚举值"更正确的处置。
+2. **P3 命名耦合**：`tech_direction` 的 Java 类型直接用 `ArticleCategory`，语义上把"文章分类"当"用户技术方向"；DB 注释已说明复用意图（部分缓解），后续可考虑独立枚举或别名，避免两处语义漂移。
+3. **P3 排序性能**：`hot` / `recommended` 的排序表达式含逐行相关子查询（可见评论计数）与 `EXISTS` 子查询；当前数据量无问题，量级上去后建议加索引（如 `comment(target_type, target_id, visibility_status)`）或改冗余计数。
+
+## 八、评审方自身缺陷披露（本轮）
+
+1. 首版探针用 `curl.exe` 解析状态码与 JSON，得到"GET 全空 + `sort=invalid` → 404"的假象；改用原始 `curl -i` 与 `Invoke-RestMethod` 后确认实际为 **200 / 400**（**产品无问题**）。
+2. 探针中 `psql` 未先设 `PGPASSWORD`，进程等待密码输入导致整条命令超时。
+3. 用 toast 文案（"标记为已解决"）去查找按钮，真实按钮文本是"标记已解决 / 恢复待解决" → 误判 `not-found`。
+4. 等待条件写成"值非空"而非"值发生变化"，读到切换前的旧值，误判"最新未恢复"。
+5. dialog 查询未判空，页面未就绪时整个脚本抛错中断。
+6. 列表首条选择器过松（`.post-list > *` 会命中占位节点），一次断言失败；换严格选择器后复核通过。
+
+以上 6 处均为评审工具链问题。按"任何 finding 必须二次独立复现"的口径，有两处我一度怀疑的产品行为（`sort` 是否静默回退、非作者是否"未报错"）经复测**均被推翻**，未写入缺陷清单。
+
+7. **第二条假 finding（P2「词表缺 ROS/ROS2」）**：我只依据一次 grep 输出（只显示 8 行）就断定词表少一项，没有做任何交叉验证。事实上 `ArticleCategory` 自 `c875ee9` 起就是 9 个值（含 `ROS_ROS2`），`git show` 三个提交均可证。代价是执行员花时间复核、写回填并补回归测试。**这类"缺失/异常"型结论最危险**：少读一行就等于凭空造出一个缺口。已把口径收紧为：**凡是"缺少/异常/未实现"类 finding，必须用第二种方式复核（读文件全文或查 `git log`/`git show`），再落笔**。这也说明本轮真正的缺陷来源始终是端到端实测，而不是读代码/看 grep 的推断。
+
+---
+
+## 修订 2：ROS / ROS2 领域词表复核
+
+本次反馈指出的缺口在当前 `HEAD=f9c59bf` 中已不存在：`ArticleCategory` 已包含 `ROS_ROS2("ROS / ROS2")`，shared 的 `ArticleCategory` 与 `ARTICLE_CATEGORY_TEXT` 同步包含 `ROS_ROS2`，文章发布页通过 `ARTICLE_CATEGORY_TEXT` 自动渲染该选项；因此无需新增迁移或修改页面逻辑。
+
+为防止词表后续回退，补充 `InteractionIntegrationTest.techDirectionSupportsRosRos2Vocabulary`：PATCH 写入 `ROS_ROS2` 后立即回读，均断言 `200` 与 `ROS_ROS2`。本修订只新增回归测试，保留上方评审结论原文不动。
