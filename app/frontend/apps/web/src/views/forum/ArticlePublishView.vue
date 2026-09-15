@@ -18,6 +18,7 @@ const title = ref("");
 const summary = ref("");
 const coverUrl = ref("");
 const coverInput = ref<HTMLInputElement>();
+const inlineImageInput = ref<HTMLInputElement>();
 const content = ref("");
 const saving = ref(false);
 const initialLoading = ref(isEdit.value);
@@ -58,6 +59,14 @@ const editorToolbar = [
       void uploadImageUrl();
     },
   },
+  {
+    name: "upload-image",
+    tip: "上传图片",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9" r="1.5" fill="currentColor"/><path d="m5 17 4-4 3 3 2-2 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    click: () => {
+      inlineImageInput.value?.click();
+    },
+  },
   "table",
   "line",
   "undo",
@@ -67,18 +76,38 @@ const editorToolbar = [
 
 async function uploadImageUrl() {
   try {
-    const { value } = await ElMessageBox.prompt("请输入图片的 http(s) URL", "插入图片", {
-      confirmButtonText: "插入",
-      cancelButtonText: "取消",
-      inputPlaceholder: "https://example.com/image.png",
-      inputPattern: /^https?:\/\/.+/i,
-      inputErrorMessage: "请输入有效的 http(s) 地址",
-    });
+    const { value } = await ElMessageBox.prompt(
+      "请输入图片的 http(s) URL 或站内媒体地址",
+      "插入图片",
+      {
+        confirmButtonText: "插入",
+        cancelButtonText: "取消",
+        inputPlaceholder: "https://example.com/image.png",
+        inputPattern: /^(?:https?:\/\/.+|\/api\/media\/\d+)$/i,
+        inputErrorMessage: "请输入有效的 http(s) 地址或站内媒体地址",
+      },
+    );
     const url = value.trim();
     if (url) vditor.value?.insertMD(`![图片](${url})`);
   } catch {
     // 取消插入时保持编辑器内容和焦点不变。
   }
+}
+
+async function insertUploadedImage(file: File) {
+  try {
+    const media = (await uploadMedia(file)).data;
+    vditor.value?.insertMD(`![${file.name}](${media.url})`);
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
+  }
+}
+
+async function uploadInlineImage(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (file) await insertUploadedImage(file);
+  input.value = "";
 }
 
 async function uploadCover(event: Event) {
@@ -224,17 +253,12 @@ async function mountEditor(): Promise<void> {
       upload: {
         accept: "image/*",
         multiple: false,
-        handler: async (files) => {
-          const file = files[0];
-          if (!file) return null;
-          try {
-            const media = (await uploadMedia(file)).data;
-            vditor.value?.insertMD(`![${file.name}](${media.url})`);
-          } catch (cause) {
-            ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
-          }
-          return null;
-        },
+          handler: async (files) => {
+            const file = files[0];
+            if (!file) return null;
+            await insertUploadedImage(file);
+            return null;
+          },
       },
     });
     vditor.value = instance;
@@ -372,6 +396,7 @@ onBeforeUnmount(() => {
           <p>把一次完整的思考留在这里，正文支持 Markdown、代码块、表格和图片 URL。</p>
         </div>
         <form class="editor-panel" @submit.prevent="submit">
+          <input ref="inlineImageInput" hidden type="file" accept="image/*" @change="uploadInlineImage" />
           <label
             >文章分类<el-select v-model="category"
               ><el-option

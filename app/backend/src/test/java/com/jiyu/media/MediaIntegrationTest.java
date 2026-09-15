@@ -264,7 +264,10 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.items[0].ownerUsername").value(username))
         .andExpect(jsonPath("$.data.items[0].references[0].type").value("POST"))
-        .andExpect(jsonPath("$.data.items[0].references[0].targetId").value(postId));
+        .andExpect(jsonPath("$.data.items[0].references[0].targetId").value(postId))
+        .andExpect(
+            jsonPath("$.data.items[0].references[0].url")
+                .value("http://localhost:5173/posts/" + postId));
     mockMvc
         .perform(delete("/api/media/2").header("Authorization", "Bearer " + token))
         .andExpect(status().isOk())
@@ -278,6 +281,25 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
     jdbc.update("UPDATE post SET images = ?::jsonb WHERE text = ?", "[\"/api/media/2\"]", "引用 26");
     assertThat(mediaServiceReferenceCount(2L)).isEqualTo(1);
     assertThat(mediaServiceReferenceCount(26L)).isZero();
+  }
+
+  @Test
+  void adminArticleReferenceUrlIsAbsoluteAndTargetsWebArticleRoute() throws Exception {
+    writeMedia(401L, "media/article-reference.png");
+    insertMedia(401L, "media/article-reference.png", Timestamp.from(java.time.Instant.now()));
+    long articleId = insertArticle("管理端引用文章", "/api/media/401");
+
+    mockMvc
+        .perform(
+            get("/api/admin/media?page=1&size=20")
+                .header("Authorization", "Bearer " + adminToken()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.items[0].references[0].type").value("ARTICLE"))
+        .andExpect(jsonPath("$.data.items[0].references[0].targetId").value(articleId))
+        .andExpect(jsonPath("$.data.items[0].references[0].title").value("管理端引用文章"))
+        .andExpect(
+            jsonPath("$.data.items[0].references[0].url")
+                .value("http://localhost:5173/articles/" + articleId));
   }
 
   @Test
@@ -357,6 +379,15 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         userId,
         text,
         images);
+  }
+
+  private long insertArticle(String title, String content) {
+    return jdbc.queryForObject(
+        "INSERT INTO article (user_id, category, title, summary, content, visibility_status) VALUES (?, 'SOFTWARE', ?, '媒体引用测试', ?, 'VISIBLE') RETURNING id",
+        Long.class,
+        userId,
+        title,
+        content);
   }
 
   private long mediaServiceReferenceCount(long id) {

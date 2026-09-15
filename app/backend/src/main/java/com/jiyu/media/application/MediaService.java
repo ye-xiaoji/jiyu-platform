@@ -195,7 +195,10 @@ public class MediaService {
             .map(
                 row ->
                     new MediaDtos.ReferenceView(
-                        row.getTargetType(), row.getTargetId(), row.getTitle(), row.getUrl()))
+                        row.getTargetType(),
+                        row.getTargetId(),
+                        row.getTitle(),
+                        absoluteWebUrl(row.getUrl())))
             .toList();
     return new MediaDtos.AdminView(
         view(media),
@@ -205,6 +208,14 @@ public class MediaService {
         references.isEmpty(),
         references.isEmpty() ? "未关联" : "已关联",
         references);
+  }
+
+  private String absoluteWebUrl(String relativeUrl) {
+    if (relativeUrl == null || relativeUrl.isBlank()) return relativeUrl;
+    String base = properties.getWebBaseUrl();
+    if (base == null || base.isBlank()) return relativeUrl;
+    return base.replaceAll("/+$", "")
+        + (relativeUrl.startsWith("/") ? relativeUrl : "/" + relativeUrl);
   }
 
   private MediaDtos.View view(MediaFileDO media) {

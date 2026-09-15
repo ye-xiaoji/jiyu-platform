@@ -315,6 +315,29 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void profileAcceptsInternalMediaAvatarButRejectsUnsafeOrOversizedUrls() throws Exception {
+    mockMvc
+        .perform(
+            patch("/api/me/profile")
+                .header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nickname\":\"媒体头像\",\"avatarUrl\":\"/api/media/1\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.avatarUrl").value("/api/media/1"));
+
+    for (String avatarUrl : new String[] {"javascript:alert(1)", "//evil.com/x", "x".repeat(513)}) {
+      mockMvc
+          .perform(
+              patch("/api/me/profile")
+                  .header("Authorization", "Bearer " + userToken)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"nickname\":\"媒体头像\",\"avatarUrl\":\"" + avatarUrl + "\"}"))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+  }
+
+  @Test
   void interactionAndMeEndpointsRequireAuthenticationAndValidateTargets() throws Exception {
     mockMvc
         .perform(

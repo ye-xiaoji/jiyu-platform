@@ -255,8 +255,10 @@ async function saveProfile() {
     ElMessage.warning("昵称不能为空且最多 64 个字符");
     return;
   }
-  if (avatarUrl && (avatarUrl.length > 512 || !/^https?:\/\/.+/.test(avatarUrl))) {
-    ElMessage.warning("头像 URL 必须是有效的 http(s) 地址且不超过 512 个字符");
+  const validHttp = /^https?:\/\/.+/.test(avatarUrl);
+  const validMedia = /^\/api\/media\/\d+$/.test(avatarUrl);
+  if (avatarUrl && (avatarUrl.length > 512 || !(validHttp || validMedia))) {
+    ElMessage.warning("头像 URL 必须是有效的 http(s) 地址或站内媒体地址且不超过 512 个字符");
     return;
   }
   if (bio.length > 200) {
@@ -1121,6 +1123,7 @@ h1 {
   margin: 0;
   font-size: var(--jiyu-font-label);
 }
+.profile-avatar-preview{display:block;width:72px;height:72px;margin-left:var(--jiyu-space-sm);border-radius:50%;object-fit:cover;border:1px solid var(--jiyu-color-border)}
 @media (max-width: 900px) {
   .profile-panel {
     grid-template-columns: 1fr 1fr;

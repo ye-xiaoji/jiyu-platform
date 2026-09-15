@@ -47,6 +47,7 @@ jiyu:
       initial-password: ${ADMIN_INITIAL_PASSWORD:}
   media:
     root: ${JIYU_MEDIA_ROOT:var/media}
+    web-base-url: ${JIYU_WEB_BASE_URL:http://localhost:5173}
     image-max-size: 5MB
     video-max-size: 50MB
     max-pixels: 50000000

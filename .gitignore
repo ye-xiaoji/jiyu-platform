@@ -33,6 +33,7 @@ Thumbs.db
 **/src/main.js
 app/frontend/apps/web/public/vditor/
 app/backend/var/media/
+var/
 
 # Local environment configuration
 application-local.yml

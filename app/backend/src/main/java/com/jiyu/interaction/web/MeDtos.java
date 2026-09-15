@@ -26,7 +26,10 @@ public final class MeDtos {
 
   public record UpdateProfileRequest(
       @Size(max = 64) String nickname,
-      @Size(max = 512) @Pattern(regexp = "^$|https?://.+", message = "头像 URL 必须为 http(s) 地址")
+      @Size(max = 512)
+          @Pattern(
+              regexp = "^$|https?://.+|/api/media/\\d+",
+              message = "头像 URL 必须是 http(s) 地址或站内媒体地址")
           String avatarUrl,
       @Size(max = 200) String bio) {
     @AssertTrue(message = "昵称不能为空")
