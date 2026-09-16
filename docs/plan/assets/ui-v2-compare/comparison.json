@@ -1,0 +1,96 @@
+{
+  "home": {
+    "v2-1": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\n\nDIRECTION A · CORE LINE\n\n把正在发生的事，分享给同路人。\n\n主线版：用清晰的信息层级连接机器人开发者、商品与技术讨论；让内容先说话，品牌感藏在细节里。\n\n方向样张：克制、清晰、可持续扩展的社区首页\n首页主视觉\nhome-hero · 16:9\nhome-hero\nROBOTICS / AI / PRACTICE\n把复杂的工程经验，变成可复用的下一步。\n\n从一次调试、一件设备，到一篇认真写下的复盘。机域让灵感有落点，也让可靠的工具更容易被找到。\n\n探索技术社区\n浏览推荐商品\n\nCURATED TOOLS\n\n为下一次实验准备好工具\n查看全部\n首页商品卡 1\nhome-product-1 · 4:3\nhome-product-1\n机械臂\nRoboArm M2 协作机械臂\n\n轻量级实验室协作平台\n\n¥ 8,680\n首页商品卡 2\nhome-product-2 · 4:3\nhome-product-2\n视觉\nVision Core 视觉套件\n\n从标定到识别的一体化工具\n\n¥ 1,299\n首页商品卡 3\nhome-product-3 · 4:3\nhome-product-3\n控制\nDrive X2 运动控制器\n\n面向移动机器人的控制核心\n\n¥ 2,480\n\nFROM THE COMMUNITY\n\n今天，社区正在讨论什么？\n项目复盘\n让机械臂在真实工作台上稳定运行\n\n8 分钟阅读 · 24 个回应\n\n技术求助\n视觉标定中，如何处理光照变化？\n\n待解决 · 12 个回应\n\n开源实践\n一套可观测的 ROS2 节点调试习惯\n\n5 分钟阅读 · 18 个回应\n\nAI 助手\n从一个问题开始，让工程思路更快成形。\n\n整理资料、解释概念、给出下一步探索方向。答案会注明它来自哪里。\n\n打开 AI 助手",
+      "slotCount": 4,
+      "slotLabels": [
+        "home-hero",
+        "home-product-1",
+        "home-product-2",
+        "home-product-3"
+      ],
+      "external": [],
+      "mounted": true
+    },
+    "v2-2": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\n\nDIRECTION A · CORE LINE\n\n把正在发生的事，分享给同路人。\n\n主线版：用清晰的信息层级连接机器人开发者、商品与技术讨论；让内容先说话，品牌感藏在细节里。\n\n方向样张：克制、清晰、可持续扩展的社区首页\n首页主视觉\nhome-hero · 16:9\nhome-hero\nROBOTICS / AI / PRACTICE\n把复杂的工程经验，变成可复用的下一步。\n\n从一次调试、一件设备，到一篇认真写下的复盘。机域让灵感有落点，也让可靠的工具更容易被找到。\n\n探索技术社区\n浏览推荐商品\n\nCURATED TOOLS\n\n为下一次实验准备好工具\n查看全部\n首页商品卡 1\nhome-product-1 · 4:3\nhome-product-1\n机械臂\nRoboArm M2 协作机械臂\n\n轻量级实验室协作平台\n\n¥ 8,680\n首页商品卡 2\nhome-product-2 · 4:3\nhome-product-2\n视觉\nVision Core 视觉套件\n\n从标定到识别的一体化工具\n\n¥ 1,299\n首页商品卡 3\nhome-product-3 · 4:3\nhome-product-3\n控制\nDrive X2 运动控制器\n\n面向移动机器人的控制核心\n\n¥ 2,480\n\nFROM THE COMMUNITY\n\n今天，社区正在讨论什么？\n项目复盘\n让机械臂在真实工作台上稳定运行\n\n8 分钟阅读 · 24 个回应\n\n技术求助\n视觉标定中，如何处理光照变化？\n\n待解决 · 12 个回应\n\n开源实践\n一套可观测的 ROS2 节点调试习惯\n\n5 分钟阅读 · 18 个回应\n\nAI 助手\n从一个问题开始，让工程思路更快成形。\n\n整理资料、解释概念、给出下一步探索方向。答案会注明它来自哪里。\n\n打开 AI 助手",
+      "slotCount": 4,
+      "slotLabels": [
+        "home-hero",
+        "home-product-1",
+        "home-product-2",
+        "home-product-3"
+      ],
+      "external": [],
+      "mounted": true
+    }
+  },
+  "home-brand": {
+    "v2-1": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\n\nDIRECTION B · BRAND FORWARD\n\n让每一次运动，\n都更有方向。\n\n对照版：提高品牌辨识度，让「机域」成为一个更有态度的工程共同体。信息结构保持清楚，但把主视觉、动势和 AI 入口推到前台。\n\n进入技术社区\n方向样张 · 更强品牌感\n品牌主视觉\nbrand-hero · 1:1\nbrand-hero\nBUILD / TEST / SHARE\n01\n工程要有\n可见的秩序。\n\n更强的品牌版本通过深色空间、荧光青点缀和高对比文字建立记忆点；产品与内容仍沿用同一套卡片和标签语言。\n\n精确\n开放\n可复用\n\nTHE NEXT MOVE\n\n从灵感到动作\n\n一个明确的下一步，比一屏功能更有力量。\n\n01\n找到工具\n\n为项目挑选可靠的硬件与套件。\n\n02\n加入讨论\n\n把一个问题交给同路人一起拆解。\n\n03\n留下记录\n\n让一次实验成为下一次的起点。",
+      "slotCount": 1,
+      "slotLabels": [
+        "brand-hero"
+      ],
+      "external": [],
+      "mounted": true
+    },
+    "v2-2": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\n\nDIRECTION B · BRAND FORWARD\n\n让每一次运动，\n都更有方向。\n\n对照版：提高品牌辨识度，让「机域」成为一个更有态度的工程共同体。信息结构保持清楚，但把主视觉、动势和 AI 入口推到前台。\n\n进入技术社区\n方向样张 · 更强品牌感\n品牌主视觉\nbrand-hero · 1:1\nbrand-hero\nBUILD / TEST / SHARE\n01\n工程要有\n可见的秩序。\n\n更强的品牌版本通过深色空间、荧光青点缀和高对比文字建立记忆点；产品与内容仍沿用同一套卡片和标签语言。\n\n精确\n开放\n可复用\n\nTHE NEXT MOVE\n\n从灵感到动作\n\n一个明确的下一步，比一屏功能更有力量。\n\n01\n找到工具\n\n为项目挑选可靠的硬件与套件。\n\n02\n加入讨论\n\n把一个问题交给同路人一起拆解。\n\n03\n留下记录\n\n让一次实验成为下一次的起点。",
+      "slotCount": 1,
+      "slotLabels": [
+        "brand-hero"
+      ],
+      "external": [],
+      "mounted": true
+    }
+  },
+  "product-detail": {
+    "v2-1": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\n商城 / 机械臂 / RoboArm M2 协作机械臂\n商品主图\nproduct-hero · 4:3\nproduct-hero\n商品细节图 1\nproduct-detail-1 · 1:1\n商品细节图 2\nproduct-detail-2 · 1:1\n推荐\n机械臂\nRoboArm M2 协作机械臂\n\n轻量级实验室协作平台\n\n¥ 8,680\n库存充足 · 支持 7 天无理由退换\n−\n1\n＋\n加入购物车\n♡\n技术咨询\n不确定它是否适合你的项目？\n\n把你的场景交给 AI 助手，先聊聊接口、尺寸和使用方式。\n\n开始咨询\n商品详情规格参数售后说明\n把重复的机械动作交给可靠的伙伴。\n\nRoboArm M2 面向实验室和小型工作站设计，保留足够的调试空间，同时把常见的安全边界和状态反馈做成可观察的接口。\n\n01\n六轴协作\n覆盖常见桌面操作空间\n02\n快速接入\n提供清晰的控制与状态接口\n03\n可追踪\n便于记录每一次实验变化",
+      "slotCount": 3,
+      "slotLabels": [
+        "product-hero",
+        "product-detail-1",
+        "product-detail-2"
+      ],
+      "external": [],
+      "mounted": true
+    },
+    "v2-2": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\n商城 / 机械臂 / RoboArm M2 协作机械臂\n商品主图\nproduct-hero · 4:3\nproduct-hero\n商品细节图 1\nproduct-detail-1 · 1:1\n商品细节图 2\nproduct-detail-2 · 1:1\n推荐\n机械臂\nRoboArm M2 协作机械臂\n\n轻量级实验室协作平台\n\n¥ 8,680\n库存充足 · 支持 7 天无理由退换\n−\n1\n＋\n加入购物车\n♡\n技术咨询\n不确定它是否适合你的项目？\n\n把你的场景交给 AI 助手，先聊聊接口、尺寸和使用方式。\n\n开始咨询\n商品详情规格参数售后说明\n把重复的机械动作交给可靠的伙伴。\n\nRoboArm M2 面向实验室和小型工作站设计，保留足够的调试空间，同时把常见的安全边界和状态反馈做成可观察的接口。\n\n01\n六轴协作\n覆盖常见桌面操作空间\n02\n快速接入\n提供清晰的控制与状态接口\n03\n可追踪\n便于记录每一次实验变化",
+      "slotCount": 3,
+      "slotLabels": [
+        "product-hero",
+        "product-detail-1",
+        "product-detail-2"
+      ],
+      "external": [],
+      "mounted": true
+    }
+  },
+  "admin-product-list": {
+    "v2-1": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\nOPERATIONS\n商品管理\n订单管理\n内容管理\n用户管理\nADMIN PREVIEW\nv2 / 04\n\nCATALOG / PRODUCTS\n\n商品管理\n导出列表\n+ 新建商品\n在售商品\n24\n较上月 +8%\n推荐商品\n08\n本周展示 4.2k\n库存预警\n03\n需要跟进\n数据示意\n用于验证信息密度与操作优先级\n全部商品\n在售\n已下架\n推荐\n⌕\n全部分类\n机械臂\n视觉\n商品\t分类\t价格\t销量\t状态\t推荐\t\n操作\n\n\n后台商品缩略图\nadmin-product-thumb · 1:1\nRoboArm M2 协作机械臂\nRA-M2-BASE\n\t机械臂\t¥ 8,680\t128\t\n在售\t★\t编辑\n\n\n后台商品缩略图\nadmin-product-thumb · 1:1\nVision Core 视觉套件\nVC-01-STANDARD\n\t视觉\t¥ 1,299\t86\t\n在售\t☆\t编辑\n\n\n后台商品缩略图\nadmin-product-thumb · 1:1\nDrive X2 运动控制器\nDX2-CAN\n\t控制\t¥ 2,480\t54\t\n已下架\t★\t编辑\n显示 1–3 / 共 24 件商品\n123→",
+      "slotCount": 3,
+      "slotLabels": [
+        "admin-product-thumb",
+        "admin-product-thumb",
+        "admin-product-thumb"
+      ],
+      "external": [],
+      "mounted": true
+    },
+    "v2-2": {
+      "text": "R\n机域\nROBOTICS & AI COMMUNITY\n主线首页\n品牌对照\n商品详情\n管理端列表\nV2 PROTOTYPE\nOPERATIONS\n商品管理\n订单管理\n内容管理\n用户管理\nADMIN PREVIEW\nv2 / 04\n\nCATALOG / PRODUCTS\n\n商品管理\n导出列表\n+ 新建商品\n在售商品\n24\n较上月 +8%\n推荐商品\n08\n本周展示 4.2k\n库存预警\n03\n需要跟进\n数据示意\n用于验证信息密度与操作优先级\n全部商品\n在售\n已下架\n推荐\n⌕\n全部分类\n机械臂\n视觉\n商品\t分类\t价格\t销量\t状态\t推荐\t\n操作\n\n\n后台商品缩略图\nadmin-product-thumb · 1:1\nRoboArm M2 协作机械臂\nRA-M2-BASE\n\t机械臂\t¥ 8,680\t128\t\n在售\t★\t编辑\n\n\n后台商品缩略图\nadmin-product-thumb · 1:1\nVision Core 视觉套件\nVC-01-STANDARD\n\t视觉\t¥ 1,299\t86\t\n在售\t☆\t编辑\n\n\n后台商品缩略图\nadmin-product-thumb · 1:1\nDrive X2 运动控制器\nDX2-CAN\n\t控制\t¥ 2,480\t54\t\n已下架\t★\t编辑\n显示 1–3 / 共 24 件商品\n123→",
+      "slotCount": 3,
+      "slotLabels": [
+        "admin-product-thumb",
+        "admin-product-thumb",
+        "admin-product-thumb"
+      ],
+      "external": [],
+      "mounted": true
+    }
+  }
+}

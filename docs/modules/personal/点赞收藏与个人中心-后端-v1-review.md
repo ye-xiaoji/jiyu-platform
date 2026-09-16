@@ -4,7 +4,7 @@
 
 ## 一、完整文件清单
 
-以下按迁移 → domain → application → infrastructure → web → 测试 → shared/api-client → 页面组件的依赖顺序列出本轮文件。未列出的前端文件、`ui-prototype/` 均未改动。
+以下按迁移 → domain → application → infrastructure → web → 测试 → shared/api-client → 页面组件的依赖顺序列出本轮文件。未列出的前端文件、`prototypes/v1/` 均未改动。
 
 ### 1. 迁移（Flyway）
 
@@ -61,7 +61,7 @@
 
 ### 8. 页面组件
 
-- 本轮无文件变更；未修改 `app/frontend/` 与 `ui-prototype/`。
+- 本轮无文件变更；未修改 `app/frontend/` 与 `prototypes/v1/`。
 
 ### 9. 文档与索引（仅文档）
 
@@ -119,7 +119,7 @@
 - 社区/商品既有响应字段和公开 GET 路径保留，只在响应末尾追加互动字段；匿名视角状态为 false，计数仍返回。社区列表新增可选 `authorId`，不传时行为保持原列表。
 - `/api/likes/toggle`、`/api/favorites/toggle` 和 `/api/me/*` 没有加入 SecurityConfig 放行清单，默认要求登录；既有商品/社区 GET 放行策略保留。
 - 计数写入与关系变化在同一事务中，唯一约束防止同一用户同一目标重复关系；删除关系仅在 affected=1 时递减，数据库原子递减以 0 为下界。
-- 本轮没有新增依赖；前端 shared、api-client、页面与 `ui-prototype` 均未改动。
+- 本轮没有新增依赖；前端 shared、api-client、页面与 `prototypes/v1` 均未改动。
 - “toggle 幂等”按现有无 desired-state/idempotencyKey 接口解释为关系唯一防重与 affected-row 计数幂等：同一关系的重复插入不会重复加计数；端点下一次调用仍是显式取消操作，取消后再调用为重新建立关系。若评审要求网络重试级幂等，需要下一轮补充请求幂等键或明确 desired state，当前接口契约没有该输入。
 
 ## 四、自动化验证

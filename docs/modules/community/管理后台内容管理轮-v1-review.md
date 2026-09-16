@@ -55,7 +55,7 @@
 - `docs/modules/community/管理后台内容管理轮-v1-review.md`：本五段式 Review 记录。
 - `docs/README.md`：补充本轮任务书与 Review 入口及社区最新指针。
 
-本轮无删除文件；未修改 V11/V12、`SecurityConfig`、用户端页面、`ui-prototype/`，未新增依赖。
+本轮无删除文件；未修改 V11/V12、`SecurityConfig`、用户端页面、`prototypes/v1/`，未新增依赖。
 
 ## 二、推荐阅读顺序
 

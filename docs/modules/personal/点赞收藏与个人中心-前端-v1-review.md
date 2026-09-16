@@ -4,7 +4,7 @@
 
 ## 一、完整文件清单
 
-以下按迁移 → domain → application → infrastructure → web → 测试 → 前端 shared/api-client → 页面组件的依赖顺序列出本轮文件。本轮没有数据库、后端、admin 或 `ui-prototype` 变更。
+以下按迁移 → domain → application → infrastructure → web → 测试 → 前端 shared/api-client → 页面组件的依赖顺序列出本轮文件。本轮没有数据库、后端、admin 或 `prototypes/v1` 变更。
 
 ### 1. 迁移（Flyway）
 
@@ -91,7 +91,7 @@
 
 ## 三、与任务书/上一轮的行为差异与兼容影响
 
-- 本轮只改 `app/frontend` 与 personal 前端交付文档/索引；后端、数据库、admin、`ui-prototype` 均未改。
+- 本轮只改 `app/frontend` 与 personal 前端交付文档/索引；后端、数据库、admin、`prototypes/v1` 均未改。
 - shared 类型仅新增字段和类型；商品、动态、文章原有字段保持不变，页面按后端已返回的计数和 `isLiked/isFavorited` 初始化。
 - api-client 所有新函数复用现有 axios/http，未新增依赖；业务错误继续由既有 `ApiError` 携带后端 message 展示。
 - 点赞/收藏不做乐观更新：请求成功后才采用服务端状态和计数；请求期间两个按钮共同禁用，避免连续点击造成重复请求。

@@ -1,7 +1,7 @@
 # 前端 api-client 基础设施轮 v1（任务书）
 
 > 决策已与项目所有者/评审确认：api-client 切换 axios、token 自动附加（注入式，不反向依赖 pinia）、401 单飞刷新、目录结构整理（参考 vue-rabbit，按 monorepo 裁剪）。本文档为 codex 落地任务书与评审验收依据。
-> 原则：不改后端、不改 `ui-prototype`、不改 shared 类型契约、不引入除 axios 以外的新依赖、不动页面视觉（AuthView 一处已批准的一行修复除外）。
+> 原则：不改后端、不改 `prototypes/v1`、不改 shared 类型契约、不引入除 axios 以外的新依赖、不动页面视觉（AuthView 一处已批准的一行修复除外）。
 
 ## 一、本轮范围
 
@@ -99,7 +99,7 @@ apps/web/src/
 
 1. 不引入测试框架/不新增除 axios 外的依赖（`onUnauthorized`/单飞逻辑的手动验收步骤见下）。
 2. 不引入"每次路由 await me()"的 async 守卫——401 单飞已覆盖过期主路径；避免每导航多发请求。
-3. 不改后端、不改 shared 类型、不改 `ui-prototype`、不动页面视觉（除 3.5 已批准的一行）。
+3. 不改后端、不改 shared 类型、不改 `prototypes/v1`、不动页面视觉（除 3.5 已批准的一行）。
 4. 不在 api-client 内 import pinia/vue/router（注入式解耦是硬性要求）。
 
 ## 五、验收标准（全部满足）

@@ -47,7 +47,7 @@
 - `app/frontend/apps/web/src/components/AiAssistant.vue`：助手面板改用流式发送与“停止”按钮，部分回答显示“未完成”；保留原有来源链接与样式规则。
 - `app/frontend/apps/web/src/components/MyAiSessions.vue`：会话详情显示 `incomplete` 标记。
 
-本轮无删除文件、无新增依赖、未改 `ui-prototype`。`reset-jiyu-test.sql` 无新表需要加入，脚本本轮未改；V20 只是既有表新增列。
+本轮无删除文件、无新增依赖、未改 `prototypes/v1`。`reset-jiyu-test.sql` 无新表需要加入，脚本本轮未改；V20 只是既有表新增列。
 
 ## 二、推荐阅读顺序
 

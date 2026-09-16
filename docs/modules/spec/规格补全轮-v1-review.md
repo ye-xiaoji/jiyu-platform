@@ -10,7 +10,7 @@
 - [`代码质量规范-v1`](../../rules/代码质量规范-v1.md)：§4.4 前端样式约定、Review 清单及默认约束块。
 - [`规格补全轮-v1`](规格补全轮-v1.md)：本轮唯一任务书及修订 1 的产品上下文、无障碍边界。
 
-本轮交付三项缺口：动态 `latest/hot/recommended` 排序、HELP 动态 `OPEN/RESOLVED` 状态及作者幂等切换、个人资料技术方向词表复用与持久化。未创建 `PRODUCT.md`，未改 `ui-prototype`，未新增依赖；数据库只新增 V22，V1–V21 未改写。
+本轮交付三项缺口：动态 `latest/hot/recommended` 排序、HELP 动态 `OPEN/RESOLVED` 状态及作者幂等切换、个人资料技术方向词表复用与持久化。未创建 `PRODUCT.md`，未改 `prototypes/v1`，未新增依赖；数据库只新增 V22，V1–V21 未改写。
 
 ## 二、完整变更文件清单
 
@@ -63,7 +63,7 @@
 - `docs/modules/spec/规格补全轮-v1-review.md`：本 Review 自述。
 - `docs/README.md`：登记 `modules/spec` 分区及任务书/Review 成对入口（本轮补齐 Review 条目）。
 
-没有新增或删除其它文件；没有修改规则、设计文档、后端 V1–V21、AI/媒体接口或 `ui-prototype`。
+没有新增或删除其它文件；没有修改规则、设计文档、后端 V1–V21、AI/媒体接口或 `prototypes/v1`。
 
 ## 三、推荐阅读顺序
 

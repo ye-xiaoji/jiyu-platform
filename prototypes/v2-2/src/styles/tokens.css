@@ -1,0 +1,24 @@
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f7f8;
+  --color-ink: #15181b;
+  --color-muted: #6e767c;
+  --color-brand: #2e6c8e;
+  --color-brand-dark: #15181b;
+  --color-brand-soft: #f6f7f8;
+  --color-ai: #2e6c8e;
+  --color-ai-soft: #f6f7f8;
+  --color-success: #2e6c8e;
+  --color-warning: #6e767c;
+  --color-danger: #2c3237;
+  --color-border: #e6e9eb;
+  --color-border-strong: #c9cfd4;
+  --color-admin-navy: #15181b;
+  --shadow-sm: 0 1px 2px rgb(21 24 27 / 5%);
+  --shadow-md: 0 8px 24px rgb(21 24 27 / 6%);
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+  --radius-input: 8px; --radius-card: 10px; --radius-block: 12px;
+}

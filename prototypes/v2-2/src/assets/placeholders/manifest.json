@@ -1,0 +1,11 @@
+[
+  { "slot": "home-hero", "label": "首页主视觉", "ratio": "16:9", "recommended": "1440×810", "placeholder": "CSS 几何轨道 + 主题标签", "replaceWith": "public/media/home-hero.webp" },
+  { "slot": "brand-hero", "label": "品牌主视觉", "ratio": "1:1", "recommended": "960×960", "placeholder": "深色几何轨道占位", "replaceWith": "public/media/brand-hero.webp" },
+  { "slot": "home-product-1", "label": "首页商品卡 1", "ratio": "4:3", "recommended": "640×480", "placeholder": "产品轮廓占位", "replaceWith": "public/media/home-product-1.webp" },
+  { "slot": "home-product-2", "label": "首页商品卡 2", "ratio": "4:3", "recommended": "640×480", "placeholder": "产品轮廓占位", "replaceWith": "public/media/home-product-2.webp" },
+  { "slot": "home-product-3", "label": "首页商品卡 3", "ratio": "4:3", "recommended": "640×480", "placeholder": "产品轮廓占位", "replaceWith": "public/media/home-product-3.webp" },
+  { "slot": "product-hero", "label": "商品主图", "ratio": "4:3", "recommended": "960×720", "placeholder": "商品结构占位", "replaceWith": "public/media/product-hero.webp" },
+  { "slot": "product-detail-1", "label": "商品细节图 1", "ratio": "1:1", "recommended": "640×640", "placeholder": "细节图占位", "replaceWith": "public/media/product-detail-1.webp" },
+  { "slot": "product-detail-2", "label": "商品细节图 2", "ratio": "1:1", "recommended": "640×640", "placeholder": "细节图占位", "replaceWith": "public/media/product-detail-2.webp" },
+  { "slot": "admin-product-thumb", "label": "后台商品缩略图", "ratio": "1:1", "recommended": "320×320", "placeholder": "缩略图占位", "replaceWith": "public/media/admin-product-thumb.webp" }
+]

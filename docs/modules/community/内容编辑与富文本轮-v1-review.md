@@ -2,7 +2,7 @@
 
 ## 一、完整文件清单
 
-本轮无 Flyway 迁移、无删除文件；未修改 `SecurityConfig`、admin 与 `ui-prototype`，未新增错误码。以下逐项列出本轮新增/修改文件；标注“仅文档”的文件不包含运行时代码变更。
+本轮无 Flyway 迁移、无删除文件；未修改 `SecurityConfig`、admin 与 `prototypes/v1`，未新增错误码。以下逐项列出本轮新增/修改文件；标注“仅文档”的文件不包含运行时代码变更。
 
 ### 迁移
 

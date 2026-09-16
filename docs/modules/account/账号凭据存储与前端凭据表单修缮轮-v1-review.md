@@ -50,7 +50,7 @@
 - `docs/modules/account/账号凭据存储与前端凭据表单修缮轮-v1.md`：本轮任务书，纯文档文件。
 - `docs/modules/account/账号凭据存储与前端凭据表单修缮轮-v1-review.md`：本文件，纯文档文件。
 
-本轮没有删除文件，没有修改 `ui-prototype/`，没有新增依赖，没有改动 `AuthView.vue` 或 `PasswordResetView.vue` 的正确 autocomplete 语义。
+本轮没有删除文件，没有修改 `prototypes/v1/`，没有新增依赖，没有改动 `AuthView.vue` 或 `PasswordResetView.vue` 的正确 autocomplete 语义。
 
 ## 二、推荐阅读顺序
 

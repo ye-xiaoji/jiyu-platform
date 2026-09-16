@@ -51,7 +51,7 @@
 - `app/frontend/apps/web/src/views/product/ProductDetailView.vue`：增加商品快捷咨询入口。
 - `app/frontend/apps/admin/src/views/ai/AdminAiView.vue`：补充“到达模型的成功/失败调用均计额度，未到达不计”的说明。
 
-本轮无删除文件；未新增依赖；未改动 `ui-prototype`。构建生成的 `public/vditor` 目录未纳入变更清单。
+本轮无删除文件；未新增依赖；未改动 `prototypes/v1`。构建生成的 `public/vditor` 目录未纳入变更清单。
 
 ## 二、推荐阅读顺序
 
