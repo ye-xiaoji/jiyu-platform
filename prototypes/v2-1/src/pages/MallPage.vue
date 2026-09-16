@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import IconSlot from '../components/IconSlot.vue'
+import MediaSlot from '../components/MediaSlot.vue'
+import { catalog } from '../data/fullContent'
+const filter = ref('全部')
+const sort = ref('推荐优先')
+const categories = ['全部', '机械臂', '视觉', '控制', '传感']
+const visibleProducts = computed(() => filter.value === '全部' ? catalog : catalog.filter((item) => item.category === filter.value))
+</script>
+
+<template><div class="prototype-page"><div class="page-intro content-width"><p class="eyebrow">THE CATALOG</p><h1>为下一次实验，<br />准备合适的工具。</h1><p>从可协作的机械臂，到能快速验证想法的模组。按场景找到你需要的下一件工具。</p></div><div class="content-width"><div class="mall-toolbar panel"><div class="toolbar__tools"><button v-for="item in categories" :key="item" class="tab" :class="{ 'tab--active': filter === item }" @click="filter = item">{{ item }}</button></div><label class="sort-select">排序<select v-model="sort" class="select"><option>推荐优先</option><option>最新上架</option><option>价格从低到高</option></select></label></div><div class="catalog-grid"><article v-for="(product, index) in visibleProducts" :key="product.id" class="info-card catalog-card"><RouterLink :to="`/products/${product.id}`"><MediaSlot :slot="`mall-card-${index + 1}`" ratio="4:3" label="商品卡" /></RouterLink><div class="catalog-card__body"><div class="card-topline"><span class="tag" :class="{ 'tag--dark': product.recommended }">{{ product.recommended ? '推荐' : product.category }}</span><span class="meta">{{ product.stock }}</span></div><h2>{{ product.name }}</h2><p>{{ product.category }} · 适合实验室与小型工作站</p><strong>{{ product.price }}</strong><RouterLink class="card-link" :to="`/products/${product.id}`">查看详情 <IconSlot name="arrow" :size="15" /></RouterLink></div></article></div><div v-if="!visibleProducts.length" class="empty-state"><strong>暂时没有匹配商品</strong><p>换一个分类继续浏览。</p></div><div class="pagination"><button class="page-dot page-dot--active">1</button><button class="page-dot">2</button><button class="page-dot">→</button></div></div></div></template>
+
+<style scoped>.mall-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 12px 16px; }.sort-select { display: flex; align-items: center; gap: 8px; color: var(--color-muted); font-size: 12px; }.sort-select .select { width: 150px; min-height: 34px; }.catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }.catalog-card { overflow: hidden; padding: 0; }.catalog-card :deep(.media-slot) { min-height: 0; border: 0; border-radius: 0; }.catalog-card__body { padding: 18px; }.card-topline { display: flex; justify-content: space-between; align-items: center; }.catalog-card h2 { margin: 13px 0 5px; color: var(--color-brand-dark); font-size: 17px; }.catalog-card p { margin: 0 0 15px; color: var(--color-muted); font-size: 12px; }.catalog-card strong { color: var(--color-brand-dark); font-size: 19px; }.card-link { display: flex; align-items: center; gap: 5px; margin-top: 17px; color: var(--color-brand); font-size: 12px; }
+@media (max-width: 760px) { .mall-toolbar { align-items: start; flex-direction: column; }.catalog-grid { grid-template-columns: 1fr 1fr; } }@media (max-width: 520px) { .catalog-grid { grid-template-columns: 1fr; } }</style>
