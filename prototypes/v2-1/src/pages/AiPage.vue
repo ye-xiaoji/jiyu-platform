@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconSlot from '../components/IconSlot.vue'
 import MediaSlot from '../components/MediaSlot.vue'
@@ -13,6 +13,8 @@ const activeSession = ref(1)
 const draft = ref('')
 const messages = ref<{ role: 'assistant' | 'user'; text: string }[]>([])
 const sent = computed(() => messages.value.filter((message) => message.role === 'user').length)
+const typing = ref(false)
+let typingTimer: number | null = null
 
 function chooseExample(question: string) {
   draft.value = question
@@ -22,9 +24,37 @@ function send() {
   const text = draft.value.trim()
   if (!text) return
   messages.value.push({ role: 'user', text })
-  messages.value.push({ role: 'assistant', text: '这是原型静态回应：后续会基于站内资料给出带引用的工程建议。' })
   draft.value = ''
+  startTyping('这是原型静态回应：后续会基于站内资料给出带引用的工程建议。')
 }
+
+function startTyping(response: string) {
+  if (typingTimer !== null) window.clearInterval(typingTimer)
+  messages.value.push({ role: 'assistant', text: '' })
+  typing.value = true
+  let index = 0
+  const interval = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--typing-interval')) || 22
+  typingTimer = window.setInterval(() => {
+    const message = messages.value[messages.value.length - 1]
+    if (!message || message.role !== 'assistant') return
+    message.text += response[index] ?? ''
+    index += 1
+    if (index >= response.length) stopTyping()
+  }, interval)
+}
+
+function stopTyping() {
+  if (typingTimer !== null) window.clearInterval(typingTimer)
+  typingTimer = null
+  typing.value = false
+}
+
+function regenerate() {
+  const lastUser = [...messages.value].reverse().find((message) => message.role === 'user')
+  if (lastUser) startTyping('重新整理后，建议先固定实验条件，再逐项验证关键参数。')
+}
+
+onUnmounted(stopTyping)
 </script>
 
 <template>
@@ -32,7 +62,7 @@ function send() {
     <header class="page-intro content-width ai-page__intro"><div><p class="eyebrow">AI ASSISTANT · STATIC PROTOTYPE</p><h1>把问题说清楚，下一步就更近。</h1><p>对话、资料与建议集中在同一个工作台。当前为离线原型，不连接真实模型。</p></div><RouterLink class="btn btn--quiet" to="/">返回首页</RouterLink></header>
     <main class="ai-workspace content-width">
       <aside class="ai-sessions panel" aria-label="AI 会话列表"><div class="ai-sessions__head"><div><span class="eyebrow">CONVERSATIONS</span><h2>我的会话</h2></div><button class="btn btn--primary" type="button" @click="messages = []; activeSession = 0">新会话</button></div><button v-for="session in sessions" :key="session.id" class="ai-session" :class="{ 'ai-session--active': activeSession === session.id }" type="button" @click="activeSession = session.id"><strong>{{ session.title }}</strong><span>{{ session.meta }}</span></button><div class="ai-sessions__note"><IconSlot name="shield" :size="15" /> 会话内容只对本人可见</div></aside>
-      <section class="ai-conversation panel" aria-label="AI 对话窗口"><div class="ai-conversation__head"><div><span class="eyebrow">SESSION {{ activeSession || 'NEW' }}</span><h2>{{ activeSession ? sessions.find((session) => session.id === activeSession)?.title : '新的工程对话' }}</h2></div><div class="ai-tools"><button class="btn btn--quiet" type="button" disabled>停止生成</button><button class="btn btn--quiet" type="button" disabled>重新生成</button><span class="ai-status"><i></i> 离线原型</span></div></div><div class="ai-conversation__messages"><div v-for="(message, index) in messages" :key="`${message.role}-${index}`" class="ai-message" :class="`ai-message--${message.role}`"><span>{{ message.role === 'assistant' ? 'AI 助手' : '你' }}</span><p>{{ message.text }}</p></div><div v-if="!messages.length" class="ai-empty"><IconSlot name="robot" :size="34" /><strong>从一个问题开始</strong><p>例如：我正在做桌面抓取，应该先看哪些参数？</p></div></div><div class="ai-examples"><span>可以这样问</span><button type="button" @click="chooseExample('如何为小型工作站选择协作机械臂？')">如何为小型工作站选择协作机械臂？</button><button type="button" @click="chooseExample('控制回路调试时，应该先检查什么？')">控制回路调试时，应该先检查什么？</button></div><form class="ai-composer" @submit.prevent="send"><textarea v-model="draft" rows="2" placeholder="输入你的问题…" aria-label="输入你的问题"></textarea><div><small>{{ sent }} 条提问 · 本原型不消耗真实额度</small><button class="btn btn--primary" type="submit" :disabled="!draft.trim()">发送问题 <IconSlot name="arrow" :size="15" /></button></div></form></section>
+      <section class="ai-conversation panel" aria-label="AI 对话窗口"><div class="ai-conversation__head"><div><span class="eyebrow">SESSION {{ activeSession || 'NEW' }}</span><h2>{{ activeSession ? sessions.find((session) => session.id === activeSession)?.title : '新的工程对话' }}</h2></div><div class="ai-tools"><button class="btn btn--quiet" type="button" :disabled="!typing" @click="stopTyping">停止生成</button><button class="btn btn--quiet" type="button" :disabled="typing || !sent" @click="regenerate">重新生成</button><span class="ai-status"><i></i> 离线原型</span></div></div><div class="ai-conversation__messages"><div v-for="(message, index) in messages" :key="`${message.role}-${index}`" class="ai-message" :class="`ai-message--${message.role}`"><span>{{ message.role === 'assistant' ? 'AI 助手' : '你' }}</span><p>{{ message.text }}<i v-if="typing && index === messages.length - 1" class="typing-cursor" aria-hidden="true"></i></p></div><div v-if="!messages.length" class="ai-empty"><IconSlot name="robot" :size="34" /><strong>从一个问题开始</strong><p>例如：我正在做桌面抓取，应该先看哪些参数？</p></div></div><div class="ai-examples"><span>可以这样问</span><button type="button" @click="chooseExample('如何为小型工作站选择协作机械臂？')">如何为小型工作站选择协作机械臂？</button><button type="button" @click="chooseExample('控制回路调试时，应该先检查什么？')">控制回路调试时，应该先检查什么？</button></div><form class="ai-composer" @submit.prevent="send"><textarea v-model="draft" rows="2" placeholder="输入你的问题…" aria-label="输入你的问题"></textarea><div><small>{{ sent }} 条提问 · 本原型不消耗真实额度</small><button class="btn btn--primary" type="submit" :disabled="!draft.trim()">发送问题 <IconSlot name="arrow" :size="15" /></button></div></form></section>
       <aside class="ai-reference panel"><div class="section-title"><div><span class="eyebrow">REFERENCE</span><h2>资料示意</h2></div></div><p>回答会标注实际使用的站内资料。这里预置一个视频素材槽位，便于后续替换真实演示内容。</p><MediaSlot slot="ai-demo-video" ratio="16:9" label="AI 演示视频参考" /><div class="ai-reference__item"><span class="tag">技术文章</span><strong>从参数到场景：一次完整的调试记录</strong><small>来源卡片占位 · 可跳转到文章详情</small></div><div class="notice"><IconSlot name="shield" :size="15" /> 当前页面只展示交互骨架，不发送外部请求。</div></aside>
     </main>
   </div>

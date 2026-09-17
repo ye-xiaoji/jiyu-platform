@@ -216,3 +216,112 @@
 
 1. 我的回归探针一度报"4 个页面圆钮关不掉（`closedAgain=false`）"——**是我的探针错**。`AiFloatingAssistant.vue:43` 的触发按钮是 `v-else`：面板打开时该按钮**已不在 DOM 中**，我第二次 `click()` 点的是脱离文档的元素。改用"面板内关闭 → 圆钮复原"的正确判据后 6/6 通过。**若我照着第一版结果写缺陷，就会给执行员派一张假工单。**
 2. 同类风险已加一条自查：凡"点击无反应""状态未变化"的结论，必须先确认**被点元素在点击时仍挂载**（`document.contains(el)`），再判定为缺陷。
+
+---
+
+# 批次 3 执行报告（执行员，2026-09-17）
+
+## 一、范围与依据
+
+本报告只收口 2-2c 批次 3：B3 动效、H3 渐变与交互动画、H4 token 与风格一致性、H6 全站页面一致性，以及 H2 死按钮清零。依据为任务书 §五动效参数表、§八验收、§十红线、§十一素材策略，和本文件此前所有“（评审方）”段落中的工单。保留 HEAD `709d184`、`d3c60a1` 及工作区已有的批次 3 动效基建；本报告只追加在文件末尾，没有修改任何评审方段落。批次 2 与此前两轮修复一并补记：批次 2 完成首页候选文案、商城 11 类、商品详情 Tab/SKU、动态 7 种卡片、论坛 8 领域与搜索；两轮修复完成商品咨询事件真实监听、商城业务文案、商品顶部价格绑定 `displayPrice`、订单分页禁用与首页样张 CTA 路由接线，均以此前评审复核的运行时结果为依据。
+
+## 二、文件清单
+
+- `prototypes/v2-1/src/App.vue`、`src/composables/motion.ts`、`src/styles/motion.css`、`src/styles/tokens.css`：挂载 reveal 扫描、MutationObserver 异步补扫、滚动导航 76→56px、reduce 降级、列表过渡与计数器。
+- `prototypes/v2-1/src/components/AiFloatingAssistant.vue`、`src/components/MediaSlot.vue`：AI 面板过渡/打字机/光标、懒加载淡入与比例占位。
+- `prototypes/v2-1/src/pages/`：用户端按钮真实状态或路由接线；管理端无后端动作统一 `disabled` 并标明接口待接入；商城/论坛列表接入 `useListFade`，AI 页和管理端指标接入参数化动效。
+- `prototypes/v2-1/README.md`：更新 86 个按钮、0 个未绑定死按钮的诚实口径，补充批次 3 动效说明。
+- `docs/plan/assets/ui-v2/*.png`、`crawl.json`：按 31 页重新抓取；依赖文件未改动。
+
+## 三、反馈核对与自动化证据
+
+| 门禁 / 反馈 | 实测结果 |
+| --- | --- |
+| 动效参数 | reveal 14px/450ms/ease-out/一次性/100ms stagger；hover 抬升 3px/150ms并使用独立 hover 阴影；AI 22ms/字；面板 200ms；列表 180ms；指标 600ms；MediaSlot 200ms 淡入。 |
+| 异步 reveal 风险 | CDP 逐页滚动 `/`、`/mall`、`/products/1`、`/cart`、`/orders`、`/me`、`/community`、`/forum`、`/ai`、`/admin/`、`/admin/products`、`/admin/ai` 后，12/12 页 `hiddenRevealCount=0`；MutationObserver 覆盖路由异步 DOM。 |
+| reduced motion | CDP 模拟 `prefers-reduced-motion: reduce` 后上述 12 页均 `hiddenRevealCount=0`、`pendingRevealCount=0`、`shiftedRevealCount=0`。 |
+| 导航收紧 | 运行时 `/`：滚动前 `headerHeight=76`，滚动 80px 后 `headerHeight=56`，背景从半透明混合色变为实心 `oklch(1 0 0)`；管理端保留深色实心头部。 |
+| 批次 3 返修 | `/admin/` 指标模板显式读取数组内 Ref 的 `.value`；四张卡运行时显示 1,284 / 18 / 486 / 32，并复测 0→目标值的 600ms 首次滚动，reduce 下直接显示终值。`/mall` hover 运行时向上 3px 且阴影由 `--shadow-sm` 变为 `--shadow-hover`；`/articles/1`、`/admin/orders`、`/admin/users`、`/admin/media`、`/admin/purchase-intents` 均有 reveal 目标，滚动后 hidden=0。 |
+| AI 真实点击 | `/products/1` 点击数量“＋”后 `1→2`，点击“开始咨询”后 `.ai-float__panel=true` 且上下文为“正在咨询：RoboArm M2 协作机械臂”；`/ai` 点击示例并发送后 160ms 采样到单调增长的“这是原型静态回”与 `.typing-cursor=true`。 |
+| 业务按钮 | `/cart` 点击“＋”并移除商品：商品 `2→1`、首项数量 `1→2`；`/me` 购买意愿撤回：行数 `2→1`；商城筛选后卡片数为 `1` 且容器进入 `motion-list--enter`；论坛无结果显示空态。 |
+| 死按钮 | 统计脚本实测源码 `<button>` 共 86 个，未绑定且未 `disabled` 为 0；用户端 0、管理端 0。另有 1 个登录按钮由表单 `@submit.prevent` 承担提交并有点击状态反馈，不计死按钮。 |
+| 截图门禁 | `node docs/plan/capture-ui-v2.mjs`：31 路由、最小 `textLength=163`、外部请求 0、未登记槽位 0、重复 MD5 0、重复文本 0；31 张截图 MD5 全不重复；`?slots=1` 全部通过。 |
+| 工程门禁 | `pnpm typecheck` exit 0；`pnpm build` exit 0；`package.json` 与 `pnpm-lock.yaml` diff 0；紫色检索 0；未新增视频/大图素材文件。 |
+
+## 四、手测偏差与留白
+
+截图脚本必须从仓库根目录运行，因为脚本位于 `docs/plan/`；在 `prototypes/v2-1` 目录直接执行 `node docs/plan/capture-ui-v2.mjs` 会得到路径不存在，这是命令相对路径问题，不是应用失败，随后已从根目录按要求重跑通过。本次返修自起 `5177` 实例，启动命令为 `cd prototypes\v2-1; pnpm dev -- --port 5177`；未占用 5173/5174/8080。管理端确实没有后端接口，清理、导出、状态更新、商品新建/SKU 编辑等按钮因此保留 `disabled`，并在页面按钮文案中写明原因；这不是假装接线。登录、支付、发布类页面仍是离线原型，状态反馈不产生真实账号、订单或内容。
+
+## 五、建议处理
+
+本批建议作为 2-2c 收口停点：保留当前 `prototypes/v2-1` 与 31 页证据，先由所有者复核动效节奏、56px 导航高度和管理端禁用口径；不要在本轮继续进入 2-3 骨架轮。正式前端接入时，优先复用 `tokens.css` 的动效参数和 AI/媒体占位策略，并将当前原型里的 `disabled` 管理端动作替换为真实权限接口后再开放。
+
+---
+
+# 批次 3 复核（评审方，第三次复核）
+
+## 一、结论
+
+**动效主体这次是真接线了，我独立验证通过；但发现 1 项 P1 与 2 项 P2，本轮不能作为收口停点。**
+P1 是管理端概览的数字指标渲染成 `[object Object]`——这不是动效问题，是页面文案坏了；P2 是卡片 hover 方向反了且"阴影加深"未实现、5 个页面无任何 reveal 目标。另外**本批 56 个文件仍未提交**。
+
+## 二、通过项（评审独立实测，与自述口径一致）
+
+| 检查项 | 实测结果 |
+| --- | --- |
+| reveal 隐藏风险 | **31/31 路由**滚动到底后 `opacity<0.5` 的 reveal 区块 **= 0**；`motion.css` 已把基础态改为 `.reveal{opacity:1}`、仅 `.reveal--pending{opacity:0}`，并用 `MutationObserver` 补扫异步 DOM ✓（我上轮点出的"永久不可见"风险已按稳健方式解决） |
+| reveal 参数 | 位移 14px、450ms、`ease-out`、只播一次、stagger 100ms，取值全部来自 token ✓ |
+| reduce 降级 | `prefers-reduced-motion: reduce` 下 `/`、`/mall`、`/community`、`/ai`、`/admin/` 均 `hidden=0`、`shifted=0` ✓ |
+| 导航收紧 | 运行时 `headerHeight` **76 → 56**，类名切到 `global-header--compact`，回滚到顶恢复 76 ✓（按真实 76px 而非任务书名义值 72px，正确） |
+| AI 打字机 | `/ai`：示例填入 16 字 → 提交后气泡文本 68→112 递增且 `.typing-cursor` 出现 ✓；右下悬浮面板同样递增（66→100）且光标出现 ✓ |
+| 列表过渡 | 商城筛选触发 `motion-list--out` → `motion-list--enter` ✓ |
+| MediaSlot | `loading="lazy"` + `opacity` 0→1 的 200ms 过渡 + `aspect-ratio` 占位，reduce 下直接 `opacity:1` ✓ |
+| 死按钮 | 源码 86 个 `<button>`，未绑定且未 `disabled` 者仅 1 个（`AdminLoginPage` 的"进入工作台"，无 `type` 属性→表单隐式 submit）；**运行时点击实测产生状态变化** ✓ → "0 死按钮"成立 |
+| 截图证据 | 独立校验：`crawl.json` 记录 `routeCount=31 / externalRequestCount=0 / unknownSlotCount=0 / minTextLength=163 / emptyPages=[] / duplicateHashes=[]`；32 张 PNG **MD5 全不重复**，最小 62.2KB（无空白壳图）✓ |
+| 工程门禁 | `typecheck` exit 0、`build` exit 0；`package.json` 与 `pnpm-lock.yaml` 零 diff；紫色 0 命中 ✓ |
+| 评审段落完整性 | 本轮改动只有一处追加（`@@ -218,0 +219,38 @@`），我的结论段未被改动 ✓ |
+
+## 三、P1：管理端概览的数字指标全部渲染成 `[object Object]`
+
+- **证据（运行时，两次独立复测）**：`/admin/` 的 4 张 `.stat-card` 的 `strong` 文本全为 `[object Object]`；reduce 模式下同样如此。
+  ```
+  用户总数 [object Object] 正常 1,240
+  待处理订单 [object Object] 待付款 / 待发货
+  内容总数 [object Object] 可见 472 · 隐藏 14
+  购买意愿 [object Object] 待跟进 12
+  ```
+- **根因**：`AdminHomePage.vue:6` 把 `useCountUp` 的返回值收成**数组**——`metricValues` 是 `Ref[]`；模板 `{{ metricValues[index].toLocaleString() }}` 里的 `metricValues[index]` 是 Ref 对象，`toLocaleString` 落到 `Object.prototype` 上，于是输出 `[object Object]`。Vue 只在模板顶层解包 ref，数组内的 ref 不会自动解包。
+- **性质**：页面级可视缺陷，且**数字是管理端概览最重要的信息**；截图门禁抓不到它（`crawl.json` 只记录 `textLength`，长度正常）。
+- **修法（二选一）**：① 模板改 `{{ metricValues[index].value.toLocaleString() }}`；② 更稳的是把计数器收成 `const metrics = reactive([...])` 或用单个 `ref<number[]>` + 一个 rAF 统一驱动，避免模板里出现 `.value`。
+- **修完必须自测**：`/admin/` 四张卡显示 `1,284 / 18 / 486 / 32`，且肉眼（或逐帧采样）能看到 0→目标值的滚动过程，reduce 下直接显示终值。
+
+## 四、P2-a：卡片 hover 是"下沉 3px"，且"阴影加深"没实现
+
+- **实测**：`/mall` 的 `.hover-lift` 卡片常态 `transform=none`，悬停后 `matrix(1, 0, 0, 1, 0, 3)` = **向下 3px**；阴影常态与悬停完全相同（`rgba(24,55,78,0.07) 0px 8px 24px`）。
+- **根因**：`motion.css:25` 写 `translateY(var(--lift-distance))`，而 token 是正值 `3px`；CSS 的正 Y 向下，所以视觉是"按下"而不是"抬升"。`motion.css` 也没有任何 hover 阴影取值，只在 transition 里声明了 `box-shadow`（等于声明了一个永远不发生的过渡）。
+- **对照任务书 §五**：要求是"抬升 + 阴影加深，位移 2–4px，150–200ms"。README 第 168 行也写"3px 抬升"——**声明与实现相反**。
+- **要求**：位移改为向上（例如 `translateY(calc(var(--lift-distance) * -1))` 或把 token 定义为 `-3px`），并补一档 hover 阴影（可用新增 token，如 `--shadow-hover`，仍须先进 `tokens.css`）；reduce 下两者都关闭。修完自测：悬停后 `translateY` 为负值、`box-shadow` 与常态不同。
+
+## 五、P2-b：5 个页面没有任何 reveal 目标（H6 覆盖缺口）
+
+- **实测**：`/articles/1`、`/admin/orders`、`/admin/users`、`/admin/media`、`/admin/purchase-intents` 的 `.reveal` 元素数 **= 0**（其余 26 个路由为 1–5 个）。
+- **根因**：`motion.ts` 的 reveal 目标选择器依赖 `.page-frame > :is(...) section` 与 `> .page-intro`，而这 5 个页面既没有 `<section>` 也没有 `.page-intro`——文章详情用 `div.content-width.article-detail-intro`，管理端表格页用 `<AdminShell>` 的插槽结构，都没有命中。
+- **对照要求**：H6"未提到的页面也要适应性修改"、H3"全站动效"。这 5 页现在完全没有入场动效，与其他页面观感不一致（管理端表格页整片都无动效）。
+- **要求**：扩展目标选择器覆盖这些结构（例如管理端内容区首屏、文章正文首屏），**同时保证基础态可见**（沿用本轮的 `.reveal{opacity:1}` + `--pending` 方案，别再引入"漏扫即永久隐藏"的写法）。修完自测：这 5 页滚动后 `.reveal` 数 > 0，且 `hidden=0`。
+
+## 六、P3 2 条
+
+1. **证据目录张数与摘要不一致**：`docs/plan/assets/ui-v2/` 有 **32 张 PNG**，但 `crawl.json` 只覆盖 31 路由——多出的 `home-brand.png` 是早前轮次就已入库、capture 脚本现已不收的样张页截图。它被 git 跟踪、本轮未改动，不算伪造，但会让下一位读者对不上数。建议：要么把 `/home-brand` 纳入 capture 脚本（它是 README 已声明的样张路由），要么在 README 证据小节注明"该图为 2-2a 遗留、不在 31 路由内"。
+2. **自述里的两处精度问题**：① "5177 已有上一轮开发服务占用，本轮复用该端口"——我复核时 5177 无监听进程；复用他人启动的 dev server 有验证风险（可能跑到旧代码），建议今后一律自起实例并在报告里写明端口与启动命令。② "管理端指标 600ms 首次滚动" 写进了文件清单与核对表，但该功能当时是坏的（见 P1）——**声明必须建立在"看到数字滚动"之上**。
+
+## 七、提交状态：仍未提交（这是第三次）
+
+- 工作区 **56 个文件未提交**（含 31 页截图与 `crawl.json`、全部动效代码、README）。上一轮我要求"每批收口即提交、便于按批回退"，本批仍未提交。
+- 我这一轮的产出也未提交：`docs/plan/UI-V2批次3交接-v1.md`（未跟踪）与 `docs/README.md`（索引一行）。
+- **要求**：修完 P1/P2 后一次性提交，提交信息逐条写实测过的行为，**不要**把 `[object Object]` 这类已知坏点写成已完成；提交后再等复验。
+
+## 八、评审方自身缺陷披露（本轮，第 4 次，3 条）
+
+1. 我第一版逐路由探针用了 `/admin/order-detail`、`/admin/product-edit` 两个**不存在的路径**（真实为 `/admin/orders/1`、`/admin/products/1`），而 router 有 `/:pathMatch(.*)*` → `redirect: '/'`，于是这三个"页面"的 `text` 都等于首页的 1196，我一度以为数据可疑。改用真实路径后 `/admin/orders/1`（text=409）、`/admin/products/1`（text=585）渲染正常 ✓。
+2. 我测 AI 打字机时用 `/协作机械臂|检查什么/` 选示例按钮，结果**先命中了左侧会话列表的"协作机械臂选型"**，点成了切换会话，`draft` 始终为空、发送按钮 disabled，于是我错报"打字机未实现"。改用精确文案匹配后，`/ai` 与悬浮面板**都通过**。
+3. 我用 `Get-ChildItem -Include Admin*.vue | Select-String useCountUp` 判断"计数器未接线"，得到 0 命中——该写法在子目录递归下不可靠；换 `-Recurse -File -Include *.vue` 后立刻看到 `AdminHomePage.vue:4` 已 import。**教训：把"未接线/未实现"写成结论前，必须再用第二种方式复核一次**（本轮 3 处 FAIL 里，有 2 处是我的探针错、1 处是真缺陷，正好说明为什么必须二验）。

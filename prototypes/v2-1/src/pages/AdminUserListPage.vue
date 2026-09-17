@@ -16,7 +16,7 @@ const keyword = ref('')
           <option>全部状态</option><option>正常</option><option>已禁用</option>
         </select>
         <input v-model="keyword" class="input user-search" placeholder="搜索用户名 / 昵称" aria-label="搜索用户名或昵称" />
-        <button class="btn btn--primary" type="button">搜索</button>
+        <button class="btn btn--primary" type="button" @click="keyword = keyword.trim()">搜索</button>
       </div>
       <span class="meta">第 1–3 条，共 3 条</span>
     </div>
@@ -35,7 +35,7 @@ const keyword = ref('')
         </tbody>
       </table>
     </div>
-    <div class="pagination"><button class="page-dot page-dot--active" type="button">1</button><button class="page-dot" type="button">2</button></div>
+    <div class="pagination"><button class="page-dot page-dot--active" type="button" disabled>1</button><button class="page-dot" type="button" disabled>2</button></div>
   </AdminShell>
 </template>
 
