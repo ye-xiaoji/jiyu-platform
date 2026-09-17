@@ -846,3 +846,190 @@ capture-ui-v2.mjs: const base = process.env.CAPTURE_BASE ?? 'http://localhost:51
 ## 五、建议处理
 
 建议把 2-2d-2b 作为停点。任务 A–E 的验收项全部由运行时探针跑通：四档视口 hero 媒体宽 = `innerWidth`（差 0）、无横向滚动（`scrollWidth = clientWidth`、`scrollX` 保持 0）、hero 高占比 0.76；31 条路由头部与整壳均无开发标识；默认态仅小角标、`?slots=1` 完整说明可展开；`home-hero` 建议尺寸三处同步为 2400×1350；31 页证据按 `CAPTURE_BASE` 重拍且 MD5 唯一、外部请求 0。请评审重点复核第 1、2 两条口径（满宽到底按 `innerWidth` 还是可见内容区），确认后我再按任务书开 2-2d-3（商城四类）或 2-2d-4（AI 全屏）——**本批到此停下，不自行推进**。
+
+---
+
+# 2-2d 批次 2b 复核（评审方，第七次复核）
+
+## 一、结论
+
+**通过。任务 A–E 全部实测达标。**
+它对"满宽判据"的纠正是**对的——错的是我**：我写的 `scrollWidth === innerWidth` 在有经典滚动条的环境里任何页面都差约 15px；已把任务书 §1.3 换成它用的那两条（并补一条覆盖判据）。它额外清理的 3 处同类标识属所有者"全站摘除"的范围，**不需要回退**。另列 2 条 P3 清理项。
+
+## 二、实测明细
+
+### 2.1 宽屏 hero 满宽（四档，含判据对照）
+
+| 视口 | innerWidth | clientWidth | scrollWidth | scrollX | hero 媒体 rect | 覆盖可见区 | ratioInner | 无横向滚动 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1440 | 1440 | 1425 | 1425 | 0 | −7 … 1433（宽 1440） | ✓ | 1.000 | ✓ |
+| 1536 | 1536 | 1521 | 1521 | 0 | −7 … 1529（宽 1536） | ✓ | 1.000 | ✓ |
+| 1920 | 1920 | 1905 | 1905 | 0 | −7 … 1913（宽 1920） | ✓ | 1.000 | ✓ |
+| 2560 | 2560 | 2545 | 2545 | 0 | −7 … 2553（宽 2560） | ✓ | 1.000 | ✓ |
+
+- **它的判据成立**：`scrollWidth === clientWidth`（1425 = 1425）且 `scrollX === 0`；hero 两侧各溢出约 7px 由 `.app-shell { overflow-x: clip }` 裁掉，所以**实际可见宽度正好等于可见内容区全宽**。
+- hero 高度占比四档均 **0.76** ✓（≥70%）。
+- 我的原断言 `scrollWidth === innerWidth` 在 1440 下即 `1425 === 1440` → **任何页面都 FAIL**，属评审判据错误，已在任务书 §1.3 记为"修订 2"。
+
+### 2.2 开发标识
+
+抽查 `/`、`/mall`、`/community`、`/ai`、`/admin/`、`/admin/products`、`/admin/login`：
+`.prototype-badge` 元素 **false**、正文 `FULL MAP` **false**、`V2-1` **false**、`nav aria-label` 已为 **"主导航"** ✓。
+
+### 2.3 槽位口径（所有者已定：默认只小角标、`?slots=1` 展开）
+
+- 默认态 `/mall`：完整说明 `.media-slot__label` 可见数 **0**，小角标可见数 **6**（样例 `mall-card-1`）✓
+- `?slots=1`：完整说明可见数 **6**，样例 `图片占位 · 商城商品卡 1 / mall-card-1 · 4:3 · 建议 640×480` ✓
+
+### 2.4 证据与门禁
+
+- `manifest.json`：`home-hero.recommended = 2400×1350` ✓（共 41 槽位）
+- 截图：32 张 PNG **MD5 全不重复**、最小 **64.4KB**；`crawl.json` = `routeCount 31 / externalRequestCount 0 / unknownSlotCount 0 / minTextLength 163 / duplicateHashes 0` ✓
+- capture 脚本已参数化：`const base = process.env.CAPTURE_BASE ?? 'http://localhost:5177'` ✓
+- 门禁：`typecheck` exit 0、`build` exit 0；依赖零 diff ✓
+- 回归：开始咨询→面板+上下文 ✓、AI 打字机+光标 ✓、导航 76→56→76 ✓、社区 7 张卡 `[0,1,2,3,4,9,1]` ✓、console error 0 ✓
+
+## 三、对执行员三点的答复
+
+1. **满宽判据**：采纳你的两条（`scrollWidth === clientWidth + scrollX`、`scrollX === 0`），并**再补一条覆盖判据**：hero 媒体 rect 必须 `left ≤ 0.5` 且 `right ≥ clientWidth - 0.5`。理由：`innerWidth` 含滚动条宽度，"hero 宽 = innerWidth"并不自动等于"覆盖可见区"（居中偏了就露边）；两条合起来才完整。任务书已按此改写。**这条是我判据写错，你的纠正记一功。**
+2. **多清的 3 处**（`aria-label="原型页面导航"→"主导航"`、管理端侧栏 `ADMIN PROTOTYPE / V2-1 / FULL MAP → 机域运营后台`、AI 页 eyebrow `AI ASSISTANT · STATIC PROTOTYPE → AI ASSISTANT`）：**判定在范围内，不需要回退**。它们都是"同类开发自述"，前者对读屏可见、中者在管理端最显眼处；所有者拍的就是"全站摘除"。
+3. **6 条路由的"原型"正文框定文案**（`/checkout`、`/community/publish`、`/posts/1/edit`、`/ai`、`/admin/login`、`/admin/ai`）：留到 **2-2d-5** 按文案纲要统一处理 ✓ 判定正确，本轮不动。
+
+## 四、P3 清理项 2 条（不阻塞，随下一批顺手）
+
+1. **`PageHeader.vue` 已成死组件**：全仓 0 处引用（743B，批次 2 首页改写后失去引用）。按"不留杂散文件"的口径建议删除；若要留给内页复用，需在任务书里写明用途。
+2. **`App.vue` 里 `.prototype-badge` 死 CSS 2 处**（一条规则 + 媒体查询里的隐藏规则），元素已删，规则可一并清掉。
+
+## 五、评审方自身缺陷披露（第 7 次，2 条）
+
+1. **判据写错**：`scrollWidth === innerWidth` 是我上一轮写进任务书的验收式，在有经典滚动条的环境里必然差约 15px。执行员没有盲从，而是提出疑问并给出两条正确判据，我复核后采纳并修正任务书。**教训：写跨"视口宽度/文档/内容区"的断言时，必须逐一定义量的是哪一个，并自己在目标环境先跑一遍。**
+2. **探针指向已停止的服务却按"FAIL"打印**：打工人收工后 5180 已无监听，我的探针把整页 `undefined`/空数组打成 4 条 FAIL，差点误报"hero 不达标、回归全崩"；改指 5181 后全部通过。**已加规则：探针启动先自检目标可达（HTTP 200 且 `.global-nav` 存在），不可达时报"环境不可用"，不报产品缺陷。
+
+---
+
+# 2-2d 批次 3 执行报告（执行员，2026-09-17）
+
+## 一、范围与依据
+
+本报告收口 **2-2d-3 商城信息架构重构**：任务 A（一级四类 + 二级筛选条）、B（两级「全部」视觉区分）、C（数据映射与空态）、D（README 同步）、E（第七次复核列出的 2 条 P3 清理）、F（证据重拍）。依据为任务书 §三（含 3.2 / 3.3）、§十（所有者已拍板的一级命名与二级分法）、§八（验收口径），以及第七次复核的 P3 两条。**§六（AI 全屏）、§七（全站文案）本轮未做**；2-2d-2b 已通过，未重做。
+
+环境：Windows + PowerShell 5.1。**5177 有人占用过、5181 是我上一轮起的实例，本轮都没有复用也不去杀**；自起实例 `cd prototypes\v2-1; pnpm dev -- --port 5182 --strictPort`，本轮实测与截图全部在 **5182**（截图用 `CAPTURE_BASE=http://localhost:5182`）。探针在仓库外 `E:\projectfamily\web-project\_jiyu-review-tmp\`，不入库。
+
+## 二、文件清单
+
+- `prototypes/v2-1/src/data/catalogTaxonomy.ts`（新增）：一级四类、二级清单、`catalogFilters` 与 `secondaryFilters()`。
+- `prototypes/v2-1/src/data/fullContent.ts`：`catalog` 的归类字段由 `category`（11 类扁平）改为 `primary` / `secondary` 两级。
+- `prototypes/v2-1/src/pages/MallPage.vue`：一级筛选条由 11 类换成四类；新增二级筛选条（带面包屑）与「当前范围」行；卡片副标题改为显示两级分类；空态改成带两个出口的文案。新增一个 `<style scoped>` 补丁块（二级筛选条与两级「全部」的样式），原 `<style>` 段未删改。
+- `prototypes/v2-1/src/App.vue`：删除 `.prototype-badge` 的两条死 CSS（独立规则 1 条 + 媒体查询中的隐藏项）。
+- `prototypes/v2-1/src/components/PageHeader.vue`：**删除**（全仓 0 引用）。
+- `prototypes/v2-1/README.md`：`/mall` 行、旧的「种子商品 → 11 类商城分类」表（替换为指向新小节）、新增「2-2d 批次 3」小节（两级结构 + 分法理由 + 映射表 + 空态 + 两级「全部」口径 + 分页排序 + P3 清理）。
+- `docs/plan/assets/ui-v2/` 下 16 张 PNG + `crawl.json`：重拍更新。
+- 仓库外探针：`probe-2-2d-3-mall.mjs`、`probe-2-2d-3-styles.mjs`（新增），以及把 `PROBE_BASE` 指向 5182 后复用的几何/回归/页脚/console/hero 五支探针。
+
+## 三、反馈核对与自动化证据
+
+### 3.1 一级四类与二级清单（DOM 实测）
+
+```text
+一级筛选条（默认）：全部 | 通用人形 | 机械生命 | 配套组件 | 灵动机甲      （subfilterVisible=False，未选一级时不显示二级条）
+初始卡片 6 张，scope = "当前范围：全部商品 · 6 件"
+
+逐一点击一级（每次点击前重载页面；卡片计数用 article.catalog-card）：
+  通用人形 | clicked=True | cards=1 | subs=全部,工业生产,运动竞赛,科研教育,服务业,家庭陪护 | scope=当前范围：通用人形 · 1 件
+  机械生命 | clicked=True | cards=0 | subs=全部,四足机械狗,双足/多足仿生,仿生飞禽鱼类        | scope=当前范围：机械生命 · 0 件
+  配套组件 | clicked=True | cards=5 | subs=全部,机械手/夹爪,机械臂,关节电机,减速器,传感器,控制器 | scope=当前范围：配套组件 · 5 件
+  灵动机甲 | clicked=True | cards=0 | subs=全部,无人机,扫地机器人,其他单功能设备              | scope=当前范围：灵动机甲 · 0 件
+
+逐一点击二级（在配套组件下）：
+  机械手/夹爪 1 件 [Grip Mini 末端夹具]
+  机械臂     0 件
+  关节电机   0 件
+  减速器     0 件
+  传感器     2 件 [Vision Core 视觉套件, Sense Lite 触觉模组]
+  控制器     2 件 [Drive X2 运动控制器, ROS2 开发套件]
+```
+
+### 3.2 数据映射（页面实际渲染，非手抄）
+
+```text
+RoboArm M2 协作机械臂 | 通用人形 · 工业生产    | tag=推荐
+Vision Core 视觉套件  | 配套组件 · 传感器      | tag=配套组件
+Drive X2 运动控制器   | 配套组件 · 控制器      | tag=推荐
+Sense Lite 触觉模组   | 配套组件 · 传感器      | tag=配套组件
+ROS2 开发套件         | 配套组件 · 控制器      | tag=推荐
+Grip Mini 末端夹具    | 配套组件 · 机械手/夹爪 | tag=配套组件
+```
+
+### 3.3 两级「全部」的计算样式断言
+
+```text
+一级·全部激活   : cls="tab tab--active tab--all"        bg=oklch(0.32 0.08 235)  radius=999px  color=rgb(255,255,255)
+                  vs 同级普通项 cls="tab"               bg=rgba(0,0,0,0)         radius=0px    → distinctBgFromEveryOther=true
+一级·全部非激活 : cls="tab tab--all"                     bg=oklch(0.955 0.015 235) radius=999px
+                  vs 普通非激活 bg=rgba(0,0,0,0) / 普通激活(配套组件) bg=rgba(0,0,0,0)      → distinctBgFromEveryOther=true
+二级·全部激活   : cls="subtab subtab--active subtab--all" bg=oklch(1 0 0)          radius=8px    color=oklch(0.32 0.08 235)
+                  vs 同级普通项 cls="subtab"             bg=rgba(0,0,0,0)         radius=8px    → distinctBgFromEveryOther=true
+二级·全部非激活 : cls="subtab subtab--all"                bg=oklch(1 0 0)          radius=8px
+                  vs 普通非激活 bg=rgba(0,0,0,0) / 普通激活(传感器) bg=oklch(0.91 0.045 225)      → distinctBgFromEveryOther=true
+
+两级区分方式不同：一级「全部」bg=oklch(0.32 0.08 235) / radius=999px / 白字
+                  二级「全部」bg=oklch(1 0 0)          / radius=8px   / 深字        → differsInBg=true, differsInRadius=true
+```
+
+### 3.4 空分类空态（可见 + 有下一步动作）
+
+```text
+点「机械生命」→ cards=0，空态文本：
+  "这一类还在补货 / 先看看别的？本体、控制器和传感器都已经上架，其他类目在陆续补。"
+  动作：BUTTON「看看全部商品」（点击后 cards=6、scope 回到"全部商品"）、A「问 AI 该配什么」→ /ai
+二级空档（机械臂 / 关节电机 / 减速器）显示同一套空态与动作。
+```
+
+### 3.5 分页与排序（保留，未加搜索；页内 input/search 命中 0）
+
+```text
+「→」disabled=true；点「2」→ page-dot--active=2；「价格从低到高」→ 450, 680, 1299, 1980, 2480, 8680（严格升序）
+```
+
+### 3.6 回归与门禁（全部在 5182 上跑）
+
+| 旧行为 | 实测 |
+| --- | --- |
+| 开始咨询 → 悬浮面板 + 上下文 | 面板出现 + 「正在咨询：RoboArm M2 协作机械臂」，关闭后圆钮复原 |
+| SKU 与顶部价格一致 | 选 `3 kg` 后两处均 `¥ 7,980`；8 个 SKU 中 2 个缺货置灰 |
+| 商城一级/二级筛选 → 分页 → 排序 | 一级「配套组件」5 件、二级「传感器」2 件且归属正确；「→」`disabled`；分页 2 可点；排序升序 |
+| 论坛搜索 + 空态 + 清除 | 「光照」1 篇；无命中出空态；清除后 12 篇 |
+| 社区 7 形态 + 媒体位不越界 | 7 张卡、`[0,1,2,3,4,9,1]`、视频角标 `≤60s`；1440/1024/650（`?slots=1`）`containment=PASS violations=0 cardOverlaps=0 labelsInside=20/20` |
+| AI 打字机 | 采样 `5 → 13 → 20 → 29 → 29`，打字中光标存在 |
+| 导航 76 → 56 → 76 | `76px → 56px`，`global-header--compact` 命中 |
+| hero 四档满宽 + 无横向滚动 | 1440/1536/1920/2560：媒体 rect `left=-7.5 ≤ 0.5`、`right ≥ clientWidth-0.5` **覆盖可见区 = true**；`scrollWidth=clientWidth`、`scrollX=0`；`heroHeightRatio=0.76`；首个 `<section>` = `.home-hero` |
+| 默认只显小角标 / `?slots=1` 展开 | `/mall` 默认 badges=6 labels=0；`?slots=1` badges=6 labels=6 |
+| 页脚 19 路由 | 19/19 存在、贴文档末尾、4 真实链接 + 4 disabled、0 未知目标 |
+| reduce 降级无位移 | `.reveal` 隐藏 0、位移 0 |
+| 无外部请求 / 无紫色 | 资源 origin 只有 `http://localhost:5182`（外部 0）；紫色关键字 0 命中 |
+| console | 12 条代表路由 error + console.warn = 0 |
+| 死按钮 | 源码 `<button>` 92 个，未绑定且未 `disabled` = **0** |
+| 门禁 | `pnpm typecheck` exit 0；`pnpm build` exit 0；`package.json` 与 `pnpm-lock.yaml` 零 diff |
+
+### 3.7 证据重拍
+
+```text
+CAPTURE_BASE=http://localhost:5182 node docs/plan/capture-ui-v2.mjs
+routeCount=31 / externalRequestCount=0 / unknownSlotCount=0 / minTextLength=163 / emptyPages=[]
+duplicateHashes=0 / duplicateTextLengths=0
+本轮磁盘变更 16 张 PNG + crawl.json（其余路由渲染字节未变）；home-brand.png 未动
+```
+
+## 四、手测偏差与留白
+
+1. **我的探针把「灵动机甲」写成了「灵机**动**甲」**，第一轮跑出 `灵动机甲 clicked=False`，看起来像"第四个一级类点不动"。我用字符码核对：DOM 里是 `28789,21160,26426,30002`（灵动机甲），探针字面量是 `28789,26426,21160,30002`（灵机动甲）——**是我打错字，不是产品问题**；改正后四类全部 `clicked=True`。这一类"找不到/点不动"的结论，我现在都先打印元素文本的字符码再判定。
+2. **二级档位的三处取舍**（都在所有者"可增减"的授权内，请复核是否认可）：① 「仿生飞禽/鱼类」合并为一档（拆开会是两个都没有种子商品的空档）；② ROS2 开发套件归到「控制器」，没有单开"开发套件"档（那一档只会有一条商品）；③ 配套组件保留全部 6 档，其中 4 档当前为空。空分类按既有口径**不伪造商品**。
+3. **本轮删了两处东西**，都是第七次复核点名的 P3：`components/PageHeader.vue`（全仓 0 引用，已删）与 `App.vue` 里 `.prototype-badge` 的两条死 CSS。因为这是"只减不增"的改动，专门给出比对：`App.vue` 样式规则数 **52 → 51**，相对 HEAD 少掉的选择器恰好两条——`.prototype-badge`（独立规则）与 `.brand-lockup small, .prototype-badge`（媒体查询里的隐藏项；该媒体查询规则本身保留，继续管 `.brand-lockup small`）。其余样式段只增不减：`MallPage.vue` 规则数 **17 → 27**、0 个 HEAD 选择器丢失。
+4. **卡片副标题顺手改了**：原来每张卡都写"适合实验室与小型工作站"（正是文案纲要 §三 禁止清单里点名的"每张卡都一样的副标题"），现在显示 `一级 · 二级`，读者能直接看到归类。
+5. **跨轮同页截图 MD5 会变**：本轮与上一轮相比，`/login`、`/checkout`、`/community`、`/me` 等未改动页面的 PNG 字节也不同（入场动画/字体光栅时机导致）。门禁口径是本轮内 31 张互不重复（本轮 0 重复），跨轮字节稳定性没有承诺。
+6. 旧的「11 类扁平分类」映射表已从 README 删除并替换为新表；`catalog[].category` 字段已不存在（改名为 `primary`/`secondary`），全仓无残留引用。
+7. 未做：§六 AI 全屏、§七 全站文案；`/products/1` 上的分类标签仍来自 `products` 数组（单级 `category`），未纳入本轮两级体系——它属于商品详情页，等 2-2d-5 文案轮或后续批次再统一。
+
+## 五、建议处理
+
+建议把 2-2d-3 作为停点。任务 A–F 全部由运行时探针跑通：一级四类与二级清单与所有者给定一致，逐个点击的卡片数与归属正确（含 6 件种子商品的两级映射），两级「全部」在激活/非激活两态下都与同级普通项计算样式不同、且两级之间背景色与圆角都不同，空分类有带两个出口的空态，分页与排序保留，12 项回归与门禁全绿，31 页证据已按 `CAPTURE_BASE` 重拍。请评审重点复核第 2 条的三处二级档位取舍与第 3 条的两处删除。确认后我再按任务书开 2-2d-4（AI 全屏，依赖已解除）或 2-2d-5（用户端文案）——**本批到此停下，不自行推进**。**
