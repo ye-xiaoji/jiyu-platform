@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import IconSlot from './IconSlot.vue'
 
@@ -15,6 +15,13 @@ function ask() {
   if (!draft.value.trim()) return
   answered.value = true
 }
+
+function openPanel() {
+  open.value = true
+}
+
+onMounted(() => window.addEventListener('ai-open', openPanel))
+onUnmounted(() => window.removeEventListener('ai-open', openPanel))
 </script>
 
 <template>

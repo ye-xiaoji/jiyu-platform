@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import manifest from '../assets/placeholders/manifest.json'
 
-const props = withDefaults(defineProps<{ slot: string; ratio?: string; label?: string; src?: string; rounded?: boolean; mediaType?: 'image' | 'video'; duration?: string }>(), { rounded: true })
+const props = withDefaults(defineProps<{ slot: string; ratio?: string; label?: string; src?: string; posterSrc?: string; rounded?: boolean; mediaType?: 'image' | 'video'; duration?: string }>(), { rounded: true })
 const slotsOn = new URLSearchParams(window.location.search).get('slots') === '1'
 const slotMeta = computed(() => manifest.find((item) => item.slot === props.slot))
 const resolvedLabel = computed(() => slotMeta.value?.label ?? props.label ?? '媒体占位')
@@ -15,7 +15,8 @@ const style = computed(() => ({ aspectRatio: resolvedRatio.value.replace(':', ' 
 
 <template>
   <div class="media-slot" :class="{ 'media-slot--rounded': rounded, 'media-slot--real': src }" :style="style">
-    <video v-if="src && resolvedType === 'video'" class="media-slot__image" :src="src" :aria-label="resolvedLabel" controls />
+    <video v-if="src && resolvedType === 'video'" class="media-slot__image" :src="src" :poster="posterSrc" :aria-label="resolvedLabel" controls />
+    <img v-else-if="posterSrc && resolvedType === 'video'" class="media-slot__image" :src="posterSrc" :alt="`${resolvedLabel}海报`" />
     <img v-else-if="src" class="media-slot__image" :src="src" :alt="resolvedLabel" />
     <div v-else class="media-slot__placeholder" :aria-label="`${resolvedType === 'video' ? '视频' : '图片'}占位`">
       <span class="media-slot__orbit media-slot__orbit--one"></span><span class="media-slot__orbit media-slot__orbit--two"></span>
