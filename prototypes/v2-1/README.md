@@ -1,6 +1,6 @@
 # 机域 UI V2-1 原型
 
-这是阶段二 2-2b 的全量页面原型，采用已确定的方向 A：克制、清晰、工程感。使用 Vue 3 + Vite + TypeScript，所有视觉占位由 CSS 与本地 SVG 生成，不请求外部图片、图标或 CDN。
+这是阶段二 2-2b 的全量页面原型，采用已确定的方向 A：克制、清晰、工程感。使用 Vue 3 + Vite + TypeScript，所有视觉占位由 CSS 与本地 SVG 生成，不请求外部图片、图标或 CDN。2-2c 批次 1 新增 AI 对话骨架、全站快速咨询入口与视频占位能力；内容与动效改版留在后续批次。
 
 ## 启动与路由约定
 
@@ -37,6 +37,7 @@ pnpm dev -- --port 5177
 | `/posts/1` | 完整 | 动态详情补充求助状态、互动和评论结构 | `post-detail-hero` |
 | `/posts/1/edit` | 变体 | 复用发布动态页，切换为编辑态 | `community-publish-media-1/2/3` |
 | `/forum` | 完整 | 论坛以领域筛选、文章摘要与封面为主 | `forum-article-cover-1/2/3` |
+| `/ai` | 骨架 | 新增左侧会话列表、中间对话流、示例问题与资料占位区 | `ai-demo-video` |
 | `/forum/publish` | 完整 | 以标题、分类、摘要和正文槽位表达写文章 | `article-cover`、`article-inline-1/2` |
 | `/articles/1` | 完整 | 文章详情加入目录感、来源区和讨论入口 | `article-cover`、`article-inline-1/2` |
 | `/articles/1/edit` | 变体 | 复用写文章页，切换为编辑态 | `article-cover`、`article-inline-1/2` |
@@ -64,7 +65,7 @@ pnpm dev -- --port 5177
 
 `src/assets/placeholders/manifest.json` 是槽位的单一事实源。`MediaSlot` 根据 `slot` 从 manifest 读取中文 `label`，页面传入的 label 只作为未知槽位的降级值；因此页面展示文案与槽位清单不会分叉。新增槽位必须先登记，再在页面使用。占位图形、导航图标和操作图标均来自 CSS 或 `src/assets/icons/*.svg`，不发起外部请求。
 
-### 槽位总表（37 个）
+### 槽位总表（41 个）
 
 | 页面区域 | slot |
 | --- | --- |
@@ -76,6 +77,10 @@ pnpm dev -- --port 5177
 | 文章 | `forum-article-cover-1`、`forum-article-cover-2`、`forum-article-cover-3`、`article-cover`、`article-inline-1`、`article-inline-2` |
 | 个人中心 | `me-avatar` |
 | 后台内容与运营 | `admin-content-thumb-1`、`admin-content-thumb-2`、`admin-content-thumb-3`、`admin-ai-chart`、`admin-media-thumb-1`、`admin-media-thumb-2`、`admin-media-thumb-3` |
+| AI 对话 | `ai-demo-video`（视频，16:9，1280×720，00:42） |
+| 首页首屏 | `home-hero-video`（视频，16:9，1920×1080，8–15s；与 `home-hero` 海报帧成套） |
+| 商品详情 | `product-demo-video`（视频，16:9，1280×720，20–60s） |
+| 动态广场 | `post-video-1`（视频，16:9，1280×720，≤60s） |
 
 替换真实照片只需三步：
 
@@ -83,4 +88,52 @@ pnpm dev -- --port 5177
 2. 在对应页面的 `MediaSlot` 传入本地 `src`，或按清单更新 `manifest.json` 的 `replaceWith`。
 3. 刷新页面并用 `?slots=1` 和槽位名核对图片是否落在正确位置。
 
-原型不包含真实用户数据、密钥、口令、令牌或二进制图片。
+原型不包含真实用户数据、密钥、口令、令牌或二进制图片。`public/media/` 中的视频不入 git；替换时使用本地素材文件，推荐 H.264/MP4，单文件建议不超过 10MB。`home-hero-video` 必须与 `home-hero` 海报帧成套，加载或未提供视频时显示海报占位。
+
+## 2-2c 批次 1：素材清单
+
+`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。图片占位显示“图片占位”，视频占位显示播放按钮与时长角标。当前不加载真实素材。
+
+| 槽位 | 用途 | 类型 | 比例 | 建议分辨率 / 时长 | 替换路径 |
+| --- | --- | --- | --- | --- | --- |
+| `home-hero` | 首页主视觉 | 图 | 16:9 | 1440×810 | `public/media/home-hero.webp` |
+| `brand-hero` | 品牌主视觉 | 图 | 1:1 | 960×960 | `public/media/brand-hero.webp` |
+| `home-product-1/2/3` | 首页商品卡 | 图 | 4:3 | 640×480 | `public/media/home-product-{n}.webp` |
+| `product-hero` | 商品主图 | 图 | 4:3 | 960×720 | `public/media/product-hero.webp` |
+| `product-detail-1/2` | 商品细节图 | 图 | 1:1 | 640×640 | `public/media/product-detail-{n}.webp` |
+| `admin-product-thumb` | 后台商品缩略图 | 图 | 1:1 | 320×320 | `public/media/admin-product-thumb.webp` |
+| `mall-card-1..6` | 商城商品卡 | 图 | 4:3 | 640×480 | `public/media/mall-card-{n}.webp` |
+| `checkout-map` | 结算配送示意 | 图 | 16:9 | 960×540 | `public/media/checkout-map.webp` |
+| `post-card-1/2/3` | 动态卡片 | 图 | 4:3 | 640×480 | `public/media/post-card-{n}.webp` |
+| `community-publish-media-1/2/3` | 动态发布媒体 | 图 | 4:3 | 640×480 | `public/media/community-publish-media-{n}.webp` |
+| `post-detail-hero` | 动态详情媒体 | 图 | 16:9 | 1200×675 | `public/media/post-detail-hero.webp` |
+| `forum-article-cover-1/2/3` | 论坛文章封面 | 图 | 16:9 | 960×540 | `public/media/forum-article-cover-{n}.webp` |
+| `article-cover` | 文章封面 | 图 | 16:9 | 1200×675 | `public/media/article-cover.webp` |
+| `article-inline-1/2` | 文章正文插图 | 图 | 16:9 | 960×540 | `public/media/article-inline-{n}.webp` |
+| `me-avatar` | 个人头像 | 图 | 1:1 | 256×256 | `public/media/me-avatar.webp` |
+| `admin-content-thumb-1/2/3` | 后台内容缩略图 | 图 | 4:3 | 480×360 | `public/media/admin-content-thumb-{n}.webp` |
+| `admin-ai-chart` | AI 统计图表 | 图 | 16:9 | 960×540 | `public/media/admin-ai-chart.webp` |
+| `admin-media-thumb-1/2/3` | 后台媒体缩略图 | 图 | 1:1 | 320×320 | `public/media/admin-media-thumb-{n}.webp` |
+| `ai-demo-video` | AI 资料示意 | 视频 | 16:9 | 1280×720 / 00:42 | `public/media/ai-demo-video.mp4` |
+| `home-hero-video` | 首页首屏视频 | 视频 | 16:9 | 1920×1080 / 8–15s | `public/media/home-hero-video.mp4` |
+| `product-demo-video` | 商品演示视频 | 视频 | 16:9 | 1280×720 / 20–60s | `public/media/product-demo-video.mp4` |
+| `post-video-1` | 动态视频卡 1 | 视频 | 16:9 | 1280×720 / ≤60s | `public/media/post-video-1.mp4` |
+
+## 2-2c 批次 1：可达性矩阵
+
+原型中新增或改动的可见交互均有真实路由或明确状态；纯视觉示意按钮在页面上使用 `disabled` 或在文案中标为离线原型，不伪装成已接通后端能力。
+
+| 交互元素 | 目标 / 行为 |
+| --- | --- |
+| 品牌、首页、商城、技术社区、技术论坛、AI 助手 | `/`、`/mall`、`/community`、`/forum`、`/ai` |
+| 头像菜单：个人中心、登录/注册、找回密码、购物车、结算、订单 | `/me`、`/login`、`/password-reset`、`/cart`、`/checkout`、`/orders` |
+| 头像菜单：发布动态、写文章、管理端 | `/community/publish`、`/forum/publish`、`/admin/` |
+| AI 悬浮入口、关闭、示例问题、发送 | 展开/收起面板；示例写入输入框；发送展示静态原型回应；空输入发送按钮禁用 |
+| AI 悬浮窗“进入完整 AI 对话” | `/ai` |
+| AI 页返回首页、新会话、会话列表、示例问题、发送问题 | `/`；清空并进入新会话；切换静态会话；写入输入框；展示静态回应；空输入发送按钮禁用 |
+| 商品详情“开始咨询”及全站悬浮入口 | 打开悬浮咨询；显示“正在咨询：RoboArm M2 协作机械臂” |
+| 原有页面的主流程链接、表单与管理侧栏 | 继续沿用各页真实路由；无后端行为的原型按钮须在后续批次统一补齐为路由或 `disabled` |
+
+## 2-2c 批次边界
+
+本批只交付结构与素材体系。首页候选文案、商城 11 类、商品 SKU/折叠面板、动态 7 种卡片、论坛搜索，以及滚动渐显与全站动效 token 化属于批次 2/3，尚未宣称完成。

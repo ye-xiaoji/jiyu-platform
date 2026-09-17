@@ -1,39 +1,375 @@
 [
-  { "slot": "home-hero", "label": "首页主视觉", "ratio": "16:9", "recommended": "1440×810", "placeholder": "CSS 几何轨道 + 主题标签", "replaceWith": "public/media/home-hero.webp" },
-  { "slot": "brand-hero", "label": "品牌主视觉", "ratio": "1:1", "recommended": "960×960", "placeholder": "深色几何轨道占位", "replaceWith": "public/media/brand-hero.webp" },
-  { "slot": "home-product-1", "label": "首页商品卡 1", "ratio": "4:3", "recommended": "640×480", "placeholder": "产品轮廓占位", "replaceWith": "public/media/home-product-1.webp" },
-  { "slot": "home-product-2", "label": "首页商品卡 2", "ratio": "4:3", "recommended": "640×480", "placeholder": "产品轮廓占位", "replaceWith": "public/media/home-product-2.webp" },
-  { "slot": "home-product-3", "label": "首页商品卡 3", "ratio": "4:3", "recommended": "640×480", "placeholder": "产品轮廓占位", "replaceWith": "public/media/home-product-3.webp" },
-  { "slot": "product-hero", "label": "商品主图", "ratio": "4:3", "recommended": "960×720", "placeholder": "商品结构占位", "replaceWith": "public/media/product-hero.webp" },
-  { "slot": "product-detail-1", "label": "商品细节图 1", "ratio": "1:1", "recommended": "640×640", "placeholder": "细节图占位", "replaceWith": "public/media/product-detail-1.webp" },
-  { "slot": "product-detail-2", "label": "商品细节图 2", "ratio": "1:1", "recommended": "640×640", "placeholder": "细节图占位", "replaceWith": "public/media/product-detail-2.webp" },
-  { "slot": "admin-product-thumb", "label": "后台商品缩略图", "ratio": "1:1", "recommended": "320×320", "placeholder": "缩略图占位", "replaceWith": "public/media/admin-product-thumb.webp" },
-  { "slot": "mall-card-1", "label": "商城商品卡 1", "ratio": "4:3", "recommended": "640×480", "placeholder": "商城商品占位", "replaceWith": "public/media/mall-card-1.webp" },
-  { "slot": "mall-card-2", "label": "商城商品卡 2", "ratio": "4:3", "recommended": "640×480", "placeholder": "商城商品占位", "replaceWith": "public/media/mall-card-2.webp" },
-  { "slot": "mall-card-3", "label": "商城商品卡 3", "ratio": "4:3", "recommended": "640×480", "placeholder": "商城商品占位", "replaceWith": "public/media/mall-card-3.webp" },
-  { "slot": "mall-card-4", "label": "商城商品卡 4", "ratio": "4:3", "recommended": "640×480", "placeholder": "商城商品占位", "replaceWith": "public/media/mall-card-4.webp" },
-  { "slot": "mall-card-5", "label": "商城商品卡 5", "ratio": "4:3", "recommended": "640×480", "placeholder": "商城商品占位", "replaceWith": "public/media/mall-card-5.webp" },
-  { "slot": "mall-card-6", "label": "商城商品卡 6", "ratio": "4:3", "recommended": "640×480", "placeholder": "商城商品占位", "replaceWith": "public/media/mall-card-6.webp" },
-  { "slot": "checkout-map", "label": "结算配送示意", "ratio": "16:9", "recommended": "960×540", "placeholder": "配送区域占位", "replaceWith": "public/media/checkout-map.webp" },
-  { "slot": "post-card-1", "label": "动态卡片 1", "ratio": "4:3", "recommended": "640×480", "placeholder": "动态媒体占位", "replaceWith": "public/media/post-card-1.webp" },
-  { "slot": "post-card-2", "label": "动态卡片 2", "ratio": "4:3", "recommended": "640×480", "placeholder": "动态媒体占位", "replaceWith": "public/media/post-card-2.webp" },
-  { "slot": "post-card-3", "label": "动态卡片 3", "ratio": "4:3", "recommended": "640×480", "placeholder": "动态媒体占位", "replaceWith": "public/media/post-card-3.webp" },
-  { "slot": "community-publish-media-1", "label": "动态媒体 1", "ratio": "4:3", "recommended": "640×480", "placeholder": "待上传动态媒体", "replaceWith": "public/media/community-publish-media-1.webp" },
-  { "slot": "community-publish-media-2", "label": "动态媒体 2", "ratio": "4:3", "recommended": "640×480", "placeholder": "待上传动态媒体", "replaceWith": "public/media/community-publish-media-2.webp" },
-  { "slot": "community-publish-media-3", "label": "动态媒体 3", "ratio": "4:3", "recommended": "640×480", "placeholder": "待上传动态媒体", "replaceWith": "public/media/community-publish-media-3.webp" },
-  { "slot": "post-detail-hero", "label": "动态详情媒体", "ratio": "16:9", "recommended": "1200×675", "placeholder": "动态详情占位", "replaceWith": "public/media/post-detail-hero.webp" },
-  { "slot": "forum-article-cover-1", "label": "论坛文章封面 1", "ratio": "16:9", "recommended": "960×540", "placeholder": "文章封面占位", "replaceWith": "public/media/forum-article-cover-1.webp" },
-  { "slot": "forum-article-cover-2", "label": "论坛文章封面 2", "ratio": "16:9", "recommended": "960×540", "placeholder": "文章封面占位", "replaceWith": "public/media/forum-article-cover-2.webp" },
-  { "slot": "forum-article-cover-3", "label": "论坛文章封面 3", "ratio": "16:9", "recommended": "960×540", "placeholder": "文章封面占位", "replaceWith": "public/media/forum-article-cover-3.webp" },
-  { "slot": "article-cover", "label": "文章封面", "ratio": "16:9", "recommended": "1200×675", "placeholder": "文章封面占位", "replaceWith": "public/media/article-cover.webp" },
-  { "slot": "article-inline-1", "label": "文章正文插图 1", "ratio": "16:9", "recommended": "960×540", "placeholder": "正文插图占位", "replaceWith": "public/media/article-inline-1.webp" },
-  { "slot": "article-inline-2", "label": "文章正文插图 2", "ratio": "16:9", "recommended": "960×540", "placeholder": "正文插图占位", "replaceWith": "public/media/article-inline-2.webp" },
-  { "slot": "me-avatar", "label": "个人头像", "ratio": "1:1", "recommended": "256×256", "placeholder": "头像占位", "replaceWith": "public/media/me-avatar.webp" },
-  { "slot": "admin-content-thumb-1", "label": "后台内容缩略图 1", "ratio": "4:3", "recommended": "480×360", "placeholder": "内容缩略图占位", "replaceWith": "public/media/admin-content-thumb-1.webp" },
-  { "slot": "admin-content-thumb-2", "label": "后台内容缩略图 2", "ratio": "4:3", "recommended": "480×360", "placeholder": "内容缩略图占位", "replaceWith": "public/media/admin-content-thumb-2.webp" },
-  { "slot": "admin-content-thumb-3", "label": "后台内容缩略图 3", "ratio": "4:3", "recommended": "480×360", "placeholder": "内容缩略图占位", "replaceWith": "public/media/admin-content-thumb-3.webp" },
-  { "slot": "admin-ai-chart", "label": "AI 统计图表", "ratio": "16:9", "recommended": "960×540", "placeholder": "静态图表占位", "replaceWith": "public/media/admin-ai-chart.webp" },
-  { "slot": "admin-media-thumb-1", "label": "后台媒体缩略图 1", "ratio": "1:1", "recommended": "320×320", "placeholder": "媒体缩略图占位", "replaceWith": "public/media/admin-media-thumb-1.webp" },
-  { "slot": "admin-media-thumb-2", "label": "后台媒体缩略图 2", "ratio": "1:1", "recommended": "320×320", "placeholder": "媒体缩略图占位", "replaceWith": "public/media/admin-media-thumb-2.webp" },
-  { "slot": "admin-media-thumb-3", "label": "后台媒体缩略图 3", "ratio": "1:1", "recommended": "320×320", "placeholder": "媒体缩略图占位", "replaceWith": "public/media/admin-media-thumb-3.webp" }
+  {
+    "slot": "home-hero",
+    "label": "首页主视觉",
+    "ratio": "16:9",
+    "recommended": "1440×810",
+    "placeholder": "CSS 几何轨道 + 主题标签",
+    "replaceWith": "public/media/home-hero.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "brand-hero",
+    "label": "品牌主视觉",
+    "ratio": "1:1",
+    "recommended": "960×960",
+    "placeholder": "深色几何轨道占位",
+    "replaceWith": "public/media/brand-hero.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-product-1",
+    "label": "首页商品卡 1",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "产品轮廓占位",
+    "replaceWith": "public/media/home-product-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-product-2",
+    "label": "首页商品卡 2",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "产品轮廓占位",
+    "replaceWith": "public/media/home-product-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-product-3",
+    "label": "首页商品卡 3",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "产品轮廓占位",
+    "replaceWith": "public/media/home-product-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "product-hero",
+    "label": "商品主图",
+    "ratio": "4:3",
+    "recommended": "960×720",
+    "placeholder": "商品结构占位",
+    "replaceWith": "public/media/product-hero.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "product-detail-1",
+    "label": "商品细节图 1",
+    "ratio": "1:1",
+    "recommended": "640×640",
+    "placeholder": "细节图占位",
+    "replaceWith": "public/media/product-detail-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "product-detail-2",
+    "label": "商品细节图 2",
+    "ratio": "1:1",
+    "recommended": "640×640",
+    "placeholder": "细节图占位",
+    "replaceWith": "public/media/product-detail-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-product-thumb",
+    "label": "后台商品缩略图",
+    "ratio": "1:1",
+    "recommended": "320×320",
+    "placeholder": "缩略图占位",
+    "replaceWith": "public/media/admin-product-thumb.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "mall-card-1",
+    "label": "商城商品卡 1",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "商城商品占位",
+    "replaceWith": "public/media/mall-card-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "mall-card-2",
+    "label": "商城商品卡 2",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "商城商品占位",
+    "replaceWith": "public/media/mall-card-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "mall-card-3",
+    "label": "商城商品卡 3",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "商城商品占位",
+    "replaceWith": "public/media/mall-card-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "mall-card-4",
+    "label": "商城商品卡 4",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "商城商品占位",
+    "replaceWith": "public/media/mall-card-4.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "mall-card-5",
+    "label": "商城商品卡 5",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "商城商品占位",
+    "replaceWith": "public/media/mall-card-5.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "mall-card-6",
+    "label": "商城商品卡 6",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "商城商品占位",
+    "replaceWith": "public/media/mall-card-6.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "checkout-map",
+    "label": "结算配送示意",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "配送区域占位",
+    "replaceWith": "public/media/checkout-map.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "post-card-1",
+    "label": "动态卡片 1",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "动态媒体占位",
+    "replaceWith": "public/media/post-card-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "post-card-2",
+    "label": "动态卡片 2",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "动态媒体占位",
+    "replaceWith": "public/media/post-card-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "post-card-3",
+    "label": "动态卡片 3",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "动态媒体占位",
+    "replaceWith": "public/media/post-card-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "community-publish-media-1",
+    "label": "动态媒体 1",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "待上传动态媒体",
+    "replaceWith": "public/media/community-publish-media-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "community-publish-media-2",
+    "label": "动态媒体 2",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "待上传动态媒体",
+    "replaceWith": "public/media/community-publish-media-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "community-publish-media-3",
+    "label": "动态媒体 3",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "待上传动态媒体",
+    "replaceWith": "public/media/community-publish-media-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "post-detail-hero",
+    "label": "动态详情媒体",
+    "ratio": "16:9",
+    "recommended": "1200×675",
+    "placeholder": "动态详情占位",
+    "replaceWith": "public/media/post-detail-hero.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "forum-article-cover-1",
+    "label": "论坛文章封面 1",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "文章封面占位",
+    "replaceWith": "public/media/forum-article-cover-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "forum-article-cover-2",
+    "label": "论坛文章封面 2",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "文章封面占位",
+    "replaceWith": "public/media/forum-article-cover-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "forum-article-cover-3",
+    "label": "论坛文章封面 3",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "文章封面占位",
+    "replaceWith": "public/media/forum-article-cover-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "article-cover",
+    "label": "文章封面",
+    "ratio": "16:9",
+    "recommended": "1200×675",
+    "placeholder": "文章封面占位",
+    "replaceWith": "public/media/article-cover.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "article-inline-1",
+    "label": "文章正文插图 1",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "正文插图占位",
+    "replaceWith": "public/media/article-inline-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "article-inline-2",
+    "label": "文章正文插图 2",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "正文插图占位",
+    "replaceWith": "public/media/article-inline-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "me-avatar",
+    "label": "个人头像",
+    "ratio": "1:1",
+    "recommended": "256×256",
+    "placeholder": "头像占位",
+    "replaceWith": "public/media/me-avatar.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-content-thumb-1",
+    "label": "后台内容缩略图 1",
+    "ratio": "4:3",
+    "recommended": "480×360",
+    "placeholder": "内容缩略图占位",
+    "replaceWith": "public/media/admin-content-thumb-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-content-thumb-2",
+    "label": "后台内容缩略图 2",
+    "ratio": "4:3",
+    "recommended": "480×360",
+    "placeholder": "内容缩略图占位",
+    "replaceWith": "public/media/admin-content-thumb-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-content-thumb-3",
+    "label": "后台内容缩略图 3",
+    "ratio": "4:3",
+    "recommended": "480×360",
+    "placeholder": "内容缩略图占位",
+    "replaceWith": "public/media/admin-content-thumb-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-ai-chart",
+    "label": "AI 统计图表",
+    "ratio": "16:9",
+    "recommended": "960×540",
+    "placeholder": "静态图表占位",
+    "replaceWith": "public/media/admin-ai-chart.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-media-thumb-1",
+    "label": "后台媒体缩略图 1",
+    "ratio": "1:1",
+    "recommended": "320×320",
+    "placeholder": "媒体缩略图占位",
+    "replaceWith": "public/media/admin-media-thumb-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-media-thumb-2",
+    "label": "后台媒体缩略图 2",
+    "ratio": "1:1",
+    "recommended": "320×320",
+    "placeholder": "媒体缩略图占位",
+    "replaceWith": "public/media/admin-media-thumb-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "admin-media-thumb-3",
+    "label": "后台媒体缩略图 3",
+    "ratio": "1:1",
+    "recommended": "320×320",
+    "placeholder": "媒体缩略图占位",
+    "replaceWith": "public/media/admin-media-thumb-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "ai-demo-video",
+    "label": "AI 演示视频参考",
+    "mediaType": "video",
+    "ratio": "16:9",
+    "recommended": "1280×720",
+    "duration": "00:42",
+    "placeholder": "视频播放卡片占位",
+    "replaceWith": "public/media/ai-demo-video.mp4"
+  },
+  {
+    "slot": "home-hero-video",
+    "label": "首页首屏视频",
+    "mediaType": "video",
+    "ratio": "16:9",
+    "recommended": "1920×1080",
+    "duration": "8–15s",
+    "placeholder": "首页首屏无声循环视频占位，与 home-hero 海报帧成套",
+    "replaceWith": "public/media/home-hero-video.mp4"
+  },
+  {
+    "slot": "product-demo-video",
+    "label": "商品演示视频",
+    "mediaType": "video",
+    "ratio": "16:9",
+    "recommended": "1280×720",
+    "duration": "20–60s",
+    "placeholder": "商品装配与操作演示占位",
+    "replaceWith": "public/media/product-demo-video.mp4"
+  },
+  {
+    "slot": "post-video-1",
+    "label": "动态视频卡 1",
+    "mediaType": "video",
+    "ratio": "16:9",
+    "recommended": "1280×720",
+    "duration": "≤60s",
+    "placeholder": "动态视频封面占位",
+    "replaceWith": "public/media/post-video-1.mp4"
+  }
 ]

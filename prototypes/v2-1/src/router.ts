@@ -19,6 +19,7 @@ const router = createRouter({
     { path: '/posts/1', component: () => import('./pages/PostDetailPage.vue') },
     { path: '/posts/1/edit', component: () => import('./pages/CommunityPublishPage.vue') },
     { path: '/forum', component: () => import('./pages/ForumPage.vue') },
+    { path: '/ai', component: () => import('./pages/AiPage.vue') },
     { path: '/forum/publish', component: () => import('./pages/ArticlePublishPage.vue') },
     { path: '/articles/1', component: () => import('./pages/ArticleDetailPage.vue') },
     { path: '/articles/1/edit', component: () => import('./pages/ArticlePublishPage.vue') },

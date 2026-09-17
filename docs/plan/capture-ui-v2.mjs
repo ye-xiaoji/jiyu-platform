@@ -20,6 +20,7 @@ const routes = [
   ['/posts/1', 'post-detail', '.detail-content'],
   ['/posts/1/edit', 'post-edit', '.publish-layout'],
   ['/forum', 'forum', '.article-list'],
+  ['/ai', 'ai', '.ai-page'],
   ['/forum/publish', 'article-publish', '.article-editor-layout'],
   ['/articles/1', 'article-detail', '.article-body'],
   ['/articles/1/edit', 'article-edit', '.article-editor-layout'],
@@ -116,7 +117,7 @@ const summary = {
   routes: results,
 };
 
-if (summary.routeCount !== 30) throw new Error(`expected 30 routes, got ${summary.routeCount}`);
+if (summary.routeCount !== 31) throw new Error(`expected 31 routes, got ${summary.routeCount}`);
 if (summary.externalRequestCount !== 0) throw new Error(`external requests: ${summary.externalRequestCount}`);
 if (summary.unknownSlotCount !== 0) throw new Error(`unknown slots: ${summary.unknownSlotCount}`);
 if (summary.emptyPages.length !== 0) throw new Error(`empty pages: ${summary.emptyPages.join(', ')}`);

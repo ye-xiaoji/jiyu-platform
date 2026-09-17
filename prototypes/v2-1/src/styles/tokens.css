@@ -7,8 +7,8 @@
   --color-brand: oklch(0.48 0.12 225);
   --color-brand-dark: oklch(0.32 0.08 235);
   --color-brand-soft: oklch(0.91 0.045 225);
-  --color-ai: oklch(0.55 0.14 295);
-  --color-ai-soft: oklch(0.94 0.04 295);
+  --color-ai: var(--color-brand);
+  --color-ai-soft: var(--color-brand-soft);
   --color-success: oklch(0.54 0.13 150);
   --color-warning: oklch(0.68 0.14 75);
   --color-danger: oklch(0.57 0.16 25);

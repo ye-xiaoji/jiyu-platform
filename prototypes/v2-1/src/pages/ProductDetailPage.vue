@@ -4,6 +4,10 @@ import MediaSlot from '../components/MediaSlot.vue'
 import { products } from '../data/content'
 
 const product = products[0]
+
+function openAi() {
+  window.dispatchEvent(new CustomEvent('ai-open'))
+}
 </script>
 
 <template>
@@ -11,7 +15,7 @@ const product = products[0]
     <div class="breadcrumbs">商城 <span>/</span> 机械臂 <span>/</span> {{ product.name }}</div>
     <section class="product-layout section-pad">
       <div class="product-gallery"><MediaSlot slot="product-hero" ratio="4:3" label="商品主图" /><div class="thumb-row"><MediaSlot slot="product-detail-1" ratio="1:1" label="细节图 1" /><MediaSlot slot="product-detail-2" ratio="1:1" label="细节图 2" /></div></div>
-      <div class="product-info"><div class="tag-row"><span class="tag tag--recommended">推荐</span><span class="tag">{{ product.category }}</span></div><h1>{{ product.name }}</h1><p class="subtitle">{{ product.subtitle }}</p><div class="price">{{ product.price }}</div><div class="buy-panel"><div class="stock"><span class="stock-dot"></span>{{ product.stock }} <span>· 支持 7 天无理由退换</span></div><div class="buy-row"><div class="quantity"><button aria-label="减少数量">−</button><strong>1</strong><button aria-label="增加数量">＋</button></div><button class="button button--primary">加入购物车 <IconSlot name="package" :size="17" /></button><button class="icon-button" aria-label="收藏商品">♡</button></div></div><div class="consult-card"><div><span class="ai-label"><IconSlot name="robot" :size="16" /> 技术咨询</span><h3>不确定它是否适合你的项目？</h3><p>把你的场景交给 AI 助手，先聊聊接口、尺寸和使用方式。</p></div><button class="consult-button">开始咨询 <IconSlot name="arrow" :size="16" /></button></div></div>
+      <div class="product-info"><div class="tag-row"><span class="tag tag--recommended">推荐</span><span class="tag">{{ product.category }}</span></div><h1>{{ product.name }}</h1><p class="subtitle">{{ product.subtitle }}</p><div class="price">{{ product.price }}</div><div class="buy-panel"><div class="stock"><span class="stock-dot"></span>{{ product.stock }} <span>· 支持 7 天无理由退换</span></div><div class="buy-row"><div class="quantity"><button aria-label="减少数量">−</button><strong>1</strong><button aria-label="增加数量">＋</button></div><button class="button button--primary">加入购物车 <IconSlot name="package" :size="17" /></button><button class="icon-button" aria-label="收藏商品">♡</button></div></div><div class="consult-card"><div><span class="ai-label"><IconSlot name="robot" :size="16" /> 技术咨询</span><h3>不确定它是否适合你的项目？</h3><p>把你的场景交给 AI 助手，先聊聊接口、尺寸和使用方式。</p></div><button class="consult-button" type="button" @click="openAi">开始咨询 <IconSlot name="arrow" :size="16" /></button></div></div>
     </section>
     <section class="detail-tabs section-pad"><button class="tab tab--active">商品详情</button><button class="tab">规格参数</button><button class="tab">售后说明</button><div class="detail-body"><h2>把重复的机械动作交给可靠的伙伴。</h2><p>RoboArm M2 面向实验室和小型工作站设计，保留足够的调试空间，同时把常见的安全边界和状态反馈做成可观察的接口。</p><div class="feature-grid"><div><span>01</span><strong>六轴协作</strong><small>覆盖常见桌面操作空间</small></div><div><span>02</span><strong>快速接入</strong><small>提供清晰的控制与状态接口</small></div><div><span>03</span><strong>可追踪</strong><small>便于记录每一次实验变化</small></div></div></div></section>
   </div>
