@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { openPage } from '../../app/frontend/scripts/perf/cdp.mjs';
 
-const base = 'http://localhost:5177';
+const base = process.env.CAPTURE_BASE ?? 'http://localhost:5177';
 const outputDir = 'docs/plan/assets/ui-v2';
 const routes = [
   ['/login', 'login', '.auth-page'],

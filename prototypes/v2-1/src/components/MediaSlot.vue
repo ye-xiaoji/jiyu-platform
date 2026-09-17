@@ -26,7 +26,7 @@ function markLoaded() {
     <div v-else class="media-slot__placeholder" :aria-label="`${resolvedType === 'video' ? '视频' : '图片'}占位`">
       <span class="media-slot__orbit media-slot__orbit--one"></span><span class="media-slot__orbit media-slot__orbit--two"></span>
       <span v-if="resolvedType === 'video'" class="media-slot__play" aria-hidden="true">▶</span>
-      <span class="media-slot__label"><b>{{ resolvedType === 'video' ? '视频占位' : '图片占位' }} · {{ resolvedLabel }}</b><small>{{ slot }} · {{ resolvedRatio }} · 建议 {{ resolvedRecommended }}<template v-if="resolvedType === 'video' && resolvedDuration"> · 时长 {{ resolvedDuration }}</template></small></span>
+      <span v-if="slotsOn" class="media-slot__label"><b>{{ resolvedType === 'video' ? '视频占位' : '图片占位' }} · {{ resolvedLabel }}</b><small>{{ slot }} · {{ resolvedRatio }} · 建议 {{ resolvedRecommended }}<template v-if="resolvedType === 'video' && resolvedDuration"> · 时长 {{ resolvedDuration }}</template></small></span>
       <span v-if="resolvedType === 'video' && resolvedDuration" class="media-slot__duration">{{ resolvedDuration }}</span>
     </div>
     <span v-if="slotsOn || !src" class="media-slot__badge">{{ slot }}</span>

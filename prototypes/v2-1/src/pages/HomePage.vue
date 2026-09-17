@@ -51,6 +51,9 @@ const pillars = [
 <style scoped>
 /* 2-2d 批次 2：首屏改成满屏海报帧 hero——媒体铺满内容宽，文案与按钮用 --motion-* 浮现入场。 */
 .home-hero { position: relative; display: grid; align-items: end; min-height: max(560px, 76vh); overflow: hidden; background: var(--color-brand-dark); }
+/* 2-2d 批次 2b：hero 破格满宽——左右负边距吃掉 .page-frame 的 1440 版心，再用等量 padding
+   把内容盒拉回版心，使 hero 文案与下方区块左对齐；两侧各约 7.5px 的溢出由 .app-shell 的 overflow-x: clip 兜住。 */
+.home-hero { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
 .home-hero__media { position: absolute; inset: 0; }
 .home-hero__media :deep(.media-slot) { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; }
 .home-hero__media :deep(.media-slot__placeholder) { background: var(--gradient-ai); }

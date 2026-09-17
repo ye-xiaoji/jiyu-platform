@@ -17,8 +17,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 89668,
-      "md5": "53C61529B4AF2F9F18F7752B51255DA1"
+      "bytes": 84592,
+      "md5": "2282CC8F07DBF9051746FA8AADBBC888"
     },
     {
       "path": "/password-reset",
@@ -29,26 +29,25 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 67546,
-      "md5": "ED09186A522CAB0906161314F988B1F3"
+      "bytes": 65973,
+      "md5": "3E7E4E220419F11F27840EDFDC337862"
     },
     {
       "path": "/",
       "screenshot": "home.png",
       "marker": ".home-page",
-      "textLength": 1441,
-      "textHash": "829E2CC8856AB737ACAFE36925F3704C",
+      "textLength": 1256,
+      "textHash": "807FA508656FC2A30CFFA1408A2A2A08",
       "slots": [
         "home-hero",
-        "home-hero-video",
         "home-product-1",
         "home-product-2",
         "home-product-3"
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 159193,
-      "md5": "200374CB8F7E1781DD38607593F435AF"
+      "bytes": 307400,
+      "md5": "F0ABA3693CBC09E269A23B7C539D2508"
     },
     {
       "path": "/mall",
@@ -66,8 +65,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 134572,
-      "md5": "24C87850DDBD1645EA47C82F83504E34"
+      "bytes": 148912,
+      "md5": "2F5DDD3495650464275AA4C79FC11F45"
     },
     {
       "path": "/products/1",
@@ -82,8 +81,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 121531,
-      "md5": "8E6785BF6D0034561F5C94E1D8EACA03"
+      "bytes": 121341,
+      "md5": "379934ED2BDC506A898B1DF1E2CFACBC"
     },
     {
       "path": "/cart",
@@ -97,8 +96,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 81895,
-      "md5": "B62555258B50E4550413FF21102A4EF3"
+      "bytes": 79817,
+      "md5": "74521C2120846F28D287377E016C1EAC"
     },
     {
       "path": "/checkout",
@@ -111,8 +110,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 98855,
-      "md5": "5815CEE61340FE1D0842171D35475DB8"
+      "bytes": 103486,
+      "md5": "6430B325798B6BDFAC9D9CA9B066FFA2"
     },
     {
       "path": "/orders",
@@ -123,8 +122,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 86534,
-      "md5": "21AD95C2D8A9FF4073DFB4C766D1F031"
+      "bytes": 81056,
+      "md5": "481C899738BE85DDA8EF36B6A7F1C670"
     },
     {
       "path": "/orders/1",
@@ -137,8 +136,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 93982,
-      "md5": "76906A43008DD0DDF5607E6BC4EF9F2A"
+      "bytes": 85355,
+      "md5": "2A9B9AB89829CC8F00DE7E04924F66C6"
     },
     {
       "path": "/me",
@@ -151,8 +150,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 99659,
-      "md5": "BD41C9BD404F885840E89630FF5E4DB8"
+      "bytes": 96832,
+      "md5": "5AC2021E49B56E91B72B55B06695DFC0"
     },
     {
       "path": "/community",
@@ -184,8 +183,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 131728,
-      "md5": "22C31C7BB0319AE0639B4E25425112A2"
+      "bytes": 129847,
+      "md5": "FDD2945A117ED4B3449D566B8FDAC6DD"
     },
     {
       "path": "/community/publish",
@@ -200,8 +199,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 139836,
-      "md5": "6D16382CF0A24DEF89C24561F8C695B4"
+      "bytes": 115812,
+      "md5": "F557B5AD08D5B074F5901FE98E2EED45"
     },
     {
       "path": "/posts/1",
@@ -214,8 +213,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 120559,
-      "md5": "1D4D28922398B1AAF641D882C1F810EC"
+      "bytes": 125607,
+      "md5": "D8B41B8BB479AFDDF82695BAE4AF7313"
     },
     {
       "path": "/posts/1/edit",
@@ -230,38 +229,47 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 125127,
-      "md5": "2FA93E03FECA45A5C53EC2E0AF6087EC"
+      "bytes": 116067,
+      "md5": "823440FD970BC73F03D1C641E77C13CC"
     },
     {
       "path": "/forum",
       "screenshot": "forum.png",
       "marker": ".article-list",
-      "textLength": 806,
-      "textHash": "1992F40E0CEDFBD55CEE138DE3417D34",
+      "textLength": 2386,
+      "textHash": "CE66297C8F9D8F1EA2A975A04C46DA0A",
       "slots": [
+        "forum-article-cover-1",
+        "forum-article-cover-2",
+        "forum-article-cover-3",
+        "forum-article-cover-1",
+        "forum-article-cover-2",
+        "forum-article-cover-3",
+        "forum-article-cover-1",
+        "forum-article-cover-2",
+        "forum-article-cover-3",
         "forum-article-cover-1",
         "forum-article-cover-2",
         "forum-article-cover-3"
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 167500,
-      "md5": "42852E2459FC135A45D043EB269990DD"
+      "bytes": 165055,
+      "md5": "A89DC8B547C452874F58591D28DAFE2E"
     },
     {
       "path": "/ai",
       "screenshot": "ai.png",
       "marker": ".ai-page",
-      "textLength": 636,
-      "textHash": "F5778AC42B194BBD3497A089D59008E2",
+      "textLength": 617,
+      "textHash": "594A7257C87336F541E30E712D280CCB",
       "slots": [
         "ai-demo-video"
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 158409,
-      "md5": "ABA548011CC27A9009351D97075607EA"
+      "bytes": 152782,
+      "md5": "A458948D7E136827432EE89F81676C03"
     },
     {
       "path": "/forum/publish",
@@ -276,8 +284,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 132797,
-      "md5": "04CC5FE1AFE5CC2C90052A3461567470"
+      "bytes": 123652,
+      "md5": "8CE7205F0385A848ACA56DF19DCE5009"
     },
     {
       "path": "/articles/1",
@@ -291,8 +299,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 103037,
-      "md5": "1C2DD748E0706B5809B8E6C28E170113"
+      "bytes": 100803,
+      "md5": "64AB00294635D95C5BF348A5F8A0ECC0"
     },
     {
       "path": "/articles/1/edit",
@@ -307,8 +315,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 130001,
-      "md5": "49885D6D63BED78DCB14428F269251D4"
+      "bytes": 129231,
+      "md5": "C733CF7928EADC215B13FFEBDB6971E9"
     },
     {
       "path": "/admin/login",
@@ -319,8 +327,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 77415,
-      "md5": "C0DDCDCB693B98C3C4B5FC1A3AF5B061"
+      "bytes": 76425,
+      "md5": "2C11015A267C7FB8DF996ED0C0B43DC0"
     },
     {
       "path": "/admin/change-password",
@@ -331,53 +339,53 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 67703,
-      "md5": "AB309647C4CC5B5DDA0683FFE9D272E3"
+      "bytes": 67674,
+      "md5": "8533649B8E337DB0A43BCACBE21EA384"
     },
     {
       "path": "/admin/",
       "screenshot": "admin-home.png",
       "marker": ".admin-home-grid",
-      "textLength": 501,
-      "textHash": "C3507494668D7B0CE29C194AB852B4B8",
+      "textLength": 500,
+      "textHash": "A3AE5EF9CC460C308BE6FAAB98FFD30E",
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 108149,
-      "md5": "E100093DB97A2378201BD6DB2F36EA4D"
+      "bytes": 107326,
+      "md5": "92DA75F8157A971D1D493C6CEE1079F1"
     },
     {
       "path": "/admin/orders",
       "screenshot": "admin-orders.png",
       "marker": ".admin-layout",
-      "textLength": 467,
-      "textHash": "5AE8AB2A8FA31935FFB6E1AD2F527ACF",
+      "textLength": 466,
+      "textHash": "6F6BEF944EE8F59E0D98CBEB287B8AC3",
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 85499,
-      "md5": "F23DC2748C2C6BBFA04FBE1C780A9D77"
+      "bytes": 91981,
+      "md5": "966774A3768F1DDAC963FCC3BC97FBD6"
     },
     {
       "path": "/admin/orders/1",
       "screenshot": "admin-order-detail.png",
       "marker": ".admin-detail-grid",
-      "textLength": 420,
-      "textHash": "3A323E3D8164C343B2D7AF046ED31CD4",
+      "textLength": 419,
+      "textHash": "98324E714E92E96D93D41A3222C8E203",
       "slots": [
         "product-hero"
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 97403,
-      "md5": "95334409E9B99576084D399C0CC873EB"
+      "bytes": 105336,
+      "md5": "C0424709ADCE00AB657754E332DA6839"
     },
     {
       "path": "/admin/content",
       "screenshot": "admin-content.png",
       "marker": ".content-table",
-      "textLength": 722,
-      "textHash": "F32B0B5A89132600CD0CB1E91B96D7C3",
+      "textLength": 721,
+      "textHash": "75752D4F2B7A8EFA583E5577CEF79796",
       "slots": [
         "admin-content-thumb-1",
         "admin-content-thumb-2",
@@ -385,15 +393,15 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 143499,
-      "md5": "0F0C31439DE2376563EC590C86A19AC0"
+      "bytes": 143677,
+      "md5": "C4FC8656B632FB9DB942F87E12129187"
     },
     {
       "path": "/admin/products",
       "screenshot": "admin-products.png",
       "marker": ".admin-page",
-      "textLength": 780,
-      "textHash": "5FA5EFB09E4895AA86FD9E754EF103E2",
+      "textLength": 771,
+      "textHash": "8844A9A499A93AEC8E995A1CBCAE2AFE",
       "slots": [
         "admin-product-thumb",
         "admin-product-thumb",
@@ -401,15 +409,15 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 123850,
-      "md5": "9B75F72A7552F4B4AC359888B1A55016"
+      "bytes": 105598,
+      "md5": "DA0E49C7D0498FBAB7A89AFE90386EF9"
     },
     {
       "path": "/admin/products/1",
       "screenshot": "admin-product-edit.png",
       "marker": ".product-edit-grid",
-      "textLength": 947,
-      "textHash": "60580D107316E22964215B321C9A9BC8",
+      "textLength": 946,
+      "textHash": "CEC57FA2533BF880163E2B5C9D388EE5",
       "slots": [
         "product-hero",
         "product-detail-1",
@@ -417,53 +425,53 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 124426,
-      "md5": "0B420D6A31B0AE7A2AEC17E9A80E86EA"
+      "bytes": 123909,
+      "md5": "6E5D5A2F5A863A7E8E79D8416D60FC36"
     },
     {
       "path": "/admin/purchase-intents",
       "screenshot": "admin-purchase-intents.png",
       "marker": ".admin-layout",
-      "textLength": 658,
-      "textHash": "9ECB58B9A428B991DAFE551A6E402B7D",
+      "textLength": 657,
+      "textHash": "656B6F7D6F5AA054D0AA1025C0568374",
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 89797,
-      "md5": "8A4C79710FD2A6ABC120B3034422078D"
+      "bytes": 95972,
+      "md5": "0C4B43513CC49498E40B51305935948E"
     },
     {
       "path": "/admin/users",
       "screenshot": "admin-users.png",
       "marker": ".admin-layout",
-      "textLength": 445,
-      "textHash": "C15B4BF8EB95E104BB60CB070B778A8D",
+      "textLength": 444,
+      "textHash": "091BEE6319ED608336E1E0E1984F7B56",
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 86738,
-      "md5": "E01763E437C16EE0C1EE88C9577B56E0"
+      "bytes": 87043,
+      "md5": "D2D88CD7390C51A14EDBA5D9424DCF58"
     },
     {
       "path": "/admin/ai",
       "screenshot": "admin-ai.png",
       "marker": ".ai-chart-panel",
-      "textLength": 378,
-      "textHash": "FC66B8371EFD34D0E464CDB2233A397A",
+      "textLength": 377,
+      "textHash": "528DB4D8F8764D080F077900E042DB1B",
       "slots": [
         "admin-ai-chart"
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 101686,
-      "md5": "957223476E3E760D63390B675DD11CAC"
+      "bytes": 101332,
+      "md5": "68E94F17FEF1C502247CC8BD74D25EB4"
     },
     {
       "path": "/admin/media",
       "screenshot": "admin-media.png",
       "marker": ".media-admin-list",
-      "textLength": 711,
-      "textHash": "5EE4C22AEF25BCA6865623C317BFAB01",
+      "textLength": 710,
+      "textHash": "629E3179E707D5F733947C242D749A27",
       "slots": [
         "admin-media-thumb-1",
         "admin-media-thumb-2",
@@ -471,8 +479,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 129845,
-      "md5": "4CFD40D8B9C249610749CA05BAF5AE6F"
+      "bytes": 116160,
+      "md5": "F9C050F51077EE91B607A432D15F919C"
     }
   ]
 }

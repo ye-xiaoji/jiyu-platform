@@ -3,7 +3,7 @@
     "slot": "home-hero",
     "label": "首页主视觉",
     "ratio": "16:9",
-    "recommended": "1440×810",
+    "recommended": "2400×1350",
     "placeholder": "CSS 几何轨道 + 主题标签",
     "replaceWith": "public/media/home-hero.webp",
     "mediaType": "image"

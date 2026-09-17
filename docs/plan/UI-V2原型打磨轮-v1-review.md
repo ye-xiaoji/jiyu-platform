@@ -667,3 +667,182 @@ tabs = 全部领域 | 机械设计与结构 | 运动控制与标定 | 嵌入式�
 ## 五、建议处理
 
 建议把 2-2d-1b 与 2-2d-2 一并作为停点。两条 P2 必修已闭环（9/9 领域有内容、空态三情境分文案），首页三档视口几何与首屏文本达标，页脚 19/19 路由可达且链接口径合规，12 项回归与门禁全绿。请评审重点复核三件事：① 首页 hero 的画面观感与三大概括文案（我读不了图，几何能证明、观感要人看）；② 宽屏（≥1500px）是否要求 hero 破格全宽；③ 截图证据是否要求本轮重拍（需要 5177 空闲或把 capture 脚本参数化）。确认后我再按任务书开 2-2d-3（商城四类，依赖已解除）或 2-2d-4（AI 全屏，依赖已解除）——**本批到此停下，不自行推进**。
+
+---
+
+# 2-2d 批次 1b + 批次 2 复核（评审方，第六次复核）
+
+## 一、结论
+
+**通过。首页结构与所有者要求的自上而下顺序完全一致；两条 P2 必修闭环；页脚 19/19 可达；回归与门禁全绿。**
+所有者已就评审提出的两问拍板（Q1 hero 破格满宽、Q2 `prototype-badge` 全站摘除 + 槽位口径统一），施工项见第五节，随下一批执行。
+
+## 二、已验明细（评审独立实测）
+
+### 2.1 首页区块顺序（含实际标题）
+
+| 序 | 区块 class | 标题 | 对应所有者要求 |
+| --- | --- | --- | --- |
+| 0 | `home-hero` | 让机器人开发的每一步，都有据可依 | 首屏大图 + 大字定位 ✓ |
+| 1 | `home-pillars` | 选对工具，少走弯路（01 商城 / 02 技术社区 / 03 AI 助手） | 三大概括 ✓ |
+| 2 | `section-block` | 为下一次实验准备好工具 | 依次呈现商城 ✓ |
+| 3 | `community-strip` | 今天，社区正在讨论什么？ | 依次呈现社区 ✓ |
+| 4 | `ai-callout` | 从一个问题开始，让工程思路更快成形。 | 依次呈现 AI ✓ |
+
+- 首屏（above fold）文本实测：`home-hero | ROBOTICS / AI / PRACTICE | 让机器人开发的每一步，都有据可依 | 选型、调试、复盘串成一条线… | 逛技术社区 | 01 · 商城 | 02 · 技术社区 | 03 · AI 助手` —— **不含 `V2-1` / `候选 N` / `工程实践向首页文案`** ✓
+- hero 双 CTA 实测：`去商城选型`、`逛技术社区` ✓
+- hero 高度 821px（0.76 视口高）✓；三大概括文案已按纲要有主张（"选对工具，少走弯路""别人的调试记录，就是你的起点""问一句，先有方向"）✓
+
+### 2.2 页脚（19 条用户端路由逐条访问）
+
+- **19/19 均有 `.site-footer`** ✓；内容含 `叶小鸡`、`京ICP备00000000号-1`、`京公网安备 00000000000000号`，并自带一句"演示用备案号（全 0），非真实主体备案"——**既满足"用模拟号"，又不会被误认成真实备案** ✓
+- 页脚内链接 4 个（商城/社区/论坛/AI）均为真实路由；"关于我们/联系方式/用户协议/隐私政策"以"（待接入）"文本呈现而非死链（`deadLinks=0`）✓
+- 管理端页脚仅 `© 2026 机域 JIYU 作者：叶小鸡` ✓（符合"管理端只保留版权行"）
+
+### 2.3 论坛领域覆盖（上一轮 P2 必修）
+
+- 筛选条实际标签：`全部领域 / 机械设计与结构 / 运动控制与标定 / 嵌入式与驱动 / 视觉与感知 / ROS 与工具链 / AI 算法与边缘部署 / 硬件选型与采购 / 项目实战与复盘 / 其他`
+  —— 原"ROS / 仿真与工具链"已按文案纲要简化为 **"ROS 与工具链"** ✓
+- **9 个领域逐一点击均有内容**：`机械设计与结构 1 / 运动控制与标定 2 / 嵌入式与驱动 1 / 视觉与感知 2 / ROS 与工具链 2 / AI 算法与边缘部署 1 / 硬件选型与采购 1 / 项目实战与复盘 1 / 其他 1` ✓（零文章领域 = 0）
+- 空态文案已升级为带下一步动作："没找到？换个词。 … 清除筛选 / 去提问" ✓
+
+### 2.4 回归与门禁
+
+| 项 | 实测 |
+| --- | --- |
+| 开始咨询 → 悬浮面板 + 商品上下文 | 通过 ✓ |
+| 社区 7 张卡形态 | `[0,1,2,3,4,9,1]` ✓ |
+| AI 打字机 + 光标 | 通过 ✓ |
+| 导航 76→56px | 通过 ✓ |
+| 外部请求 / console error | **0 / 0** ✓ |
+
+## 三、关于执行员提的三个问题，评审答复
+
+1. **首页观感**：几何与文本我能证；**观感必须所有者目视**（我读不了图，已长期声明）。已把首页写入"待所有者目视确认"清单。
+2. **宽屏 hero**：所有者已拍板 **破格满宽**（详见任务书 §十之二 Q1 的四档实测表）。
+3. **截图证据**：**本轮必须重拍**——首页与全站页头都要变（hero 满宽、`prototype-badge` 摘除），现有 31 张里首页与含页头的页面会全部过期。同时要求把 capture 脚本**参数化**（`const base = process.env.CAPTURE_BASE ?? 'http://localhost:5177'`），不要再把脚本焊死在 5177 上；重拍后更新 `crawl.json` 并保持既有三项断言（`textLength≥150`、MD5 唯一、外部请求 0）。
+
+## 四、评审方自身缺陷披露（第 6 次，3 条探针断言错误）
+
+1. 我用 `.page-frame > *` 判断"首个区块是不是 hero"，取到的其实是外层 `.home-page` 容器，于是误报 FAIL；改用 `.home-page > section` 逐段取标题后确认顺序正确。
+2. 我按**类名逐个字符串比较**判断区块顺序，而三个区块共用 `section-pad`，于是又误报一次；正确做法是比标题文本（已改）。
+3. 我用旧领域名 `ROS / 仿真与工具链` 匹配 Tab，返回 -1，一度要判"该领域缺失"；实际是它已按文案纲要改名为 `ROS 与工具链`。**连续三次都是断言写法问题、不是产品问题**——凡"找不到/不匹配"的结论，必须先打印实际标签列表再判定。
+
+---
+
+# 2-2d 批次 2b 执行报告（执行员，2026-09-17）
+
+## 一、范围与依据
+
+本报告收口 **2-2d-2b**：任务 A（hero 破格满宽）、B（开发标识全站摘除）、C（槽位标注口径统一）、D（`home-hero` 素材尺寸连带更新）、E（capture 脚本参数化 + 31 页证据重拍）。依据为任务书 §1.3（评审修订 1：满宽 + 无横向滚动，四档 1440/1536/1920/2560）、§十之二 Q1/Q2（所有者已拍板），以及第六次复核第三节的三条答复（宽屏破格、`prototype-badge` 摘除 + 槽位口径、截图必须重拍并参数化脚本）。**§三（商城四类）、§六（AI 全屏）、§七（全站文案）本轮未做。**
+
+环境：Windows + PowerShell 5.1。**5177 本轮被其他会话占用（PID 73080），我没有碰它**；自起实例 `cd prototypes\v2-1; pnpm dev -- --port 5181 --strictPort`，本轮全部实测与截图都在 **5181** 上完成（截图用 `CAPTURE_BASE=http://localhost:5181`）。探针在仓库外 `E:\projectfamily\web-project\_jiyu-review-tmp\`，不入库。
+
+## 二、文件清单
+
+- `prototypes/v2-1/src/pages/HomePage.vue`：新增一条 `.home-hero` 规则——`margin-inline: calc(50% - 50vw)` + `padding-inline: calc(50vw - 50%)`。原 `<style>` 段未删改（规则数 83 → 84）。
+- `prototypes/v2-1/src/App.vue`：模板移除 `.prototype-badge` 元素（连带删掉只为它服务的 `isHome`）；新增 `.app-shell { overflow-x: clip }`；主导航 `aria-label` 由「原型页面导航」改为「主导航」。原 `<style>` 段未删改（规则数 51 → 52）。
+- `prototypes/v2-1/src/components/MediaSlot.vue`：完整说明块 `.media-slot__label` 改为 `v-if="slotsOn"`（仅 `?slots=1` 渲染），小角标 `.media-slot__badge` 行为不变。`<style>` 段零改动。
+- `prototypes/v2-1/src/assets/placeholders/manifest.json`：`home-hero.recommended` 由 `1440×810` 改为 `2400×1350`。
+- `prototypes/v2-1/src/components/AdminShell.vue`、`src/pages/AdminProductListPage.vue`、`src/pages/AiPage.vue`：清掉同族开发自述（见 3.2）。
+- `prototypes/v2-1/README.md`：槽位口径段落（默认只显小角标 / `?slots=1` 展开完整说明）、素材清单 `home-hero` 行、2-2d-2 的 hero 宽口径，新增「2-2d 批次 2b」小节。
+- `docs/plan/capture-ui-v2.mjs`：`const base = process.env.CAPTURE_BASE ?? 'http://localhost:5177'`。
+- `docs/plan/assets/ui-v2/` 下 31 张 PNG + `crawl.json`：重拍更新（`home-brand.png` 未动，保持 2-2a 遗留样张）。
+- 仓库外探针：`probe-2-2d-2b-hero.mjs`、`probe-2-2d-2b-routes.mjs`、`probe-hero-video.mjs`，以及复用并改端口/环境的 `probe-2-2d-1-geometry.mjs`、`probe-2-2d-1-regression.mjs`、`probe-2-2d-2-footer.mjs`、`probe-2-2d-2-console.mjs`。
+
+## 三、反馈核对与自动化证据
+
+### 3.1 任务 A：hero 破格满宽（四档视口）
+
+修复前（同一探针，`589d780` 状态）：1440 媒体 1425 / inner 1440（差 −15）、1536 差 −96、1920 差 −480、2560 差 −1120。
+
+修复后：
+
+```text
+1440px inner=1440 client=1425 scrollbar=15 scrollW=1425 heroW=1440 mediaW=1440 mediaVsInner=0 mediaVsClient=+15 hRatio=0.76 scrollX_after=0
+1536px inner=1536 client=1521 scrollbar=15 scrollW=1521 heroW=1536 mediaW=1536 mediaVsInner=0 mediaVsClient=+15 hRatio=0.76 scrollX_after=0
+1920px inner=1920 client=1905 scrollbar=15 scrollW=1905 heroW=1920 mediaW=1920 mediaVsInner=0 mediaVsClient=+15 hRatio=0.76 scrollX_after=0
+2560px inner=2560 client=2545 scrollbar=15 scrollW=2545 heroW=2560 mediaW=2560 mediaVsInner=0 mediaVsClient=+15 hRatio=0.76 scrollX_after=0
+
+无横向滚动：四档 documentElement.scrollWidth − clientWidth = 0；
+           四档 window.scrollTo(9999, 0) 后 window.scrollX = 0（功能性判据）
+版心对齐（1920）：hero 文案左边 328.5 = 商品卡左边 328.5（hero 左边界 −7.5 = 版心左 232.5 − 240）
+```
+
+实现：**没有用 `width: 100vw`**。hero 用负边距吃掉 `.page-frame` 的 1440 版心，再用等量 `padding-inline` 把内容盒拉回版心；两侧各约 7.5px 的溢出由 `.app-shell { overflow-x: clip }` 裁掉（`clip` 不建立滚动容器，头部 sticky 与 `scrollX` 都不受影响，回归里导航 76→56 仍通过）。
+
+### 3.2 任务 B：开发标识全站摘除
+
+```text
+31 条路由：.prototype-badge 元素 = 0；头部文本不含 V2-1 / FULL MAP / 候选 / 工程实践向
+31 条路由整壳文本：V2-1 / FULL MAP / PROTOTYPE / PREVIEW / 候选 / 工程实践向 = 0 命中
+.global-nav aria-label 全站 = "主导航"（原为"原型页面导航"）
+```
+
+除 `.prototype-badge` 外，另清掉 3 处同族开发自述（都属"同类开发自述"，一并披露）：`AdminShell.vue` 侧栏脚 `ADMIN PROTOTYPE / V2-1 / FULL MAP` → `机域运营后台 / ROBOTICS & AI COMMUNITY`；`AdminProductListPage.vue` 侧栏脚 `ADMIN PREVIEW / v2 / 04` → `运营后台 / 机域 JIYU`；`AiPage.vue` eyebrow `AI ASSISTANT · STATIC PROTOTYPE` → `AI ASSISTANT`。
+
+### 3.3 任务 C：槽位标注口径
+
+```text
+默认态（小角标计数 / 完整说明块计数）：
+  /mall       badges=6  labels=0
+  /community  badges=20 labels=0
+  /ai         badges=1  labels=0
+  → 31 条路由默认态 .media-slot__label 全部 = 0，无 193px 完整说明块
+?slots=1（完整说明恢复）：
+  /mall       6 块，宽 193/193/193/193/193/193
+  /community 20 块，宽 195,124,124,79,…,286
+  /ai         1 块，宽 194
+  /mall?slots=1 首块文本 = "图片占位 · 商城商品卡 1  mall-card-1 · 4:3 · 建议 640×480"
+```
+
+### 3.4 任务 D：`home-hero` 素材尺寸
+
+```text
+manifest.json: home-hero.recommended = 2400×1350
+/?slots=1 实测角标：badge = home-hero
+           完整说明 = "图片占位 · 首页主视觉  home-hero · 16:9 · 建议 2400×1350"
+/?hero=video&slots=1：badge = home-hero-video，说明 = "视频占位 · 首页首屏视频  home-hero-video · 16:9 · 建议 1920×1080 · 时长 8–15s"，播放按钮 true、时长角标 8–15s
+README 素材清单同一行同步为 2400×1350（第三处「页面角标文案」由 manifest 驱动，已实测）
+```
+
+### 3.5 任务 E：证据重拍
+
+```text
+capture-ui-v2.mjs: const base = process.env.CAPTURE_BASE ?? 'http://localhost:5177'
+运行：$env:CAPTURE_BASE='http://localhost:5181'; node docs/plan/capture-ui-v2.mjs
+结果：routeCount=31 / externalRequestCount=0 / unknownSlotCount=0 / minTextLength=163
+      emptyPages=[] / duplicateHashes=0 / duplicateTextLengths=0（31 张 MD5 互不重复）
+      docs/plan/assets/ui-v2/ 31 张 PNG + crawl.json 全部更新；home-brand.png 未改（2-2a 遗留样张）
+```
+
+### 3.6 回归与门禁
+
+| 旧行为 | 实测（5181） |
+| --- | --- |
+| 开始咨询 → 悬浮面板 + 上下文 | 面板出现 + 「正在咨询：RoboArm M2 协作机械臂」；关闭后圆钮复原 |
+| SKU 与顶部价格一致 | 选 `3 kg` 后两处均为 `¥ 7,980`；8 个 SKU 中 2 个缺货置灰 |
+| 商城分类 / 分页 / 排序 | 「传感器与视觉」2 张；「→」`disabled`；点「2」active=2；「全部」6 张；价格严格升序 |
+| 论坛搜索 + 空态 + 清除 | 「光照」1 篇；无命中出「没找到？换个词。」+「去提问」；清除后 12 篇 |
+| 社区 7 形态 + 几何 | 7 张卡、媒体位 `[0,1,2,3,4,9,1]`、视频角标 `≤60s`；1440/1024/650（`?slots=1` 下）`containment=PASS violations=0 cardOverlaps=0 labelsInside=20/20` |
+| AI 打字机 | 采样 `6 → 13 → 20 → 29 → 29`（4 个不同长度、非递减），打字中光标存在 |
+| 导航 76 → 56 | `76px → 56px`（`overflow-x: clip` 未破坏 sticky），`global-header--compact` 命中 |
+| reduce 降级无位移 | `.reveal` 隐藏 0、带位移 0、卡片 `transform=none` |
+| 页脚 19 路由 | 19/19 存在、滚到底在视口内且贴文档末尾、4 真实链接 + 4 禁用按钮、0 未知链接目标；管理端 slim |
+| 无外部请求 / 无紫色 | 资源 origin 只有 `http://localhost:5181`（外部 0）；紫色关键字 0 命中 |
+| console | 12 条代表路由 error + console.warn = **0** |
+| 门禁 | `pnpm typecheck` exit 0；`pnpm build` exit 0；`package.json` 与 `pnpm-lock.yaml` 零 diff |
+
+## 四、手测偏差与留白
+
+1. **`scrollWidth === innerWidth` 这条字面断言在有经典滚动条的环境里不可能成立**：本机 innerWidth 含滚动条（1440）、`documentElement.clientWidth` 不含（1425），而 `scrollWidth` 在无横向溢出时等于 `clientWidth`，所以四档实测都是 `scrollWidth − innerWidth = −15`（正好一个滚动条宽）。真正的"无横向滚动"判据是 `scrollWidth === clientWidth`（四档 = 0）以及 `scrollTo(9999, 0)` 后 `scrollX = 0`（四档 = 0），两条我都跑了。若评审按字面断言复测，会看到 −15 的差值——那是滚动条，不是溢出。
+2. **hero 的 rect 比布局视口宽 15px**：这是"满宽 = `innerWidth`"的必然结果——hero 会伸到滚动条下方各约 7.5px，由 `.app-shell` 的 `overflow-x: clip` 裁齐可见区。所以 hero 与媒体宽 1440（= innerWidth）而可见内容区 1425（= clientWidth）。如果所有者要的是"与可见内容区等宽"（1425），那就退回上一版口径，请评审确认取哪一个。
+3. **开发标识清理略超 `.prototype-badge` 本身**（3.2 列了 3 处 + aria-label 1 处），理由是它们与 Q2 的"同类开发自述"是同族字样；若评审认为超出本轮范围，我可以单独回退这几处。
+4. **仍保留的"原型"正文口径**（不在头部、属此前评审认定可接受的框定文案，留给 2-2d-5 文案轮统一）：`/checkout` 2 处（"结算信息仅用于原型展示""本页为可点击原型"）、`/community/publish` 1 处（"原型占位：真实应用支持…"）、`/posts/1/edit` 1 处（同上）、`/ai` 3 处（"离线原型，不连接真实模型"等）、`/admin/login` 1 处（"管理端原型：…"）、`/admin/ai` 1 处（"原型使用静态示意"）。
+5. **截图仍是 `?slots=1` 口径**：capture 脚本一直带 `?slots=1`（README 已声明这是槽位标签层），所以截图里能看到完整说明块，与"默认只有小角标"并不矛盾；如果所有者希望截图改为默认态，需要另开一轮改 capture 的 URL 口径。
+6. `components/PageHeader.vue` 仍无任何页面引用（上一轮起），保留未删。
+7. 本轮改动的 `.vue` 样式段只增不减：App.vue 规则数 51 → 52、HomePage.vue 83 → 84、MediaSlot.vue 19 → 19，HEAD 中每条选择器都仍在 worktree 中。
+
+## 五、建议处理
+
+建议把 2-2d-2b 作为停点。任务 A–E 的验收项全部由运行时探针跑通：四档视口 hero 媒体宽 = `innerWidth`（差 0）、无横向滚动（`scrollWidth = clientWidth`、`scrollX` 保持 0）、hero 高占比 0.76；31 条路由头部与整壳均无开发标识；默认态仅小角标、`?slots=1` 完整说明可展开；`home-hero` 建议尺寸三处同步为 2400×1350；31 页证据按 `CAPTURE_BASE` 重拍且 MD5 唯一、外部请求 0。请评审重点复核第 1、2 两条口径（满宽到底按 `innerWidth` 还是可见内容区），确认后我再按任务书开 2-2d-3（商城四类）或 2-2d-4（AI 全屏）——**本批到此停下，不自行推进**。

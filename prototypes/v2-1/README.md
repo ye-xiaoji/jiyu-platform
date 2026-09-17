@@ -12,7 +12,7 @@ pnpm dev -- --port 5177
 
 用户端沿用正式路由；为避免与同一原型应用的用户端 `/login`、`/` 冲突，管理端在本原型中统一使用 `/admin/*` 前缀。管理端侧栏可以到达全部管理页。
 
-访问任意页面时默认显示用途占位；追加 `?slots=1` 强制显示槽位标签层，例如 `http://localhost:5177/mall?slots=1`。
+访问任意页面时默认只显示槽位小角标（`.media-slot__badge`，内容就是槽位名，例如 `home-hero`）；追加 `?slots=1` 展开完整说明层（用途、槽位名、比例、建议尺寸/时长），例如 `http://localhost:5177/mall?slots=1`——素材准备依据以这一层为准。
 
 ## 页面清单
 
@@ -116,11 +116,11 @@ pnpm dev -- --port 5177
 
 ## 2-2c 批次 1：素材清单
 
-`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。图片占位显示“图片占位”，视频占位显示播放按钮与时长角标。当前不加载真实素材。
+`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。默认态只渲染槽位小角标（槽位名），完整说明块仅在 `?slots=1` 时展开；视频占位在小角标之外另带播放按钮与时长角标。当前不加载真实素材。
 
 | 槽位 | 用途 | 类型 | 比例 | 建议分辨率 / 时长 | 替换路径 |
 | --- | --- | --- | --- | --- | --- |
-| `home-hero` | 首页主视觉 | 图 | 16:9 | 1440×810 | `public/media/home-hero.webp` |
+| `home-hero` | 首页主视觉（满宽 hero 海报帧） | 图 | 16:9 | 2400×1350 | `public/media/home-hero.webp` |
 | `brand-hero` | 品牌主视觉 | 图 | 1:1 | 960×960 | `public/media/brand-hero.webp` |
 | `home-product-1/2/3` | 首页商品卡 | 图 | 4:3 | 640×480 | `public/media/home-product-{n}.webp` |
 | `product-hero` | 商品主图 | 图 | 4:3 | 960×720 | `public/media/product-hero.webp` |
@@ -179,8 +179,16 @@ pnpm dev -- --port 5177
 
 ## 2-2d 批次 2：首页重构与全站页脚
 
-- **首屏 hero**：`home-hero` 作满屏海报帧（`?hero=video` 切到 `home-hero-video`，视频位保留、不作默认），左侧压深色蒙版的定位句 + 一句副文案 + 主 CTA（`/mall`）+ 次 CTA（`/community` 或 `/ai`，随候选文案）。hero 段宽 = `.page-frame` 宽（`max-width: 1440px`），实测 1440 / 1024 / 650 三档视口媒体宽占比 **0.99 / 0.99 / 0.98**，hero 高占比 **0.76 / 0.76 / 0.76**；首页 DOM 中第一个 `<section>` 就是 `.home-hero`。
-- **首屏文案**：默认候选 1「让机器人开发的每一步，都有据可依」，`?copy=2|3` 保留对比；首屏不再有 `.page-header` 抬头块与「候选 N · 工程实践向首页文案」标注，`.prototype-badge` 在首页也不渲染。hero 内只保留抽象底板与槽位角标，占位说明文字不上首屏。
+- **首屏 hero**：`home-hero` 作满屏海报帧（`?hero=video` 切到 `home-hero-video`，视频位保留、不作默认），左侧压深色蒙版的定位句 + 一句副文案 + 主 CTA（`/mall`）+ 次 CTA（`/community` 或 `/ai`，随候选文案）。hero 高占比 **0.76**；首页 DOM 中第一个 `<section>` 就是 `.home-hero`。hero 宽度口径在 2-2d 批次 2 时是「等于 `.page-frame` 宽」，2-2d-2b 已改为**破格满宽**（见下节）。
+- **首屏文案**：默认候选 1「让机器人开发的每一步，都有据可依」，`?copy=2|3` 保留对比；首屏不再有 `.page-header` 抬头块与「候选 N · 工程实践向首页文案」标注（2-2d-2b 起 `.prototype-badge` 已全站摘除）。hero 内只保留抽象底板与槽位小角标，占位说明文字只在 `?slots=1` 出现。
 - **浮现入场**：hero 文案四行按 `--motion-duration-reveal` / `--motion-ease-out` / `--reveal-distance` / `--reveal-stagger` 依次上浮，reduce 下直接静态显示。
 - **三大概括**：商城「选对工具，少走弯路」、社区「别人的调试记录，就是你的起点」、AI「问一句，先有方向」，每张卡一句主张 + 一句说明 + 一个入口；其后依次是商城区块（`home-product-1..3` + 查看全部）、社区区块（+ 进入技术社区）、AI 区块。
 - **全站页脚**（`components/SiteFooter.vue`，App 壳挂载）：逛机域（商城 / 技术社区 / 技术论坛 / AI 助手，均为真实路由）、关于与法务（4 个按钮 `disabled`）、备案信息（`京ICP备00000000号-1`、`京公网安备 00000000000000号`，全 0 演示号并注明非真实主体）、署名「作者：叶小鸡」。实测用户端 19 条路由全部存在页脚、滚到底后落在视口内且贴文档末尾，每页 4 个真实链接 + 4 个禁用按钮；管理端只保留版权行（`slim`）。
+
+## 2-2d 批次 2b：hero 破格满宽、开发标识摘除、槽位口径统一
+
+- **hero 破格满宽**：`.home-hero` 用 `margin-inline: calc(50% - 50vw)` 吃掉 `.page-frame` 的 1440 版心，再用等量 `padding-inline: calc(50vw - 50%)` 把内容盒拉回版心，使 hero 文案与下方区块左对齐；两侧各约 7.5px 的溢出由 `.app-shell { overflow-x: clip }` 裁掉（`clip` 不建立滚动容器，头部 sticky 不受影响）。**没有使用 `width: 100vw`**。实测四档视口（1440 / 1536 / 1920 / 2560，高 900）：hero 与媒体宽减 `innerWidth` 均为 **0px**，`scrollWidth === clientWidth`，`scrollTo(9999, 0)` 后 `scrollX` 仍为 **0**，hero 高占比 **0.76**；1920 下 hero 文案左边 328.5px 与商品卡左边 328.5px 对齐。
+- **开发标识摘除**：`.prototype-badge`（`V2-1 · FULL MAP`）从头部整块移除，没有保留 `?dev=1` 之类的展示开关。实测 31 条路由：`.prototype-badge` 元素 0 个，头部文本不含 `V2-1` / `FULL MAP` / `候选` / `工程实践向` / `原型` / `示意`。
+- **槽位标注口径**：默认态只渲染小角标 `.media-slot__badge`（槽位名），完整说明块 `.media-slot__label` 只在 `?slots=1` 渲染。实测 `/mall`、`/community`、`/ai` 默认态说明块 0 个、小角标 6 / 20 / 1 个；`?slots=1` 下完整说明恢复（`/mall` 6 块、宽 193px）。31 条路由默认态均无说明块。
+- **素材尺寸连带**：`home-hero` 建议尺寸 1440×810 → **2400×1350（16:9）**，已同步 `manifest.json` 的 `recommended`、上表素材清单与页面说明文案（`?slots=1` 实测「home-hero · 16:9 · 建议 2400×1350」）。
+- **证据重拍**：`docs/plan/capture-ui-v2.mjs` 的 base 改为 `process.env.CAPTURE_BASE ?? 'http://localhost:5177'`，不再焊死端口；本次以 `CAPTURE_BASE=http://localhost:5181` 重拍 31 页并更新 `crawl.json`（`routeCount 31 / external 0 / unknownSlots 0 / minTextLength 163 / 重复 MD5 0 / 重复文本 0`）。`assets/ui-v2/home-brand.png` 为 2-2a 遗留样张，保持现状。

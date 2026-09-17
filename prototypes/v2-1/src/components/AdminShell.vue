@@ -17,7 +17,7 @@ defineProps<{ eyebrow: string; title: string }>()
       <RouterLink to="/admin/ai"><IconSlot name="chart" :size="17" /> AI 助手</RouterLink>
       <RouterLink to="/admin/media"><IconSlot name="upload" :size="17" /> 文件管理</RouterLink>
       <RouterLink to="/admin/change-password"><IconSlot name="shield" :size="17" /> 安全设置</RouterLink>
-      <span class="admin-sidebar__foot">ADMIN PROTOTYPE<br /><b>V2-1 / FULL MAP</b></span>
+      <span class="admin-sidebar__foot"><b>机域运营后台</b><br />ROBOTICS &amp; AI COMMUNITY</span>
     </aside>
     <main class="admin-main">
       <header class="admin-header"><div><p class="eyebrow">{{ eyebrow }}</p><h1>{{ title }}</h1></div><slot name="actions" /></header>
