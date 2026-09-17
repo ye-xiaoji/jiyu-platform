@@ -59,4 +59,7 @@ useReveal(() => route.fullPath)
 /* 2-2d 批次 2b：首页 hero 破格满宽会向两侧各溢出约 7.5px（100vw 含滚动条），
    在外壳上裁掉这段溢出，避免出现横向滚动；clip 不建立滚动容器，头部 sticky 不受影响。 */
 .app-shell { overflow-x: clip; }
+/* 2-2d 批次 4：外壳改弹性布局后，.page-frame 作为弹性项会被 margin: 0 auto 拿走横向伸缩，
+   退化成 fit-content（内容窄的页面整站版心会缩水，AI 页就是这么暴露出来的）。补 width: 100% 恢复版心。 */
+.page-frame { width: 100%; }
 </style>

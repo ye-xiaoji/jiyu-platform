@@ -1,6 +1,6 @@
 // 6 件种子商品 → 两级分类（任务书 §3.3 / §十）；分类入口先行，不为填分类伪造商品。
 export const catalog = [
-  { id: 1, name: 'RoboArm M2 协作机械臂', primary: '通用人形', secondary: '工业生产', price: '¥ 8,680', status: '在售', stock: '库存充足', recommended: true },
+  { id: 1, name: 'RoboArm M2 协作机械臂', primary: '配套组件', secondary: '机械臂', price: '¥ 8,680', status: '在售', stock: '库存充足', recommended: true },
   { id: 2, name: 'Vision Core 视觉套件', primary: '配套组件', secondary: '传感器', price: '¥ 1,299', status: '在售', stock: '库存紧张', recommended: false },
   { id: 3, name: 'Drive X2 运动控制器', primary: '配套组件', secondary: '控制器', price: '¥ 2,480', status: '在售', stock: '库存充足', recommended: true },
   { id: 4, name: 'Sense Lite 触觉模组', primary: '配套组件', secondary: '传感器', price: '¥ 680', status: '在售', stock: '库存充足', recommended: false },
