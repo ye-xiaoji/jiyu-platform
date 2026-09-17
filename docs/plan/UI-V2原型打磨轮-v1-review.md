@@ -1160,7 +1160,7 @@ duplicateHashes=0 / duplicateTextLengths=0
 ### 3.4 任务 B：打字机、内联资料、sticky 与滚动范围
 
 ```text
-例子填入 → 提交：draft="如何为小型工作站选择协作机械臂？"，空输入时发送按钮 disabled=true；提交后采样 6 → 15 → 24 → 29（非递减、3 次严格增长），打字中 .typing-cursor 存在
+例子填入 → 提交：draft="如何为小型工作站选择协作机械臂？"，空输入时发送按钮 disabled=true；提交后两次实测采样 `6 → 15 → 24 → 29` 与 `6 → 14 → 23 → 29`（中间值随采样时机差 1 个字，两次都非递减、3 次严格增长、末态都是 29），打字中 .typing-cursor 存在
 内联资料（回答后）：.ai-conversation 内 .ai-inline-reference = 1，旧资料栏 .ai-reference = 0，槽位角标 = ai-demo-video，notice 文本保留
 长对话（连续 5 轮问答，共 10 条消息）：
   before: windowY=0  scrollHeight=1416  clientHeight=722  scrollable=true
