@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import IconSlot from '../components/IconSlot.vue'
 import MediaSlot from '../components/MediaSlot.vue'
+import { RouterLink } from 'vue-router'
 </script>
 
 <template>
   <div class="brand-page">
-    <section class="brand-hero"><div class="brand-hero__copy"><p class="eyebrow">DIRECTION B · BRAND FORWARD</p><p class="direction-rejected">已否决的方向样张（D5）</p><h1>让每一次运动，<br /><em>都更有方向。</em></h1><p class="brand-hero__intro">对照版：提高品牌辨识度，让「机域」成为一个更有态度的工程共同体。信息结构保持清楚，但把主视觉、动势和 AI 入口推到前台。</p><div class="brand-hero__actions"><button class="button button--lime">进入技术社区 <IconSlot name="arrow" :size="17" /></button><span>方向样张 · 更强品牌感</span></div></div><div class="brand-hero__visual"><MediaSlot slot="brand-hero" ratio="1:1" label="品牌主视觉" /><span class="orb orb--one"></span><span class="orb orb--two"></span><div class="hero-stamp"><IconSlot name="robot" :size="18" /> BUILD / TEST / SHARE</div></div></section>
+    <section class="brand-hero"><div class="brand-hero__copy"><p class="eyebrow">DIRECTION B · BRAND FORWARD</p><p class="direction-rejected">已否决的方向样张（D5）</p><h1>让每一次运动，<br /><em>都更有方向。</em></h1><p class="brand-hero__intro">对照版：提高品牌辨识度，让「机域」成为一个更有态度的工程共同体。信息结构保持清楚，但把主视觉、动势和 AI 入口推到前台。</p><div class="brand-hero__actions"><RouterLink class="button button--lime" to="/community">进入技术社区 <IconSlot name="arrow" :size="17" /></RouterLink><span>方向样张 · 更强品牌感</span></div></div><div class="brand-hero__visual"><MediaSlot slot="brand-hero" ratio="1:1" label="品牌主视觉" /><span class="orb orb--one"></span><span class="orb orb--two"></span><div class="hero-stamp"><IconSlot name="robot" :size="18" /> BUILD / TEST / SHARE</div></div></section>
     <section class="brand-principles"><div><span class="index">01</span><h2>工程要有<br />可见的秩序。</h2></div><div><p>更强的品牌版本通过深色空间、荧光青点缀和高对比文字建立记忆点；产品与内容仍沿用同一套卡片和标签语言。</p><div class="principle-list"><span>精确</span><span>开放</span><span>可复用</span></div></div></section>
     <section class="brand-rail"><div class="rail-title"><p class="eyebrow">THE NEXT MOVE</p><h2>从灵感到动作</h2><p>一个明确的下一步，比一屏功能更有力量。</p></div><div class="rail-cards"><article><span>01</span><h3>找到工具</h3><p>为项目挑选可靠的硬件与套件。</p></article><article><span>02</span><h3>加入讨论</h3><p>把一个问题交给同路人一起拆解。</p></article><article><span>03</span><h3>留下记录</h3><p>让一次实验成为下一次的起点。</p></article></div></section>
   </div>
