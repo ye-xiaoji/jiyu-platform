@@ -21,3 +21,15 @@ const list = computed(() => sort.value === '热门' ? [...matrixPosts].reverse()
 
 <style scoped>.community-intro { position: relative; }.community-intro .btn { position: absolute; right: 32px; bottom: 30px; }.community-context { display: flex; gap: 22px; padding: 15px 0 3px; border-bottom: 1px solid var(--color-border); }.community-context span, .community-context a { padding-bottom: 12px; color: var(--color-brand-dark); font-size: 13px; font-weight: 800; }.community-context span { border-bottom: 2px solid var(--color-brand); }.community-context a { color: var(--color-muted); }.community-toolbar { margin-top: 15px; }.community-list { display: grid; gap: 15px; }.community-card { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 25px; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-sm); }.community-card--text { grid-template-columns: 1fr; }.community-card h2 { margin: 12px 0 8px; color: var(--color-brand-dark); font-size: 19px; }.community-card p { margin: 0 0 10px; color: var(--color-muted); font-size: 13px; line-height: 1.7; }.community-card__media { display: grid; gap: 8px; }.community-card__media--grid { grid-template-columns: repeat(2, 1fr); }.community-card--three .community-card__media, .community-card--many .community-card__media { grid-template-columns: repeat(3, 1fr); }.community-card--three .community-card__media :deep(.media-slot), .community-card--many .community-card__media :deep(.media-slot) { min-height: 72px; }.community-card--video { grid-template-columns: 1fr; }.community-card--video .community-card__media { max-width: 520px; }.community-card--video .community-card__media :deep(.media-slot) { min-height: 220px; }.card-link { display: block; margin-top: 17px; color: var(--color-brand); font-size: 12px; }
 @media (max-width: 650px) { .community-intro .btn { position: static; margin-top: 20px; }.community-card { grid-template-columns: 1fr; }.community-card :deep(.media-slot) { order: -1; } }</style>
+
+<style scoped>
+/* 2-2d 批次 1：媒体列的 1fr 轨道必须能被压缩到卡片给它的宽度——占位文案的 min-content 曾把轨道撑破，媒体位因此漫出卡片并互相压叠。 */
+.community-card__media { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.community-card__media--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.community-card--three .community-card__media,
+.community-card--many .community-card__media { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.community-card__media :deep(.media-slot) { min-width: 0; max-width: 100%; }
+/* 网格媒体位只有 80–126px 宽/高，沿用 17px 的占位标题会把文案挤出槽外；这里改成小字号 + 两行截断，截断是设计内的，不是溢出裁切。 */
+.community-card__media--grid :deep(.media-slot__label b) { font-size: 12px; }
+.community-card__media--grid :deep(.media-slot__label small) { display: -webkit-box; overflow: hidden; font-size: 9px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+</style>

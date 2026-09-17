@@ -17,3 +17,10 @@
 @media (max-width: 850px) { .auth-page { grid-template-columns: 1fr; }.auth-visual { min-height: 300px; }.auth-form { padding: 34px 20px; }.form-grid, .card-grid, .card-grid--4 { grid-template-columns: 1fr 1fr; }.admin-layout { grid-template-columns: 1fr; }.admin-sidebar { display: none; }.stat-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .content-width, .page-intro { padding-right: 20px; padding-left: 20px; }.toolbar, .admin-header { align-items: start; flex-direction: column; }.form-grid, .card-grid, .card-grid--4 { grid-template-columns: 1fr; }.list-row { align-items: start; flex-direction: column; }.list-row__aside { width: 100%; justify-content: space-between; }.media-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* 2-2d 批次 1：“全部 / 全部领域”是与分类项不同的作用域，给它独立视觉通道（实心胶囊），不再与分类项共用描边下划线语言。 */
+.tab--all { display: inline-flex; align-items: center; min-height: 32px; padding: 0 15px; border: 1px solid var(--color-brand-dark); border-radius: 999px; color: #fff; background: var(--color-brand-dark); font-weight: 800; }
+.tab--all:hover { border-color: var(--color-brand); background: var(--color-brand); color: #fff; }
+.tab--all.tab--active { border-color: var(--color-brand-dark); color: #fff; background: var(--color-brand-dark); }
+.tab--all:not(.tab--active) { border-color: var(--color-border-strong); color: var(--color-brand-dark); background: var(--color-surface-alt); }
+@media (prefers-reduced-motion: reduce) { .tab--all { transition: none; } }

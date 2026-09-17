@@ -44,3 +44,9 @@ function markLoaded() {
 .media-slot__image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-duration-ease) var(--motion-ease-out); }.media-slot--loaded .media-slot__image { opacity: 1; }.media-slot__play { position: relative; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; padding-left: 3px; border: 1px solid var(--color-brand); border-radius: 50%; color: #fff; background: var(--color-brand); }.media-slot__duration { position: absolute; right: 10px; bottom: 10px; z-index: 1; padding: 4px 6px; border-radius: 4px; color: #fff; background: var(--color-brand-dark); font-size: 10px; font-variant-numeric: tabular-nums; }.media-slot__badge { position: absolute; left: 12px; bottom: 12px; padding: 5px 8px; color: var(--color-brand-dark); background: rgb(255 255 255 / 86%); border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent); border-radius: 999px; font-size: 10px; letter-spacing: .04em; }
 @media (prefers-reduced-motion: reduce) { .media-slot__image { transition: none; opacity: 1; } }
 </style>
+
+<style scoped>
+/* 2-2d 批次 1：媒体位作为网格/弹性子项时不得把容器的轨道撑破；占位文案改为在槽内换行，而不是把槽撑大。 */
+.media-slot { min-width: 0; max-width: 100%; }
+.media-slot__label { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+</style>

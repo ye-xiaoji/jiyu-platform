@@ -325,3 +325,189 @@ P1 是管理端概览的数字指标渲染成 `[object Object]`——这不是�
 1. 我第一版逐路由探针用了 `/admin/order-detail`、`/admin/product-edit` 两个**不存在的路径**（真实为 `/admin/orders/1`、`/admin/products/1`），而 router 有 `/:pathMatch(.*)*` → `redirect: '/'`，于是这三个"页面"的 `text` 都等于首页的 1196，我一度以为数据可疑。改用真实路径后 `/admin/orders/1`（text=409）、`/admin/products/1`（text=585）渲染正常 ✓。
 2. 我测 AI 打字机时用 `/协作机械臂|检查什么/` 选示例按钮，结果**先命中了左侧会话列表的"协作机械臂选型"**，点成了切换会话，`draft` 始终为空、发送按钮 disabled，于是我错报"打字机未实现"。改用精确文案匹配后，`/ai` 与悬浮面板**都通过**。
 3. 我用 `Get-ChildItem -Include Admin*.vue | Select-String useCountUp` 判断"计数器未接线"，得到 0 命中——该写法在子目录递归下不可靠；换 `-Recurse -File -Include *.vue` 后立刻看到 `AdminHomePage.vue:4` 已 import。**教训：把"未接线/未实现"写成结论前，必须再用第二种方式复核一次**（本轮 3 处 FAIL 里，有 2 处是我的探针错、1 处是真缺陷，正好说明为什么必须二验）。
+
+---
+
+# 批次 3 修复复验（评审方，第四次复核）
+
+## 一、结论
+
+**三项修复全部闭环，跨轮回归 10/10 通过，2-2c 可以收口。**
+提交 `00f6ac4` 后工作区干净；我的评审段落未被改动（该文件相对上一提交只有一处追加 `@@ -218,0 +219,109 @@`）；我的交接单与 `docs/README.md` 索引改动已一并入库。
+
+## 二、P1 复验：管理端概览指标
+
+- **终值正确**：`/admin/` 四张卡实测 `["1,284","18","486","32"]` ✓（修复前 4/4 为 `[object Object]`）。
+- **滚动过程真实存在**（逐帧采样，非瞬间跳变）：
+  ```
+  采样: ["366","5","136","9"] → ["894","12","337","22"] → ["1,234","17","467","31"] → ["1,284","18","486","32"]
+  ```
+  ✓ 符合 600ms 首次滚动 + ease-out 收敛。
+- **reduce 降级**：直接显示终值 `["1,284","18","486","32"]` ✓。
+- 代码层面：模板已改为 `metricValues[index].value.toLocaleString()` ✓。
+
+## 三、P2-a 复验：卡片 hover 方向与阴影
+
+| 项 | 修复前 | 实测（修复后） |
+| --- | --- | --- |
+| 悬停位移 | `matrix(…, 0, 3)` = 向下 3px | `matrix(1, 0, 0, 1, 0, -3)` = **向上 3px** ✓ |
+| 悬停阴影 | 与常态相同 `rgba(24,55,78,0.07) 0 8px 24px` | **`rgba(24,55,78,0.13) 0 12px 28px`**，明显加深 ✓ |
+| reduce | — | 悬停 `transform: none`、阴影不变 ✓ |
+
+实现为 `translateY(calc(var(--lift-distance) * -1))`，并新增 token `--shadow-hover`（取值仍在 `tokens.css`）✓。
+
+## 四、P2-b 复验：5 个零覆盖页面
+
+| 路由 | 修复前 reveal | 实测（修复后） |
+| --- | --- | --- |
+| `/articles/1` | 0 | **2**（hidden=0）✓ |
+| `/admin/orders` | 0 | **3**（hidden=0）✓ |
+| `/admin/users` | 0 | **3**（hidden=0）✓ |
+| `/admin/media` | 0 | **2**（hidden=0）✓ |
+| `/admin/purchase-intents` | 0 | **3**（hidden=0）✓ |
+
+选择器已扩展 `.panel` / `.stat-grid` / `.content-table` / `.article-detail-intro` / `.article-body` / `.admin-main > :is(.toolbar, .table-wrap, .media-admin-list, .content-table, .pagination)` 等结构 ✓。
+
+**全站复扫（31 路由，滚动到底）**：每页 `.reveal` 数 ≥1（最少 1 的是 `/password-reset`、`/orders`、`/admin/products`、`/admin/change-password`），且 **`opacity<0.5` 的区块全站 = 0** ✓——上轮"基础态可见 + 仅 `--pending` 透明"的稳健方案在扩展选择器后依然成立。
+
+## 五、跨轮回归（本轮改动面很大，必须验旧功能没被碰坏）
+
+| 早期验证过的行为 | 复验结果 |
+| --- | --- |
+| P1（批次 1 必修）：点"开始咨询" → 面板展开 + "正在咨询：RoboArm M2 协作机械臂" | 通过 ✓ |
+| 商品详情三个 Tab / 缺货规格置灰 / 规格面板视频位时长角标 | 通过 ✓（`disabled=2`、`durationBadges=1`） |
+| 顶部价与 SKU 摘要价格一致（上轮 P2） | 通过 ✓（选 3 kg 两处均为 `¥ 7,980`） |
+| 商城 11 类 + 无搜索框 | 通过 ✓（11/11、`searchInput=0`） |
+| `?slots=1` 槽位标签 | 通过 ✓（6 个标签块渲染） |
+| 论坛 8 领域 + 搜索过滤 | 通过 ✓（8/8，卡片 6→2） |
+| 社区 7 种卡片形态 + 视频卡角标 `≤60s` | 通过 ✓（媒体位数 `[0,1,2,3,4,9,1]`） |
+| 首页候选 3 文案 + hero 视频位 | 通过 ✓ |
+| 外部请求 / console error | **0 / 0** ✓ |
+
+## 六、证据与文档一致性
+
+- 提交后复核：`crawl.json` = `routeCount 31 / external 0 / unknownSlots 0 / minTextLength 163 / emptyPages [] / duplicateHashes []` ✓；磁盘 32 张 PNG **MD5 全不重复**、最小 **66KB** ✓。
+- 上轮提的 `home-brand.png` 数不对问题已在 README 第 172 行注明"2-2a 遗留样张截图，不属于本批 31 条 capture 路由" ✓；README 第 10 行也补了 `pnpm dev -- --port 5177` 的自起说明 ✓。
+- 门禁：`typecheck` / `build` exit 0；`package.json`、`pnpm-lock.yaml` 零 diff ✓。
+- 一个已解释的巧合：`admin-home.png` 本轮被重拍（mtime 为今日 capture 时间），但字节与 `dce68ad` 版本相同——因为指标修复后页面外观复原，重拍得到同一张图。**依据是 mtime + 字节比对 + DOM 文本，不是肉眼看图**（见第八节）。
+
+## 七、遗留（都不是缺陷，属下一轮或所有者侧）
+
+1. **素材替换**：41 个槽位仍是占位，等所有者按 `manifest.json` 与素材清单准备图片/视频（含 4 个视频位及建议时长）。
+2. **薄覆盖页**：`/password-reset`、`/orders`、`/admin/products`、`/admin/change-password` 各只有 1 个 reveal 目标，动效感知偏弱。不阻塞收口；若所有者看后觉得这几页"没动感"，可在下一轮一并调。
+3. **表单提交按钮**：`AdminLoginPage` 的"进入工作台"靠表单隐式 submit 工作（无 `type` 属性），运行时实测有效；建议补 `type="submit"`，让静态检查能识别它不是死按钮（纯可读性）。
+4. **下一步**：2-2c 收口后进入 2-3 骨架轮（任务书已存在：`docs/plan/UI-V2骨架轮-v1.md`）。
+
+## 八、评审方能力边界（长期声明一次）
+
+**我无法读取图片内容**（当前模型不接收图像输入），因此我对截图的全部结论都基于 **MD5 唯一性、字节体积、路由数与 `crawl.json` 字段**，**从未做过像素级目视检查**。凡涉及"截图里看起来对不对"的验收，必须由所有者目视确认，或由我通过 DOM 文本与计算样式间接证明（本轮 `[object Object]` 正是这样抓到的）。这条边界请写入后续轮次的验收约定。
+
+---
+
+# 2-2d 批次 1 执行报告（执行员，2026-09-17）
+
+## 一、范围与依据
+
+本报告只收口任务书 `docs/plan/UI-V2上线体验轮-v1.md` 的批次 **2-2d-1**：第四节动态广场卡片几何缺陷、第五节论坛筛选条、第三节 3.2 商城「全部」视觉区分。首页重构、全站页脚、商城分类体系重构、AI 页全屏化、全站文案一律未触碰（分别依赖开放问题 1/6、2/3、4 与文案纲要定稿）。依据为任务书 §四 / §五 / §三 3.2、§八验收口径、§九红线，以及本文件此前所有「（评审方）」段落中的工单口径（"全部"须与普通项计算样式不同、几何结论只认 rect 断言）。
+
+施工环境：Windows + PowerShell 5.1。**5177 本轮没有监听进程**，未复用、也未杀任何既有进程；自起实例命令为 `cd prototypes\v2-1; pnpm dev -- --port 5179 --strictPort`（Vite 8.2.2，ready in 391ms，全程只跑在 5179）。临时探针全部放在仓库外 `E:\projectfamily\web-project\_jiyu-review-tmp\`，不入库。
+
+## 二、文件清单
+
+- `prototypes/v2-1/src/pages/CommunityPage.vue`：新增一个 `<style scoped>` 补丁块——媒体容器 `min-width: 0` + 列 `minmax(0, 1fr)`，网格媒体位 `min-width: 0; max-width: 100%`，占位文案小字号两行截断。原有 `<style>` 段未删改（CSS 规则数 24 → 30，字符数 1978 → 2803）。
+- `prototypes/v2-1/src/components/MediaSlot.vue`：新增一个 `<style scoped>` 补丁块——媒体位 `min-width: 0; max-width: 100%`，占位文案 `min-width: 0; max-width: 100%; overflow-wrap: anywhere`。原有 `<style>` 段未删改（规则数 17 → 19，字符数 2346 → 2556）。
+- `prototypes/v2-1/src/pages/ForumPage.vue`：拆出 `domains`（8 个技术方向）常量；筛选条变为「全部领域 + 9 个领域（含「其他」）」；「其他」按"不属于 8 个技术方向"判定；「全部领域」加 `tab--all`；空态文案区分"关键词没命中"与"该领域还没有文章"。`<style>` 段未动。
+- `prototypes/v2-1/src/pages/MallPage.vue`：分类「全部」加 `tab--all`（**分类体系本身未动**）。`<style>` 段未动。
+- `prototypes/v2-1/src/styles/full-pages.css`：新增 `.tab--all` 一族规则（实心胶囊、悬停、激活、非激活、reduce 降级）。原 19 行未删改（+7 / −0）。
+- `prototypes/v2-1/README.md`：论坛领域段落改写为 9 +「全部领域」+「其他」；末尾追加「2-2d 批次 1」小节，记录三处口径与实测数字。
+- 仓库外临时探针（不入库）：`_jiyu-review-tmp\probe-2-2d-1-geometry.mjs`、`probe-2-2d-1-tabs.mjs`、`probe-2-2d-1-regression.mjs`。
+
+## 三、反馈核对与自动化证据
+
+### 3.1 社区卡片几何（任务书 §四）
+
+修复前，同一探针、同一服务、`/community`：
+
+```text
+1440px -> cards=7 slots=[0,1,2,3,4,9,1] containment=FAIL(14) cardOverlap=0
+  community-card--two   媒体位#2 溢出卡片：slot 1159.5–1346.16 vs card 120.5–1304.5   ← 超出 41.66px
+  community-card--two   媒体位#1 与 #2 重叠 52.66×140px
+  community-card--three 媒体位#1 与 #2 重叠 6.67×72px；#2 与 #3 重叠 6.67×72px
+  community-card--four  媒体位#2、#4 各溢出卡片；#1×#2、#3×#4 各重叠 52.66×140px
+  community-card--many  相邻媒体位 6 组各重叠 6.67×72px
+1024px -> cards=7 containment=FAIL(14)（同一组违规，坐标随视口平移）
+650px  -> cards=7 containment=PASS（单列布局，媒体位排在文案上方）
+```
+
+修复后，三档视口，同一探针：
+
+```text
+1440px -> cards=7 slots=[0,1,2,3,4,9,1] containment=PASS violations=0 cardOverlaps=0 labelsInside=20/20 labelsClipped=0
+1024px -> cards=7 slots=[0,1,2,3,4,9,1] containment=PASS violations=0 cardOverlaps=0 labelsInside=20/20 labelsClipped=0
+650px  -> cards=7 slots=[0,1,2,3,4,9,1] containment=PASS violations=0 cardOverlaps=0 labelsInside=20/20 labelsClipped=0
+
+1440px 媒体网格实测列宽（容器均为 260px）：
+  community-card--two   -> 126px 126px
+  community-card--three -> 81.33px 81.33px 81.34px
+  community-card--four  -> 126px 126px
+  community-card--many  -> 81.33px 81.33px 81.34px
+```
+
+断言口径：包含性用 **1px 容差**（媒体位四边落在所属卡片 rect 内）；重叠判据是两 rect 交叠的宽和高**同时 > 1px**；卡片之间重叠单独计数，三档均为 0。`labelsInside` 是占位文案 `.media-slot__label` 的 rect 也落在媒体槽内——证明文案是**在槽内换行/两行截断**，而不是被 `overflow: hidden` 切掉半行。
+
+### 3.2 商城「全部」视觉区分（任务书 §三 3.2）
+
+计算样式断言（`/mall`，12 个 Tab）：
+
+```text
+全部   cls="tab tab--active tab--all"  bg=oklch(0.32 0.08 235)  color=rgb(255,255,255)  radius=999px  weight=800
+普通项 cls="tab"（11/11）               bg=rgba(0, 0, 0, 0)      color=oklch(0.54 0.03 235)  radius=0px  weight=400
+mallAssert = { tabCount: 12, distinctBgFromEveryOther: true, classCombinationDiffers: true }
+```
+
+### 3.3 论坛「其他」与「全部领域」（任务书 §五）
+
+```text
+forumAssert = { tabCount: 10, domainCount: 9, hasOther: true,
+                allCls: "tab tab--active tab--all", allBg: "oklch(0.32 0.08 235)",
+                othersBgSample: ["rgba(0, 0, 0, 0)"], distinctBgFromEveryOther: true, classCombinationDiffers: true }
+domains = ["机械设计与结构","运动控制与标定","嵌入式与驱动","视觉与感知","ROS / 仿真与工具链",
+           "AI 算法与边缘部署","硬件选型与采购","项目实战与复盘","其他"]
+
+行为复测（真实点击，点击前先校验元素仍挂载）：
+  初始                 rows=3  meta="3 篇文章"
+  点「其他」            rows=0  empty="「其他」还没有文章 / 这里收那些还没归入固定技术方向的帖子：杂项调试、跨领域经验、暂时找不到归属的复盘。"  meta="0 篇文章"
+  点「全部领域」        rows=3  meta="3 篇文章"
+  点「运动控制与标定」  rows=1  meta="1 篇文章"
+  搜索无命中            rows=0  empty="没有找到匹配文章 / 试试更短的关键词，或清除筛选后浏览全部领域。"；点「清除筛选」→ rows=3
+  搜索「光照」          rows=1；清除筛选后 rows=3
+```
+
+### 3.4 回归（既有已验证行为未回退）
+
+| 旧行为 | 实测 |
+| --- | --- |
+| 开始咨询 → 悬浮面板 + 商品上下文 | 点 `.consult-button` 后面板出现，文本含「正在咨询：RoboArm M2 协作机械臂」；面板内关闭后面板收起、`.ai-float__trigger` 复原 |
+| SKU 与顶部价格一致 | 未选时两处均 `¥ 8,680`；选 `3 kg` 后两处均 `¥ 7,980`；8 个 SKU 元素中 2 个缺货置灰 |
+| 商城分类 / 分页 / 排序 | 点「传感器与视觉」→ 2 张且为 Vision Core、Sense Lite；「→」`disabled=true`；点「2」→ `page-dot--active="2"`；点「全部」→ 6 张；「价格从低到高」→ `450, 680, 1299, 1980, 2480, 8680` 严格升序 |
+| 社区 7 种卡片形态 | 7 张，形态 `text / one / two / three / four / many / video`，媒体位数 `[0,1,2,3,4,9,1]`，视频卡播放按钮 1 个、时长角标 `≤60s` |
+| AI 打字机 | 示例填入「如何为小型工作站选择协作机械臂？」→ 提交后采样 `5 → 12 → 19 → 28 → 29`（5 个不同长度、非递减、4 次严格增长），打字中 `.typing-cursor=true` |
+| `?slots=1` | `/mall?slots=1` 渲染 6 个 `.media-slot__badge` |
+| 导航 76 → 56 | 滚动前 `76px` → 滚 220px 后 `56px`，`global-header--compact` 命中 |
+| reduce 降级无位移 | `prefers-reduced-motion: reduce` 下 `/community`：`.reveal` 2 个、`opacity<0.5` **0** 个、带位移 **0** 个、卡片 `transform=none` |
+| 无外部请求 | `performance` 资源条目中非 `localhost:5179` / `data:` / `blob:` 的请求 **0** |
+| 无紫色 | `src` 下 `紫\|purple\|violet\|#7c3aed\|#8b5cf6\|#a855f7\|#9333ea\|#6d28d9\|#c084fc` 命中 **0** |
+| 门禁 | `pnpm typecheck` exit 0；`pnpm build` exit 0（153 modules）；`package.json` 与 `pnpm-lock.yaml` **零 diff**（依赖仍 5 个） |
+
+## 四、手测偏差与留白
+
+1. **「其他」目前没有种子文章**：3 篇种子文章分别落在运动控制与标定、视觉与感知、ROS / 仿真与工具链，所以点「其他」看到的是领域空态。这与商城"分类入口先行、不伪造商品"的既有口径一致，我按同一口径处理，**没有为凑数新增文章**；空态文案写成领域口径（不是关键词口径），措辞待文案纲要定稿后统一。
+2. **探针第一版的判据我自己写错了**：AI 打字机最初判"采样序列严格单调递增"，而打字在 29 字处结束、后两次采样必然相等，于是报出 `monotonic=false`。原始采样值未变，我改的是判据（非递减 + 严格增长步数 + 不同长度数），改完**重跑了整份回归**。
+3. **占位文案截断方式改过一次**：第一版只把字号降到 12px/9px，实测 1440 / 1024 下 20 个媒体槽里有 **12 个** 的文案 rect 超出槽边界（被 `overflow:hidden` 切半行）；改成小字号 + 两行 `-webkit-line-clamp` 后为 **20/20** 落在槽内。截断是设计内的，不是溢出裁切。
+4. `pnpm build` 期间 lightningcss 报 `'deep' is not recognized as a valid pseudo-class`，指向 `styles/full-pages.css` 既有的 `.media-row :deep(.media-slot)`（2-2c 就存在），**不是本轮新增，也不是错误**（build 退出码 0）。
+5. **未做**：任务书第二、三（3.1 分类体系重构）、六、七节的任何内容。二级筛选条当前尚不存在，其「全部」口径留到 2-2d-3 分类重构时统一落实。
+6. 提交前工作区还含评审方 4 个文档条目（`docs/README.md` 索引、`docs/plan/UI-V2上线体验轮-v1.md`、`docs/plan/页面文案与呈现纲要-v1.md`、本文件的评审追加），按任务要求**一并提交、未做任何删改**。
+
+## 五、建议处理
+
+建议把 2-2d-1 作为停点。三条验收（社区几何断言、商城「全部」计算样式、论坛 9 领域 + 搜索/空态/清除）全部由运行时探针独立跑通，未发现旧行为回退。请评审用同一套几何探针复测 `/community`（1440 / 1024 / 650），并确认商城「全部」与论坛「全部领域」的实心胶囊是否正是所有者要的"独立视觉通道"。确认后我再按任务书开 2-2d-2（需开放问题 1、6）或 2-2d-3（需开放问题 2、3）——**本批到此停下，不自行推进批次 2**。
