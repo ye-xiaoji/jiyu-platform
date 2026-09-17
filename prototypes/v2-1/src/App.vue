@@ -3,10 +3,12 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import IconSlot from './components/IconSlot.vue'
 import AiFloatingAssistant from './components/AiFloatingAssistant.vue'
+import SiteFooter from './components/SiteFooter.vue'
 import { useReveal } from './composables/motion'
 
 const route = useRoute()
 const isAdmin = computed(() => route.path.startsWith('/admin'))
+const isHome = computed(() => route.path === '/')
 const headerCompact = ref(false)
 
 function syncHeader() {
@@ -29,9 +31,10 @@ useReveal(() => route.fullPath)
       <nav class="global-nav" aria-label="原型页面导航">
         <RouterLink to="/">首页</RouterLink><RouterLink to="/mall">商城</RouterLink><RouterLink to="/community">技术社区</RouterLink><RouterLink to="/forum">技术论坛</RouterLink><RouterLink to="/ai">AI 助手</RouterLink>
       </nav>
-      <div class="header-meta"><span class="prototype-badge">V2-1 · FULL MAP</span><details class="nav-menu avatar-menu"><summary aria-label="打开用户菜单"><IconSlot name="user" :size="18" /><span class="sr-only">用户菜单</span></summary><div class="nav-menu__panel"><RouterLink to="/me">个人中心</RouterLink><RouterLink to="/login">登录 / 注册</RouterLink><RouterLink to="/password-reset">找回密码</RouterLink><RouterLink to="/cart">购物车</RouterLink><RouterLink to="/checkout">结算</RouterLink><RouterLink to="/orders">订单</RouterLink><RouterLink to="/community/publish">发布动态</RouterLink><RouterLink to="/forum/publish">写文章</RouterLink><RouterLink to="/admin/">管理端</RouterLink></div></details></div>
+      <div class="header-meta"><span v-if="!isHome" class="prototype-badge">V2-1 · FULL MAP</span><details class="nav-menu avatar-menu"><summary aria-label="打开用户菜单"><IconSlot name="user" :size="18" /><span class="sr-only">用户菜单</span></summary><div class="nav-menu__panel"><RouterLink to="/me">个人中心</RouterLink><RouterLink to="/login">登录 / 注册</RouterLink><RouterLink to="/password-reset">找回密码</RouterLink><RouterLink to="/cart">购物车</RouterLink><RouterLink to="/checkout">结算</RouterLink><RouterLink to="/orders">订单</RouterLink><RouterLink to="/community/publish">发布动态</RouterLink><RouterLink to="/forum/publish">写文章</RouterLink><RouterLink to="/admin/">管理端</RouterLink></div></details></div>
     </header>
     <main class="page-frame"><RouterView /></main>
+    <SiteFooter :slim="isAdmin" />
     <AiFloatingAssistant />
   </div>
 </template>
@@ -48,4 +51,10 @@ useReveal(() => route.fullPath)
 @media (max-width: 980px) { .global-header { gap: 13px; }.brand-lockup { min-width: auto; }.brand-lockup small, .prototype-badge { display: none; }.global-nav { gap: 11px; overflow-x: auto; }.global-nav > a { padding: 28px 0 25px; } }
 @media (max-width: 600px) { .global-header { align-items: center; padding: 0 14px; }.global-nav > a:nth-child(3), .global-nav > a:nth-child(4) { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+</style>
+
+<style>
+/* 2-2d 批次 2：页脚要贴在内容之后——外壳改纵向弹性布局，短页面也不会把页脚悬在半屏。 */
+.app-shell { display: flex; flex-direction: column; }
+.page-frame { flex: 1 1 auto; }
 </style>

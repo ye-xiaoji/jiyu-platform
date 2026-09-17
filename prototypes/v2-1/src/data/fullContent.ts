@@ -13,10 +13,20 @@ export const communityPosts = [
   { id: 3, tag: '开源实践', title: '一套可观测的 ROS2 节点调试习惯', excerpt: '把日志、参数和复现步骤整理成团队都能使用的模板。', meta: '5 分钟阅读 · 18 个回应', media: 'post-card-3' },
 ]
 
+// 论坛演示文章：9 个领域每个至少 1 篇，其余 3 篇补在内容较厚的领域；封面槽位按 1/2/3 循环复用。
 export const articles = [
   { id: 1, category: '控制与运动', title: '从回差到重复定位：机械臂选型时的三个判断', excerpt: '一份面向项目早期的选型检查清单。', meta: '2026-09-16 · 6 分钟阅读', cover: 'forum-article-cover-1' },
   { id: 2, category: '计算机视觉', title: '视觉系统的光照设计，不只是选一盏灯', excerpt: '从稳定性、标定到维护成本重新看待光源。', meta: '2026-09-15 · 9 分钟阅读', cover: 'forum-article-cover-2' },
   { id: 3, category: 'ROS / ROS2', title: '用生命周期管理降低机器人系统的启动不确定性', excerpt: '从节点状态到部署顺序，拆开一套可靠的启动流程。', meta: '2026-09-14 · 7 分钟阅读', cover: 'forum-article-cover-3' },
+  { id: 4, category: '机械设计与结构', title: '换一体件之前，先把刚度、热变形和公差算一遍', excerpt: '结构改型省下的装配时间，常常被重新标定吃回去。', meta: '2026-09-13 · 8 分钟阅读', cover: 'forum-article-cover-1' },
+  { id: 5, category: '嵌入式与驱动', title: 'CAN 总线掉线，先别急着换线束', excerpt: '终端电阻、屏蔽接地、供电地环路，掉线原因通常不在线材本身。', meta: '2026-09-12 · 6 分钟阅读', cover: 'forum-article-cover-2' },
+  { id: 6, category: 'AI 算法与边缘部署', title: '把模型塞进 Jetson 之前，先量一次现场帧率', excerpt: '纸面算力和现场帧率之间，隔着预处理和内存带宽。', meta: '2026-09-11 · 9 分钟阅读', cover: 'forum-article-cover-3' },
+  { id: 7, category: '硬件选型与采购', title: '同一颗电机，三份报价差在哪', excerpt: '线圈、编码器、减速箱和质检口径，差价通常出在看不见的地方。', meta: '2026-09-10 · 7 分钟阅读', cover: 'forum-article-cover-1' },
+  { id: 8, category: '项目实战与复盘', title: '交付延期两周，问题出在第 3 周才写下的验收标准', excerpt: '把验收标准提前写死，能省下后面两周的返工。', meta: '2026-09-09 · 10 分钟阅读', cover: 'forum-article-cover-2' },
+  { id: 9, category: '其他', title: '工作台改造：走线、照明、防静电这些杂项', excerpt: '零碎但每次都救命的经验，先归到这里。', meta: '2026-09-08 · 5 分钟阅读', cover: 'forum-article-cover-3' },
+  { id: 10, category: '运动控制与标定', title: '伺服增益调不好，先回头看机械刚性和惯量比', excerpt: '整定之前，先把机械侧的问题排掉。', meta: '2026-09-07 · 7 分钟阅读', cover: 'forum-article-cover-1' },
+  { id: 11, category: '视觉与感知', title: '标定板选多大，取决于你的工作距离', excerpt: '视野、景深和标定精度之间是一组取舍。', meta: '2026-09-06 · 6 分钟阅读', cover: 'forum-article-cover-2' },
+  { id: 12, category: 'ROS 与工具链', title: '把仿真环境接到真机上：一次 DDS 配置排查', excerpt: '话题通不了，多半是域号、QoS 或网卡绑定。', meta: '2026-09-05 · 8 分钟阅读', cover: 'forum-article-cover-3' },
 ]
 
 export const orderItems = [
