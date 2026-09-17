@@ -825,7 +825,7 @@ capture-ui-v2.mjs: const base = process.env.CAPTURE_BASE ?? 'http://localhost:51
 | 商城分类 / 分页 / 排序 | 「传感器与视觉」2 张；「→」`disabled`；点「2」active=2；「全部」6 张；价格严格升序 |
 | 论坛搜索 + 空态 + 清除 | 「光照」1 篇；无命中出「没找到？换个词。」+「去提问」；清除后 12 篇 |
 | 社区 7 形态 + 几何 | 7 张卡、媒体位 `[0,1,2,3,4,9,1]`、视频角标 `≤60s`；1440/1024/650（`?slots=1` 下）`containment=PASS violations=0 cardOverlaps=0 labelsInside=20/20` |
-| AI 打字机 | 采样 `6 → 13 → 20 → 29 → 29`（4 个不同长度、非递减），打字中光标存在 |
+| AI 打字机 | 两次独立运行采样分别为 `6 → 13 → 20 → 29 → 29` 与 `5 → 12 → 19 → 28 → 29`（中间值随采样时机抖动，两次都是非递减且 ≥4 个不同长度），打字中光标存在 |
 | 导航 76 → 56 | `76px → 56px`（`overflow-x: clip` 未破坏 sticky），`global-header--compact` 命中 |
 | reduce 降级无位移 | `.reveal` 隐藏 0、带位移 0、卡片 `transform=none` |
 | 页脚 19 路由 | 19/19 存在、滚到底在视口内且贴文档末尾、4 真实链接 + 4 禁用按钮、0 未知链接目标；管理端 slim |
