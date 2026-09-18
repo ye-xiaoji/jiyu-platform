@@ -136,7 +136,7 @@ onUnmounted(stopTyping)
 .ai-messages__inner { min-height: 100%; display: grid; align-content: start; gap: 13px; }
 .ai-composer__inner { min-width: 0; }
 .ai-shell__body--collapsed .ai-chat__head { padding-left: 48px; }
-.ai-composer { padding: 12px 4px 16px; border-top-color: color-mix(in srgb, var(--color-border) 65%, transparent); }
+.ai-composer { padding: 12px 0 16px; border-top-color: color-mix(in srgb, var(--color-border) 65%, transparent); }
 .ai-composer__field { padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-composer); background: var(--color-surface-alt); box-shadow: var(--shadow-sm); }
 .ai-composer__field:focus-within { border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--color-brand-soft); }
 .ai-composer textarea { min-height: 54px; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; }
