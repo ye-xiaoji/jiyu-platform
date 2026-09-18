@@ -1,11 +1,14 @@
-// 6 件种子商品 → 两级分类（任务书 §3.3 / §十）；分类入口先行，不为填分类伪造商品。
+// 6 件种子商品 + 3 件所有者批准的演示商品 → 两级分类（任务书 §3.3 / §3.4）。
 export const catalog = [
-  { id: 1, name: 'RoboArm M2 协作机械臂', primary: '配套组件', secondary: '机械臂', price: '¥ 8,680', status: '在售', stock: '库存充足', recommended: true },
-  { id: 2, name: 'Vision Core 视觉套件', primary: '配套组件', secondary: '传感器', price: '¥ 1,299', status: '在售', stock: '库存紧张', recommended: false },
-  { id: 3, name: 'Drive X2 运动控制器', primary: '配套组件', secondary: '控制器', price: '¥ 2,480', status: '在售', stock: '库存充足', recommended: true },
-  { id: 4, name: 'Sense Lite 触觉模组', primary: '配套组件', secondary: '传感器', price: '¥ 680', status: '在售', stock: '库存充足', recommended: false },
-  { id: 5, name: 'ROS2 开发套件', primary: '配套组件', secondary: '控制器', price: '¥ 1,980', status: '在售', stock: '库存紧张', recommended: true },
-  { id: 6, name: 'Grip Mini 末端夹具', primary: '配套组件', secondary: '机械手/夹爪', price: '¥ 450', status: '已下架', stock: '暂时无货', recommended: false },
+  { id: 1, name: 'RoboArm M2 协作机械臂', primary: '配套组件', secondary: '机械臂', price: '¥ 8,680', status: '在售', stock: '库存充足', recommended: true, demo: false },
+  { id: 2, name: 'Vision Core 视觉套件', primary: '配套组件', secondary: '传感器', price: '¥ 1,299', status: '在售', stock: '库存紧张', recommended: false, demo: false },
+  { id: 3, name: 'Drive X2 运动控制器', primary: '配套组件', secondary: '控制器', price: '¥ 2,480', status: '在售', stock: '库存充足', recommended: true, demo: false },
+  { id: 4, name: 'Sense Lite 触觉模组', primary: '配套组件', secondary: '传感器', price: '¥ 680', status: '在售', stock: '库存充足', recommended: false, demo: false },
+  { id: 5, name: 'ROS2 开发套件', primary: '配套组件', secondary: '控制器', price: '¥ 1,980', status: '在售', stock: '库存紧张', recommended: true, demo: false },
+  { id: 6, name: 'Grip Mini 末端夹具', primary: '配套组件', secondary: '机械手/夹爪', price: '¥ 450', status: '已下架', stock: '暂时无货', recommended: false, demo: false },
+  { id: 7, name: 'Humanoid H1 人形整机', primary: '通用人形', secondary: '科研教育', price: '¥ 39,800（演示）', status: '演示数据', stock: '库存占位', recommended: true, demo: true },
+  { id: 8, name: 'Quadruped Q4 四足机械狗', primary: '机械生命', secondary: '四足机械狗', price: '¥ 18,800（演示）', status: '演示数据', stock: '库存占位', recommended: true, demo: true },
+  { id: 9, name: 'AeroScout D1 无人机', primary: '灵动机甲', secondary: '无人机', price: '¥ 6,800（演示）', status: '演示数据', stock: '库存占位', recommended: false, demo: true },
 ]
 
 export const communityPosts = [

@@ -61,7 +61,7 @@ try {
 
     while (Date.now() < deadline) {
       state = await browser.cdp.evaluate(`(() => {
-        const page = document.querySelector('.prototype-page, .auth-page, .brand-page, .home-page, .product-page, .admin-layout, .admin-page');
+        const page = document.querySelector('.prototype-page, .auth-page, .brand-page, .home-page, .product-page, .admin-layout, .admin-page, .ai-page');
         // 只取该路由专属根节点，不含全局导航；同时纳入表单可见的 placeholder/value，避免表单页正文被低估。
         const controls = [...(page?.querySelectorAll('input, textarea, select, button, a') ?? [])].flatMap((node) => [node.value, node.getAttribute('placeholder'), node.getAttribute('aria-label'), node.getAttribute('id'), node.selectedOptions?.[0]?.textContent, node.textContent]);
         const content = ([page?.innerText ?? '', ...controls].filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim();
