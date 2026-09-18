@@ -125,4 +125,6 @@ onUnmounted(stopTyping)
 @media (max-width: 900px) { .ai-shell__body, .ai-shell__body--collapsed { display: block; }.ai-sidebar { position: fixed; top: 56px; bottom: 0; left: 0; z-index: 20; width: min(280px, 86vw); box-shadow: var(--shadow-md); }.ai-shell__body--collapsed .ai-sidebar { position: fixed; width: min(280px, 86vw); transform: translateX(-100%); }.ai-chat { width: min(840px, calc(100% - 28px)); }.ai-chat__head { padding-top: 14px; } }
 @media (max-width: 620px) { .ai-topbar { padding: 0 14px; }.ai-topbar__tools { gap: 9px; }.ai-sidebar-toggle { font-size: 0; }.ai-sidebar-toggle::before { content: '☰'; font-size: 17px; }.ai-offline-note { display: none; }.ai-chat__head { align-items: start; flex-direction: column; }.ai-chat__actions { align-self: stretch; justify-content: end; }.ai-inline-reference__grid { grid-template-columns: 1fr; }.ai-composer__foot { align-items: end; flex-direction: column; }.ai-composer__foot .btn { align-self: stretch; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .ai-sidebar { transition: none; } }
+.ai-sidebar { grid-column: 1; }
+.ai-main { grid-column: 2; }
 </style>

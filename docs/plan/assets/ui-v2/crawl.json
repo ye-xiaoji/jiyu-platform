@@ -17,8 +17,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 84607,
-      "md5": "081A2BEBDE4400BC522C816F20D21BEB"
+      "bytes": 87840,
+      "md5": "6D58A2EA086354570793B4F2BC3E96C4"
     },
     {
       "path": "/password-reset",
@@ -29,8 +29,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 65617,
-      "md5": "2A2765A17686C94A50554662AF995FCC"
+      "bytes": 62421,
+      "md5": "73F05E3CE216D661C20E0452E7321BE4"
     },
     {
       "path": "/",
@@ -68,8 +68,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 115758,
-      "md5": "F866C26DF2B183BA16A7895512577962"
+      "bytes": 133508,
+      "md5": "F78036130CC8731D069DA020C7FC758C"
     },
     {
       "path": "/products/1",
@@ -113,8 +113,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 101381,
-      "md5": "C1C2955D3BDA09E795A65E35190B1546"
+      "bytes": 96913,
+      "md5": "454021757EBD3597C8E15BAE7CEF9C0B"
     },
     {
       "path": "/orders",
@@ -125,8 +125,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 84497,
-      "md5": "ADEAAE30932F520F0A33D89F9D55899C"
+      "bytes": 81292,
+      "md5": "185F0B13F92B1533BEBC9429A298AA3C"
     },
     {
       "path": "/orders/1",
@@ -139,8 +139,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 85173,
-      "md5": "96552CA8EB2307B84205361D586DA49B"
+      "bytes": 92813,
+      "md5": "DA551C25DDB3C3526845C19D4782F095"
     },
     {
       "path": "/me",
@@ -287,8 +287,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 130932,
-      "md5": "73449D85C9EA9BF483F8146F97C873ED"
+      "bytes": 134106,
+      "md5": "69CF3B884210597F8688D180DFA5D63C"
     },
     {
       "path": "/articles/1",
@@ -302,8 +302,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 107964,
-      "md5": "F5BAB0D964E39D84EE8B8E843DBD57BE"
+      "bytes": 114771,
+      "md5": "9C6E82BC9404A389E82BF8331E463809"
     },
     {
       "path": "/articles/1/edit",
@@ -318,8 +318,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 138401,
-      "md5": "104892B7F90C4CA4E200C3FC8ACD1B26"
+      "bytes": 127975,
+      "md5": "7D776D13E5D82B24EE9873C99716322E"
     },
     {
       "path": "/admin/login",
@@ -342,20 +342,20 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 66603,
-      "md5": "C7A48B9A6B44A01A49FD5220921F97BA"
+      "bytes": 70248,
+      "md5": "94C4C8CFFCEFFFE0EE8D06F4DAC21737"
     },
     {
       "path": "/admin/",
       "screenshot": "admin-home.png",
       "marker": ".admin-home-grid",
       "textLength": 500,
-      "textHash": "80421DFB75E9F8065022D9BAF851DD54",
+      "textHash": "35CD3ADBEA3C1C79C4F39FD1082B2EE2",
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 107357,
-      "md5": "1041FA34EC5FC05A596BE35DD498CB73"
+      "bytes": 107374,
+      "md5": "CD4EE0C35CB522E80F304BCAB002D5E8"
     },
     {
       "path": "/admin/orders",
@@ -380,8 +380,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 103815,
-      "md5": "70DF10F71B3FD79482D5026777A8365D"
+      "bytes": 96584,
+      "md5": "FA4DD444D95A49691BFDE4B372F5268D"
     },
     {
       "path": "/admin/content",
@@ -396,8 +396,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 143910,
-      "md5": "5FEDD65B4F2E1217CECC8CA02E42DD62"
+      "bytes": 159000,
+      "md5": "487700AB7832562A5E3B207F91742ED2"
     },
     {
       "path": "/admin/products",
@@ -412,8 +412,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 105722,
-      "md5": "8CA729EB4F156F11D1AD6F9587F51B36"
+      "bytes": 122200,
+      "md5": "F74FEC0C5AFDBAF0D5A652CB268CE8BB"
     },
     {
       "path": "/admin/products/1",
@@ -428,8 +428,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 110388,
-      "md5": "3E4B70202B710DBCB1930CEE4FFF471B"
+      "bytes": 123793,
+      "md5": "7791597C953A30C6B103ACD4C37F2B8B"
     },
     {
       "path": "/admin/purchase-intents",
@@ -440,8 +440,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 98010,
-      "md5": "0DC25C1AE201075512CD0FCEE52C4403"
+      "bytes": 90267,
+      "md5": "A3426EA339EBB78D047B64314C2A1A49"
     },
     {
       "path": "/admin/users",
@@ -466,8 +466,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 106069,
-      "md5": "9876EAB989DEE9D2FBB5764E7A6D0BD1"
+      "bytes": 96707,
+      "md5": "4ED38A69AE052885F604743318CF6930"
     },
     {
       "path": "/admin/media",
