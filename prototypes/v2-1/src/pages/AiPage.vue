@@ -64,11 +64,6 @@ function stopTyping() {
   typing.value = false
 }
 
-function regenerate() {
-  const lastUser = [...messages.value].reverse().find((message) => message.role === 'user')
-  if (lastUser && !typing.value) startTyping('重新整理后，建议先固定实验条件，再逐项验证关键参数。')
-}
-
 function startNewSession() {
   stopTyping()
   messages.value = []
@@ -89,30 +84,30 @@ onUnmounted(stopTyping)
     <header class="ai-topbar">
       <RouterLink class="ai-topbar__brand" to="/" aria-label="返回机域首页"><span class="ai-topbar__mark">R</span><strong>机域</strong></RouterLink>
       <div class="ai-topbar__tools">
-        <button class="ai-sidebar-toggle" type="button" aria-controls="ai-sidebar" :aria-expanded="sidebarOpen" @click="sidebarOpen = !sidebarOpen">☰ {{ sidebarOpen ? '收起会话栏' : '打开会话栏' }}</button>
         <RouterLink class="ai-home-link" to="/">返回首页 <IconSlot name="arrow" :size="14" /></RouterLink>
         <small class="ai-offline-note">离线原型</small>
       </div>
     </header>
     <div class="ai-shell__body" :class="{ 'ai-shell__body--collapsed': !sidebarOpen }">
       <aside id="ai-sidebar" class="ai-sidebar" aria-label="AI 会话列表" :aria-hidden="!sidebarOpen" :inert="!sidebarOpen">
-        <div class="ai-sidebar__intro"><span class="eyebrow">CONVERSATIONS</span><h1>我的会话</h1></div>
+        <div class="ai-sidebar__intro"><div class="ai-sidebar__intro-row"><div><span class="eyebrow">CONVERSATIONS</span><h1>我的会话</h1></div><button class="ai-sidebar-toggle ai-sidebar-toggle--collapse" type="button" aria-controls="ai-sidebar" aria-label="收起会话栏" :aria-expanded="sidebarOpen" @click="sidebarOpen = false">←</button></div></div>
         <button class="btn btn--primary ai-new-chat" type="button" @click="startNewSession">＋ 新对话</button>
         <nav class="ai-session-list" aria-label="历史会话"><button v-for="session in sessions" :key="session.id" class="ai-session" :class="{ 'ai-session--active': activeSession === session.id }" type="button" @click="selectSession(session.id)"><strong>{{ session.title }}</strong><span>{{ session.meta }}</span></button></nav>
         <div class="ai-sidebar__note"><IconSlot name="shield" :size="15" /><span>会话内容只对本人可见<br />资料仅来自当前站内原型</span></div>
       </aside>
       <main class="ai-main">
+        <button v-if="!sidebarOpen" class="ai-sidebar-toggle ai-sidebar-toggle--open" type="button" aria-controls="ai-sidebar" aria-label="打开会话栏" aria-expanded="false" @click="sidebarOpen = true">☰</button>
         <section class="ai-chat" aria-label="AI 对话窗口">
-          <header class="ai-chat__head"><div><span class="eyebrow">SESSION {{ activeSession || 'NEW' }}</span><h2>{{ activeTitle }}</h2></div><div class="ai-chat__actions"><button class="btn btn--quiet" type="button" :disabled="!typing" @click="stopTyping">停止生成</button><button class="btn btn--quiet" type="button" :disabled="typing || !sent" @click="regenerate">重新生成</button></div></header>
-          <div ref="messagesEl" class="ai-messages">
+          <header class="ai-chat__head"><div class="ai-chat__head-inner"><div><span class="eyebrow">SESSION {{ activeSession || 'NEW' }}</span><h2>{{ activeTitle }}</h2></div></div></header>
+          <div ref="messagesEl" class="ai-messages"><div class="ai-messages__inner">
             <div v-for="(message, index) in messages" :key="`${message.role}-${index}`" class="ai-message" :class="`ai-message--${message.role}`"><span>{{ message.role === 'assistant' ? 'AI 助手' : '你' }}</span><p>{{ message.text }}<i v-if="typing && index === messages.length - 1" class="typing-cursor" aria-hidden="true"></i></p></div>
             <div v-if="!messages.length" class="ai-empty"><IconSlot name="robot" :size="34" /><strong>从一个问题开始</strong><p>把正在做的实验、卡住的参数或想验证的方向告诉我。</p></div>
             <div v-if="showReference" class="ai-inline-reference"><div class="section-title"><div><span class="eyebrow">REFERENCE</span><h2>资料引用</h2></div><span class="tag">随回答给出</span></div><div class="ai-inline-reference__grid"><MediaSlot slot="ai-demo-video" ratio="16:9" label="AI 演示视频参考" /><div><div class="ai-reference__item"><span class="tag">技术文章</span><strong>从参数到场景：一次完整的调试记录</strong><small>来源卡片占位 · 可跳转到文章详情</small></div><div class="notice"><IconSlot name="shield" :size="15" /> 当前页面只展示交互骨架，不发送外部请求。</div></div></div></div>
-          </div>
-          <form class="ai-composer" @submit.prevent="send">
+          </div></div>
+          <form class="ai-composer" @submit.prevent="send"><div class="ai-composer__inner">
             <div class="ai-examples"><span>可以这样问</span><button type="button" @click="chooseExample('如何为小型工作站选择协作机械臂？')">如何为小型工作站选择协作机械臂？</button><button type="button" @click="chooseExample('控制回路调试时，应该先检查什么？')">控制回路调试时，应该先检查什么？</button></div>
-            <textarea v-model="draft" rows="2" placeholder="输入你的问题…" aria-label="输入你的问题"></textarea><div class="ai-composer__foot"><small>{{ sent }} 条提问 · 本原型不消耗真实额度</small><button class="btn btn--primary" type="submit" :disabled="!draft.trim() || typing">发送问题 <IconSlot name="arrow" :size="15" /></button></div>
-          </form>
+            <textarea v-model="draft" rows="2" placeholder="输入你的问题…" aria-label="输入你的问题"></textarea><div class="ai-composer__foot"><small>{{ sent }} 条提问 · 本原型不消耗真实额度</small><button class="btn btn--primary" :class="{ 'ai-composer__send--stop': typing }" :type="typing ? 'button' : 'submit'" :aria-label="typing ? '停止生成' : '发送问题'" :disabled="!typing && !draft.trim()" @click="typing && stopTyping()">{{ typing ? '■' : '发送问题' }}<IconSlot v-if="!typing" name="arrow" :size="15" /></button></div>
+          </div></form>
         </section>
       </main>
     </div>
@@ -127,4 +122,18 @@ onUnmounted(stopTyping)
 @media (prefers-reduced-motion: reduce) { .ai-sidebar { transition: none; } }
 .ai-sidebar { grid-column: 1; }
 .ai-main { grid-column: 2; }
+.ai-sidebar__intro-row { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.ai-sidebar-toggle--collapse { flex: 0 0 auto; width: 28px; height: 28px; justify-content: center; padding: 0; font-size: 18px; line-height: 1; }
+.ai-main { position: relative; }
+.ai-sidebar-toggle--open { position: absolute; top: 14px; left: 16px; z-index: 4; width: 32px; height: 32px; justify-content: center; padding: 0; font-size: 17px; line-height: 1; }
+.ai-chat { width: calc(100% - 32px); border-inline: 1px solid var(--color-border); }
+.ai-chat__head-inner, .ai-messages__inner, .ai-composer__inner { width: min(1040px, 100%); margin-inline: auto; }
+.ai-chat__head-inner { display: flex; align-items: center; justify-content: space-between; min-width: 0; }
+.ai-messages { display: block; }
+.ai-messages__inner { min-height: 100%; display: grid; align-content: start; gap: 13px; }
+.ai-composer__inner { min-width: 0; }
+.ai-shell__body--collapsed .ai-chat__head { padding-left: 48px; }
+.ai-composer__send--stop { width: 34px; min-width: 34px; height: 34px; padding: 0; font-size: 16px; line-height: 1; }
+@media (max-width: 900px) { .ai-chat { width: calc(100% - 28px); } }
+@media (prefers-reduced-motion: reduce) { .ai-sidebar-toggle--open { transition: none; } }
 </style>
