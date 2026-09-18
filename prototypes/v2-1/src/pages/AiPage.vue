@@ -106,7 +106,7 @@ onUnmounted(stopTyping)
           </div></div>
           <form class="ai-composer" @submit.prevent="send"><div class="ai-composer__inner">
             <div class="ai-examples"><span>可以这样问</span><button type="button" @click="chooseExample('如何为小型工作站选择协作机械臂？')">如何为小型工作站选择协作机械臂？</button><button type="button" @click="chooseExample('控制回路调试时，应该先检查什么？')">控制回路调试时，应该先检查什么？</button></div>
-            <textarea v-model="draft" rows="2" placeholder="输入你的问题…" aria-label="输入你的问题"></textarea><div class="ai-composer__foot"><small>{{ sent }} 条提问 · 本原型不消耗真实额度</small><button class="btn btn--primary" :class="{ 'ai-composer__send--stop': typing }" :type="typing ? 'button' : 'submit'" :aria-label="typing ? '停止生成' : '发送问题'" :disabled="!typing && !draft.trim()" @click="typing && stopTyping()">{{ typing ? '■' : '发送问题' }}<IconSlot v-if="!typing" name="arrow" :size="15" /></button></div>
+            <div class="ai-composer__field"><textarea v-model="draft" rows="2" placeholder="输入你的问题…" aria-label="输入你的问题"></textarea><div class="ai-composer__foot"><small>{{ sent }} 条提问 · 本原型不消耗真实额度</small><button class="btn btn--primary" :class="{ 'ai-composer__send--stop': typing }" :type="typing ? 'button' : 'submit'" :aria-label="typing ? '停止生成' : '发送问题'" :disabled="!typing && !draft.trim()" @click="typing && stopTyping()">{{ typing ? '■' : '发送问题' }}<IconSlot v-if="!typing" name="arrow" :size="15" /></button></div></div>
           </div></form>
         </section>
       </main>
@@ -126,13 +126,25 @@ onUnmounted(stopTyping)
 .ai-sidebar-toggle--collapse { flex: 0 0 auto; width: 28px; height: 28px; justify-content: center; padding: 0; font-size: 18px; line-height: 1; }
 .ai-main { position: relative; }
 .ai-sidebar-toggle--open { position: absolute; top: 14px; left: 16px; z-index: 4; width: 32px; height: 32px; justify-content: center; padding: 0; font-size: 17px; line-height: 1; }
-.ai-chat { width: calc(100% - 32px); border-inline: 1px solid var(--color-border); }
-.ai-chat__head-inner, .ai-messages__inner, .ai-composer__inner { width: min(1040px, 100%); margin-inline: auto; }
+.ai-chat { width: calc(100% - 32px); }
+.ai-chat__head-inner, .ai-messages__inner, .ai-composer__inner { width: min(1240px, 100%); margin-inline: auto; }
+.ai-chat__head { padding-inline: 0; }
+.ai-messages { padding-inline: 0; }
+.ai-composer { padding-inline: 0; }
 .ai-chat__head-inner { display: flex; align-items: center; justify-content: space-between; min-width: 0; }
 .ai-messages { display: block; }
 .ai-messages__inner { min-height: 100%; display: grid; align-content: start; gap: 13px; }
 .ai-composer__inner { min-width: 0; }
 .ai-shell__body--collapsed .ai-chat__head { padding-left: 48px; }
+.ai-composer { padding: 12px 4px 16px; border-top-color: color-mix(in srgb, var(--color-border) 65%, transparent); }
+.ai-composer__field { padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-composer); background: var(--color-surface-alt); box-shadow: var(--shadow-sm); }
+.ai-composer__field:focus-within { border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--color-brand-soft); }
+.ai-composer textarea { min-height: 54px; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; }
+.ai-composer__foot { margin-top: 12px; }
+.ai-composer__foot .btn { border-radius: var(--radius-button); }
+.ai-composer__send--stop { border-radius: var(--radius-button); }
+.ai-examples button { background: var(--color-surface-alt); transition: background-color var(--motion-duration-fast) var(--motion-ease-out), border-color var(--motion-duration-fast) var(--motion-ease-out); }
+.ai-examples button:hover { border-color: var(--color-brand); background: var(--color-brand-soft); }
 .ai-composer__send--stop { width: 34px; min-width: 34px; height: 34px; padding: 0; font-size: 16px; line-height: 1; }
 @media (max-width: 900px) { .ai-chat { width: calc(100% - 28px); } }
 @media (prefers-reduced-motion: reduce) { .ai-sidebar-toggle--open { transition: none; } }

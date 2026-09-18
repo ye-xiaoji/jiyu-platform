@@ -17,8 +17,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 75584,
-      "md5": "3AD2F55EF1F1298FB771AC1F16B4AD8F"
+      "bytes": 88167,
+      "md5": "13CA0E3DDC90E7DDBC2B1C886DE7FD37"
     },
     {
       "path": "/password-reset",
@@ -29,8 +29,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 65653,
-      "md5": "F26706BE4805C61084DAC6987FF6C918"
+      "bytes": 66407,
+      "md5": "D4B84F9DBCA1074629FA2283BE66581B"
     },
     {
       "path": "/",
@@ -46,8 +46,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 307400,
-      "md5": "F0ABA3693CBC09E269A23B7C539D2508"
+      "bytes": 316795,
+      "md5": "7E323F288C7028291883D007EA6837A4"
     },
     {
       "path": "/mall",
@@ -99,8 +99,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 79735,
-      "md5": "EE0CEBD1CF04AD67F8FEC8B58506F0D7"
+      "bytes": 86676,
+      "md5": "5A67E50CD69A8B7460708B0A63789FF6"
     },
     {
       "path": "/checkout",
@@ -113,8 +113,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 101381,
-      "md5": "C1C2955D3BDA09E795A65E35190B1546"
+      "bytes": 106433,
+      "md5": "B882B6AE774641FD6538491B1316A8D7"
     },
     {
       "path": "/orders",
@@ -125,8 +125,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 84281,
-      "md5": "BEA08452C0A72F617261D042526B89ED"
+      "bytes": 81292,
+      "md5": "185F0B13F92B1533BEBC9429A298AA3C"
     },
     {
       "path": "/orders/1",
@@ -139,8 +139,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 85173,
-      "md5": "96552CA8EB2307B84205361D586DA49B"
+      "bytes": 94619,
+      "md5": "78870AA4E220E292192577C619005B23"
     },
     {
       "path": "/me",
@@ -153,8 +153,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 95250,
-      "md5": "23307505231E658025B382010647AF2A"
+      "bytes": 89879,
+      "md5": "250BC1F343485C76704BA21C5EC44523"
     },
     {
       "path": "/community",
@@ -186,8 +186,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 129718,
-      "md5": "AA4482FC54CAF68B93100183F7165B47"
+      "bytes": 147672,
+      "md5": "FF08C48EABAA91A44F16B01B585C14FC"
     },
     {
       "path": "/community/publish",
@@ -202,8 +202,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 122866,
-      "md5": "4A9309C1FC6A4998AE4961F01900D6B7"
+      "bytes": 132043,
+      "md5": "E706ECF7968F8EEFFF71D4506AEB7E5D"
     },
     {
       "path": "/posts/1",
@@ -216,8 +216,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 126964,
-      "md5": "FE8CED54D5832E9C95B5171DBCED8E38"
+      "bytes": 118412,
+      "md5": "DB729F7F3CE4F1851372F4C0014CFD5A"
     },
     {
       "path": "/posts/1/edit",
@@ -271,8 +271,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 105723,
-      "md5": "8049FF18F2175B8AC336145032F63C8B"
+      "bytes": 109022,
+      "md5": "6E54EAF30C4771865CCD9D558196A188"
     },
     {
       "path": "/forum/publish",
@@ -287,8 +287,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 130932,
-      "md5": "73449D85C9EA9BF483F8146F97C873ED"
+      "bytes": 122088,
+      "md5": "96EDFB77532A9EF7191D25C2024DD713"
     },
     {
       "path": "/articles/1",
@@ -302,8 +302,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 112486,
-      "md5": "2F3AF19CF321C7004ACC8349812856A3"
+      "bytes": 109177,
+      "md5": "C5CDF3C0B2095C8DB09BAC9732882BEC"
     },
     {
       "path": "/articles/1/edit",
@@ -318,8 +318,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 127975,
-      "md5": "7D776D13E5D82B24EE9873C99716322E"
+      "bytes": 131454,
+      "md5": "518F1855D3DB690961EE61B900CE27A5"
     },
     {
       "path": "/admin/login",
@@ -350,7 +350,7 @@
       "screenshot": "admin-home.png",
       "marker": ".admin-home-grid",
       "textLength": 500,
-      "textHash": "1A282793DA4A2A3B31862972A9871217",
+      "textHash": "205914D6DCA9215976C5610F611C2B35",
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
@@ -380,8 +380,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 96584,
-      "md5": "FA4DD444D95A49691BFDE4B372F5268D"
+      "bytes": 106805,
+      "md5": "1A59DAECFB0E15234AB97F0AD1EF313D"
     },
     {
       "path": "/admin/content",
@@ -396,8 +396,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 160007,
-      "md5": "D4E0E69DDD0DFA352FFDC33CE4690338"
+      "bytes": 143910,
+      "md5": "5FEDD65B4F2E1217CECC8CA02E42DD62"
     },
     {
       "path": "/admin/products",
@@ -428,8 +428,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 110388,
-      "md5": "3E4B70202B710DBCB1930CEE4FFF471B"
+      "bytes": 124163,
+      "md5": "398106FE70EFA9F63DAE89D1A7BF3A5C"
     },
     {
       "path": "/admin/purchase-intents",
@@ -452,8 +452,8 @@
       "slots": [],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 95163,
-      "md5": "1359031B7B0E406CE021C1725D55FC9F"
+      "bytes": 94757,
+      "md5": "ECD47438173605EDA680171B060CF109"
     },
     {
       "path": "/admin/ai",
@@ -466,8 +466,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 101753,
-      "md5": "03C81801A94ED664E1FF94A69B90D6C2"
+      "bytes": 99547,
+      "md5": "786A088A4DBA2696581987ACD4E0A94A"
     },
     {
       "path": "/admin/media",
@@ -482,8 +482,8 @@
       ],
       "unknownSlots": [],
       "externalRequests": [],
-      "bytes": 116087,
-      "md5": "319DF3C040BF1ADFF420FDACDE3FAF62"
+      "bytes": 129756,
+      "md5": "8D0AB213EB89C77EA07E13DB6D50C7CE"
     }
   ]
 }

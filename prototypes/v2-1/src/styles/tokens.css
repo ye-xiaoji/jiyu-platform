@@ -21,7 +21,7 @@
   --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
-  --radius-input: 8px; --radius-card: 12px; --radius-block: 16px;
+  --radius-input: 8px; --radius-card: 12px; --radius-block: 16px; --radius-composer: 18px; --radius-button: 10px;
   /* 2-2c 批次 3 动效与渐变 token（任务书 §五 参数表；页面不得写死下列取值） */
   --motion-duration-fast: 150ms;   /* 卡片 hover 150–200ms */
   --motion-duration-ease: 200ms;   /* 导航收紧 / 面板开合 / 占位淡入 */

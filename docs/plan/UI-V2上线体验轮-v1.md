@@ -229,6 +229,37 @@
 
 ---
 
+### 6.7 修订 6（所有者 2026-09-18 追加，**选 A + 输入框美化**）
+
+**背景**：修订 5 让面板吃满了可用区，但 1040px 内层在 1920 下仍在**面板内部**左右各留约 294px 空白，加上 `.ai-chat` 有左右 1px 边框，容易读成"空盒子"。所有者选择 **A**，并追加一条输入框美化要求。
+
+| # | 决定 | 落地要求 |
+| --- | --- | --- |
+| 1 | **A：放宽内层 + 去左右边框** | `.ai-chat__head-inner / .ai-messages__inner / .ai-composer__inner` 的宽度改为 **`min(1240px, 100%)`**；`.ai-chat` **去掉左右边框**（`border-inline` 删除），空白不再被框成"盒子" |
+| 2 | **输入框美化：不要简陋、不要太方、加圆角、整体柔和** | 见下方"输入区视觉规格" |
+
+**输入区视觉规格（可测）**：
+
+- 输入框做成**一张柔和的卡片**：`textarea` 包在 `.ai-composer__field` 内，卡片 `background: var(--color-surface-alt)`（或 surface）、`border: 1px solid var(--color-border)`、**`border-radius: var(--radius-block)`（16px，如觉得仍偏方可新增 `--radius-composer: 18px` 到 `tokens.css`）**、`padding: 14px 16px`、`box-shadow: var(--shadow-sm)`；`textarea` 自身**透明、无边框、无 outline**，随卡片走。
+- **聚焦态柔和**：卡片 `:focus-within` 时 `border-color: var(--color-brand)` + `box-shadow: 0 0 0 3px var(--color-brand-soft)`（用 token，禁止写死色值）。
+- **发送/停止按钮**：`border-radius ≥ 10px`，与卡片同高或略小，放在卡片右下角（同一张卡内），保留 `■` 停止态与 disabled 逻辑。
+- **示例 chip**：圆角胶囊（`border-radius: 999px`）、浅底、悬停有反馈。
+- 分隔线保留但**弱化**（`.ai-composer` 的 `border-top` 可用 `var(--color-border)` 并加内边距，避免"贴边生硬"）。
+- 全站约束不变：新增圆角/阴影取值**必须先进 `tokens.css`**，页面内不得写死色值。
+
+**修订 6 验收断言**：
+
+| 断言 | 判据 |
+| --- | --- |
+| 内层宽度 | 1440：`innerW = chatW`（1148，因 1240 > 1148）；1920 / 2560：`innerW = 1240`；即 `innerW === min(1240, chatW)` |
+| 面板无左右边框 | `.ai-chat` 计算样式 `borderLeftWidth === '0px'` 且 `borderRightWidth === '0px'` |
+| 输入卡片 | 计算样式 `border-radius ≥ 14px`、`padding ≥ 12px`；卡片背景与页面背景不同（是填充卡片而非裸 input） |
+| 聚焦反馈 | 聚焦前后卡片的 `box-shadow` 或 `border-color` **发生变化**（有可见焦点态） |
+| 按钮圆角 | 发送/停止按钮 `border-radius ≥ 10px`；`■` 停止态与 disabled 逻辑不回退 |
+| 四档 + 回归 | 1440 / 1920 / 2560 / 650 面板吃满、无横向滚动、收起可逆不塌陷；原有回归项全绿 |
+
+---
+
 ## 七、全站文案纲要（对应反馈 6）—— 评审产出，所有者逐页对齐
 
 - **产出物**：`docs/plan/页面文案与呈现纲要-v1.md`（评审方撰写，独立文档）。
