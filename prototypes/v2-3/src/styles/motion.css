@@ -1,0 +1,34 @@
+/* 2-2c 批次 3 全站动效（任务书 §五 参数表）。
+   所有取值来自 tokens.css 的 --motion-* / --reveal-* / --lift-*；
+   prefers-reduced-motion: reduce 下关闭位移与缩放，仅保留透明度。 */
+
+/* 区块进入视口：上浮渐显，只播一次；stagger 由 useReveal 注入 --reveal-delay */
+.reveal { opacity: 1; }
+.reveal--pending { opacity: 0; }
+.reveal--in { opacity: 1; }
+
+/* 筛选/分页切换：列表淡出淡入，不整页闪烁 */
+.motion-list--out { opacity: 0; transition: opacity calc(var(--motion-duration-list) / 2) var(--motion-ease-out); }
+.motion-list--enter { animation: motion-list-fade var(--motion-duration-list) var(--motion-ease-out); }
+@keyframes motion-list-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* AI 打字机光标闪烁 */
+.typing-cursor { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: currentColor; animation: typing-cursor-blink 1s steps(2, start) infinite; }
+@keyframes typing-cursor-blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal--pending { transform: translateY(var(--reveal-distance)); transition: opacity var(--motion-duration-reveal) var(--motion-ease-out), transform var(--motion-duration-reveal) var(--motion-ease-out); transition-delay: var(--reveal-delay, 0ms); }
+  .reveal--in { transform: translateY(0); }
+
+  /* 卡片 hover：仅抬升 + 阴影加深，不缩放 */
+  .hover-lift { transition: transform var(--motion-duration-fast) var(--motion-ease-out), box-shadow var(--motion-duration-fast) var(--motion-ease-out); }
+  .hover-lift:hover { transform: translateY(calc(var(--lift-distance) * -1)); box-shadow: var(--shadow-hover); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal--pending { opacity: 1; transform: none; transition: opacity var(--motion-duration-reveal) var(--motion-ease-out); }
+  .hover-lift, .hover-lift:hover { transform: none; }
+  .motion-list--out { opacity: 1; transition: none; }
+  .motion-list--enter { animation: none; }
+  .typing-cursor { animation: none; opacity: 0; }
+}
