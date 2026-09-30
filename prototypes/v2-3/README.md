@@ -1,11 +1,11 @@
-# 机域 UI V2-3 原型
+# 机域 UI V2-1 原型
 
-这是阶段二 v2-3 全量页面原型。它完整复制 v2-1 的路由、组件、占位素材与既有结构；当前只重做首页为品牌定稿的图像主导叙事，其他页面保持 v2-1 基线。使用 Vue 3 + Vite + TypeScript，所有视觉占位由 CSS 与本地 SVG 生成，不请求外部图片、图标或 CDN。
+这是阶段二 2-2c 的全量页面原型，采用已确定的方向 A：克制、清晰、工程感。使用 Vue 3 + Vite + TypeScript，所有视觉占位由 CSS 与本地 SVG 生成，不请求外部图片、图标或 CDN。批次 1 完成 AI/媒体骨架，批次 2 完成内容与信息架构，批次 3 完成动效、一致性与可达性收口。
 
 ## 启动与路由约定
 
 ```powershell
-cd E:\projectfamily\web-project\robotdemo1\prototypes\v2-3
+cd E:\projectfamily\web-project\robotdemo1\prototypes\v2-1
 pnpm install
 pnpm dev -- --port 5177
 ```
@@ -24,7 +24,7 @@ pnpm dev -- --port 5177
 | --- | --- | --- | --- |
 | `/login` | 完整 | 将登录、注册切换与安全提示放入统一认证工作区 | 无 |
 | `/password-reset` | 完整 | 补齐找回密码步骤与验证码状态 | 无 |
-| `/` | 完整 | 定稿首页：满屏海报 hero、骸体商城/技术社区/AI 助手三大概括、骸体商城、动态与论坛、品牌收束；AI 无首页区块 | `home-hero`、`home-hero-video`、`home-pillar-*`、`home-mall-feature`、`home-community-*`、`home-closing`、`home-product-1/2/3` |
+| `/` | 完整 | 默认使用本地 hero 图片（`?hero=video` 进入 home-hero-video 占位分支），其后依次是商城、社区、论坛双向滚动区与世界轮播区 | 本地 human.png / robot.png；`home-hero`、`home-hero-video`（非默认）、`home-product-1..6`、`home-world-carousel-1..3` |
 | `/mall` | 完整 | 一级四类 + 选中后展开的二级筛选条，排序、推荐标识与商品分页骨架 | `mall-card-1..6` |
 | `/products/1` | 完整 | 强化推荐标签、库存语义、技术咨询和规格信息 | `product-hero`、`product-detail-1/2` |
 | `/cart` | 完整 | 将选中商品、数量调整和价格摘要集中呈现 | `product-hero`、`product-detail-1` |
@@ -59,17 +59,17 @@ pnpm dev -- --port 5177
 | `/admin/ai` | 骨架 | 用静态趋势图表达仅看元数据、不看正文的管理口径 | `admin-ai-chart` |
 | `/admin/media` | 完整 | 补齐类型筛选、关联状态、预览与孤立清理入口 | `admin-media-thumb-1/2/3` |
 
-`/home-brand` 仍保留作为 **已否决的方向样张（D5）**，只用于回看对照，不纳入当前主线开发；当前首页定稿在 `/`。
+`/home-brand` 仍保留作为 **已否决的方向样张（D5）**，只用于回看对照，不纳入当前主线开发；当前采用方向为 v2-1。
 
 ## 槽位与本地资源
 
 `src/assets/placeholders/manifest.json` 是槽位的单一事实源。`MediaSlot` 根据 `slot` 从 manifest 读取中文 `label`，页面传入的 label 只作为未知槽位的降级值；因此页面展示文案与槽位清单不会分叉。新增槽位必须先登记，再在页面使用。占位图形、导航图标和操作图标均来自 CSS 或 `src/assets/icons/*.svg`，不发起外部请求。
 
-### 槽位总表（48 个）
+### 槽位总表（47 个）
 
 | 页面区域 | slot |
 | --- | --- |
-| 首页与方向样张 | `home-hero`、`brand-hero`、`home-product-1`、`home-product-2`、`home-product-3`、`home-pillar-shop`、`home-pillar-community`、`home-pillar-ai`、`home-mall-feature`、`home-community-dynamic`、`home-community-forum`、`home-closing` |
+| 首页与方向样张 | `home-hero`、`brand-hero`、`home-product-1` 至 `home-product-6`、`home-world-carousel-1` 至 `home-world-carousel-3` |
 | 商品与商城 | `product-hero`、`product-detail-1`、`product-detail-2`、`mall-card-1`、`mall-card-2`、`mall-card-3`、`mall-card-4`、`mall-card-5`、`mall-card-6` |
 | 后台商品 | `admin-product-thumb` |
 | 结算与订单 | `checkout-map` |
@@ -82,13 +82,15 @@ pnpm dev -- --port 5177
 | 商品详情 | `product-demo-video`（视频，16:9，1280×720，20–60s） |
 | 动态广场 | `post-video-1`（视频，16:9，1280×720，≤60s） |
 
+当前首页基线的 hero 默认使用 public/media/home/hero/human.png 与 public/media/home/hero/robot.png 两张本地真实图交替渲染；home-hero 与 home-hero-video 槽位暂不作为默认 hero 媒体使用，?hero=video 仅保留 home-hero-video 的占位分支。相关本地素材不入库，缺失时页面会回到占位槽位。
+
 替换真实照片只需三步：
 
 1. 将小尺寸图片放入约定的本地资源目录，例如 `public/media/`，不要使用外部 CDN。
 2. 在对应页面的 `MediaSlot` 传入本地 `src`，或按清单更新 `manifest.json` 的 `replaceWith`。
 3. 刷新页面并用 `?slots=1` 和槽位名核对图片是否落在正确位置。
 
-原型不包含真实用户数据、密钥、口令、令牌或二进制图片。`public/media/` 中的视频不入 git；替换时使用本地素材文件，推荐 H.264/MP4，单文件建议不超过 10MB。`home-hero-video` 必须与 `home-hero` 海报帧成套，加载或未提供视频时显示海报占位。
+原型不包含真实用户数据、密钥、口令、令牌或二进制图片。`public/media/` 下是**本地演示素材，不入库**，clone 后需自备；素材缺失时页面会走占位槽位。替换时使用本地素材文件，推荐 H.264/MP4，单文件建议不超过 10MB。`home-hero-video` 必须与 `home-hero` 海报帧成套，加载或未提供视频时显示海报占位。
 
 ### 批次 2：内容定稿与静态映射
 
@@ -112,7 +114,8 @@ pnpm dev -- --port 5177
 | --- | --- | --- | --- | --- | --- |
 | `home-hero` | 首页主视觉（满宽 hero 海报帧） | 图 | 16:9 | 2400×1350 | `public/media/home-hero.webp` |
 | `brand-hero` | 品牌主视觉 | 图 | 1:1 | 960×960 | `public/media/brand-hero.webp` |
-| `home-product-1/2/3` | 首页商品卡 | 图 | 4:3 | 640×480 | `public/media/home-product-{n}.webp` |
+| `home-product-1..6` | 首页商品卡 | 图 | 4:3 | 640×480 | `public/media/home-product-{n}.webp` |
+| `home-world-carousel-1..3` | 首页世界轮播图（自动轮播） | 图 | 16:9 | 2400×1350 | `public/media/home-world-carousel-{n}.webp` |
 | `product-hero` | 商品主图 | 图 | 4:3 | 960×720 | `public/media/product-hero.webp` |
 | `product-detail-1/2` | 商品细节图 | 图 | 1:1 | 640×640 | `public/media/product-detail-{n}.webp` |
 | `admin-product-thumb` | 后台商品缩略图 | 图 | 1:1 | 320×320 | `public/media/admin-product-thumb.webp` |
@@ -130,10 +133,6 @@ pnpm dev -- --port 5177
 | `admin-media-thumb-1/2/3` | 后台媒体缩略图 | 图 | 1:1 | 320×320 | `public/media/admin-media-thumb-{n}.webp` |
 | `ai-demo-video` | AI 资料示意 | 视频 | 16:9 | 1280×720 / 00:42 | `public/media/ai-demo-video.mp4` |
 | `home-hero-video` | 首页首屏视频 | 视频 | 16:9 | 1920×1080 / 8–15s | `public/media/home-hero-video.mp4` |
-| `home-pillar-shop/community/ai` | 首页三大概括图 | 图 | 1:1 | 960×960 | `public/media/home-pillar-{name}.webp` |
-| `home-mall-feature` | 首页骸体商城主视觉 | 图 | 16:9 | 1920×1080 | `public/media/home-mall-feature.webp` |
-| `home-community-dynamic/forum` | 首页动态与论坛主视觉 | 图 | 16:9 | 1920×1080 | `public/media/home-community-{name}.webp` |
-| `home-closing` | 首页品牌收束主视觉 | 图 | 16:9 | 2400×1350 | `public/media/home-closing.webp` |
 | `product-demo-video` | 商品演示视频 | 视频 | 16:9 | 1280×720 / 20–60s | `public/media/product-demo-video.mp4` |
 | `post-video-1` | 动态视频卡 1 | 视频 | 16:9 | 1280×720 / ≤60s | `public/media/post-video-1.mp4` |
 
@@ -193,10 +192,10 @@ pnpm dev -- --port 5177
 
 | 一级 | 二级 | 分法理由 |
 | --- | --- | --- |
-| 通用人形 | 工业生产、运动竞赛、科研教育、服务业、家庭陪护 | 人形整机按**业务场景**选型（任务书 §十） |
+| 通用人形 | origin、工业生产、运动竞赛、科研教育、服务业、家庭陪护 | 人形整机按**业务场景**选型（任务书 §十） |
 | 机械生命 | 四足机械狗、双足/多足仿生、仿生飞禽鱼类 | 仿生整机按**物种形态**分；原「仿生飞禽/鱼类」合并为一档，避免同类两个空档 |
 | 配套组件 | 机械手/夹爪、机械臂、关节电机、减速器、传感器、控制器 | 部件与模组按**部件种类**分，保留 6 档 |
-| 灵动机甲 | 无人机、扫地机器人、其他单功能设备 | 单功能整机按**功能品类**分 |
+| 灵动机甲 | 无人机、扫地机器人、载人机甲 | 单功能整机按**功能品类**分 |
 
 分类清单与二级定义集中在 `src/data/catalogTaxonomy.ts`；商品自身的归类字段是 `catalog[].primary` / `catalog[].secondary`（`src/data/fullContent.ts`），卡片上显示的就是这两个字段。
 
@@ -210,7 +209,7 @@ pnpm dev -- --port 5177
 | Sense Lite 触觉模组 | 配套组件 | 传感器 | 触觉模组同归传感器 |
 | ROS2 开发套件 | 配套组件 | 控制器 | 开发/控制套件暂归控制器，不单开只有 1 件的空档 |
 | Grip Mini 末端夹具 | 配套组件 | 机械手/夹爪 | 夹爪/抓取端 |
-| Humanoid H1 人形整机 | 通用人形 | 科研教育 | **演示数据**；所有者批准，仅用于展示分类体系 |
+| Humanoid H1 人形整机 | 通用人形 | origin | **演示数据**；所有者批准，仅用于展示分类体系 |
 | Quadruped Q4 四足机械狗 | 机械生命 | 四足机械狗 | **演示数据**；所有者批准，仅用于展示分类体系 |
 | AeroScout D1 无人机 | 灵动机甲 | 无人机 | **演示数据**；所有者批准，仅用于展示分类体系 |
 

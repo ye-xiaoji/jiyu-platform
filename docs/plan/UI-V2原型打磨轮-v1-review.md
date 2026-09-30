@@ -1780,3 +1780,245 @@ duplicateHashes=0 / duplicateTextLengths=0
 ### 建议处理
 
 下一步由所有者先审看 `/` 的图像叙事、擦除语义和文案调性；确认后再按后续批次分别处理商城、详情、社区、论坛与 AI 页面，避免在本批首页范围内提前扩展。
+
+## v2-3 首页素材与提示词交接执行报告（执行员，2026-09-26）
+
+### 一、保命操作与实际输出
+
+按交接单要求，先将磁盘版 v2-3 复制到仓库外，再执行指定路径的 git reset，未执行提交、推送或破坏性恢复命令。
+
+1. Copy-Item prototypes\v2-3 E:\projectfamily\web-project\_jiyu-review-tmp\v2-3-backup-20260925 -Recurse
+
+~~~
+(无标准输出，exit 0)
+~~~
+
+备份目录已确认存在：E:\projectfamily\web-project\_jiyu-review-tmp\v2-3-backup-20260925。
+
+2. git reset prototypes/v2-3
+
+~~~
+Unstaged changes after reset:
+M	docs/README.md
+M	prototypes/v2-3/README.md
+M	prototypes/v2-3/src/assets/placeholders/manifest.json
+M	prototypes/v2-3/src/data/catalogTaxonomy.ts
+M	prototypes/v2-3/src/data/fullContent.ts
+M	prototypes/v2-3/src/pages/CommunityPage.vue
+M	prototypes/v2-3/src/pages/CommunityPublishPage.vue
+M	prototypes/v2-3/src/pages/HomePage.vue
+M	prototypes/v2-3/src/pages/MallPage.vue
+M	prototypes/v2-3/src/pages/PostDetailPage.vue
+M	prototypes/v2-3/src/router.ts
+M	prototypes/v2-3/src/styles/tokens.css
+~~~
+
+3. git status --porcelain -- prototypes/v2-3
+
+~~~
+ M prototypes/v2-3/README.md
+ M prototypes/v2-3/src/assets/placeholders/manifest.json
+ M prototypes/v2-3/src/data/catalogTaxonomy.ts
+ M prototypes/v2-3/src/data/fullContent.ts
+ M prototypes/v2-3/src/pages/CommunityPage.vue
+ M prototypes/v2-3/src/pages/CommunityPublishPage.vue
+ M prototypes/v2-3/src/pages/HomePage.vue
+ M prototypes/v2-3/src/pages/MallPage.vue
+ M prototypes/v2-3/src/pages/PostDetailPage.vue
+ M prototypes/v2-3/src/router.ts
+ M prototypes/v2-3/src/styles/tokens.css
+?? prototypes/v2-3/public/
+~~~
+
+当前状态是工作区修改与 public/ 未跟踪并存，磁盘版已保全。
+
+### 二、两份 v2-3 差异清单
+
+git diff --stat -- prototypes/v2-3 的总量为：
+
+~~~
+11 files changed, 407 insertions(+), 201 deletions(-)
+~~~
+
+关键文案逐条 grep 命中数（两份均取 src/pages/HomePage.vue）：
+
+| 文案 | 磁盘版 | HEAD 版 |
+| --- | ---: | ---: |
+| 骸体 | 0 | 5 |
+| AI 永恒 | 0 | 2 |
+| 说不定我知道呢 | 0 | 1 |
+| 99 次失败 | 0 | 1 |
+| 机械飞升 | 2 | 4 |
+
+结构差异：
+
+- HEAD 版有完整的品牌首页结构：hero 的 AI→爱 擦除、三大概括、骸体商城、技术社区的动态与论坛子区块、品牌收束段。
+- 磁盘版新增图像主导结构：home-world-carousel-1/2/3 世界轮播、6 张商城商品图、动态卡片多图矩阵、论坛双列滚动轨道，以及 hero 海报帧和可选视频切换。
+- 磁盘版已使用 human.png、robot.png 作为 hero 图片，并保留 home-hero-video 槽位；HEAD 版通过 MediaSlot 使用 home-hero/home-hero-video 占位。
+
+建议：候选基线采用磁盘版的图像主导与世界轮播结构，合并回 HEAD 版的所有者定稿文案、AI→爱 擦除、三大概括与品牌收束语义。该建议只交评审与所有者裁决，本轮没有执行合并。
+
+### 三、提示词文档交付
+
+已新建 docs/plan/首页素材与图片提示词-v1.md，覆盖首页 11 个槽位：
+
+- home-hero
+- home-hero-video
+- home-world-carousel-1
+- home-world-carousel-2
+- home-world-carousel-3
+- home-product-1 至 home-product-6
+
+每个首页槽位均包含 8 项：页面位置、画面内容、中文提示词、英文提示词、负面提示词、规格、文件名与落地路径、文案留白说明。另补充 3 个非本页视频槽位：ai-demo-video、product-demo-video、post-video-1，均写明时长与循环/尾帧策略。
+
+商品槽位按当前首页商品语义对应：1 Humanoid H1、2 Quadruped Q4、3 RoboArm M2、4 AeroScout D1、5 Sentinel M1、6 Grip Mini，未将动态场景素材误配为商品图。
+
+### 四、验收证据
+
+PowerShell 对 manifest 的实测结果：
+
+~~~
+manifest_total=47
+home-hero	ratio=16:9	recommended=2400×1350	mediaType=image	duration=
+home-world-carousel-1	ratio=16:9	recommended=2400×1350	mediaType=image	duration=
+home-world-carousel-2	ratio=16:9	recommended=2400×1350	mediaType=image	duration=
+home-world-carousel-3	ratio=16:9	recommended=2400×1350	mediaType=image	duration=
+home-product-1	ratio=4:3	recommended=640×480	mediaType=image	duration=
+home-product-2	ratio=4:3	recommended=640×480	mediaType=image	duration=
+home-product-3	ratio=4:3	recommended=640×480	mediaType=image	duration=
+home-product-4	ratio=4:3	recommended=640×480	mediaType=image	duration=
+home-product-5	ratio=4:3	recommended=640×480	mediaType=image	duration=
+home-product-6	ratio=4:3	recommended=640×480	mediaType=image	duration=
+home-hero-video	ratio=16:9	recommended=1920×1080	mediaType=video	duration=8–15s
+ai-demo-video	ratio=16:9	recommended=1280×720	mediaType=video	duration=00:42
+product-demo-video	ratio=16:9	recommended=1280×720	mediaType=video	duration=20–60s
+post-video-1	ratio=16:9	recommended=1280×720	mediaType=video	duration=≤60s
+~~~
+
+逐槽位 diff 脚本结果：
+
+~~~
+home-hero	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-hero-video	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-world-carousel-1	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-world-carousel-2	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-world-carousel-3	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-product-1	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-product-2	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-product-3	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-product-4	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-product-5	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+home-product-6	items=8	ratio=True	resolution=True	negative=True	path=True	blank=True	PASS=True
+homepage_11_slots=11
+all_checks_pass=True
+forbidden_hits=0
+~~~
+
+另外核对通过：
+
+- manifest 总槽位数为 47。
+- 提示词文档中 11 个首页槽位均有负面提示词。
+- home-hero、home-hero-video、home-world-carousel-1/2/3 均写明文案叠加区域与留白区域。
+- 对提示词文档搜索“霓虹”“紫色”“赛博朋克”，无命中。
+- 新文档已登记进 docs/README.md。
+- 未复制图片或视频进仓库；未改代码；未改 manifest；未新增依赖。
+
+规格差异列项：交接单表格中的 home-product-1..6 写为 1200×900、home-hero-video 写为 2400×1350；manifest 实际值分别为 640×480、1920×1080。本轮按 manifest 编写，未自行修改 manifest。
+
+### 五、停点与待确认
+
+本轮已停在“状态保全、版本差异清单、首页提示词文档、README 登记、执行报告”范围内，没有接入素材或继续修改首页及其它页面。
+
+请所有者与评审确认：
+
+1. 是否采用“磁盘版图像主导结构 + HEAD 版品牌文案与交互”的合并方向。
+2. 商品图与首屏视频的分辨率冲突以交接单还是 manifest 为准。
+
+---
+
+# 交接轮复核（评审方，第十四次复核）
+
+## 一、结论
+
+**交接三步全部完成，我独立复核通过**（保命操作 / 差异清单 / 提示词文档）。执行报告质量高——贴了真实命令输出、主动报出规格冲突。**但发现 1 项新的 P1（30.7MB 大图未跟踪且未 gitignore）**，另有一处**是我自己的错**（见第六节）。
+
+## 二、保命操作复核（我独立验证）
+
+| 项 | 实测 |
+| --- | --- |
+| 暂存删除是否清零 | `git status --porcelain` 中 `^D` 计数 = **0** ✓（此前为 69） |
+| 备份是否存在 | `_jiyu-review-tmp\v2-3-backup-20260925` 存在、**14,682 个文件** ✓ |
+| HEAD 是否被改动 | 仍为 `28a03f0`，无新提交、无 push ✓ |
+| 工作区形态 | 11 个 v2-3 文件显示为 **modified**（不再是"删除 + 未跟踪"），`prototypes/v2-3/public/` 未跟踪 ✓ |
+
+**风险已解除**：现在既不会因提交而删掉仓库里的 v2-3，也不会因 `reset --hard` 覆盖磁盘版。
+
+## 三、差异清单复核
+
+- 总量 `11 files changed, 407 insertions(+), 201 deletions(-)` ✓ 与我实测一致；
+- 品牌文案命中数（我复跑）：`骸体 0/5`、`AI 永恒 0/2`、`说不定我知道呢 0/1`、`99 次失败 0/1`、`机械飞升 2/4`（磁盘 / HEAD）—— **与报告表格逐格一致** ✓
+- 结构差异描述成立：磁盘版新增 `home-world-carousel-1..3` 轮播、6 张商品图、动态多图矩阵、论坛双列轨道；HEAD 版有完整品牌收束结构 ✓
+- 合并建议（磁盘版结构 + HEAD 版文案）与评审意见一致；**它没有自行合并，这点做对了**。
+
+## 四、提示词文档复核（我独立脚本核对）
+
+| 检查 | 实测 |
+| --- | --- |
+| 首页 11 槽位齐全 | **无缺失（11/11）** ✓ |
+| 字段完整 | 中文提示词 14、英文提示词 14、负面提示词 15、留白 19、`public/media` 落盘路径 14（含 3 个非本页视频槽位）✓ |
+| 规格与 manifest 一致 | `home-hero` 2400×1350、`home-hero-video` **1920×1080**、`home-product-1..6` **640×480** ✓ |
+| 禁用词 | `霓虹 / 紫色 / 赛博朋克` 命中 **0** ✓ |
+| 文档登记 | 已登记进 `docs/README.md` 第 50 行 ✓ |
+
+## 五、P1：30.7MB 大图未跟踪躺在仓库里（下次误提交就进历史）
+
+- **实测**：`prototypes/v2-3/public/` 共 **12 个文件 / 30.7MB**，其中 **10 个 >300KB**：
+  `human.png` 3.9MB、`robot.png` 4.0MB、`human-original.png` 3.9MB、`robot-original.png` 4.0MB、
+  `aeroscout-d1.png` 2.4MB、`grip-mini.png` 2.4MB、`humanoid-h1.png` 2.6MB、`quadruped-q4.png` 3.0MB、
+  `roboarm-m2.png` 2.3MB、`sentinel-m1.png` 2.9MB。
+- **风险**：`.gitignore` **没有**任何 `public/`、`*.png`、`media` 规则（现有仅 `app/backend/var/media/` 与 `apps/web/public/vditor/`）。任何 `git add -A` 就会把 30MB 图片提交进仓库，违反"视频与大图不入库"的既定口径，且历史体积无法回收。
+- **另有两张完全重复**：`human-original.png` / `robot-original.png` 与 `human.png` / `robot.png` 字节数相同（7.9MB 冗余）。
+- **要求**：① 把 `prototypes/v2-3/public/media/`（或大图实际目录）加进 `.gitignore`；② 删掉/移出两份 `*-original.*`；③ README 注明这些是**本地演示素材、仓库不含、clone 后需自备**（否则页面会 404）。
+- 注：执行报告写"未复制图片或视频进仓库"——**严格说不成立**（图确实在工作树里，只是未跟踪）。本轮未必由它放入，但状态要现在处理。
+
+## 六、评审方自身缺陷披露（第 13 次）
+
+**我在交接单里写错了两个规格**：`home-hero-video` 写成 2400×1350（manifest 实为 **1920×1080**）、`home-product-1..6` 写成 1200×900（manifest 实为 **640×480**）。
+- 执行员**没有盲从**，按 manifest 编写并在报告里列出冲突——处理正确。
+- 我已改正交接单该表并加注「**凡本文件与 manifest 不一致，一律以 manifest 为准**」（修订 1）。
+- 教训：**规格类字段必须从单一事实源取**，不能凭印象写。
+
+## 七、待所有者裁决 2 条
+
+1. **v2-3 基线**：采用「磁盘版图像主导结构 + HEAD 版品牌文案 / AI→爱 擦除 / 三大概括」的合并方向？（评审建议：**采用**）
+2. **规格权威**：以 `manifest.json` 为准？（评审建议：**是**）
+
+裁决后，下一步才是「按提示词出图 → 替换素材 → 复核首页观感」。
+
+## v2-3 当前基线收尾记录（执行员，2026-09-26）
+
+### 一、所有者裁决
+
+按《首页素材与提示词交接-v1》§八修订 2，所有者已裁决：**不做版本合并，以当前工作区版 v2-3 为基线**。第二节差异清单仅保留为历史记录，本轮未执行、也不再执行“磁盘版结构 + HEAD 版文案”的合并。
+
+### 二、README 与槽位清单收口
+
+- v2-3 README 的槽位总表标题已从 41 个更正为 47 个；表内实际覆盖 manifest.json 的 47 个槽位。
+- README 已注明：默认 hero 使用 public/media/home/hero/human.png 与 robot.png 两张本地真实图；home-hero 与 home-hero-video 不作为默认 hero 媒体使用，?hero=video 仅保留 home-hero-video 占位分支。
+- README 已保留本地演示素材不入库、clone 后自备、缺失时回退占位槽位的说明。
+
+### 三、当前基线快照
+
+沿用所有者裁决中的评审实测值（5189 端口、1440×900）：
+
+| 项 | 实测值 |
+| --- | --- |
+| 首页总高 | 4473px，约 5.56 屏 |
+| 区块数 | 5：hero → 商城 → 动态 → 论坛 → 世界轮播 |
+| hero | 标题为“机械飞升 · A I 永恒”；按钮 0 个；默认使用真实图片，不渲染 hero MediaSlot |
+| 媒体位 | .media-slot 46 个，去重 15 个槽位名；真实图片 8 张 |
+| 未登记槽位 | 0 |
+| AI 区块 | .ai-callout 0 个；右下悬浮助手存在 |
+| 门禁 | 无横向滚动；运行异常 0；typecheck/build exit 0 |
+
+本轮只做文档与素材入库风险收尾，没有修改首页设计、manifest、v2-1、v2-2、apps、app/backend 或迁移。

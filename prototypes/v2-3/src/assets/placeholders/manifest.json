@@ -9,6 +9,33 @@
     "mediaType": "image"
   },
   {
+    "slot": "home-world-carousel-1",
+    "label": "首页世界轮播图 1",
+    "ratio": "16:9",
+    "recommended": "2400×1350",
+    "placeholder": "机器人与人协作场景占位",
+    "replaceWith": "public/media/home-world-carousel-1.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-world-carousel-2",
+    "label": "首页世界轮播图 2",
+    "ratio": "16:9",
+    "recommended": "2400×1350",
+    "placeholder": "机器人工作现场占位",
+    "replaceWith": "public/media/home-world-carousel-2.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-world-carousel-3",
+    "label": "首页世界轮播图 3",
+    "ratio": "16:9",
+    "recommended": "2400×1350",
+    "placeholder": "共建未来场景占位",
+    "replaceWith": "public/media/home-world-carousel-3.webp",
+    "mediaType": "image"
+  },
+  {
     "slot": "brand-hero",
     "label": "品牌主视觉",
     "ratio": "1:1",
@@ -42,6 +69,33 @@
     "recommended": "640×480",
     "placeholder": "产品轮廓占位",
     "replaceWith": "public/media/home-product-3.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-product-4",
+    "label": "首页商品卡 4",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "产品轮廓占位",
+    "replaceWith": "public/media/home-product-4.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-product-5",
+    "label": "首页商品卡 5",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "产品轮廓占位",
+    "replaceWith": "public/media/home-product-5.webp",
+    "mediaType": "image"
+  },
+  {
+    "slot": "home-product-6",
+    "label": "首页商品卡 6",
+    "ratio": "4:3",
+    "recommended": "640×480",
+    "placeholder": "产品轮廓占位",
+    "replaceWith": "public/media/home-product-6.webp",
     "mediaType": "image"
   },
   {
@@ -351,69 +405,6 @@
     "duration": "8–15s",
     "placeholder": "首页首屏无声循环视频占位，与 home-hero 海报帧成套",
     "replaceWith": "public/media/home-hero-video.mp4"
-  },
-  {
-    "slot": "home-pillar-shop",
-    "label": "首页骸体商城概括图",
-    "mediaType": "image",
-    "ratio": "1:1",
-    "recommended": "960×960",
-    "placeholder": "骸体商城概括占位",
-    "replaceWith": "public/media/home-pillar-shop.webp"
-  },
-  {
-    "slot": "home-pillar-community",
-    "label": "首页技术社区概括图",
-    "mediaType": "image",
-    "ratio": "1:1",
-    "recommended": "960×960",
-    "placeholder": "技术社区概括占位",
-    "replaceWith": "public/media/home-pillar-community.webp"
-  },
-  {
-    "slot": "home-pillar-ai",
-    "label": "首页 AI 助手概括图",
-    "mediaType": "image",
-    "ratio": "1:1",
-    "recommended": "960×960",
-    "placeholder": "AI 助手概括占位",
-    "replaceWith": "public/media/home-pillar-ai.webp"
-  },
-  {
-    "slot": "home-mall-feature",
-    "label": "首页骸体商城主视觉",
-    "mediaType": "image",
-    "ratio": "16:9",
-    "recommended": "1920×1080",
-    "placeholder": "骸体商城大图占位",
-    "replaceWith": "public/media/home-mall-feature.webp"
-  },
-  {
-    "slot": "home-community-dynamic",
-    "label": "首页技术社区动态主视觉",
-    "mediaType": "image",
-    "ratio": "16:9",
-    "recommended": "1920×1080",
-    "placeholder": "技术社区动态大图占位",
-    "replaceWith": "public/media/home-community-dynamic.webp"
-  },
-  {
-    "slot": "home-community-forum",
-    "label": "首页技术论坛主视觉",
-    "mediaType": "image",
-    "ratio": "16:9",
-    "recommended": "1920×1080",
-    "placeholder": "技术论坛大图占位",
-    "replaceWith": "public/media/home-community-forum.webp"
-  },
-  {
-    "slot": "home-closing",
-    "label": "首页品牌收束主视觉",
-    "mediaType": "image",
-    "ratio": "16:9",
-    "recommended": "2400×1350",
-    "placeholder": "品牌收束大图占位",
-    "replaceWith": "public/media/home-closing.webp"
   },
   {
     "slot": "product-demo-video",

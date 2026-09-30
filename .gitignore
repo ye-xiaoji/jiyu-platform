@@ -37,3 +37,6 @@ var/
 
 # Local environment configuration
 application-local.yml
+
+# Local prototype demo media; provide separately after clone
+prototypes/v2-3/public/media/

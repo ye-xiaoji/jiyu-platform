@@ -1,10 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomePage from './pages/HomePage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: HomePage },
+    { path: '/', component: () => import('./pages/HomePage.vue') },
     { path: '/home-brand', component: () => import('./pages/HomeBrandPage.vue') },
     { path: '/login', component: () => import('./pages/LoginPage.vue') },
     { path: '/password-reset', component: () => import('./pages/PasswordResetPage.vue') },

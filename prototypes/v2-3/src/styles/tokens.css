@@ -33,6 +33,7 @@
   --reveal-stagger: 100ms;         /* 同屏 stagger 80–120ms */
   --lift-distance: 3px;            /* 卡片 hover 抬升 2–4px */
   --typing-interval: 22ms;         /* AI 打字机每字 18–24ms */
+  --home-hero-typing-interval: 90ms;
   --count-duration: 600ms;         /* 管理端数字指标滚动 */
   --header-height: 76px;           /* 导航常规高度 */
   --header-height-compact: 56px;   /* 导航滚动收紧高度 */
@@ -41,21 +42,4 @@
   --gradient-hero: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-alt) 100%);
   --gradient-cta: linear-gradient(135deg, var(--color-brand), color-mix(in srgb, var(--color-brand) 88%, #fff));
   --gradient-ai: linear-gradient(135deg, var(--color-brand-dark), color-mix(in srgb, var(--color-brand-dark) 78%, var(--color-brand)));
-
-  /* v2-3 批次 1：品牌主调「机械的精确 + 人的温度」——新增温度色阶。
-     对照：
-       --color-warm       暖橙，主用作「通爱」标记、AI 区块背景点缀
-       --color-warm-soft  暖橙浅底，用作 hover/聚焦软光与浅色卡片
-       --color-warm-deep  深焦糖，用作温度色描边与 hover 文字
-     使用规范：与现有 --color-brand（蓝）/ --color-brand-dark 形成「冷+暖」双色对比，
-     仅在 hero kicker 短线、AI 区块（通爱入口）、次按钮 hover/聚焦出现；不引紫、不霓虹。
-     页面内禁止写死色值，所有温度色必须经本组 token 调用。 */
-  --color-warm: oklch(0.72 0.14 50);
-  --color-warm-soft: oklch(0.95 0.04 55);
-  --color-warm-deep: oklch(0.5 0.12 45);
-  --color-mask-opaque: rgb(0 0 0);
-  --gradient-ai-warm: linear-gradient(135deg, var(--color-warm), color-mix(in srgb, var(--color-warm) 78%, var(--color-warm-deep)));
-  /* hero kicker 下方的「温度信号」短线，长度由页面决定 */
-  --warm-bar-w: 64px;
-  --warm-bar-h: 3px;
 }

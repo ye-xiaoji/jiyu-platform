@@ -1,20 +1,21 @@
 // 6 件种子商品 + 3 件所有者批准的演示商品 → 两级分类（任务书 §3.3 / §3.4）。
 export const catalog = [
-  { id: 1, name: 'RoboArm M2 协作机械臂', primary: '配套组件', secondary: '机械臂', price: '¥ 8,680', status: '在售', stock: '库存充足', recommended: true, demo: false },
-  { id: 2, name: 'Vision Core 视觉套件', primary: '配套组件', secondary: '传感器', price: '¥ 1,299', status: '在售', stock: '库存紧张', recommended: false, demo: false },
-  { id: 3, name: 'Drive X2 运动控制器', primary: '配套组件', secondary: '控制器', price: '¥ 2,480', status: '在售', stock: '库存充足', recommended: true, demo: false },
-  { id: 4, name: 'Sense Lite 触觉模组', primary: '配套组件', secondary: '传感器', price: '¥ 680', status: '在售', stock: '库存充足', recommended: false, demo: false },
-  { id: 5, name: 'ROS2 开发套件', primary: '配套组件', secondary: '控制器', price: '¥ 1,980', status: '在售', stock: '库存紧张', recommended: true, demo: false },
-  { id: 6, name: 'Grip Mini 末端夹具', primary: '配套组件', secondary: '机械手/夹爪', price: '¥ 450', status: '已下架', stock: '暂时无货', recommended: false, demo: false },
-  { id: 7, name: 'Humanoid H1 人形整机', primary: '通用人形', secondary: '科研教育', price: '¥ 39,800（演示）', status: '演示数据', stock: '库存占位', recommended: true, demo: true },
-  { id: 8, name: 'Quadruped Q4 四足机械狗', primary: '机械生命', secondary: '四足机械狗', price: '¥ 18,800（演示）', status: '演示数据', stock: '库存占位', recommended: true, demo: true },
-  { id: 9, name: 'AeroScout D1 无人机', primary: '灵动机甲', secondary: '无人机', price: '¥ 6,800（演示）', status: '演示数据', stock: '库存占位', recommended: false, demo: true },
+  { id: 1, name: 'RoboArm M2 协作机械臂', primary: '配套组件', secondary: '机械臂', price: '¥ 8,680', status: '在售', stock: '库存充足', recommended: true, demo: false, media: '/media/home/products/roboarm-m2.png' },
+  { id: 6, name: 'Grip Mini 末端夹具', primary: '配套组件', secondary: '机械手/夹爪', price: '¥ 450', status: '已下架', stock: '暂时无货', recommended: false, demo: false, media: '/media/home/products/grip-mini.png' },
+  { id: 7, name: 'Humanoid H1 人形整机', primary: '通用人形', secondary: 'origin', price: '¥ 39,800（演示）', status: '演示数据', stock: '库存占位', recommended: true, demo: true, media: '/media/home/products/humanoid-h1.png' },
+  { id: 8, name: 'Quadruped Q4 四足机械狗', primary: '机械生命', secondary: '四足机械狗', price: '¥ 18,800（演示）', status: '演示数据', stock: '库存占位', recommended: true, demo: true, media: '/media/home/products/quadruped-q4.png' },
+  { id: 9, name: 'AeroScout D1 无人机', primary: '灵动机甲', secondary: '无人机', price: '¥ 6,800（演示）', status: '演示数据', stock: '库存占位', recommended: false, demo: true, media: '/media/home/products/aeroscout-d1.png' },
+  { id: 10, name: 'Sentinel M1 载人机甲', primary: '灵动机甲', secondary: '载人机甲', price: '¥ 12,800（演示）', status: '演示数据', stock: '库存占位', recommended: false, demo: true, media: '/media/home/products/sentinel-m1.png' },
 ]
 
-export const communityPosts = [
-  { id: 1, tag: '项目复盘', title: '让机械臂在真实工作台上稳定运行', excerpt: '记录一次从标定、碰撞边界到现场调试的完整过程。', meta: '8 分钟阅读 · 24 个回应', media: 'post-card-1' },
-  { id: 2, tag: '技术求助', title: '视觉标定中，如何处理光照变化？', excerpt: '在不同时间段采集的数据差异很大，想听听大家的实践。', meta: '待解决 · 12 个回应', media: 'post-card-2' },
-  { id: 3, tag: '开源实践', title: '一套可观测的 ROS2 节点调试习惯', excerpt: '把日志、参数和复现步骤整理成团队都能使用的模板。', meta: '5 分钟阅读 · 18 个回应', media: 'post-card-3' },
+// 动态只有分类、正文和媒体；首页与动态广场共用前六条，避免同一内容出现两套口径。
+export const communityFeed = [
+  { id: 'one', shape: '1 图', tag: '日常开发', body: '桌上的小机器人终于能自己把积木夹起来了，先发一张留个纪念。', meta: '1 张图 · 12 个回应', media: ['post-card-1'] },
+  { id: 'two', shape: '2 图', tag: '现场记录', body: '机器狗今天在走廊里试跑，前后两张是起步和转弯。', meta: '2 张图 · 8 个回应', media: ['post-card-1', 'post-card-2'] },
+  { id: 'three', shape: '3 图', tag: '日常开发', body: '给无人机换了桨叶，顺手拍了三张，明天去空地试飞。', meta: '3 张图 · 15 个回应', media: ['post-card-1', 'post-card-2', 'post-card-3'] },
+  { id: 'four', shape: '4 图', tag: '项目进展', body: '小机械臂从零件到上电，一共拍了四步，最后还真动起来了。', meta: '4 张图 · 21 个回应', media: ['post-card-1', 'post-card-2', 'post-card-3', 'post-card-1'] },
+  { id: 'five', shape: '2 图', tag: '日常开发', body: '把小机器人的外壳换成银色了，前后对比一下。', meta: '2 张图 · 9 个回应', media: ['post-card-2', 'post-card-3'] },
+  { id: 'six', shape: '1 图', tag: '参数调试', body: '机器狗原地转圈总有点飘，改了点参数后好很多。', meta: '1 张图 · 7 个回应', media: ['post-card-3'] },
 ]
 
 // 论坛演示文章：9 个领域每个至少 1 篇，其余 3 篇补在内容较厚的领域；封面槽位按 1/2/3 循环复用。
