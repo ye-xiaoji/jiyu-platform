@@ -2199,3 +2199,61 @@ forbidden_hits=0
 - 本轮新增一条五图演示记录，属于多图矩阵验收所需的内容补位，未改变原卡片类型与路由。
 - 本地演示素材继续依赖仓库外文件；clone 后需按 README 自行补充。
 - 产品演示视频和动态视频仍无真实媒体文件，保持 poster/占位状态。
+
+---
+
+# 评审结论：v2-3 管理端图片素材（2026-10-05）
+
+## 一、结论
+
+**通过。** 管理端指定页面已完成本地图片接入、素材语义修正与管理端运行态回归，可作为 v2-3 当前基线继续推进。
+
+## 二、完整文件清单
+
+- `prototypes/v2-3/src/data/adminMedia.ts`：新增管理端商品、内容、媒体和 AI 图表映射。
+- `prototypes/v2-3/src/assets/placeholders/manifest.json`：将 `admin-media-thumb-2` 登记为视频 poster 槽位。
+- `prototypes/v2-3/src/pages/AdminProductListPage.vue`：按 SKU 接入三行商品缩略图。
+- `prototypes/v2-3/src/pages/AdminProductEditPage.vue`：复用商城商品主图与细节图映射。
+- `prototypes/v2-3/src/pages/AdminOrderDetailPage.vue`：接入订单商品快照。
+- `prototypes/v2-3/src/pages/AdminContentPage.vue`：三条内容接入本地缩略图。
+- `prototypes/v2-3/src/pages/AdminMediaPage.vue`：区分图片 src 与视频 poster。
+- `prototypes/v2-3/src/pages/AdminAiPage.vue`：接入本地静态趋势图 SVG。
+- `prototypes/v2-3/README.md`：同步管理端素材现状与视频 poster 口径。
+
+本地 SVG 素材仍由 `.gitignore` 排除，未进入 Git。
+
+## 三、推荐阅读顺序
+
+1. `src/data/adminMedia.ts`：核对接管槽位、商品行和媒体行映射。
+2. `manifest.json`：核对 `admin-media-thumb-2` 的视频类型。
+3. `AdminProductListPage.vue`、`AdminProductEditPage.vue`：核对商品素材语义。
+4. `AdminOrderDetailPage.vue`、`AdminContentPage.vue`：核对订单与内容缩略图。
+5. `AdminMediaPage.vue`：核对图片 src 与视频 poster 的分流。
+6. `AdminAiPage.vue`：核对静态 SVG 图表和元数据口径。
+7. `README.md`：核对实际素材路径与说明。
+
+## 四、行为差异与兼容影响
+
+- 管理端指定图片槽位由占位切换为本地素材。
+- 商品列表按 SKU 选择缩略图，不再复用同一张图。
+- Drive X2 使用独立 `drive-x2-controller.svg`，语义与运动控制器一致。
+- 视频行使用 `poster-src`，不伪造视频文件；`?slots=1` 显示“视频海报”。
+- 商品、订单、内容筛选和媒体管理交互逻辑保持不变。
+
+## 五、自动化与运行态验证
+
+- 提交：`2d1366f feat(v2-3): 完善管理端图片素材`
+- `pnpm typecheck`：exit 0。
+- `pnpm build`：exit 0，仅保留既有 Lightning CSS `:deep` 警告。
+- 源码媒体引用缺失 0。
+- 六个目标路由均返回 200，均无横向溢出。
+- `/admin/products` 三行缩略图正确：RoboArm、Vision Core、Drive X2。
+- `/admin/media` 三行缩略图正确；视频行默认显示 poster，槽位模式显示“视频海报”。
+- DevTools 协议交互验证：商品筛选、推荐星标、商品保存、内容过滤均通过。
+- 1440px 视觉抽查通过，无新增素材水印或外部 CDN 请求。
+
+## 六、偏差与留白
+
+- 管理端截图外的 disabled 操作仍标注“接口待接入”，符合当前原型边界。
+- 视频行仅使用静态 poster，真实视频仍待最终素材。
+- 本地演示素材不随 clone 提供，缺图时需按 README 自行补充。
