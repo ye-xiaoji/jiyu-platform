@@ -70,6 +70,11 @@ const worldCarouselSlides = [
   { slot: 'home-world-carousel-2', title: '把想法变成可以运行的东西', note: '从一颗螺丝到一套系统，每一步都值得留下记录。' },
   { slot: 'home-world-carousel-3', title: '让热爱有地方发生', note: '在机域，和机器人一起把未来做得更具体。' },
 ]
+const worldCarouselMedia: Record<string, string> = {
+  'home-world-carousel-1': '/media/home/world/home-world-carousel-1.webp',
+  'home-world-carousel-2': '/media/home/world/home-world-carousel-2.webp',
+  'home-world-carousel-3': '/media/home/world/home-world-carousel-3.webp',
+}
 const activeWorldSlide = ref(0)
 let worldCarouselTimer: number | null = null
 
@@ -197,7 +202,7 @@ function startHeroCarouselIfReady() {
       <div class="world-carousel__head"><h2 id="world-carousel-title">机·域</h2><p class="eyebrow">BUILD THE FUTURE</p></div>
       <div class="world-carousel__media" aria-live="polite">
         <div v-for="(slide, index) in worldCarouselSlides" :key="slide.slot" class="world-carousel__slide" :class="{ 'world-carousel__slide--active': activeWorldSlide === index }" :aria-hidden="activeWorldSlide !== index">
-          <MediaSlot :slot="slide.slot" ratio="16:9" :label="slide.title" />
+          <MediaSlot :slot="slide.slot" :src="worldCarouselMedia[slide.slot]" ratio="16:9" :label="slide.title" />
         </div>
         <button class="world-carousel__arrow world-carousel__arrow--prev" type="button" aria-label="上一张轮播图" @click="showPreviousWorldSlide">‹</button>
         <button class="world-carousel__arrow world-carousel__arrow--next" type="button" aria-label="下一张轮播图" @click="showNextWorldSlide">›</button>

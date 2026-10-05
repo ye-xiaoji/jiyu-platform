@@ -2022,3 +2022,47 @@ forbidden_hits=0
 | 门禁 | 无横向滚动；运行异常 0；typecheck/build exit 0 |
 
 本轮只做文档与素材入库风险收尾，没有修改首页设计、manifest、v2-1、v2-2、apps、app/backend 或迁移。
+
+---
+
+# 首页动态素材接棒执行报告（2026-09-30）
+
+## 一、目标与基线
+
+- 按交接单 §八/§九，以当前工作区 v2-3 为唯一基线，未做 HEAD 与工作区版本合并。
+- 先提交基线：`054f7a0 chore(v2-3): record current image-led homepage baseline`。
+- 提交前清单为 15 个已修改文件 + 2 个未跟踪文档，`git status --porcelain` 未出现 `.png` / `.webp` / `.mp4`；提交后工作区为空。
+
+## 二、素材处理
+
+- 新增本地 `home/world/home-world-carousel-1..3.webp`，均为 2400×1350、16:9；素材来自已有本地候选的无水印裁切版，未引入外部图片或 CDN。
+- 因当前环境未暴露内置图像生成工具，且没有 `OPENAI_API_KEY`，本轮没有把这三张冒充为按提示词重新生成的终稿；README 已明确记录，后续生成器可用后保持文件名与槽位替换即可。
+- 13 个中文、空格、括号候选原文件已移到 `E:\projectfamily\web-project\_jiyu-review-tmp\dynamic-candidates-20260930`；13 个已引用 ASCII 动态素材先备份到 `dynamic-ascii-original-20260930`，再做同尺寸底部裁切清理水印，代码未引用中文文件名。
+
+## 三、代码与文档接入
+
+- `HomePage.vue` 的世界轮播三项改为 `MediaSlot` + `src`，`?slots=1` 仍使用 `home-world-carousel-1/2/3` 槽位核对。
+- README 已同步：hero、商城 6 张、动态 13 张、论坛 3 张、世界轮播 3 张的本地素材现状，及 `home-hero-video` / 其余未提供素材槽位仍为占位的口径。
+- 未改 `manifest.json`、v2-1、v2-2、apps、app/backend、迁移；依赖文件无变更。
+
+## 四、自测结果
+
+| 检查 | 实测值 |
+| --- | --- |
+| dev 服务 | `http://localhost:5191/`，首页 HTTP 200 |
+| `/media/` 请求 | 29 个文件，4xx/错误 0 |
+| 世界轮播尺寸 | 3/3 为 2400×1350，尺寸错误 0 |
+| 新增槽位登记 | 3 个，未登记 0 |
+| 媒体文件名 | 中文/空格/括号 0 |
+| `pnpm typecheck` | exit 0 |
+| `pnpm build` | exit 0；仅有既存 lightningcss `:deep` 警告 |
+| 依赖新增 | 0 |
+| hero 内 button | 静态检查 0 |
+
+当前执行环境没有可用的浏览器自动化运行器，因此 `img.naturalWidth`、1440px 下 `.page-frame` 盒值、横向滚动、首页总高屏数这四项未做浏览器运行时复测；不能把它们写成已通过。
+
+## 五、停点与待评审项
+
+- 页面与本地素材已接通，工作区只留下 `HomePage.vue` 与 README 的跟踪修改；大图仍由 `.gitignore` 排除，不应 `git add`。
+- 请评审重点确认三张“既有候选裁切版”是否可作为临时视觉；若需严格按提示词重新生成，只需替换 `public/media/home/world/` 三个同名文件，不需再改页面代码。
+- 按要求在评审与所有者查看前停下，不继续处理其它页面。

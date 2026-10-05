@@ -84,6 +84,13 @@ pnpm dev -- --port 5177
 
 当前首页基线的 hero 默认使用 public/media/home/hero/human.png 与 public/media/home/hero/robot.png 两张本地真实图交替渲染；home-hero 与 home-hero-video 槽位暂不作为默认 hero 媒体使用，?hero=video 仅保留 home-hero-video 的占位分支。相关本地素材不入库，缺失时页面会回到占位槽位。
 
+#### v2-3 当前首页素材现状（2026-09-30）
+
+- 已接本地图：hero 默认图 `human.png` / `robot.png`（直接渲染，不占 `MediaSlot`）、商城 `home-product-1..6`（`home/products/*.png`）、首页动态区 13 张本地图（`home/dynamic/*.png`，由 `post-card-1..3` 复用）、论坛区 `forum-article-cover-1..3.webp`，以及世界轮播 `home-world-carousel-1..3`（`home/world/*.webp`，通过 `MediaSlot` + `src` 接入）。
+- 仍占位：`home-hero` 槽位本身（默认 hero 走两张真实图）、`home-hero-video`，以及本段未列出的其它 manifest 槽位；缺少本地素材时继续显示占位。
+- 候选图清理：13 个带中文、空格和括号的候选原文件已移出 `public/media/home/dynamic/` 并归档到仓库外；页面不引用这批文件名，动态区继续使用已规范化的 ASCII kebab-case 文件名。
+- 轮播图说明：当前三张为本地既有候选的 16:9 / 2400×1350 无水印裁切版，用于接通页面与验证布局；待图像生成工具可用后，按 `docs/plan/首页素材与图片提示词-v1.md` 的三条提示词替换，文件名与槽位保持不变。
+
 替换真实照片只需三步：
 
 1. 将小尺寸图片放入约定的本地资源目录，例如 `public/media/`，不要使用外部 CDN。
@@ -108,7 +115,7 @@ pnpm dev -- --port 5177
 
 ## 2-2c 批次 1：素材清单
 
-`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。默认态只渲染槽位小角标（槽位名），完整说明块仅在 `?slots=1` 时展开；视频占位在小角标之外另带播放按钮与时长角标。当前不加载真实素材。
+`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。默认态只渲染槽位小角标（槽位名），完整说明块仅在 `?slots=1` 时展开；视频占位在小角标之外另带播放按钮与时长角标。首页商城、动态、论坛和世界轮播已通过本地 `src` 加载演示素材，其余未提供素材的槽位继续显示占位。
 
 | 槽位 | 用途 | 类型 | 比例 | 建议分辨率 / 时长 | 替换路径 |
 | --- | --- | --- | --- | --- | --- |
