@@ -108,6 +108,14 @@ pnpm dev -- --port 5177
 - `/forum` 的三张封面继续使用 `public/media/forum-article-cover-1..3.webp`；文章封面使用 `forum-article-cover-1.webp`，正文插图 1/2 分别使用 `roboarm-wiring.png`、`roboarm-parts.png`。
 - `/me` 头像使用本地无隐私、无水印 SVG：`public/media/profile/me-avatar.svg`。
 
+#### v2-3 当前管理端素材现状（2026-10-05）
+
+- `src/data/adminMedia.ts` 集中维护管理端商品行、内容缩略图、媒体缩略图和 AI 图表映射；订单快照与商品编辑继续复用 `commerceMedia.ts`，不复制已有商品主图路径。
+- `/admin/orders/1` 与 `/admin/products/1` 的 `product-hero`、`product-detail-1/2` 均复用用户端商品详情口径：`home/products/roboarm-m2.png`、`home/dynamic/roboarm-powered.png`、`home/dynamic/roboarm-parts.png`。
+- `/admin/products` 按 SKU 映射三行缩略图：RoboArm M2 使用 `roboarm-m2.png`，Vision Core 使用视觉标定封面 `forum-article-cover-2.webp`，Drive X2 使用本地控制器矢量图 `admin/drive-x2-controller.svg`；未改商品名称、价格、SKU、状态或推荐状态。
+- `/admin/content` 三行分别使用 `roboarm-powered.png`、`forum-article-cover-1.webp`、`forum-article-cover-2.webp`；隐藏/恢复操作仍未接接口。`/admin/media` 三行分别使用商品主图、`quadruped-tuning.png` 和 `shell-after.png`；其中 `admin-media-thumb-2` 在 manifest 中登记为 `video`，视频行仅传 `poster-src`、不传 `src`，默认显示本地 poster，`?slots=1` 显示“视频海报”，不生成或伪造 mp4。
+- `/admin/ai` 图表使用本地静态 SVG `public/media/admin/admin-ai-trend.svg`，只表达近 7 日调用量与成功状态的示意趋势；页面继续标注“元数据视图”，不展示 Prompt、回答正文或个人隐私字段。
+
 替换真实照片只需三步：
 
 1. 将小尺寸图片放入约定的本地资源目录，例如 `public/media/`，不要使用外部 CDN。

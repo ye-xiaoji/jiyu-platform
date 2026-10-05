@@ -2,13 +2,31 @@
 import { ref } from 'vue'
 import AdminShell from '../components/AdminShell.vue'
 import MediaSlot from '../components/MediaSlot.vue'
+import { adminMediaThumbnails } from '../data/adminMedia'
 
 const type = ref('全部类型')
-const rows = [
-  { slot: 'admin-media-thumb-1', name: 'project-hero.png', type: '图片', owner: '演示用户一', refs: '2 个引用', state: '已关联' },
-  { slot: 'admin-media-thumb-2', name: 'calibration-demo.mp4', type: '视频', owner: '演示用户二', refs: '1 个引用', state: '已关联' },
-  { slot: 'admin-media-thumb-3', name: 'unused-cover.jpg', type: '图片', owner: '演示用户一', refs: '0 个引用', state: '孤立' },
+type AdminMediaRow = {
+  slot: string
+  name: string
+  type: '图片' | '视频'
+  mediaType: 'image' | 'video'
+  owner: string
+  refs: string
+  state: string
+}
+const rows: AdminMediaRow[] = [
+  { slot: 'admin-media-thumb-1', name: 'project-hero.png', type: '图片', mediaType: 'image', owner: '演示用户一', refs: '2 个引用', state: '已关联' },
+  { slot: 'admin-media-thumb-2', name: 'calibration-demo.mp4', type: '视频', mediaType: 'video', owner: '演示用户二', refs: '1 个引用', state: '已关联' },
+  { slot: 'admin-media-thumb-3', name: 'unused-cover.jpg', type: '图片', mediaType: 'image', owner: '演示用户一', refs: '0 个引用', state: '孤立' },
 ]
+
+function rowSrc(row: AdminMediaRow) {
+  return row.mediaType === 'image' ? adminMediaThumbnails[row.slot] : undefined
+}
+
+function rowPosterSrc(row: AdminMediaRow) {
+  return row.mediaType === 'video' ? adminMediaThumbnails[row.slot] : undefined
+}
 </script>
 
 <template>
@@ -17,7 +35,7 @@ const rows = [
     <div class="toolbar"><div class="toolbar__tools"><select v-model="type" class="select media-type-select" aria-label="按类型筛选"><option>全部类型</option><option>图片</option><option>视频</option></select><input class="input media-search" placeholder="搜索文件名" aria-label="搜索文件名" /><button class="btn btn--primary" type="button" disabled>筛选（输入即时过滤待接入）</button></div><span class="meta">先预览数量，再执行清理</span></div>
     <div class="media-admin-list">
       <article v-for="row in rows" :key="row.name" class="media-admin-row">
-        <MediaSlot :slot="row.slot" ratio="1:1" label="后台媒体缩略图" />
+        <MediaSlot :slot="row.slot" :src="rowSrc(row)" :poster-src="rowPosterSrc(row)" ratio="1:1" :label="row.type === '视频' ? '视频 poster' : '后台媒体缩略图'" />
         <div class="media-admin-main"><h2>{{ row.name }}</h2><p>{{ row.type }} · 上传者 {{ row.owner }}</p><span class="meta">{{ row.refs }}</span></div>
         <span class="status" :class="{ 'status--warning': row.state === '孤立', 'status--muted': row.state === '孤立' }">{{ row.state }}</span>
         <div class="button-row"><button class="btn" type="button" disabled>预览（接口待接入）</button><button v-if="row.state === '孤立'" class="btn btn--danger" type="button" disabled>删除（接口待接入）</button><button v-else class="btn btn--quiet" type="button" disabled>查看引用（接口待接入）</button></div>

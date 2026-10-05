@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AdminShell from '../components/AdminShell.vue'
 import MediaSlot from '../components/MediaSlot.vue'
+import { adminAiChartMedia } from '../data/adminMedia'
 </script>
 
 <template>
@@ -15,11 +16,11 @@ import MediaSlot from '../components/MediaSlot.vue'
     <div class="notice"><strong>统计口径</strong><span>累计调用为历史累计，不随会话删除减少；会话数为当前现存会话。</span></div>
     <section class="panel ai-chart-panel">
       <div class="section-title"><div><h2>调用趋势</h2><p>近 7 日调用次数与成功状态，原型使用静态示意。</p></div><span class="tag">元数据视图</span></div>
-      <div class="chart-placeholder"><MediaSlot slot="admin-ai-chart" ratio="16:9" label="AI 统计图表" /><div class="chart-lines"><i style="height: 42%"></i><i style="height: 56%"></i><i style="height: 48%"></i><i style="height: 78%"></i><i style="height: 64%"></i><i style="height: 88%"></i><i style="height: 72%"></i></div><p>周一至周日 · 不含任何 prompt、回答正文或个人隐私字段</p></div>
+      <MediaSlot slot="admin-ai-chart" :src="adminAiChartMedia['admin-ai-chart']" ratio="16:9" label="AI 统计图表" /><p class="chart-caption">周一至周日 · 不含任何 prompt、回答正文或个人隐私字段</p>
     </section>
   </AdminShell>
 </template>
 
 <style scoped>
-.ai-chart-panel { margin-top: 18px; }.ai-chart-panel :deep(.media-slot) { display: none; }.ai-chart-panel .chart-placeholder { min-height: 290px; }
+.ai-chart-panel { margin-top: 18px; }.ai-chart-panel :deep(.media-slot) { min-height: 290px; }.ai-chart-panel .chart-caption { margin: 12px 0 0; color: var(--color-muted); font-size: 12px; }
 </style>
