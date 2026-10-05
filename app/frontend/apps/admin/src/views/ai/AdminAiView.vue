@@ -143,13 +143,6 @@ onMounted(() => void load());
 .page-heading {
   margin-bottom: var(--jiyu-space-xl);
 }
-.eyebrow {
-  margin: 0;
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-title);
-  letter-spacing: var(--jiyu-letter-label);
-}
 .page-heading h1 {
   margin: var(--jiyu-space-sm) 0;
   color: var(--jiyu-color-primary-deep);

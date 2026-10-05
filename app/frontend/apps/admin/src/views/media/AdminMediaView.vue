@@ -22,6 +22,7 @@ const filters = reactive<{
   orphan: "" | "true" | "false";
   sort: "created_asc" | "created_desc";
 }>({ type: "", orphan: "", sort: "created_desc" });
+let requestSeq = 0;
 
 function formatSize(size: number) {
   return size < 1024 * 1024 ? `${Math.round(size / 1024)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
@@ -36,11 +37,12 @@ function previewSrc(row: MediaView) {
 }
 
 async function load(page = 1) {
+  const sequence = ++requestSeq;
   if (media.value.items.length) refreshing.value = true;
   else loading.value = true;
   error.value = "";
   try {
-    media.value = (
+    const response = (
       await adminListMedia({
         page,
         size: media.value.size,
@@ -49,11 +51,16 @@ async function load(page = 1) {
         sort: filters.sort,
       })
     ).data;
+    if (sequence === requestSeq) media.value = response;
   } catch (cause) {
-    error.value = cause instanceof ApiError ? cause.message : "媒体列表加载失败，请重试";
+    if (sequence === requestSeq) {
+      error.value = cause instanceof ApiError ? cause.message : "媒体列表加载失败，请重试";
+    }
   } finally {
-    loading.value = false;
-    refreshing.value = false;
+    if (sequence === requestSeq) {
+      loading.value = false;
+      refreshing.value = false;
+    }
   }
 }
 
@@ -238,20 +245,6 @@ onMounted(() => load());
 </template>
 
 <style scoped>
-.page-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--jiyu-space-lg);
-  margin-bottom: var(--jiyu-space-xl);
-}
-.eyebrow {
-  margin: 0;
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-title);
-  letter-spacing: var(--jiyu-letter-label);
-}
 h1 {
   margin: var(--jiyu-space-sm) 0;
   color: var(--jiyu-color-primary-deep);
@@ -269,21 +262,8 @@ h1 {
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
 }
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--jiyu-space-sm);
-  margin-bottom: var(--jiyu-space-md);
-}
 .toolbar .el-select {
   width: 180px;
-}
-.filter-note {
-  width: 100%;
-  margin: 0;
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
 }
 .table-panel,
 .state-panel {
@@ -356,15 +336,6 @@ h1 {
 }
 .orphan {
   color: var(--jiyu-color-warning);
-}
-.pagination-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--jiyu-space-md);
-  padding: var(--jiyu-space-md) var(--jiyu-space-lg);
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
 }
 :deep(.el-table th.el-table__cell) {
   color: var(--jiyu-color-muted);

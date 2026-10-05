@@ -1,0 +1,76 @@
+/*
+ * 管理端页面级公共样式。
+ *
+ * 收纳范围：仅在 ≥2 个 admin 页面出现、且规则文本逐字节完全一致的“单一类选择器”规则。
+ * 不收纳：复合/后代/裸元素选择器、:deep(...) 规则，以及在页面之间存在刻意差异的
+ * 规则（如 .state-panel 的 min-height 260/280 与圆角、.page-heading 的三种变体、
+ * .table-panel 的圆角与 position 差异）。这些差异声明继续保留在各自页面内。
+ *
+ * 约束：本文件只允许引用 --jiyu-* token，不出现十六进制颜色、裸字号与魔法间距。
+ */
+
+/* 页头（8 页一致） */
+.eyebrow {
+  margin: 0;
+  color: var(--jiyu-color-primary);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
+  letter-spacing: var(--jiyu-letter-label);
+}
+
+/* 页头容器（6 页一致；ai / 订单详情 / 商品编辑为变体，差异留在页面内） */
+.page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--jiyu-space-lg);
+  margin-bottom: var(--jiyu-space-xl);
+}
+
+/* 页头右侧统计（5 页一致） */
+.heading-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--jiyu-space-xs);
+  color: var(--jiyu-color-muted);
+}
+
+/* 筛选工具条（6 页一致；.toolbar .el-select 等后代规则留在页面内） */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jiyu-space-sm);
+  margin-bottom: var(--jiyu-space-md);
+}
+
+/* 筛选说明（5 页一致） */
+.filter-note {
+  width: 100%;
+  margin: 0;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+}
+
+/* 分页行（6 页一致） */
+.pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jiyu-space-md);
+  padding: var(--jiyu-space-md) var(--jiyu-space-lg);
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+}
+
+/* 认证表单（登录 / 强制改密两页一致；.form-heading p|h2|span 后代规则留在页面内。
+   .security-note 也留在页面内：它的 border-left 是裸长度 3px，不符合本表"只引用 --jiyu-* token"的约束） */
+.form-heading {
+  margin-bottom: var(--jiyu-space-lg);
+}
+
+.primary-action {
+  width: 100%;
+  height: var(--jiyu-control-height);
+  margin-top: var(--jiyu-space-sm);
+}

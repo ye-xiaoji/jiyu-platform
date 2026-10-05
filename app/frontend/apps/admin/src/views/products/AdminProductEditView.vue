@@ -434,13 +434,6 @@ h1 {
   gap: var(--jiyu-space-lg);
   margin-bottom: var(--jiyu-space-lg);
 }
-.eyebrow {
-  margin: 0;
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-title);
-  letter-spacing: var(--jiyu-letter-label);
-}
 h2 {
   margin: var(--jiyu-space-xs) 0 0;
   color: var(--jiyu-color-primary-deep);

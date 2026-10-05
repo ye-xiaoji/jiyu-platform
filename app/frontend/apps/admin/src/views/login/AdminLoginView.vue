@@ -70,9 +70,6 @@ async function submit() {
 </template>
 
 <style scoped>
-.form-heading {
-  margin-bottom: var(--jiyu-space-lg);
-}
 .form-heading p {
   margin: 0 0 var(--jiyu-space-xs);
   color: var(--jiyu-color-primary);
@@ -98,10 +95,5 @@ async function submit() {
   background: var(--jiyu-color-surface-soft);
   font-size: var(--jiyu-font-label);
   line-height: var(--jiyu-line-body);
-}
-.primary-action {
-  width: 100%;
-  height: var(--jiyu-control-height);
-  margin-top: var(--jiyu-space-sm);
 }
 </style>

@@ -39,6 +39,7 @@ const comments = ref<PageResult<AdminContentCommentView>>({
   size: 20,
   total: 0,
 });
+let requestSeq = 0;
 
 const activeTotal = computed(() => {
   if (activeKind.value === "posts") return posts.value.total;
@@ -67,19 +68,27 @@ function loadError(cause: unknown) {
 }
 
 async function load(page = 1) {
+  const sequence = ++requestSeq;
   loading.value = true;
   error.value = "";
   try {
     const query = { page, size: 20, status: status.value || undefined };
-    if (activeKind.value === "posts") posts.value = (await adminListContentPosts(query)).data;
-    if (activeKind.value === "articles") {
-      articles.value = (await adminListContentArticles(query)).data;
+    if (activeKind.value === "posts") {
+      const response = (await adminListContentPosts(query)).data;
+      if (sequence === requestSeq) posts.value = response;
     }
-    if (activeKind.value === "comments") comments.value = (await adminListContentComments(query)).data;
+    if (activeKind.value === "articles") {
+      const response = (await adminListContentArticles(query)).data;
+      if (sequence === requestSeq) articles.value = response;
+    }
+    if (activeKind.value === "comments") {
+      const response = (await adminListContentComments(query)).data;
+      if (sequence === requestSeq) comments.value = response;
+    }
   } catch (cause) {
-    error.value = loadError(cause);
+    if (sequence === requestSeq) error.value = loadError(cause);
   } finally {
-    loading.value = false;
+    if (sequence === requestSeq) loading.value = false;
   }
 }
 
@@ -373,20 +382,6 @@ onMounted(() => load());
 </template>
 
 <style scoped>
-.page-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--jiyu-space-lg);
-  margin-bottom: var(--jiyu-space-xl);
-}
-.eyebrow {
-  margin: 0;
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-title);
-  letter-spacing: var(--jiyu-letter-label);
-}
 h1 {
   margin: var(--jiyu-space-sm) 0;
   color: var(--jiyu-color-primary-deep);
@@ -397,22 +392,9 @@ h1 {
   margin: 0;
   color: var(--jiyu-color-muted);
 }
-.heading-meta {
-  display: flex;
-  align-items: baseline;
-  gap: var(--jiyu-space-xs);
-  color: var(--jiyu-color-muted);
-}
 .heading-meta strong {
   color: var(--jiyu-color-primary-deep);
   font-size: var(--jiyu-font-headline);
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--jiyu-space-sm);
-  margin-bottom: var(--jiyu-space-md);
 }
 .tabs {
   display: flex;
@@ -435,12 +417,6 @@ h1 {
 }
 .toolbar .el-select {
   width: 150px;
-}
-.filter-note {
-  width: 100%;
-  margin: 0;
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
 }
 .table-panel,
 .state-panel {
@@ -496,15 +472,6 @@ h1 {
 }
 .status-badge.hidden {
   color: var(--jiyu-color-warning);
-}
-.pagination-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--jiyu-space-md);
-  padding: var(--jiyu-space-md) var(--jiyu-space-lg);
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
 }
 :deep(.el-table th.el-table__cell) {
   color: var(--jiyu-color-muted);

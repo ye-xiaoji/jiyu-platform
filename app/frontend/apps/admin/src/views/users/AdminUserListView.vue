@@ -231,20 +231,6 @@ onMounted(() => load());
 </template>
 
 <style scoped>
-.page-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--jiyu-space-lg);
-  margin-bottom: var(--jiyu-space-xl);
-}
-.eyebrow {
-  margin: 0;
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-title);
-  letter-spacing: var(--jiyu-letter-label);
-}
 h1 {
   margin: var(--jiyu-space-sm) 0;
   color: var(--jiyu-color-primary-deep);
@@ -255,34 +241,15 @@ h1 {
   margin: 0;
   color: var(--jiyu-color-muted);
 }
-.heading-meta {
-  display: flex;
-  align-items: baseline;
-  gap: var(--jiyu-space-xs);
-  color: var(--jiyu-color-muted);
-}
 .heading-meta strong {
   color: var(--jiyu-color-primary-deep);
   font-size: var(--jiyu-font-headline);
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--jiyu-space-sm);
-  margin-bottom: var(--jiyu-space-md);
 }
 .keyword-input {
   width: min(320px, 100%);
 }
 .toolbar .el-select {
   width: 160px;
-}
-.filter-note {
-  width: 100%;
-  margin: 0;
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
 }
 .table-panel,
 .state-panel {
@@ -345,15 +312,6 @@ h1 {
 .status-badge.unverified,
 .status-badge.deleted {
   color: var(--jiyu-color-muted);
-}
-.pagination-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--jiyu-space-md);
-  padding: var(--jiyu-space-md) var(--jiyu-space-lg);
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
 }
 :deep(.el-table th.el-table__cell) {
   color: var(--jiyu-color-muted);
