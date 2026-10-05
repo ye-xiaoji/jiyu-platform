@@ -129,7 +129,10 @@ onMounted(() => load());
         <h1>用户管理</h1>
         <p>仅展示账号状态，不提供删除；禁用/解禁按正式状态接口执行。</p>
       </div>
-      <div class="heading-meta"><strong>{{ users.total }}</strong><span>个用户</span></div>
+      <div class="heading-meta">
+        <strong>{{ users.total }}</strong
+        ><span>个用户</span>
+      </div>
     </div>
 
     <section class="toolbar" aria-label="用户筛选">
@@ -160,7 +163,12 @@ onMounted(() => load());
         placeholder="排序方式"
         @change="load(1)"
       >
-        <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
+        <el-option
+          v-for="item in sortOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
       </el-select>
       <el-button type="primary" @click="load(1)">搜索</el-button>
       <el-button :loading="refreshing" @click="load(users.page)">刷新</el-button>
@@ -191,7 +199,9 @@ onMounted(() => load());
         </el-table-column>
         <el-table-column label="状态" width="120">
           <template #default="{ row }">
-            <span class="status-badge" :class="row.status.toLowerCase()">{{ statusText(row.status) }}</span>
+            <span class="status-badge" :class="row.status.toLowerCase()">{{
+              statusText(row.status)
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="邮箱验证" width="110">

@@ -116,7 +116,8 @@ onMounted(() => load());
         <p>查看用户咨询与采购需求，按状态推进跟进；线索不会被物理删除。</p>
       </div>
       <div class="heading-meta">
-        <strong>{{ intents.total }}</strong><span>条意向</span>
+        <strong>{{ intents.total }}</strong
+        ><span>条意向</span>
       </div>
     </div>
 
@@ -191,7 +192,9 @@ onMounted(() => load());
         </el-table-column>
         <el-table-column label="状态" width="120">
           <template #default="{ row }">
-            <span class="status-badge" :class="row.status.toLowerCase()">{{ statusText(row.status) }}</span>
+            <span class="status-badge" :class="row.status.toLowerCase()">{{
+              statusText(row.status)
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="130" align="right">

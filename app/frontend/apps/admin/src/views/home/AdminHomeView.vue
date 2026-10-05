@@ -33,7 +33,11 @@ onMounted(() => void loadOverview());
         <div>
           <p class="label">OVERVIEW</p>
           <h1>今天的机域工作台</h1>
-          <p>欢迎回来，{{ auth.user?.nickname || auth.user?.username }}。这里只展示正式接口返回的运营概览。</p>
+          <p>
+            欢迎回来，{{
+              auth.user?.nickname || auth.user?.username
+            }}。这里只展示正式接口返回的运营概览。
+          </p>
         </div>
         <span class="source-chip">服务端概览</span>
       </div>
@@ -59,12 +63,18 @@ onMounted(() => void loadOverview());
           <article>
             <span>内容总数</span>
             <strong>{{ overview.content.postTotal + overview.content.articleTotal }}</strong>
-            <small>动态 {{ overview.content.postTotal }} · 文章 {{ overview.content.articleTotal }}</small>
+            <small
+              >动态 {{ overview.content.postTotal }} · 文章
+              {{ overview.content.articleTotal }}</small
+            >
           </article>
           <article>
             <span>购买意愿待跟进</span>
             <strong>{{ overview.purchaseIntents.pending }}</strong>
-            <small>累计 {{ overview.purchaseIntents.total }} · 已联系 {{ overview.purchaseIntents.contacted }}</small>
+            <small
+              >累计 {{ overview.purchaseIntents.total }} · 已联系
+              {{ overview.purchaseIntents.contacted }}</small
+            >
           </article>
         </div>
 
@@ -75,7 +85,9 @@ onMounted(() => void loadOverview());
               <h2>需要关注</h2>
               <p>卡片数值来自当前概览响应，不替代各业务页面的分页列表。</p>
             </div>
-            <span class="ai-note">AI 今日调用 {{ overview.ai.callToday }} · 累计 {{ overview.ai.callTotal }}</span>
+            <span class="ai-note"
+              >AI 今日调用 {{ overview.ai.callToday }} · 累计 {{ overview.ai.callTotal }}</span
+            >
           </div>
           <div class="attention-grid">
             <RouterLink class="attention-card" to="/orders">
@@ -85,18 +97,27 @@ onMounted(() => void loadOverview());
             </RouterLink>
             <RouterLink class="attention-card" to="/content">
               <span>内容治理</span>
-              <strong>{{ overview.content.postHidden + overview.content.articleHidden + overview.content.commentHidden }}</strong>
+              <strong>{{
+                overview.content.postHidden +
+                overview.content.articleHidden +
+                overview.content.commentHidden
+              }}</strong>
               <small>隐藏动态、文章和评论合计；可进入内容管理复核。</small>
             </RouterLink>
             <RouterLink class="attention-card" to="/products">
               <span>商品目录</span>
               <strong>{{ overview.products.onSale }}</strong>
-              <small>上架 {{ overview.products.onSale }} · 已下架 {{ overview.products.offShelf }} · 推荐 {{ overview.products.recommended }}</small>
+              <small
+                >上架 {{ overview.products.onSale }} · 已下架 {{ overview.products.offShelf }} ·
+                推荐 {{ overview.products.recommended }}</small
+              >
             </RouterLink>
             <RouterLink class="attention-card" to="/users">
               <span>用户关注</span>
               <strong>{{ overview.users.disabled + overview.users.unverified }}</strong>
-              <small>禁用 {{ overview.users.disabled }} · 未验证 {{ overview.users.unverified }}</small>
+              <small
+                >禁用 {{ overview.users.disabled }} · 未验证 {{ overview.users.unverified }}</small
+              >
             </RouterLink>
           </div>
         </section>
@@ -110,10 +131,18 @@ onMounted(() => void loadOverview());
             </div>
           </div>
           <div class="quick-grid">
-            <RouterLink to="/orders"><strong>订单处理</strong><span>查看履约状态与详情 →</span></RouterLink>
-            <RouterLink to="/products"><strong>商品维护</strong><span>编辑商品、SKU 与推荐 →</span></RouterLink>
-            <RouterLink to="/content"><strong>内容治理</strong><span>处理动态、文章和评论状态 →</span></RouterLink>
-            <RouterLink to="/purchase-intents"><strong>购买意愿</strong><span>跟进待处理意愿 →</span></RouterLink>
+            <RouterLink to="/orders"
+              ><strong>订单处理</strong><span>查看履约状态与详情 →</span></RouterLink
+            >
+            <RouterLink to="/products"
+              ><strong>商品维护</strong><span>编辑商品、SKU 与推荐 →</span></RouterLink
+            >
+            <RouterLink to="/content"
+              ><strong>内容治理</strong><span>处理动态、文章和评论状态 →</span></RouterLink
+            >
+            <RouterLink to="/purchase-intents"
+              ><strong>购买意愿</strong><span>跟进待处理意愿 →</span></RouterLink
+            >
           </div>
         </section>
       </template>

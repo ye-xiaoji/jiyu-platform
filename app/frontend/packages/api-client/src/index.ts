@@ -127,12 +127,26 @@ export function uploadMedia(file: File) {
   const form = new FormData();
   form.append("file", file);
   return http
-    .post<ApiResponse<MediaView>>("/media", form, { headers: { "Content-Type": "multipart/form-data" } })
+    .post<ApiResponse<MediaView>>("/media", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    })
     .then(responseData);
 }
 
-export function adminListMedia(query: { page?: number; size?: number; type?: "IMAGE" | "VIDEO"; orphan?: boolean; sort?: "created_asc" | "created_desc" } = {}) {
-  return http.get<ApiResponse<import("@jiyu/shared").PageResult<AdminMediaView>>>("/admin/media", { params: query }).then(responseData);
+export function adminListMedia(
+  query: {
+    page?: number;
+    size?: number;
+    type?: "IMAGE" | "VIDEO";
+    orphan?: boolean;
+    sort?: "created_asc" | "created_desc";
+  } = {},
+) {
+  return http
+    .get<ApiResponse<import("@jiyu/shared").PageResult<AdminMediaView>>>("/admin/media", {
+      params: query,
+    })
+    .then(responseData);
 }
 
 export function adminDeleteMedia(id: number) {
@@ -140,11 +154,15 @@ export function adminDeleteMedia(id: number) {
 }
 
 export function adminPreviewMediaCleanup() {
-  return http.get<ApiResponse<{ count: number }>>("/admin/media/orphans/preview").then(responseData);
+  return http
+    .get<ApiResponse<{ count: number }>>("/admin/media/orphans/preview")
+    .then(responseData);
 }
 
 export function adminCleanupMedia() {
-  return http.post<ApiResponse<{ count: number }>>("/admin/media/orphans/cleanup").then(responseData);
+  return http
+    .post<ApiResponse<{ count: number }>>("/admin/media/orphans/cleanup")
+    .then(responseData);
 }
 
 export function getCategories() {
@@ -290,9 +308,7 @@ export function getAiStatus() {
 }
 
 export function createAiSession(payload: AiCreateSessionRequest = {}) {
-  return http
-    .post<ApiResponse<AiSessionDetail>>("/ai/sessions", payload)
-    .then(responseData);
+  return http.post<ApiResponse<AiSessionDetail>>("/ai/sessions", payload).then(responseData);
 }
 
 export function listAiSessions(page = 1, size = 12) {
@@ -330,8 +346,7 @@ export async function streamAiMessage(
   if (response.status === 401 && (await refreshSession())) response = await request();
   if (!response.ok) {
     const payload = (await response.json().catch(() => undefined)) as
-      | Partial<ApiResponse<unknown>>
-      | undefined;
+      Partial<ApiResponse<unknown>> | undefined;
     throw new ApiError(
       payload?.message ?? `请求失败：${response.status}`,
       response.status,
@@ -665,7 +680,9 @@ export type AdminPurchaseIntentListQuery = {
 };
 
 export function adminListPurchaseIntents(query: AdminPurchaseIntentListQuery = {}) {
-  const params = Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined));
+  const params = Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined),
+  );
   return http
     .get<ApiResponse<PageResult<AdminPurchaseIntentView>>>("/admin/purchase-intents", { params })
     .then(responseData);

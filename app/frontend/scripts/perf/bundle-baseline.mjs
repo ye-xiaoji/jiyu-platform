@@ -21,12 +21,18 @@ async function appReport(app) {
   for (const path of entries) {
     const bytes = statSync(path).size;
     const compressed = await gzip(readFileSync(path), { level: 9 });
-    rows.push({ file: relative(dist, path).replaceAll("\\", "/"), bytes, gzipBytes: compressed.length });
+    rows.push({
+      file: relative(dist, path).replaceAll("\\", "/"),
+      bytes,
+      gzipBytes: compressed.length,
+    });
   }
   rows.sort((a, b) => b.bytes - a.bytes);
   const indexPath = join(dist, "index.html");
   const indexHtml = existsSync(indexPath) ? readFileSync(indexPath, "utf8") : "";
-  const referenced = [...indexHtml.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) => match[1].replace(/^\//, ""));
+  const referenced = [...indexHtml.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) =>
+    match[1].replace(/^\//, ""),
+  );
   const assets = rows.filter((row) => referenced.includes(row.file));
   return {
     app,
@@ -39,4 +45,13 @@ async function appReport(app) {
   };
 }
 
-console.log(JSON.stringify({ generatedAt: new Date().toISOString(), apps: await Promise.all([appReport("web"), appReport("admin")]) }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      generatedAt: new Date().toISOString(),
+      apps: await Promise.all([appReport("web"), appReport("admin")]),
+    },
+    null,
+    2,
+  ),
+);

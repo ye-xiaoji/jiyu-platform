@@ -42,12 +42,7 @@ async function signOut() {
       aria-label="关闭管理导航"
       @click="closeNav"
     />
-    <aside
-      id="admin-sidebar"
-      class="sidebar"
-      :class="{ open: navOpen }"
-      aria-label="管理端导航"
-    >
+    <aside id="admin-sidebar" class="sidebar" :class="{ open: navOpen }" aria-label="管理端导航">
       <div class="sidebar-head">
         <RouterLink class="brand" to="/" @click="closeNav">
           <span class="brand-mark">R</span>

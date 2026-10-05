@@ -8,7 +8,12 @@ import {
   adminListMedia,
   adminPreviewMediaCleanup,
 } from "@jiyu/api-client";
-import { safeMediaUrl, type AdminMediaView as MediaView, type MediaType, type PageResult } from "@jiyu/shared";
+import {
+  safeMediaUrl,
+  type AdminMediaView as MediaView,
+  type MediaType,
+  type PageResult,
+} from "@jiyu/shared";
 import AdminShell from "../../components/AdminShell.vue";
 
 const media = ref<PageResult<MediaView>>({ items: [], page: 1, size: 12, total: 0 });
@@ -25,11 +30,15 @@ const filters = reactive<{
 let requestSeq = 0;
 
 function formatSize(size: number) {
-  return size < 1024 * 1024 ? `${Math.round(size / 1024)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
+  return size < 1024 * 1024
+    ? `${Math.round(size / 1024)} KB`
+    : `${(size / 1024 / 1024).toFixed(1)} MB`;
 }
 
 function formatDate(value?: string) {
-  return value ? new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  return value
+    ? new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })
+    : "—";
 }
 
 function previewSrc(row: MediaView) {
@@ -125,7 +134,9 @@ onMounted(() => load());
       </div>
       <div class="heading-actions">
         <span>先预览数量，再确认清理</span>
-        <el-button type="warning" :loading="cleanupLoading" @click="cleanup">清理孤立文件</el-button>
+        <el-button type="warning" :loading="cleanupLoading" @click="cleanup"
+          >清理孤立文件</el-button
+        >
       </div>
     </div>
 
@@ -199,11 +210,22 @@ onMounted(() => load());
         <el-table-column label="关联内容" min-width="260">
           <template #default="{ row }">
             <span :class="{ orphan: row.orphan }">
-              {{ row.association }}<template v-if="row.referenceCount">（{{ row.referenceCount }} 条）</template>
+              {{ row.association
+              }}<template v-if="row.referenceCount">（{{ row.referenceCount }} 条）</template>
             </span>
-            <div v-for="reference in row.references" :key="`${reference.type}-${reference.targetId}`" class="reference">
+            <div
+              v-for="reference in row.references"
+              :key="`${reference.type}-${reference.targetId}`"
+              class="reference"
+            >
               <a :href="reference.url" target="_blank" rel="noreferrer">
-                {{ reference.type === "POST" ? "动态" : reference.type === "ARTICLE" ? "文章" : "用户" }}
+                {{
+                  reference.type === "POST"
+                    ? "动态"
+                    : reference.type === "ARTICLE"
+                      ? "文章"
+                      : "用户"
+                }}
                 #{{ reference.targetId }}{{ reference.title ? ` · ${reference.title}` : "" }}
               </a>
             </div>

@@ -180,12 +180,12 @@ async function saveProduct() {
     fillForm(response.data);
     ElMessage.success("商品信息已保存");
   } catch (cause) {
-      if (cause instanceof ApiError && cause.code === "VERSION_CONFLICT") {
-        ElMessage.error("商品已被其他操作修改，页面已刷新，请重新编辑");
-        await load();
-        return;
-      }
-      ElMessage.error(cause instanceof ApiError ? cause.message : "商品保存失败，请重试");
+    if (cause instanceof ApiError && cause.code === "VERSION_CONFLICT") {
+      ElMessage.error("商品已被其他操作修改，页面已刷新，请重新编辑");
+      await load();
+      return;
+    }
+    ElMessage.error(cause instanceof ApiError ? cause.message : "商品保存失败，请重试");
   } finally {
     saving.value = false;
   }

@@ -2,11 +2,7 @@
 export function safeMediaUrl(value: string | null | undefined): string | null {
   if (!value) return null;
 
-  if (
-    value.startsWith("/") ||
-    value.startsWith("data:image/") ||
-    value.startsWith("blob:")
-  ) {
+  if (value.startsWith("/") || value.startsWith("data:image/") || value.startsWith("blob:")) {
     return value;
   }
 

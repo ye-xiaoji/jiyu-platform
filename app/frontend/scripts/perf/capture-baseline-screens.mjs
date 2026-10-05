@@ -16,7 +16,10 @@ for (let index = 0; index < cases.length; index += 1) {
   try {
     await waitForPage(page.cdp);
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 1500));
-    const screenshot = await page.cdp.command("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+    const screenshot = await page.cdp.command("Page.captureScreenshot", {
+      format: "png",
+      captureBeyondViewport: false,
+    });
     writeFileSync(resolve(outputDir, `${name}.png`), Buffer.from(screenshot.data, "base64"));
   } finally {
     page.close();

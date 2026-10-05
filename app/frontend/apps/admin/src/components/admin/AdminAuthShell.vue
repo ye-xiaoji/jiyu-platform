@@ -141,7 +141,9 @@ defineProps<{
   border-radius: var(--jiyu-radius-control);
 }
 .admin-auth-panel :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 2px var(--jiyu-color-primary) inset, var(--jiyu-focus-ring);
+  box-shadow:
+    0 0 0 2px var(--jiyu-color-primary) inset,
+    var(--jiyu-focus-ring);
 }
 @media (max-width: 900px) {
   .admin-auth-page {

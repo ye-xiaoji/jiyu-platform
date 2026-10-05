@@ -32,7 +32,12 @@ const loading = ref(false);
 const error = ref("");
 const actionKey = ref("");
 const posts = ref<PageResult<AdminContentPostView>>({ items: [], page: 1, size: 20, total: 0 });
-const articles = ref<PageResult<AdminContentArticleView>>({ items: [], page: 1, size: 20, total: 0 });
+const articles = ref<PageResult<AdminContentArticleView>>({
+  items: [],
+  page: 1,
+  size: 20,
+  total: 0,
+});
 const comments = ref<PageResult<AdminContentCommentView>>({
   items: [],
   page: 1,
@@ -159,7 +164,8 @@ onMounted(() => load());
         <p>隐藏可恢复，删除会清理评论与互动关系；用户端权限仍由后端决定。</p>
       </div>
       <div class="heading-meta">
-        <strong>{{ activeTotal }}</strong><span>条记录</span>
+        <strong>{{ activeTotal }}</strong
+        ><span>条记录</span>
       </div>
     </div>
 
@@ -175,12 +181,7 @@ onMounted(() => load());
           评论
         </button>
       </div>
-      <el-select
-        v-model="status"
-        aria-label="可见状态"
-        placeholder="全部状态"
-        @change="load(1)"
-      >
+      <el-select v-model="status" aria-label="可见状态" placeholder="全部状态" @change="load(1)">
         <el-option label="全部状态" value="" />
         <el-option label="公开中" value="VISIBLE" />
         <el-option label="已隐藏" value="HIDDEN" />
@@ -214,7 +215,9 @@ onMounted(() => load());
           <template #default="{ row }">{{ row.author.nickname || row.author.username }}</template>
         </el-table-column>
         <el-table-column label="互动" width="120">
-          <template #default="{ row }">赞 {{ row.likeCount }} · 藏 {{ row.favoriteCount }}</template>
+          <template #default="{ row }"
+            >赞 {{ row.likeCount }} · 藏 {{ row.favoriteCount }}</template
+          >
         </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
@@ -275,7 +278,9 @@ onMounted(() => load());
           <template #default="{ row }">{{ row.author.nickname || row.author.username }}</template>
         </el-table-column>
         <el-table-column label="互动" width="120">
-          <template #default="{ row }">赞 {{ row.likeCount }} · 藏 {{ row.favoriteCount }}</template>
+          <template #default="{ row }"
+            >赞 {{ row.likeCount }} · 藏 {{ row.favoriteCount }}</template
+          >
         </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
@@ -326,7 +331,9 @@ onMounted(() => load());
         <el-table-column label="评论" min-width="360">
           <template #default="{ row }">
             <div class="content-cell">
-              <span class="type-tag">{{ row.targetType === "POST" ? "动态评论" : "文章评论" }}</span>
+              <span class="type-tag">{{
+                row.targetType === "POST" ? "动态评论" : "文章评论"
+              }}</span>
               <strong>{{ `#${row.targetId}${row.parentId ? " · 回复" : ""}` }}</strong>
               <small>{{ row.content }}</small>
             </div>

@@ -41,7 +41,9 @@ async function submit() {
       <span>使用具备 ADMIN 角色的正式账号进入工作台。</span>
     </div>
 
-    <p class="security-note">前端不会生成管理权限或假 token，退出与登录态失效继续由正式 store 处理。</p>
+    <p class="security-note">
+      前端不会生成管理权限或假 token，退出与登录态失效继续由正式 store 处理。
+    </p>
 
     <el-form label-position="top" @submit.prevent="submit">
       <el-form-item label="用户名或邮箱">

@@ -23,10 +23,10 @@ pnpm --filter @jiyu/admin build
 
 ## 端口与代理
 
-| 应用 | 开发端口 | `/api` 代理目标 |
-| --- | --- | --- |
-| `apps/web` | `5173` | `VITE_API_PROXY_TARGET`，缺省 `http://localhost:8084` |
-| `apps/admin` | `5174` | `VITE_API_PROXY_TARGET`，缺省 `http://localhost:8084` |
+| 应用         | 开发端口 | `/api` 代理目标                                       |
+| ------------ | -------- | ----------------------------------------------------- |
+| `apps/web`   | `5173`   | `VITE_API_PROXY_TARGET`，缺省 `http://localhost:8084` |
+| `apps/admin` | `5174`   | `VITE_API_PROXY_TARGET`，缺省 `http://localhost:8084` |
 
 两侧都用 Vite 把 `/api` 代理到开发后端；需要指向其它后端实例（例如隔离复核实例）时，启动前设置环境变量 `VITE_API_PROXY_TARGET`，不要改动 `vite.config.ts` 的缺省值。
 

@@ -51,7 +51,11 @@ export class CdpClient {
   }
 
   async evaluate(expression) {
-    const result = await this.command("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    const result = await this.command("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
     return result.result?.value;
   }
 
@@ -62,17 +66,24 @@ export class CdpClient {
 
 export async function openPage(url, port = 9229) {
   const profile = mkdtempSync(join(tmpdir(), "jiyu-cdp-"));
-  const browser = spawn(chromePath(), [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    "about:blank",
-  ], { stdio: "ignore" });
+  const browser = spawn(
+    chromePath(),
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${profile}`,
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
   await waitFor(`http://127.0.0.1:${port}/json/version`);
-  const targetResponse = await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: "PUT" });
+  const targetResponse = await fetch(
+    `http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`,
+    { method: "PUT" },
+  );
   const target = await targetResponse.json();
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
@@ -84,7 +95,14 @@ export async function openPage(url, port = 9229) {
   await cdp.command("Runtime.enable");
   await cdp.command("Network.enable");
   await cdp.command("Network.setCacheDisabled", { cacheDisabled: true });
-  return { browser, cdp, close: () => { cdp.close(); browser.kill(); } };
+  return {
+    browser,
+    cdp,
+    close: () => {
+      cdp.close();
+      browser.kill();
+    },
+  };
 }
 
 export async function waitForPage(cdp, timeoutMs = 10000) {

@@ -9,7 +9,11 @@ const loading = ref(true);
 const error = ref("");
 
 const maxTrendValue = computed(() => {
-  const values = stats.value?.trend.flatMap((item) => [item.calls, item.successes, item.failures]) ?? [0];
+  const values = stats.value?.trend.flatMap((item) => [
+    item.calls,
+    item.successes,
+    item.failures,
+  ]) ?? [0];
   return Math.max(1, ...values);
 });
 
@@ -65,7 +69,9 @@ onMounted(() => void load());
         </article>
         <article>
           <span>成功 / 失败</span>
-          <strong>{{ formatNumber(stats.successTotal) }} / {{ formatNumber(stats.failedTotal) }}</strong>
+          <strong
+            >{{ formatNumber(stats.successTotal) }} / {{ formatNumber(stats.failedTotal) }}</strong
+          >
           <small>按调用结果统计</small>
         </article>
         <article>
@@ -88,9 +94,18 @@ onMounted(() => void load());
             <span>Token 元数据</span>
           </div>
           <dl>
-            <div><dt>输入 token</dt><dd>{{ formatNumber(stats.promptTokens) }}</dd></div>
-            <div><dt>输出 token</dt><dd>{{ formatNumber(stats.completionTokens) }}</dd></div>
-            <div><dt>推理 token</dt><dd>{{ formatNumber(stats.reasoningTokens) }}</dd></div>
+            <div>
+              <dt>输入 token</dt>
+              <dd>{{ formatNumber(stats.promptTokens) }}</dd>
+            </div>
+            <div>
+              <dt>输出 token</dt>
+              <dd>{{ formatNumber(stats.completionTokens) }}</dd>
+            </div>
+            <div>
+              <dt>推理 token</dt>
+              <dd>{{ formatNumber(stats.reasoningTokens) }}</dd>
+            </div>
           </dl>
         </article>
 
