@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AdminShell from '../components/AdminShell.vue'
 import { adminUsers } from '../data/fullContent'
 
 const status = ref('全部状态')
 const keyword = ref('')
+const filteredUsers = computed(() => adminUsers.filter((user) => {
+  const matchesStatus = status.value === '全部状态' || user.status === status.value
+  const term = keyword.value.trim().toLowerCase()
+  const matchesKeyword = !term || `${user.name} ${user.username}`.toLowerCase().includes(term)
+  return matchesStatus && matchesKeyword
+}))
 </script>
 
 <template>
@@ -16,15 +22,14 @@ const keyword = ref('')
           <option>全部状态</option><option>正常</option><option>已禁用</option>
         </select>
         <input v-model="keyword" class="input user-search" placeholder="搜索用户名 / 昵称" aria-label="搜索用户名或昵称" />
-        <button class="btn btn--primary" type="button" @click="keyword = keyword.trim()">搜索</button>
       </div>
-      <span class="meta">第 1–3 条，共 3 条</span>
+      <span class="meta">匹配 {{ filteredUsers.length }} / 共 {{ adminUsers.length }} 位演示用户</span>
     </div>
     <div class="table-wrap">
       <table class="data-table">
         <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>邮箱验证</th><th>注册时间</th><th>操作</th></tr></thead>
         <tbody>
-          <tr v-for="user in adminUsers" :key="user.username">
+          <tr v-for="user in filteredUsers" :key="user.username">
             <td><strong>{{ user.name }}</strong><br /><span class="meta">{{ user.username }}</span></td>
             <td>{{ user.role }}</td>
             <td><span class="status">{{ user.status }}</span></td>
@@ -32,6 +37,7 @@ const keyword = ref('')
             <td>{{ user.joined }}</td>
             <td><button class="btn" type="button" :disabled="user.role === 'ADMIN'">{{ user.role === 'ADMIN' ? '管理员不可禁用' : '禁用账号' }}</button></td>
           </tr>
+          <tr v-if="!filteredUsers.length"><td colspan="6" class="table-empty">没有匹配的用户。</td></tr>
         </tbody>
       </table>
     </div>
@@ -42,4 +48,5 @@ const keyword = ref('')
 <style scoped>
 .user-status-select { width: 130px; min-height: 36px; }.user-search { width: 230px; min-height: 36px; }
 .data-table .btn { min-height: 32px; padding: 0 10px; font-size: 11px; }.data-table .btn:disabled { cursor: not-allowed; opacity: .5; }
+.table-empty { padding: 34px 15px; color: var(--color-muted); text-align: center; }
 </style>
