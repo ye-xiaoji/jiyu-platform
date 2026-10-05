@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { HELP_STATUS_TEXT, POST_TYPE_TEXT, type PostView } from "@jiyu/shared";
-import { safeMediaUrl } from "./homeMedia";
+import { safeMediaUrl } from "../../utils/media";
 
 const props = defineProps<{ post: PostView }>();
 const imageSources = computed(() => props.post.images.map(safeMediaUrl).filter((value): value is string => Boolean(value)).slice(0, 3));

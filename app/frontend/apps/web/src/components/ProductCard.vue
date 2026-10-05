@@ -1,8 +1,19 @@
 <script setup lang="ts">
+import { computed, ref, watch } from "vue";
 import { formatPriceCents, STOCK_LEVEL_TEXT, type ProductListView } from "@jiyu/shared";
+import { safeMediaUrl } from "../utils/media";
 import ToggleActions from "./ToggleActions.vue";
 
-defineProps<{ product: ProductListView }>();
+const props = defineProps<{ product: ProductListView }>();
+const imageFailed = ref(false);
+const coverSrc = computed(() => safeMediaUrl(props.product.coverUrl));
+
+watch(
+  () => props.product.coverUrl,
+  () => {
+    imageFailed.value = false;
+  },
+);
 
 function priceLabel(product: ProductListView) {
   const min = formatPriceCents(product.priceMinCents);
@@ -13,37 +24,41 @@ function priceLabel(product: ProductListView) {
 
 <template>
   <RouterLink class="product-card" :to="`/products/${product.id}`">
-    <div class="product-image">
+    <div class="product-media">
+      <div class="media-fallback" aria-hidden="true">
+        <span>ROBOTICS / JIYU</span>
+        <small>{{ product.categoryName }}</small>
+      </div>
       <img
-        :src="product.coverUrl"
+        v-if="coverSrc && !imageFailed"
+        :src="coverSrc"
         :alt="product.title"
-        @error="($event.target as HTMLImageElement).style.display = 'none'"
+        loading="lazy"
+        @error="imageFailed = true"
       />
-      <span class="image-placeholder">机域 / ROBOTICS</span>
+      <span v-if="product.recommended" class="recommended-tag">推荐</span>
+      <ToggleActions
+        class="product-toggles"
+        target-type="PRODUCT"
+        :target-id="product.id"
+        :favorite="product.isFavorited"
+        :favorite-count="product.favoriteCount"
+        :show-like="false"
+        @click.stop.prevent
+      />
     </div>
     <div class="product-content">
-      <div class="tag-row">
-        <span class="category-tag">{{ product.categoryName }}</span>
-        <span v-if="product.recommended" class="recommended-tag">推荐</span>
-      </div>
+      <span class="category-tag">{{ product.categoryName }}</span>
       <h2 :title="product.title">{{ product.title }}</h2>
       <p v-if="product.subtitle" class="subtitle">{{ product.subtitle }}</p>
       <div class="product-meta">
         <strong>{{ priceLabel(product) }}</strong>
         <span class="stock" :class="`stock-${product.stockLevel.toLowerCase()}`">
+          <i aria-hidden="true" />
           {{ STOCK_LEVEL_TEXT[product.stockLevel] }}
         </span>
       </div>
     </div>
-    <ToggleActions
-      class="product-toggles"
-      target-type="PRODUCT"
-      :target-id="product.id"
-      :favorite="product.isFavorited"
-      :favorite-count="product.favoriteCount"
-      :show-like="false"
-      @click.stop.prevent
-    />
   </RouterLink>
 </template>
 
@@ -51,67 +66,89 @@ function priceLabel(product: ProductListView) {
 .product-card {
   position: relative;
   display: block;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
+  border-radius: var(--jiyu-radius-card);
   color: var(--jiyu-color-ink);
   background: var(--jiyu-color-surface);
+  box-shadow: 0 1px 0 rgb(23 50 77 / 3%);
   text-decoration: none;
   transition:
-    border-color 180ms ease,
-    transform 180ms ease;
-}
-.product-toggles {
-  position: absolute;
-  top: var(--jiyu-space-sm);
-  right: var(--jiyu-space-sm);
+    border-color var(--jiyu-motion-duration-ease) var(--jiyu-motion-ease-out),
+    box-shadow var(--jiyu-motion-duration-ease) var(--jiyu-motion-ease-out),
+    transform var(--jiyu-motion-duration-ease) var(--jiyu-motion-ease-out);
 }
 .product-card:hover {
   border-color: var(--jiyu-color-primary);
+  box-shadow: var(--jiyu-shadow-hover);
   transform: translateY(-2px);
 }
-.product-image {
+.product-media {
   position: relative;
   display: grid;
   aspect-ratio: 4 / 3;
   place-items: center;
   overflow: hidden;
-  background: var(--jiyu-color-surface-soft);
+  background: linear-gradient(145deg, var(--jiyu-color-surface-soft), var(--jiyu-color-bg));
 }
-.product-image img {
+.product-media > img {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.image-placeholder {
+.media-fallback {
+  display: grid;
+  gap: var(--jiyu-space-xs);
   color: var(--jiyu-color-primary);
+  text-align: center;
+}
+.media-fallback span {
   font-size: var(--jiyu-font-label);
   letter-spacing: var(--jiyu-letter-label);
 }
-.product-content {
-  padding: var(--jiyu-space-md);
-}
-.category-tag {
-  color: var(--jiyu-color-primary);
+.media-fallback small {
+  color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
 }
-.tag-row {
-  display: flex;
-  align-items: center;
-  gap: var(--jiyu-space-xs);
+.product-toggles {
+  position: absolute;
+  top: var(--jiyu-space-sm);
+  right: var(--jiyu-space-sm);
+  z-index: 2;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--jiyu-color-border) 70%, transparent);
+  border-radius: var(--jiyu-radius-pill);
+  background: color-mix(in srgb, var(--jiyu-color-surface) 92%, transparent);
+  backdrop-filter: blur(8px);
 }
 .recommended-tag {
-  padding: 2px var(--jiyu-space-xs);
-  border-radius: var(--jiyu-radius-xs);
+  position: absolute;
+  top: var(--jiyu-space-sm);
+  left: var(--jiyu-space-sm);
+  z-index: 1;
+  padding: 3px var(--jiyu-space-sm);
+  border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-primary-deep);
   background: var(--jiyu-color-mint);
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-title);
 }
+.product-content {
+  display: grid;
+  gap: var(--jiyu-space-xs);
+  padding: var(--jiyu-space-md);
+}
+.category-tag {
+  color: var(--jiyu-color-primary);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
+}
 h2 {
   overflow: hidden;
-  margin: var(--jiyu-space-xs) 0 0;
+  margin: 0;
   color: var(--jiyu-color-primary-deep);
   font-size: var(--jiyu-font-title);
   font-weight: var(--jiyu-font-weight-title);
@@ -119,26 +156,40 @@ h2 {
   white-space: nowrap;
 }
 .subtitle {
+  display: -webkit-box;
+  min-height: calc(2 * var(--jiyu-line-body));
   overflow: hidden;
-  margin: var(--jiyu-space-xs) 0 0;
+  margin: 0;
   color: var(--jiyu-color-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--jiyu-line-body);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .product-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--jiyu-space-sm);
-  margin-top: var(--jiyu-space-md);
+  margin-top: var(--jiyu-space-xs);
+  padding-top: var(--jiyu-space-sm);
+  border-top: 1px solid var(--jiyu-color-border);
 }
 .product-meta strong {
   color: var(--jiyu-color-primary-deep);
   font-size: var(--jiyu-font-title);
 }
 .stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: var(--jiyu-font-label);
   white-space: nowrap;
+}
+.stock i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
 }
 .stock-sufficient {
   color: var(--jiyu-color-success);
@@ -148,5 +199,10 @@ h2 {
 }
 .stock-out_of_stock {
   color: var(--jiyu-color-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card {
+    transition: none;
+  }
 }
 </style>

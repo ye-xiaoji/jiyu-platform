@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { formatPriceCents, STOCK_LEVEL_TEXT, type ProductListView } from "@jiyu/shared";
-import { safeMediaUrl } from "./homeMedia";
+import { safeMediaUrl } from "../../utils/media";
 
 const props = defineProps<{ product: ProductListView }>();
 const coverSrc = computed(() => safeMediaUrl(props.product.coverUrl));

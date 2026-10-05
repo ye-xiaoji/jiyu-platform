@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ARTICLE_CATEGORY_TEXT, type ArticleView } from "@jiyu/shared";
-import { safeMediaUrl } from "./homeMedia";
+import { safeMediaUrl } from "../../utils/media";
 
 const props = defineProps<{ article: ArticleView }>();
 const coverSrc = computed(() => safeMediaUrl(props.article.coverUrl));
