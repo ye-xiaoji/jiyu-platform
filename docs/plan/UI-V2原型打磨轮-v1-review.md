@@ -2141,3 +2141,61 @@ forbidden_hits=0
 - 本轮没有改动交互处理函数；浏览器点击级自动化未单独建设，仍以代码差异、页面运行态和既有原型状态为准。
 - 仓库外置的本地演示素材不会随 clone 提供，缺失素材时需要按 README 补充。
 - 商品演示视频仍待最终素材，不纳入本轮通过条件。
+
+---
+
+# 评审结论：v2-3 社区、论坛、文章与个人中心图片素材（2026-10-05）
+
+## 一、结论
+
+**通过。** 社区、论坛、文章发布/详情和个人中心已完成本地图片接入与运行态回归，可作为 v2-3 当前基线继续推进。
+
+## 二、完整文件清单
+
+- `prototypes/v2-3/src/data/contentMedia.ts`：新增动态、发布预览、论坛封面、文章媒体和头像映射。
+- `prototypes/v2-3/src/components/MediaSlot.vue`：支持真实媒体的 `?slots=1` 信息覆盖层；默认态行为保持不变。
+- `prototypes/v2-3/src/pages/CommunityPage.vue`：接入单图、多图、五图、九图和视频 poster，并补充五图演示记录。
+- `prototypes/v2-3/src/pages/CommunityPublishPage.vue`：接入三张发布预览图。
+- `prototypes/v2-3/src/pages/PostDetailPage.vue`：接入动态详情主图。
+- `prototypes/v2-3/src/pages/ForumPage.vue`：改用集中封面映射。
+- `prototypes/v2-3/src/pages/ArticlePublishPage.vue`：接入文章封面和两张正文插图。
+- `prototypes/v2-3/src/pages/ArticleDetailPage.vue`：接入封面和两张正文插图。
+- `prototypes/v2-3/src/pages/MePage.vue`：接入本地头像。
+- `prototypes/v2-3/README.md`：同步素材映射与页面现状。
+
+`public/media/` 下的新增图片仍由 `.gitignore` 排除，未进入 Git。
+
+## 三、推荐阅读顺序
+
+1. `src/data/contentMedia.ts`：核对所有 slot/src 与卡片索引映射。
+2. `MediaSlot.vue`：核对默认态和 `?slots=1` 的覆盖层行为。
+3. `CommunityPage.vue`：核对七种卡片类型、五图/九图矩阵与视频 poster。
+4. `CommunityPublishPage.vue`、`PostDetailPage.vue`：核对发布预览与详情图片。
+5. `ForumPage.vue`、`ArticlePublishPage.vue`、`ArticleDetailPage.vue`：核对论坛封面和文章媒体。
+6. `MePage.vue`：核对头像与个人中心交互。
+7. `README.md`：核对文档与实际路径的一致性。
+
+## 四、行为差异与兼容影响
+
+- 默认态从媒体占位切换为本地图片；`?slots=1` 展示槽位信息覆盖层。
+- 社区新增一条五图演示记录，用于覆盖 5–9 图矩阵；现有排序、路由和交互保持不变。
+- 视频仍无真实视频文件，仅接入本地 poster，不显示虚构时长。
+- `MediaSlot` 为共享组件；已额外回归 `/products/1`，确认默认态真实图片不透明度为 1、自然宽度正常。
+
+## 五、自动化与运行态验证
+
+- 提交：`37ea57c feat(v2-3): 完善社区论坛与个人中心图片素材`
+- `dev` 与 `origin/dev` 均指向 `37ea57c`，已推送。
+- `pnpm typecheck`：exit 0。
+- `pnpm build`：exit 0，仅保留既有 Lightning CSS `:deep` 警告。
+- 源码共 30 个 `/media/` 引用，缺失 0。
+- 九个目标路由均返回 200，均无横向溢出。
+- 滚动触发懒加载后：`/community` 28/28、`/forum` 12/12，其余页面图片全部加载成功，broken image 0。
+- DevTools 协议交互验证：社区热门排序、动态点赞、论坛搜索、文章收藏、个人中心 Tab 与购买意愿撤回均通过。
+- `?slots=1` 信息覆盖层通过视觉检查，商品详情共享组件未回归。
+
+## 六、偏差与留白
+
+- 本轮新增一条五图演示记录，属于多图矩阵验收所需的内容补位，未改变原卡片类型与路由。
+- 本地演示素材继续依赖仓库外文件；clone 后需按 README 自行补充。
+- 产品演示视频和动态视频仍无真实媒体文件，保持 poster/占位状态。
