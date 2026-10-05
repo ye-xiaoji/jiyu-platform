@@ -2089,3 +2089,55 @@ forbidden_hits=0
 - 三张轮播图当前使用既有候选的无水印裁切版，属于临时视觉；后续图像生成工具可用时，可保持文件名与槽位不变进行同名替换。
 - 本轮没有可用的浏览器自动化运行器，因此 `img.naturalWidth`、1440px 盒值、横向滚动和首页总高屏数仍列为 UI 最终验收前的浏览器复测项，不作为本轮代码通过条件。
 - 后续页面图片装饰继续使用本地资源，不在本轮建立外部 CDN 依赖。
+
+---
+
+# 评审结论：v2-3 商城与订单链路图片素材（2026-10-05）
+
+## 一、结论
+
+**通过。** 商城与订单链路的指定页面已完成本地图片接入、商品语义修正和水印清理，可作为 v2-3 当前基线继续推进。
+
+## 二、完整文件清单
+
+- `prototypes/v2-3/src/data/commerceMedia.ts`：新增商城槽位与购物车商品图片映射。
+- `prototypes/v2-3/src/pages/ProductDetailPage.vue`：接入商品主图和两张细节图。
+- `prototypes/v2-3/src/pages/CartPage.vue`：接入购物车商品快照，按商品名选择素材。
+- `prototypes/v2-3/src/pages/CheckoutPage.vue`：接入配送图、商品快照及 Sense Lite 独立素材。
+- `prototypes/v2-3/src/pages/OrdersPage.vue`：接入订单商品缩略图。
+- `prototypes/v2-3/src/pages/OrderDetailPage.vue`：接入订单快照和明细图。
+- `prototypes/v2-3/README.md`：同步素材现状、映射路径和视频占位说明。
+
+`public/media/` 下的图片仍由 `.gitignore` 排除，未进入 Git。
+
+## 三、推荐阅读顺序
+
+1. `src/data/commerceMedia.ts`：核对槽位与商品名到本地素材路径的映射。
+2. `ProductDetailPage.vue`：核对 RoboArm 主图及两张细节图的商品语义。
+3. `CartPage.vue`、`CheckoutPage.vue`：核对 Sense Lite 与 RoboArm 是否使用各自独立素材。
+4. `OrdersPage.vue`、`OrderDetailPage.vue`：核对订单快照复用路径和布局容器。
+5. `README.md`：核对文档中的实际路径与素材处理口径。
+
+## 四、行为差异与兼容影响
+
+- 默认渲染由媒体占位切换为本地图片；`?slots=1` 槽位检查能力保留。
+- 商品详情、购物车、结算、订单列表和订单详情的业务文案及交互处理函数未改。
+- `checkout-map` 保持独立本地 SVG，不建立外部 CDN 依赖。
+- `product-demo-video` 仍为无视频源状态，仅使用清理水印后的商品主图作海报。
+
+## 五、自动化与运行态验证
+
+- 提交：`ab17ec9 feat(v2-3): 完善商城与订单链路图片素材`
+- `dev` 与 `origin/dev` 均指向 `ab17ec9`，已推送。
+- `pnpm typecheck`：exit 0。
+- `pnpm build`：exit 0，仅保留既有 Lightning CSS `:deep` 警告。
+- 源码共 29 个 `/media/` 引用，缺失 0。
+- 六张商品图均为 `2304×1728`，已清除右下角“豆包AI生成”水印。
+- `/mall`、`/products/1`、`/cart`、`/checkout`、`/orders`、`/orders/1` 返回 200；核心图片与新增 SVG 均返回 200。
+- 1440px 本地无头 Chrome 截图复核：RoboArm 细节图语义正确，Sense Lite 独立图片正确，水印不可见。
+
+## 六、偏差与留白
+
+- 本轮没有改动交互处理函数；浏览器点击级自动化未单独建设，仍以代码差异、页面运行态和既有原型状态为准。
+- 仓库外置的本地演示素材不会随 clone 提供，缺失素材时需要按 README 补充。
+- 商品演示视频仍待最终素材，不纳入本轮通过条件。
