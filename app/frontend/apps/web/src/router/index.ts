@@ -18,7 +18,6 @@ export const router = createRouter({
     {
       path: "/",
       component: () => import("../views/home/HomeView.vue"),
-      meta: { requiresAuth: true },
     },
     { path: "/mall", component: () => import("../views/mall/MallListView.vue") },
     {

@@ -32,6 +32,8 @@ Thumbs.db
 # Generated JavaScript entry files (TypeScript sources are canonical)
 **/src/main.js
 app/frontend/apps/web/public/vditor/
+app/frontend/apps/web/public/media/home/hero/
+app/frontend/apps/web/public/media/home/world/
 app/backend/var/media/
 var/
 
