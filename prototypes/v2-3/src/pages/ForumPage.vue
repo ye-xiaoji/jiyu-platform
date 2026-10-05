@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconSlot from '../components/IconSlot.vue'
 import MediaSlot from '../components/MediaSlot.vue'
+import { forumCoverMedia } from '../data/contentMedia'
 import { articles } from '../data/fullContent'
 import { forumCategories, forumDomains, forumEmptyState } from '../data/forumCopy'
 import { useListFade } from '../composables/motion'
@@ -11,11 +12,6 @@ const search = ref('')
 // 领域清单与空态文案集中在 data/forumCopy.ts，空态按情境取词、便于用运行时探针校验。
 const categories = forumCategories
 const categoryMap: Record<string, string> = { '控制与运动': '运动控制与标定', '计算机视觉': '视觉与感知', 'ROS / ROS2': 'ROS 与工具链' }
-const forumCoverMedia: Record<string, string> = {
-  'forum-article-cover-1': '/media/forum-article-cover-1.webp',
-  'forum-article-cover-2': '/media/forum-article-cover-2.webp',
-  'forum-article-cover-3': '/media/forum-article-cover-3.webp',
-}
 const { phase, tick, switchList } = useListFade()
 const list = computed(() => articles.filter((article) => {
   const domain = categoryMap[article.category] ?? article.category

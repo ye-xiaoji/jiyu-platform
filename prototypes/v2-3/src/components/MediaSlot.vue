@@ -9,6 +9,10 @@ const resolvedLabel = computed(() => slotMeta.value?.label ?? props.label ?? '�
 const resolvedRatio = computed(() => slotMeta.value?.ratio ?? props.ratio ?? '16:9')
 const resolvedRecommended = computed(() => slotMeta.value?.recommended ?? '建议尺寸待定')
 const resolvedType = computed(() => slotMeta.value?.mediaType ?? props.mediaType ?? 'image')
+const resolvedKindLabel = computed(() => {
+  if (resolvedType.value === 'video') return props.src ? '视频' : props.posterSrc ? '视频海报' : '视频占位'
+  return props.src ? '图片' : '图片占位'
+})
 const resolvedDuration = computed(() => slotMeta.value?.duration ?? props.duration)
 const style = computed(() => ({ aspectRatio: resolvedRatio.value.replace(':', ' / ') }))
 const imageLoaded = ref(false)
@@ -26,9 +30,9 @@ function markLoaded() {
     <div v-else class="media-slot__placeholder" :aria-label="`${resolvedType === 'video' ? '视频' : '图片'}占位`">
       <span class="media-slot__orbit media-slot__orbit--one"></span><span class="media-slot__orbit media-slot__orbit--two"></span>
       <span v-if="resolvedType === 'video'" class="media-slot__play" aria-hidden="true">▶</span>
-      <span v-if="slotsOn" class="media-slot__label"><b>{{ resolvedType === 'video' ? '视频占位' : '图片占位' }} · {{ resolvedLabel }}</b><small>{{ slot }} · {{ resolvedRatio }} · 建议 {{ resolvedRecommended }}<template v-if="resolvedType === 'video' && resolvedDuration"> · 时长 {{ resolvedDuration }}</template></small></span>
       <span v-if="resolvedType === 'video' && resolvedDuration" class="media-slot__duration">{{ resolvedDuration }}</span>
     </div>
+    <span v-if="slotsOn" class="media-slot__label media-slot__label--overlay"><b>{{ resolvedKindLabel }} · {{ resolvedLabel }}</b><small>{{ slot }} · {{ resolvedRatio }} · 建议 {{ resolvedRecommended }}<template v-if="resolvedType === 'video' && resolvedDuration"> · 时长 {{ resolvedDuration }}</template></small></span>
     <span v-if="slotsOn || !src" class="media-slot__badge">{{ slot }}</span>
   </div>
 </template>
@@ -40,8 +44,8 @@ function markLoaded() {
 .media-slot__placeholder::before { content: ''; position: absolute; width: 68%; height: 160%; border: 1px solid color-mix(in srgb, var(--color-brand) 22%, transparent); border-radius: 50%; transform: rotate(-24deg); }
 .media-slot__orbit { position: absolute; display: block; border: 1px solid color-mix(in srgb, var(--color-brand) 24%, transparent); border-radius: 50%; }
 .media-slot__orbit--one { width: 44%; aspect-ratio: 1; transform: translate(-22%, 8%); }.media-slot__orbit--two { width: 25%; aspect-ratio: 1; transform: translate(90%, -50%); border-color: color-mix(in srgb, var(--color-brand) 30%, transparent); }
-.media-slot__label { position: relative; z-index: 1; display: grid; gap: 7px; text-align: center; color: var(--color-brand-dark); }.media-slot__label b { font-size: 17px; }.media-slot__label small { color: var(--color-brand); font-size: 11px; letter-spacing: .05em; }
-.media-slot__image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-duration-ease) var(--motion-ease-out); }.media-slot--loaded .media-slot__image { opacity: 1; }.media-slot__play { position: relative; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; padding-left: 3px; border: 1px solid var(--color-brand); border-radius: 50%; color: #fff; background: var(--color-brand); }.media-slot__duration { position: absolute; right: 10px; bottom: 10px; z-index: 1; padding: 4px 6px; border-radius: 4px; color: #fff; background: var(--color-brand-dark); font-size: 10px; font-variant-numeric: tabular-nums; }.media-slot__badge { position: absolute; left: 12px; bottom: 12px; padding: 5px 8px; color: var(--color-brand-dark); background: rgb(255 255 255 / 86%); border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent); border-radius: 999px; font-size: 10px; letter-spacing: .04em; }
+.media-slot__label { position: relative; z-index: 1; display: grid; gap: 7px; text-align: center; color: var(--color-brand-dark); }.media-slot__label b { font-size: 17px; }.media-slot__label small { color: var(--color-brand); font-size: 11px; letter-spacing: .05em; }.media-slot__label--overlay { position: absolute; inset: 0; z-index: 2; place-content: center; padding: 18px; color: #fff; background: rgb(7 31 53 / 72%); pointer-events: none; }.media-slot__label--overlay b { color: #fff; }.media-slot__label--overlay small { color: #d9eef8; }
+.media-slot__image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-duration-ease) var(--motion-ease-out); }.media-slot--loaded .media-slot__image { opacity: 1; }.media-slot__play { position: relative; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; padding-left: 3px; border: 1px solid var(--color-brand); border-radius: 50%; color: #fff; background: var(--color-brand); }.media-slot__duration { position: absolute; right: 10px; bottom: 10px; z-index: 1; padding: 4px 6px; border-radius: 4px; color: #fff; background: var(--color-brand-dark); font-size: 10px; font-variant-numeric: tabular-nums; }.media-slot__badge { position: absolute; z-index: 3; left: 12px; bottom: 12px; padding: 5px 8px; color: var(--color-brand-dark); background: rgb(255 255 255 / 86%); border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent); border-radius: 999px; font-size: 10px; letter-spacing: .04em; }
 @media (prefers-reduced-motion: reduce) { .media-slot__image { transition: none; opacity: 1; } }
 </style>
 

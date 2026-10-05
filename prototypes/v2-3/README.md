@@ -100,6 +100,14 @@ pnpm dev -- --port 5177
 - `/orders` 与 `/orders/1` 的 RoboArm 商品图沿用 `product-hero` 主图映射；`?slots=1` 仍保留槽位角标核对入口。
 - `product-demo-video` 仍无本地视频源，规格 tab 使用已清理水印的 RoboArm 主图作海报；这不代替商品演示视频终稿。
 
+#### v2-3 当前社区、论坛、文章与个人中心素材现状（2026-10-05）
+
+- `src/data/contentMedia.ts` 集中维护动态卡、动态发布预览、论坛封面、文章媒体和头像的本地 `src`；上述页面不再各自散落同义路径。
+- 动态广场九种演示记录按卡片 ID 与媒体索引稳定映射：单图使用 `robot-grip.png`，四足使用 `quadruped-start/turn.png`，无人机使用 `drone-bench-1/2.png`、`drone-repair.png`，机械臂装配使用 `roboarm-parts/wiring/powered/grip.png`，外壳对比使用 `shell-before/after.png`，参数调试使用 `quadruped-tuning.png`；另补一条五图矩阵，5 项和现有九图矩阵单卡内均无重复。
+- `post-detail-hero` 使用 `robot-grip.png`；`/posts/1/edit` 复用 `community-publish-media-1/2/3` 的本地预览映射。视频卡没有本地视频源，仅使用 `quadruped-turn.png` 作为 poster，不再写虚构时长。
+- `/forum` 的三张封面继续使用 `public/media/forum-article-cover-1..3.webp`；文章封面使用 `forum-article-cover-1.webp`，正文插图 1/2 分别使用 `roboarm-wiring.png`、`roboarm-parts.png`。
+- `/me` 头像使用本地无隐私、无水印 SVG：`public/media/profile/me-avatar.svg`。
+
 替换真实照片只需三步：
 
 1. 将小尺寸图片放入约定的本地资源目录，例如 `public/media/`，不要使用外部 CDN。
