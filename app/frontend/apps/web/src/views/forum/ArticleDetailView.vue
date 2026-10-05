@@ -8,6 +8,7 @@ import SiteHeader from "../../components/SiteHeader.vue";
 import CommunityComments from "../../components/CommunityComments.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import { renderMarkdown } from "../../utils/markdown";
+import { safeMediaUrl } from "../../utils/media";
 const route = useRoute();
 const router = useRouter();
 const article = ref<Article>();
@@ -61,27 +62,61 @@ onMounted(load);
         <el-button type="primary" @click="load">重新加载</el-button>
       </div>
       <template v-else-if="article"
-        ><article class="article-detail">
-          <span class="category">{{ ARTICLE_CATEGORY_TEXT[article.category] }}</span>
-          <h1>{{ article.title }}</h1>
-          <p v-if="article.summary" class="summary">{{ article.summary }}</p>
-          <ToggleActions
-            target-type="ARTICLE"
-            :target-id="article.id"
-            :like="article.isLiked"
-            :like-count="article.likeCount"
-            :favorite="article.isFavorited"
-            :favorite-count="article.favoriteCount"
-          />
-          <div class="meta">
-            {{ author() }} · {{ date(article.createdAt)
-            }}<RouterLink v-if="article.isOwner" :to="`/articles/${article.id}/edit`"
-              >编辑文章</RouterLink
-            ><button v-if="article.isOwner" @click="remove">删除文章</button>
-          </div>
-          <img v-if="article.coverUrl" class="cover" :src="article.coverUrl" :alt="article.title" loading="lazy" />
-          <div class="content markdown-body" v-html="renderMarkdown(article.content)" />
-        </article>
+        ><div class="article-grid">
+          <article class="article-detail">
+            <span class="category">{{ ARTICLE_CATEGORY_TEXT[article.category] }}</span>
+            <h1>{{ article.title }}</h1>
+            <p v-if="article.summary" class="summary">{{ article.summary }}</p>
+            <ToggleActions
+              target-type="ARTICLE"
+              :target-id="article.id"
+              :like="article.isLiked"
+              :like-count="article.likeCount"
+              :favorite="article.isFavorited"
+              :favorite-count="article.favoriteCount"
+            />
+            <div class="meta">
+              {{ author() }} · {{ date(article.createdAt)
+              }}<RouterLink v-if="article.isOwner" :to="`/articles/${article.id}/edit`"
+                >编辑文章</RouterLink
+              ><button v-if="article.isOwner" @click="remove">删除文章</button>
+            </div>
+            <div class="article-cover">
+              <span class="cover-fallback">文章封面不可用</span>
+              <img
+                v-if="safeMediaUrl(article.coverUrl)"
+                class="cover"
+                :src="safeMediaUrl(article.coverUrl) || undefined"
+                :alt="article.title"
+                loading="lazy"
+              />
+            </div>
+            <div class="content markdown-body" v-html="renderMarkdown(article.content)" />
+          </article>
+          <aside class="source-panel">
+            <p class="kicker">ARTICLE SOURCE</p>
+            <h2>文章信息</h2>
+            <dl>
+              <div>
+                <dt>领域</dt>
+                <dd>{{ ARTICLE_CATEGORY_TEXT[article.category] }}</dd>
+              </div>
+              <div>
+                <dt>作者</dt>
+                <dd>{{ author() }}</dd>
+              </div>
+              <div>
+                <dt>发布时间</dt>
+                <dd>{{ date(article.createdAt) }}</dd>
+              </div>
+              <div>
+                <dt>互动</dt>
+                <dd>{{ article.likeCount }} 赞 · {{ article.favoriteCount }} 收藏</dd>
+              </div>
+            </dl>
+            <p>正文使用正式 Markdown 渲染链和 DOMPurify 消毒，图片链接经过同源媒体过滤。</p>
+          </aside>
+        </div>
         <CommunityComments target-type="ARTICLE" :target-id="article.id"
       /></template>
     </section>
@@ -93,7 +128,7 @@ onMounted(load);
   background: var(--jiyu-color-bg);
 }
 .detail-shell {
-  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 760px);
+  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 1080px);
   margin: 0 auto;
   padding: var(--jiyu-space-xl) 0 var(--jiyu-space-section);
 }
@@ -109,12 +144,68 @@ onMounted(load);
 .meta a + button {
   margin-left: 0;
 }
-.article-detail {
+.article-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--jiyu-space-lg);
+  align-items: start;
   margin-top: var(--jiyu-space-xl);
+}
+.article-detail,
+.source-panel {
   padding: var(--jiyu-space-xl);
   border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
+  border-radius: var(--jiyu-radius-lg);
   background: var(--jiyu-color-surface);
+  box-shadow: 0 18px 50px rgb(23 50 77 / 5%);
+}
+.source-panel {
+  position: sticky;
+  top: var(--jiyu-space-xl);
+}
+.source-panel h2 {
+  margin: var(--jiyu-space-xs) 0 var(--jiyu-space-lg);
+  color: var(--jiyu-color-primary-deep);
+}
+.source-panel dl {
+  display: grid;
+  gap: var(--jiyu-space-sm);
+  margin: 0;
+}
+.source-panel dl > div {
+  display: grid;
+  gap: 2px;
+  padding-bottom: var(--jiyu-space-sm);
+  border-bottom: 1px solid var(--jiyu-color-border);
+}
+.source-panel dt {
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+}
+.source-panel dd {
+  margin: 0;
+  color: var(--jiyu-color-primary-deep);
+}
+.source-panel > p:last-child {
+  margin: var(--jiyu-space-lg) 0 0;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+  line-height: var(--jiyu-line-body);
+}
+.article-cover {
+  position: relative;
+  display: grid;
+  min-height: 260px;
+  margin-top: var(--jiyu-space-xl);
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--jiyu-radius-sm);
+  color: var(--jiyu-color-muted);
+  background: var(--jiyu-color-surface-soft);
+}
+.cover-fallback {
+  padding: var(--jiyu-space-md);
+  text-align: center;
 }
 .category {
   color: var(--jiyu-color-primary);
@@ -149,11 +240,12 @@ h1 {
   font: inherit;
 }
 .cover {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-height: 400px;
-  margin-top: var(--jiyu-space-xl);
+  height: 100%;
+  max-height: none;
   object-fit: cover;
-  border-radius: var(--jiyu-radius-sm);
 }
 .content {
   margin: var(--jiyu-space-xl) 0 0;
@@ -199,5 +291,22 @@ h1 {
 }
 .state h2 {
   color: var(--jiyu-color-primary-deep);
+}
+@media (max-width: 900px) {
+  .article-grid {
+    grid-template-columns: 1fr;
+  }
+  .source-panel {
+    position: static;
+  }
+}
+@media (max-width: 620px) {
+  .detail-shell {
+    width: min(calc(100% - 2 * var(--jiyu-space-md)), 1080px);
+  }
+  .article-detail,
+  .source-panel {
+    padding: var(--jiyu-space-lg);
+  }
 }
 </style>

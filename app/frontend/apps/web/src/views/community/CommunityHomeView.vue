@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { ApiError, deletePost, listPosts, updatePostHelpStatus } from "@jiyu/api-client";
+import {
+  ApiError,
+  deletePost,
+  listComments,
+  listPosts,
+  updatePostHelpStatus,
+} from "@jiyu/api-client";
 import {
   HELP_STATUS_TEXT,
   POST_TYPE_TEXT,
@@ -14,6 +20,7 @@ import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import { useAuthStore } from "../../stores/auth";
 import { useRouter } from "vue-router";
+import { safeMediaUrl } from "../../utils/media";
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -21,6 +28,7 @@ const posts = ref<PageResult<PostView>>({ items: [], page: 1, size: 12, total: 0
 const initialLoading = ref(true);
 const refreshing = ref(false);
 const error = ref("");
+const commentCounts = ref<Record<number, number>>({});
 const sort = ref<PostSort>("latest");
 let postRequestSeq = 0;
 let hasLoadedPosts = false;
@@ -47,6 +55,7 @@ async function load(page = 1) {
     if (requestSeq !== postRequestSeq) return;
     posts.value = response.data;
     hasLoadedPosts = true;
+    void loadCommentCounts(response.data.items);
   } catch (cause) {
     if (requestSeq !== postRequestSeq) return;
     if (isInitialLoad) {
@@ -69,6 +78,41 @@ function selectSort(next: PostSort) {
 }
 function hideImage(event: Event) {
   (event.currentTarget as HTMLImageElement).hidden = true;
+}
+
+function safeImages(post: PostView) {
+  return post.images
+    .map(safeMediaUrl)
+    .filter((value): value is string => Boolean(value))
+    .slice(0, 9);
+}
+
+function safeVideo(post: PostView) {
+  return safeMediaUrl(post.videoUrl);
+}
+
+function mediaGridClass(post: PostView) {
+  const count = safeImages(post).length;
+  return count <= 1
+    ? "image-grid--single"
+    : count === 2
+      ? "image-grid--double"
+      : "image-grid--grid";
+}
+
+async function loadCommentCounts(items: PostView[]) {
+  const entries = await Promise.all(
+    items.map(async (post) => {
+      try {
+        return [post.id, (await listComments("POST", post.id, 1, 1)).data.total] as const;
+      } catch {
+        return [post.id, undefined] as const;
+      }
+    }),
+  );
+  commentCounts.value = Object.fromEntries(
+    entries.filter((entry): entry is readonly [number, number] => entry[1] !== undefined),
+  );
 }
 async function publish() {
   if (!auth.isAuthenticated) {
@@ -163,19 +207,30 @@ onMounted(load);
             <div class="post-meta">
               <span class="type-chip">{{ POST_TYPE_TEXT[post.type] }}</span
               ><span v-if="post.type === 'HELP' && post.helpStatus" class="help-chip">
-                {{ HELP_STATUS_TEXT[post.helpStatus] }}
-              </span
+                {{ HELP_STATUS_TEXT[post.helpStatus] }} </span
               ><span>{{ authorName(post) }} · {{ formatDate(post.createdAt) }}</span>
             </div>
             <p class="post-text">{{ post.text }}</p>
-            <div v-if="post.images.length" class="image-grid">
-              <div v-for="image in post.images" :key="image" class="image-frame">
+            <div v-if="safeImages(post).length" class="image-grid" :class="mediaGridClass(post)">
+              <div
+                v-for="(image, index) in safeImages(post)"
+                :key="`${post.id}-${index}`"
+                class="image-frame"
+              >
+                <span class="image-fallback">动态图片不可用</span>
                 <img :src="image" alt="动态图片" loading="lazy" @error="hideImage" />
               </div>
             </div>
-              <video v-if="post.videoUrl" class="post-video" :src="post.videoUrl" controls preload="metadata" @click.stop />
+            <video
+              v-if="safeVideo(post)"
+              class="post-video"
+              :src="safeVideo(post) || undefined"
+              controls
+              preload="metadata"
+              @click.stop
+            />
             <div class="post-footer">
-              <span>进入详情，参与讨论 →</span>
+              <span>{{ commentCounts[post.id] ?? "—" }} 条评论 · 进入详情参与讨论 →</span>
               <div class="post-footer-actions">
                 <ToggleActions
                   target-type="POST"
@@ -292,7 +347,9 @@ onMounted(load);
 }
 .post-list {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--jiyu-space-md);
+  align-items: start;
 }
 .post-results {
   position: relative;
@@ -382,8 +439,16 @@ onMounted(load);
 }
 .image-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: var(--jiyu-space-xs);
+}
+.image-grid--single {
+  grid-template-columns: 1fr;
+}
+.image-grid--double {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.image-grid--grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .image-grid img {
   width: 100%;
@@ -391,13 +456,28 @@ onMounted(load);
   border-radius: var(--jiyu-radius-xs);
 }
 .image-frame {
+  position: relative;
+  display: grid;
   aspect-ratio: 1;
+  place-items: center;
   overflow: hidden;
   border-radius: var(--jiyu-radius-xs);
   background: var(--jiyu-color-surface-soft);
 }
+.image-grid--single .image-frame {
+  aspect-ratio: 16 / 9;
+}
 .image-frame img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+.image-fallback {
+  position: absolute;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
 }
 .video-link {
   display: inline-block;
@@ -457,6 +537,11 @@ onMounted(load);
 }
 .state p {
   color: var(--jiyu-color-muted);
+}
+@media (max-width: 900px) {
+  .post-list {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 600px) {
   .community-shell {

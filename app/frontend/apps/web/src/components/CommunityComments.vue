@@ -10,11 +10,15 @@ const props = defineProps<{ targetType: CommentTargetType; targetId: number }>()
 const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
-const comments = ref<PageResult<CommentView>>({ items: [], page: 1, size: 50, total: 0 });
+const comments = ref<PageResult<CommentView>>({ items: [], page: 1, size: 20, total: 0 });
 const content = ref("");
 const replyTo = ref<CommentView>();
 const loading = ref(true);
+const loadingMore = ref(false);
 const sending = ref(false);
+const error = ref("");
+const loadMoreError = ref("");
+const hasMore = computed(() => comments.value.items.length < comments.value.total);
 
 const topComments = computed(() => comments.value.items.filter((comment) => !comment.parentId));
 const replies = (id: number) => comments.value.items.filter((comment) => comment.parentId === id);
@@ -27,15 +31,41 @@ function formatDate(value: string) {
   return new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 }
 
-async function loadComments() {
-  loading.value = true;
+async function loadComments(reset = true) {
+  if (reset) {
+    loading.value = true;
+    error.value = "";
+  } else {
+    loadingMore.value = true;
+    loadMoreError.value = "";
+  }
   try {
-    comments.value = (await listComments(props.targetType, props.targetId)).data;
+    const page = reset ? 1 : comments.value.page + 1;
+    const response = await listComments(
+      props.targetType,
+      props.targetId,
+      page,
+      comments.value.size,
+    );
+    comments.value = reset
+      ? response.data
+      : { ...response.data, items: [...comments.value.items, ...response.data.items] };
   } catch (cause) {
-    ElMessage.error(cause instanceof ApiError ? cause.message : "评论加载失败，请重试");
+    const message = cause instanceof ApiError ? cause.message : "评论加载失败，请重试";
+    if (reset) {
+      error.value = message;
+      ElMessage.error(message);
+    } else {
+      loadMoreError.value = message;
+    }
   } finally {
     loading.value = false;
+    loadingMore.value = false;
   }
+}
+
+async function loadMore() {
+  if (!loadingMore.value && hasMore.value) await loadComments(false);
 }
 
 async function requireLogin() {
@@ -64,7 +94,9 @@ async function send() {
     replyTo.value = undefined;
     await loadComments();
   } catch (cause) {
-    ElMessage.error(cause instanceof ApiError ? cause.message : "评论发布失败，请重试");
+    const message = cause instanceof ApiError ? cause.message : "评论发布失败，请重试";
+    error.value = message;
+    ElMessage.error(message);
   } finally {
     sending.value = false;
   }
@@ -128,6 +160,10 @@ onMounted(loadComments);
       </div>
     </div>
     <div v-if="loading" class="comment-state">正在加载评论…</div>
+    <div v-else-if="error && !comments.items.length" class="comment-state comment-state--error">
+      <p>{{ error }}</p>
+      <el-button size="small" @click="loadComments()">重新加载</el-button>
+    </div>
     <div v-else-if="!comments.items.length" class="comment-state">
       还没有评论，来留下第一条交流吧。
     </div>
@@ -154,6 +190,13 @@ onMounted(loadComments);
           </div>
         </div>
       </article>
+    </div>
+    <div v-if="hasMore && !loading" class="load-more">
+      <div v-if="loadMoreError" class="load-more-error" role="alert">
+        <span>{{ loadMoreError }}</span>
+        <el-button size="small" :loading="loadingMore" @click="loadMore">重试加载</el-button>
+      </div>
+      <el-button v-else :loading="loadingMore" @click="loadMore">加载更多评论</el-button>
     </div>
   </section>
 </template>
@@ -243,5 +286,24 @@ onMounted(loadComments);
   padding: var(--jiyu-space-xl);
   color: var(--jiyu-color-muted);
   text-align: center;
+}
+.comment-state--error,
+.comment-state p {
+  color: var(--jiyu-color-danger);
+}
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--jiyu-space-lg);
+}
+.load-more-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jiyu-space-sm);
+  width: 100%;
+  color: var(--jiyu-color-danger);
+  font-size: var(--jiyu-font-label);
 }
 </style>

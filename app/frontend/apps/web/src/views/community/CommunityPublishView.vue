@@ -4,6 +4,7 @@ import { ElMessage } from "element-plus";
 import { ApiError, createPost, getPost, updatePost, uploadMedia } from "@jiyu/api-client";
 import { POST_TYPE_TEXT, type PostType } from "@jiyu/shared";
 import SiteHeader from "../../components/SiteHeader.vue";
+import { safeMediaUrl } from "../../utils/media";
 import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
@@ -93,8 +94,9 @@ async function submit() {
       images: images.value,
       videoUrl: videoUrl.value.trim() || undefined,
     };
-    const post = (isEdit.value ? await updatePost(postId.value, payload) : await createPost(payload))
-      .data;
+    const post = (
+      isEdit.value ? await updatePost(postId.value, payload) : await createPost(payload)
+    ).data;
     ElMessage.success(isEdit.value ? "动态已保存" : "动态已发布");
     await router.push(`/posts/${post.id}`);
   } catch (cause) {
@@ -122,52 +124,104 @@ onMounted(load);
           <h1>{{ pageTitle }}</h1>
           <p>把调试现场、项目进展或一个值得讨论的问题写下来。</p>
         </div>
-        <form class="editor-panel" @submit.prevent="submit">
-          <label
-            >动态类型
-            <div class="type-options">
-              <button
-                v-for="(label, value) in POST_TYPE_TEXT"
-                :key="value"
-                type="button"
-                :class="{ active: type === value }"
-                @click="type = value as PostType"
+        <div class="editor-layout">
+          <form class="editor-panel" @submit.prevent="submit">
+            <label
+              >动态类型
+              <div class="type-options">
+                <button
+                  v-for="(label, value) in POST_TYPE_TEXT"
+                  :key="value"
+                  type="button"
+                  :class="{ active: type === value }"
+                  @click="type = value as PostType"
+                >
+                  {{ label }}
+                </button>
+              </div></label
+            ><label
+              >正文<el-input
+                v-model="text"
+                type="textarea"
+                :rows="8"
+                maxlength="500"
+                show-word-limit
+                placeholder="今天在机器人开发中有什么新发现？" /></label
+            ><label
+              >图片 <span class="hint">最多 9 张，与视频二选一</span>
+              <input
+                ref="imageFileInput"
+                hidden
+                type="file"
+                accept="image/*"
+                multiple
+                @change="uploadImages"
+              />
+              <el-button
+                native-type="button"
+                :loading="uploading"
+                :disabled="Boolean(videoUrl)"
+                @click="imageFileInput?.click()"
+                >选择图片</el-button
               >
-                {{ label }}
-              </button>
-            </div></label
-          ><label
-            >正文<el-input
-              v-model="text"
-              type="textarea"
-              :rows="8"
-              maxlength="500"
-              show-word-limit
-              placeholder="今天在机器人开发中有什么新发现？" /></label
-          ><label
-            >图片 <span class="hint">最多 9 张，与视频二选一</span>
-            <input ref="imageFileInput" hidden type="file" accept="image/*" multiple @change="uploadImages" />
-            <el-button type="button" :loading="uploading" :disabled="Boolean(videoUrl)" @click="imageFileInput?.click()">选择图片</el-button>
-            <div class="url-chips">
-              <span v-for="(image, index) in images" :key="image" class="media-chip"
-                ><img :src="image" alt="图片预览" loading="lazy" /><button type="button" @click="removeImage(index)">×</button></span
+              <div class="url-chips">
+                <span v-for="(image, index) in images" :key="image" class="media-chip">
+                  <span class="media-thumb-fallback">图片预览不可用</span>
+                  <img
+                    v-if="safeMediaUrl(image)"
+                    :src="safeMediaUrl(image) || undefined"
+                    alt="图片预览"
+                    loading="lazy"
+                  />
+                  <button type="button" @click="removeImage(index)">×</button>
+                </span>
+              </div></label
+            ><label
+              >视频 <span class="hint">最多 1 个，不能与图片同时添加</span
+              ><input
+                ref="videoFileInput"
+                hidden
+                type="file"
+                accept="video/mp4,video/webm"
+                @change="uploadVideo"
+              /><el-button
+                native-type="button"
+                :loading="uploading"
+                :disabled="images.length > 0"
+                @click="videoFileInput?.click()"
+                >选择视频</el-button
+              ><video
+                v-if="safeMediaUrl(videoUrl)"
+                :src="safeMediaUrl(videoUrl) || undefined"
+                controls
+                preload="metadata"
+                class="video-preview"
+              /><button v-if="videoUrl" type="button" class="remove-media" @click="videoUrl = ''">
+                移除视频
+              </button></label
             >
-            </div></label
-          ><label
-            >视频 <span class="hint">最多 1 个，不能与图片同时添加</span
-            ><input ref="videoFileInput" hidden type="file" accept="video/mp4,video/webm" @change="uploadVideo" /><el-button type="button" :loading="uploading" :disabled="images.length > 0" @click="videoFileInput?.click()">选择视频</el-button
-            ><video v-if="videoUrl" :src="videoUrl" controls preload="metadata" class="video-preview" /><button v-if="videoUrl" type="button" class="remove-media" @click="videoUrl = ''">移除视频</button></label>
-          <div class="actions">
-            <el-button @click="router.push(backPath)">取消</el-button
-            ><el-button
-              type="primary"
-              native-type="submit"
-              :loading="saving"
-              :disabled="!text.trim() || Boolean(images.length && videoUrl.trim())"
-              >{{ isEdit ? "保存动态" : "发布动态" }}</el-button
-            >
-          </div>
-        </form>
+            <div class="actions">
+              <el-button @click="router.push(backPath)">取消</el-button
+              ><el-button
+                type="primary"
+                native-type="submit"
+                :loading="saving"
+                :disabled="!text.trim() || Boolean(images.length && videoUrl.trim())"
+                >{{ isEdit ? "保存动态" : "发布动态" }}</el-button
+              >
+            </div>
+          </form>
+          <aside class="publish-aside">
+            <p class="kicker">VISIBILITY &amp; PERMISSION</p>
+            <h2>发布边界</h2>
+            <ul>
+              <li>动态发布后进入公开社区列表。</li>
+              <li>只有作者可以编辑、删除或切换求助状态。</li>
+              <li>图片最多 9 张，视频最多 1 个，两者不可混用。</li>
+              <li>媒体预览只使用后端上传接口返回的 URL。</li>
+            </ul>
+          </aside>
+        </div>
       </template>
     </section>
   </main>
@@ -205,13 +259,40 @@ h1 {
   margin: 0;
   color: var(--jiyu-color-muted);
 }
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--jiyu-space-lg);
+  align-items: start;
+}
+.editor-panel,
+.publish-aside {
+  padding: var(--jiyu-space-xl);
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-lg);
+  background: var(--jiyu-color-surface);
+  box-shadow: 0 18px 50px rgb(23 50 77 / 5%);
+}
 .editor-panel {
   display: grid;
   gap: var(--jiyu-space-lg);
-  padding: var(--jiyu-space-xl);
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
-  background: var(--jiyu-color-surface);
+}
+.publish-aside {
+  position: sticky;
+  top: var(--jiyu-space-xl);
+}
+.publish-aside h2 {
+  margin: var(--jiyu-space-xs) 0 var(--jiyu-space-md);
+  color: var(--jiyu-color-primary-deep);
+  font-size: var(--jiyu-font-headline);
+}
+.publish-aside ul {
+  display: grid;
+  gap: var(--jiyu-space-sm);
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--jiyu-color-muted);
+  line-height: var(--jiyu-line-body);
 }
 label {
   display: grid;
@@ -253,18 +334,48 @@ label {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-regular);
 }
-.media-chip { display: inline-flex; align-items: center; gap: var(--jiyu-space-xs); }
-.media-chip img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--jiyu-radius-sm); }
-.video-preview { display: block; width: min(100%, 420px); max-height: 240px; margin-top: var(--jiyu-space-sm); border-radius: var(--jiyu-radius-sm); background: #111; }
-.remove-media { width: fit-content; border: 0; color: var(--jiyu-color-danger); background: transparent; cursor: pointer; }
+.media-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jiyu-space-xs);
+}
+.media-chip img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--jiyu-radius-sm);
+}
+.media-thumb-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  color: var(--jiyu-color-muted);
+  font-size: 9px;
+  text-align: center;
+}
+.video-preview {
+  display: block;
+  width: min(100%, 420px);
+  max-height: 240px;
+  margin-top: var(--jiyu-space-sm);
+  border-radius: var(--jiyu-radius-sm);
+  background: #111;
+}
+.remove-media {
+  width: fit-content;
+  border: 0;
+  color: var(--jiyu-color-danger);
+  background: transparent;
+  cursor: pointer;
+}
 .url-chips button {
   border: 0;
   background: transparent;
   cursor: pointer;
-}
-.error {
-  margin: 0;
-  color: var(--jiyu-color-danger);
 }
 .actions {
   display: flex;
@@ -282,8 +393,17 @@ label {
 .state h2 {
   color: var(--jiyu-color-primary-deep);
 }
+@media (max-width: 820px) {
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+  .publish-aside {
+    position: static;
+  }
+}
 @media (max-width: 600px) {
-  .editor-panel {
+  .editor-panel,
+  .publish-aside {
     padding: var(--jiyu-space-lg);
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { ApiError, listArticles } from "@jiyu/api-client";
@@ -13,10 +13,12 @@ import CommunityTabs from "../../components/CommunityTabs.vue";
 import SiteHeader from "../../components/SiteHeader.vue";
 import { useAuthStore } from "../../stores/auth";
 import ToggleActions from "../../components/ToggleActions.vue";
+import { safeMediaUrl } from "../../utils/media";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const category = ref<ArticleCategory>();
+const search = ref("");
 const articles = ref<PageResult<ArticleView>>({ items: [], page: 1, size: 12, total: 0 });
 const initialLoading = ref(true);
 const refreshing = ref(false);
@@ -24,6 +26,15 @@ const error = ref("");
 let articleRequestSeq = 0;
 let hasLoadedArticles = false;
 const categories = Object.entries(ARTICLE_CATEGORY_TEXT) as [ArticleCategory, string][];
+const filteredArticles = computed(() => {
+  const keyword = search.value.trim().toLowerCase();
+  if (!keyword) return articles.value.items;
+  return articles.value.items.filter((article) =>
+    `${article.title} ${article.summary || ""} ${ARTICLE_CATEGORY_TEXT[article.category]}`
+      .toLowerCase()
+      .includes(keyword),
+  );
+});
 function author(a: ArticleView) {
   return a.author.nickname || a.author.username;
 }
@@ -34,14 +45,14 @@ function date(v: string) {
     day: "numeric",
   });
 }
-async function load() {
+async function load(page = 1) {
   const requestSeq = ++articleRequestSeq;
   const isInitialLoad = !hasLoadedArticles;
   if (isInitialLoad) initialLoading.value = true;
   else refreshing.value = true;
   error.value = "";
   try {
-    const response = await listArticles(1, 12, category.value);
+    const response = await listArticles(page, 12, category.value);
     if (requestSeq !== articleRequestSeq) return;
     articles.value = response.data;
     hasLoadedArticles = true;
@@ -64,6 +75,14 @@ function choose(value?: ArticleCategory) {
   category.value = value;
   void router.replace({ query: value ? { category: value } : undefined });
 }
+
+function handlePageChange(page: number) {
+  void load(page);
+}
+
+function safeCover(article: ArticleView) {
+  return safeMediaUrl(article.coverUrl);
+}
 async function publish() {
   if (!auth.isAuthenticated) {
     ElMessage.info("登录后即可写文章");
@@ -77,7 +96,10 @@ onMounted(() => {
   if (categories.some(([key]) => key === value)) category.value = value as ArticleCategory;
   load();
 });
-watch(() => route.query.category, load);
+watch(
+  () => route.query.category,
+  () => load(1),
+);
 </script>
 <template>
   <main class="forum-page">
@@ -92,11 +114,21 @@ watch(() => route.query.category, load);
         <el-button type="primary" @click="publish">写一篇文章</el-button>
       </div>
       <CommunityTabs />
+      <div class="forum-tools">
+        <el-input
+          v-model="search"
+          class="forum-search"
+          clearable
+          placeholder="搜索本页标题、摘要或领域"
+        />
+        <span class="forum-search-note">搜索仅作用于本页已加载文章</span>
+      </div>
       <div class="filters">
-        <button :class="{ active: !category }" @click="choose()">全部</button
+        <button type="button" :class="{ active: !category }" @click="choose()">全部</button
         ><button
           v-for="[value, label] in categories"
           :key="value"
+          type="button"
           :class="{ active: category === value }"
           @click="choose(value)"
         >
@@ -124,9 +156,14 @@ watch(() => route.query.category, load);
           <p>写下你的第一个项目复盘或技术笔记。</p>
           <el-button type="primary" @click="publish">开始写作</el-button>
         </div>
+        <div v-else-if="!filteredArticles.length" class="state">
+          <h2>当前页没有匹配文章</h2>
+          <p>清除搜索或切换领域，也可以进入下一页继续查找。</p>
+          <el-button @click="search = ''">清除搜索</el-button>
+        </div>
         <div v-else class="article-list">
           <article
-            v-for="article in articles.items"
+            v-for="article in filteredArticles"
             :key="article.id"
             class="article-card"
             @click="router.push(`/articles/${article.id}`)"
@@ -156,12 +193,29 @@ watch(() => route.query.category, load);
                 @click.stop
               />
             </div>
-            <img v-if="article.coverUrl" :src="article.coverUrl" :alt="article.title" loading="lazy" /><span
-              class="arrow"
-              >→</span
-            >
+            <div class="article-cover">
+              <span class="cover-fallback">文章封面不可用</span>
+              <img
+                v-if="safeCover(article)"
+                :src="safeCover(article) || undefined"
+                :alt="article.title"
+                loading="lazy"
+                @error="($event.target as HTMLImageElement).hidden = true"
+              />
+            </div>
+            <span class="arrow">→</span>
           </article>
         </div>
+        <el-pagination
+          v-if="!initialLoading && articles.total > articles.size"
+          class="pagination"
+          background
+          layout="prev, pager, next"
+          :current-page="articles.page"
+          :page-size="articles.size"
+          :total="articles.total"
+          @current-change="handlePageChange"
+        />
       </div>
     </section>
   </main>
@@ -201,6 +255,20 @@ h1 {
 .hero p:last-child {
   margin: 0;
   color: var(--jiyu-color-muted);
+}
+.forum-tools {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--jiyu-space-md);
+  margin-bottom: var(--jiyu-space-md);
+}
+.forum-search {
+  max-width: 440px;
+}
+.forum-search-note {
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
 }
 .filters {
   display: flex;
@@ -319,11 +387,34 @@ h1 {
   font: inherit;
   text-decoration: none;
 }
-.article-card img {
-  width: 120px;
-  height: 84px;
-  object-fit: cover;
+.article-cover {
+  position: relative;
+  display: grid;
+  width: 150px;
+  aspect-ratio: 16 / 10;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
   border-radius: var(--jiyu-radius-sm);
+  color: var(--jiyu-color-muted);
+  background: var(--jiyu-color-surface-soft);
+  font-size: var(--jiyu-font-label);
+}
+.article-cover img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-fallback {
+  padding: var(--jiyu-space-sm);
+  text-align: center;
+}
+.pagination {
+  justify-content: center;
+  margin-top: var(--jiyu-space-xl);
 }
 .arrow {
   color: var(--jiyu-color-primary);
@@ -342,16 +433,22 @@ h1 {
 .state p {
   color: var(--jiyu-color-muted);
 }
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .forum-shell {
+    width: min(calc(100% - 2 * var(--jiyu-space-md)), 1000px);
     padding-top: var(--jiyu-space-xl);
   }
-  .hero {
-    align-items: start;
+  .hero,
+  .forum-tools {
+    align-items: stretch;
     flex-direction: column;
   }
-  .article-card img {
-    display: none;
+  .article-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .article-cover {
+    width: 100%;
   }
 }
 </style>

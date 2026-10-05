@@ -6,6 +6,7 @@ import { ARTICLE_CATEGORY_TEXT, type ArticleCategory } from "@jiyu/shared";
 import "vditor/dist/index.css";
 import SiteHeader from "../../components/SiteHeader.vue";
 import { useRoute, useRouter } from "vue-router";
+import { safeMediaUrl } from "../../utils/media";
 
 const route = useRoute();
 const router = useRouter();
@@ -225,7 +226,8 @@ async function mountEditor(): Promise<void> {
       minHeight: 560,
       cdn: "/vditor",
       cache: { enable: false },
-      placeholder: "支持 Markdown：## 标题、``` 代码块、*说明*。选中文字后再点工具栏按钮可加粗/斜体",
+      placeholder:
+        "支持 Markdown：## 标题、``` 代码块、*说明*。选中文字后再点工具栏按钮可加粗/斜体",
       value: content.value,
       lang: "zh_CN",
       toolbar: editorToolbar,
@@ -253,12 +255,12 @@ async function mountEditor(): Promise<void> {
       upload: {
         accept: "image/*",
         multiple: false,
-          handler: async (files) => {
-            const file = files[0];
-            if (!file) return null;
-            await insertUploadedImage(file);
-            return null;
-          },
+        handler: async (files) => {
+          const file = files[0];
+          if (!file) return null;
+          await insertUploadedImage(file);
+          return null;
+        },
       },
     });
     vditor.value = instance;
@@ -396,7 +398,13 @@ onBeforeUnmount(() => {
           <p>把一次完整的思考留在这里，正文支持 Markdown、代码块、表格和图片 URL。</p>
         </div>
         <form class="editor-panel" @submit.prevent="submit">
-          <input ref="inlineImageInput" hidden type="file" accept="image/*" @change="uploadInlineImage" />
+          <input
+            ref="inlineImageInput"
+            hidden
+            type="file"
+            accept="image/*"
+            @change="uploadInlineImage"
+          />
           <label
             >文章分类<el-select v-model="category"
               ><el-option
@@ -421,15 +429,32 @@ onBeforeUnmount(() => {
               placeholder="用一两句话说明文章解决了什么问题。" /></label
           ><label
             >封面 <span class="hint">可选，上传后使用本地媒体地址</span
-            ><input ref="coverInput" hidden type="file" accept="image/*" @change="uploadCover" /><el-button type="button" :loading="uploadingCover" @click="coverInput?.click()">选择封面</el-button
-            ><img v-if="coverUrl" class="cover-preview" :src="coverUrl" alt="文章封面预览" loading="lazy" /></label
-          ><div class="field"
-            ><span class="field-label"
+            ><input
+              ref="coverInput"
+              hidden
+              type="file"
+              accept="image/*"
+              @change="uploadCover"
+            /><el-button native-type="button" :loading="uploadingCover" @click="coverInput?.click()"
+              >选择封面</el-button
+            ><img
+              v-if="safeMediaUrl(coverUrl)"
+              class="cover-preview"
+              :src="safeMediaUrl(coverUrl) || undefined"
+              alt="文章封面预览"
+              loading="lazy"
+            /><span v-else-if="coverUrl" class="cover-preview-fallback">封面预览不可用</span></label
+          >
+          <div class="field">
+            <span class="field-label"
               >正文
-            <span class="hint"
-              >{{ editorLength }}/20000。选中文字后再点格式按钮即可加粗/斜体；支持代码块、表格与图片链接。</span
-            ></span
-            ><div class="editor-stage">
+              <span class="hint"
+                >{{
+                  editorLength
+                }}/20000。选中文字后再点格式按钮即可加粗/斜体；支持代码块、表格与图片链接。</span
+              ></span
+            >
+            <div class="editor-stage">
               <div v-if="editorLoading" class="editor-loading" role="status">编辑器加载中…</div>
               <div v-else-if="editorError" class="editor-failure">
                 <strong>{{ editorError }}</strong>
@@ -454,8 +479,8 @@ onBeforeUnmount(() => {
                 class="vditor-host"
                 :class="{ 'is-hidden': editorLoading || editorError || plainTextMode }"
               ></div>
-            </div></div
-          >
+            </div>
+          </div>
           <p v-if="editorLength > 20000" class="error">正文不能超过 20000 个字符。</p>
           <div class="actions">
             <el-button @click="router.push(backPath)">取消</el-button
@@ -539,7 +564,13 @@ label {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-regular);
 }
-.cover-preview { display: block; width: min(100%, 360px); max-height: 200px; object-fit: cover; border-radius: var(--jiyu-radius-sm); }
+.cover-preview {
+  display: block;
+  width: min(100%, 360px);
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: var(--jiyu-radius-sm);
+}
 .vditor-host.is-hidden {
   opacity: 0;
   pointer-events: none;

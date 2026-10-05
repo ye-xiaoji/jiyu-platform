@@ -7,6 +7,7 @@ import { HELP_STATUS_TEXT, POST_TYPE_TEXT, type PostDetailView as Post } from "@
 import SiteHeader from "../../components/SiteHeader.vue";
 import CommunityComments from "../../components/CommunityComments.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
+import { safeMediaUrl } from "../../utils/media";
 const route = useRoute();
 const router = useRouter();
 const post = ref<Post>();
@@ -17,6 +18,18 @@ function authorName() {
 }
 function date(v: string) {
   return new Date(v).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+}
+function safeImages() {
+  return (post.value?.images ?? [])
+    .map(safeMediaUrl)
+    .filter((value): value is string => Boolean(value))
+    .slice(0, 9);
+}
+function safeVideo() {
+  return safeMediaUrl(post.value?.videoUrl);
+}
+function hideImage(event: Event) {
+  (event.currentTarget as HTMLImageElement).hidden = true;
 }
 async function load() {
   try {
@@ -70,8 +83,7 @@ onMounted(load);
           <div class="meta">
             <span class="type-chip">{{ POST_TYPE_TEXT[post.type] }}</span
             ><span v-if="post.type === 'HELP' && post.helpStatus" class="help-chip">
-              {{ HELP_STATUS_TEXT[post.helpStatus] }}
-            </span
+              {{ HELP_STATUS_TEXT[post.helpStatus] }} </span
             ><span>{{ authorName() }} · {{ date(post.createdAt) }}</span
             ><RouterLink v-if="post.isOwner" :to="`/posts/${post.id}/edit`">编辑</RouterLink
             ><button
@@ -93,10 +105,23 @@ onMounted(load);
             :favorite="post.isFavorited"
             :favorite-count="post.favoriteCount"
           />
-          <div v-if="post.images.length" class="image-grid">
-            <img v-for="image in post.images" :key="image" :src="image" alt="动态图片" loading="lazy" />
+          <div v-if="safeImages().length" class="image-grid">
+            <div
+              v-for="(image, index) in safeImages()"
+              :key="`${post.id}-${index}`"
+              class="image-frame"
+            >
+              <span class="image-fallback">动态图片不可用</span>
+              <img :src="image" alt="动态图片" loading="lazy" @error="hideImage" />
+            </div>
           </div>
-          <video v-if="post.videoUrl" class="post-video" :src="post.videoUrl" controls preload="metadata" />
+          <video
+            v-if="safeVideo()"
+            class="post-video"
+            :src="safeVideo() || undefined"
+            controls
+            preload="metadata"
+          />
         </article>
         <CommunityComments target-type="POST" :target-id="post.id"
       /></template>
@@ -109,7 +134,7 @@ onMounted(load);
   background: var(--jiyu-color-bg);
 }
 .detail-shell {
-  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 760px);
+  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 960px);
   margin: 0 auto;
   padding: var(--jiyu-space-xl) 0 var(--jiyu-space-section);
 }
@@ -122,8 +147,9 @@ onMounted(load);
   margin-top: var(--jiyu-space-xl);
   padding: var(--jiyu-space-xl);
   border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
+  border-radius: var(--jiyu-radius-lg);
   background: var(--jiyu-color-surface);
+  box-shadow: 0 18px 50px rgb(23 50 77 / 5%);
 }
 .meta {
   display: flex;
