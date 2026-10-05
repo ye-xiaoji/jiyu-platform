@@ -61,6 +61,7 @@
 - [正式前端迁移批次G-v1](plan/正式前端迁移批次G-v1.md)：新增正式 `/ai` 全屏页并复用 AI store/SSE、停止、引用、配额和会话 API，保留其他页面右下浮层；含 Ai 集成测试和三档视口结果
 - [正式前端迁移批次H1-v1](plan/正式前端迁移批次H1-v1.md)：迁移管理端统一 Shell、认证/强制改密、概览、订单、商品与内容视觉，保留 ADMIN 权限、状态机、乐观锁和写操作边界
 - [正式前端迁移批次H2-v1](plan/正式前端迁移批次H2-v1.md)：迁移管理端购买意愿、用户、AI 与媒体页面，收口筛选占位、状态呈现、真实写操作和唯一 Shell 约束
+- [正式前端迁移批次H2-v1-review](plan/正式前端迁移批次H2-v1-review.md)：批次 H2 Review 记录（购买意愿/用户/AI 统计/媒体管理迁移、状态机与权限边界、isolated 实例真实登录、四页三档视口与中文占位复核）
 - [正式前端迁移批次H1-v1-review](plan/正式前端迁移批次H1-v1-review.md)：批次 H1 Review 记录（管理端统一 Shell、认证/强制改密、概览/订单/商品/内容迁移、ADMIN 权限与乐观锁/状态机边界、Admin 集成测试 7/7、三档视口与筛选下拉英文 "Select" 返修复验）
 - [正式前端迁移批次G-v1-review](plan/正式前端迁移批次G-v1-review.md)：批次 G Review 记录（`/ai` 全屏路由、AI store/SSE 复用、停止/引用/配额、浮层共存、AI 集成与三档视口复核）
 - [正式前端迁移批次F-v1-review](plan/正式前端迁移批次F-v1-review.md)：批次 F Review 记录（资料/统计、六个 Tab、头像媒体白名单、账号安全、强制改密、Account/Interaction/PurchaseIntent/Media 集成与三档视口复核）
