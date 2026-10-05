@@ -55,6 +55,7 @@
 - [正式前端迁移批次B-v1](plan/正式前端迁移批次B-v1.md)：迁移用户端认证与账号安全视觉，保留正式登录/注册/邮箱验证/重置密码 API、store 和路由契约；含正向后端集成测试与三档浏览器检查结果
 - [正式前端迁移批次C1-v1](plan/正式前端迁移批次C1-v1.md)：迁移正式公开首页与 `/` 路由边界，接入正式商品/动态/文章 API、本地 Hero/世界素材和同源媒体 fallback；含 web/admin 门禁、三档视口、空/错态与路由边界验证
 - [正式前端迁移批次C2-v1](plan/正式前端迁移批次C2-v1.md)：迁移正式商城列表与商品详情视觉，保留真实分类/商品 API、URL 筛选、分页、SKU、购物车、购买意向和 AI 咨询边界；含 web/admin 与商品集成测试结果
+- [正式前端迁移批次C2-v1-review](plan/正式前端迁移批次C2-v1-review.md)：批次 C2 Review 记录（商城筛选/分页、商品详情/SKU、正式 API 契约、统一媒体 helper 与三档视口复核）
 - [正式前端迁移批次C1-v1-review](plan/正式前端迁移批次C1-v1-review.md)：批次 C1 Review 记录（公开首页、正式列表 API、素材 fallback、路由边界、三档视口与状态复核）
 - [正式前端迁移批次B-v1-review](plan/正式前端迁移批次B-v1-review.md)：批次 B Review 记录（认证视觉迁移、正式 API/store/路由契约不回退、构建、集成测试与三档浏览器复核）
 - [正式前端迁移批次A-v1-review](plan/正式前端迁移批次A-v1-review.md)：批次 A Review 记录（token 增量迁移、全局页脚/壳层、web/admin 门禁与视口复核）
