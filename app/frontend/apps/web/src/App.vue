@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useRoute } from "vue-router";
 import AiAssistant from "./components/AiAssistant.vue";
 import SiteFooter from "./components/SiteFooter.vue";
 import { useAuthStore } from "./stores/auth";
 
 const auth = useAuthStore();
+const route = useRoute();
+const isAiPage = computed(() => route.path === "/ai");
 </script>
 
 <template>
@@ -17,9 +21,9 @@ const auth = useAuthStore();
         </Transition>
       </RouterView>
     </div>
-    <SiteFooter />
+    <SiteFooter v-if="!isAiPage" />
   </div>
-  <AiAssistant v-if="auth.isAuthenticated" />
+  <AiAssistant v-if="auth.isAuthenticated && !isAiPage" />
 </template>
 
 <style>

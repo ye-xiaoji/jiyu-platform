@@ -49,6 +49,11 @@ export const router = createRouter({
       component: () => import("../views/me/MeView.vue"),
       meta: { requiresAuth: true },
     },
+    {
+      path: "/ai",
+      component: () => import("../views/ai/AiPage.vue"),
+      meta: { requiresAuth: true },
+    },
     { path: "/community", component: () => import("../views/community/CommunityHomeView.vue") },
     {
       path: "/community/publish",

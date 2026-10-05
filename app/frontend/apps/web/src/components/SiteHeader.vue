@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
-import { useAiStore } from "../stores/ai";
 import { useCartStore } from "../stores/cart";
 
 const props = defineProps<{ bordered?: boolean }>();
 const route = useRoute();
-const router = useRouter();
 const auth = useAuthStore();
-const ai = useAiStore();
 const cart = useCartStore();
 const activeGroup = computed(() => {
   const path = route.path;
@@ -23,11 +20,6 @@ const activeGroup = computed(() => {
   }
   return "";
 });
-
-function openAi() {
-  if (auth.isAuthenticated) ai.openPanel();
-  else void router.push("/login");
-}
 
 onMounted(() => {
   void cart.ensureCount();
@@ -47,7 +39,8 @@ onMounted(() => {
       <RouterLink to="/mall" :class="{ active: activeGroup === 'mall' }">商城</RouterLink>
       <RouterLink to="/community" :class="{ active: activeGroup === 'community' }"
         >技术社区</RouterLink
-      ><RouterLink to="/forum" :class="{ active: activeGroup === 'forum' }">技术论坛</RouterLink><button type="button" @click="openAi">AI 助手</button>
+      ><RouterLink to="/forum" :class="{ active: activeGroup === 'forum' }">技术论坛</RouterLink
+      ><RouterLink to="/ai">AI 助手</RouterLink>
     </nav>
     <div class="site-actions">
       <RouterLink class="cart-link" to="/cart">
@@ -55,7 +48,12 @@ onMounted(() => {
         <sup v-if="auth.isAuthenticated" class="cart-badge">{{ cart.count }}</sup>
       </RouterLink>
       <RouterLink v-if="auth.isAuthenticated" class="orders-link" to="/orders">订单</RouterLink>
-      <span v-if="auth.isAuthenticated" class="site-user" :title="auth.user?.nickname || auth.user?.username">{{ auth.user?.nickname || auth.user?.username }}</span>
+      <span
+        v-if="auth.isAuthenticated"
+        class="site-user"
+        :title="auth.user?.nickname || auth.user?.username"
+        >{{ auth.user?.nickname || auth.user?.username }}</span
+      >
       <RouterLink v-if="auth.isAuthenticated" class="me-link" to="/me">我的</RouterLink>
       <slot name="actions" />
     </div>
@@ -174,5 +172,12 @@ onMounted(() => {
     display: none;
   }
 }
-.site-user { max-width: 120px; overflow: hidden; color: var(--jiyu-color-primary-deep); font-size: var(--jiyu-font-label); text-overflow: ellipsis; white-space: nowrap; }
+.site-user {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--jiyu-color-primary-deep);
+  font-size: var(--jiyu-font-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>
