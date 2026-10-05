@@ -1,28 +1,47 @@
 <script setup lang="ts">
 import AiAssistant from "./components/AiAssistant.vue";
+import SiteFooter from "./components/SiteFooter.vue";
 import { useAuthStore } from "./stores/auth";
 
 const auth = useAuthStore();
 </script>
 
 <template>
-  <RouterView v-slot="{ Component }">
-    <Transition name="fade">
-      <div class="route-transition">
-        <component :is="Component" />
-      </div>
-    </Transition>
-  </RouterView>
+  <div class="app-shell">
+    <div class="app-shell__content">
+      <RouterView v-slot="{ Component }">
+        <Transition name="fade">
+          <div class="route-transition">
+            <component :is="Component" />
+          </div>
+        </Transition>
+      </RouterView>
+    </div>
+    <SiteFooter />
+  </div>
   <AiAssistant v-if="auth.isAuthenticated" />
 </template>
 
 <style>
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.app-shell__content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 150ms ease;
+  transition: opacity var(--jiyu-motion-duration-fast) var(--jiyu-motion-ease-out);
 }
 
 .route-transition {
+  flex: 1 0 auto;
   min-height: 100vh;
 }
 

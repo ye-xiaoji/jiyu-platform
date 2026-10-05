@@ -35,6 +35,12 @@
   --jiyu-space-lg: 24px;
   --jiyu-space-xl: 40px;
   --jiyu-space-section: 68px;
+  --jiyu-layout-page-max: 1200px;
+  --jiyu-layout-wide-max: 1440px;
+  --jiyu-header-height: 76px;
+  --jiyu-header-height-compact: 56px;
+  --jiyu-header-scroll-threshold: 24px;
+  --jiyu-section-spacing: 80px;
 
   --jiyu-font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
   --jiyu-font-label: 11px;
@@ -57,7 +63,16 @@
   --jiyu-input-height: 42px;
 
   --jiyu-shadow-panel: 0 6px 8px rgb(23 50 77 / 10%);
+  --jiyu-shadow-hover: 0 12px 28px rgb(23 50 77 / 13%);
   --jiyu-focus-ring: 0 0 0 3px rgb(42 111 151 / 10%);
+  --jiyu-motion-duration-fast: 150ms;
+  --jiyu-motion-duration-ease: 200ms;
+  --jiyu-motion-duration-reveal: 450ms;
+  --jiyu-motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --jiyu-reveal-distance: 14px;
+  --jiyu-radius-card: var(--jiyu-radius-md);
+  --jiyu-radius-composer: 18px;
+  --jiyu-radius-control: var(--jiyu-radius-sm);
 
   --el-color-primary: var(--jiyu-color-primary);
   --el-color-primary-light-3: #6d9dbc;
