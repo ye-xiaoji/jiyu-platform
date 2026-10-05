@@ -3,7 +3,12 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ApiError, completeOrder, getAdminOrderDetail, shipOrder } from "@jiyu/api-client";
 import { ElMessage } from "element-plus";
-import { formatPriceCents, ORDER_STATUS_TEXT, type AdminOrderDetailView } from "@jiyu/shared";
+import {
+  formatPriceCents,
+  ORDER_STATUS_TEXT,
+  safeMediaUrl,
+  type AdminOrderDetailView,
+} from "@jiyu/shared";
 import AdminShell from "../../components/AdminShell.vue";
 
 const route = useRoute();
@@ -11,9 +16,20 @@ const router = useRouter();
 const order = ref<AdminOrderDetailView | null>(null);
 const loading = ref(true);
 const error = ref("");
+const errorCode = ref("");
 const action = ref<"ship" | "complete">();
 const canShip = computed(() => order.value?.status === "PAID");
 const canComplete = computed(() => order.value?.status === "SHIPPED");
+const statusSequence: Array<AdminOrderDetailView["status"]> = [
+  "PENDING_PAYMENT",
+  "PAID",
+  "SHIPPED",
+  "COMPLETED",
+];
+const statusLabels: Record<AdminOrderDetailView["status"], string> = ORDER_STATUS_TEXT;
+const currentStatusIndex = computed(() =>
+  order.value ? statusSequence.indexOf(order.value.status) : -1,
+);
 
 function formatDate(value: string | null) {
   return value
@@ -30,14 +46,30 @@ function specText(spec: Record<string, string>) {
 async function loadOrder() {
   loading.value = true;
   error.value = "";
+  errorCode.value = "";
   const id = Number(route.params.id);
   try {
     order.value = (await getAdminOrderDetail(id)).data;
   } catch (cause) {
     error.value = cause instanceof ApiError ? cause.message : "订单加载失败，请重试";
+    errorCode.value = cause instanceof ApiError ? (cause.code ?? "") : "";
   } finally {
     loading.value = false;
   }
+}
+
+function stepState(index: number) {
+  if (order.value?.status === "CANCELLED") return "cancelled";
+  if (index < currentStatusIndex.value) return "done";
+  if (index === currentStatusIndex.value) return "current";
+  return "upcoming";
+}
+
+function stepTime(step: AdminOrderDetailView["status"]) {
+  if (!order.value) return "";
+  if (step === "PENDING_PAYMENT") return formatDate(order.value.createdAt);
+  if (step === "PAID") return formatDate(order.value.paidAt);
+  return "由服务端状态推进";
 }
 
 async function advance(nextAction: "ship" | "complete") {
@@ -89,7 +121,7 @@ onMounted(loadOrder);
 
     <section v-if="loading" class="state-panel">正在加载订单…</section>
     <section v-else-if="error" class="state-panel">
-      <h2>{{ error }}</h2>
+      <h2>{{ errorCode === "FORBIDDEN" ? "当前账号没有查看该订单的权限" : error }}</h2>
       <el-button type="primary" @click="loadOrder">重新加载</el-button>
     </section>
     <template v-else-if="order">
@@ -108,6 +140,25 @@ onMounted(loadOrder);
         </div>
       </section>
 
+      <section class="panel timeline-panel">
+        <div class="panel-heading">
+          <h2>订单状态</h2>
+          <span>状态来自正式接口，不展示未返回的履约时间</span>
+        </div>
+        <ol class="status-timeline">
+          <li v-for="(step, index) in statusSequence" :key="step" :class="stepState(index)">
+            <span class="step-dot" />
+            <div>
+              <strong>{{ statusLabels[step] }}</strong>
+              <small>{{ stepTime(step) }}</small>
+            </div>
+          </li>
+        </ol>
+        <p v-if="order.status === 'CANCELLED'" class="cancelled-note">
+          该订单已取消，后续履约步骤不再继续。
+        </p>
+      </section>
+
       <div class="detail-grid">
         <section class="panel items-panel">
           <div class="panel-heading">
@@ -118,13 +169,24 @@ onMounted(loadOrder);
             <el-table-column label="商品" min-width="250">
               <template #default="{ row }">
                 <div class="item-cell">
-                  <strong>{{ row.title }}</strong
-                  ><span
-                    >{{ row.specLabel
-                    }}<template v-if="specText(row.spec)">
-                      · {{ specText(row.spec) }}</template
-                    ></span
-                  >
+                  <span class="item-thumb">
+                    <span aria-hidden="true">机域</span>
+                    <img
+                      v-if="safeMediaUrl(row.coverUrl)"
+                      :src="safeMediaUrl(row.coverUrl) || undefined"
+                      :alt="row.title"
+                      loading="lazy"
+                    />
+                  </span>
+                  <div class="item-copy">
+                    <strong>{{ row.title }}</strong
+                    ><span
+                      >{{ row.specLabel
+                      }}<template v-if="specText(row.spec)">
+                        · {{ specText(row.spec) }}</template
+                      ></span
+                    >
+                  </div>
                 </div>
               </template>
             </el-table-column>
@@ -152,6 +214,10 @@ onMounted(loadOrder);
             <dd>{{ order.contactName }}</dd>
             <dt>联系邮箱</dt>
             <dd>{{ order.contactEmail }}</dd>
+            <dt>创建时间</dt>
+            <dd>{{ formatDate(order.createdAt) }}</dd>
+            <dt>支付时间</dt>
+            <dd>{{ formatDate(order.paidAt) }}</dd>
             <template v-if="order.remark"
               ><dt>备注</dt>
               <dd>{{ order.remark }}</dd></template
@@ -230,6 +296,72 @@ dt {
 .status-cancelled {
   color: var(--jiyu-color-muted) !important;
 }
+.timeline-panel {
+  margin-bottom: var(--jiyu-space-lg);
+}
+.status-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--jiyu-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.status-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: var(--jiyu-space-sm);
+  min-width: 0;
+  color: var(--jiyu-color-muted);
+}
+.status-timeline li::after {
+  position: absolute;
+  top: 6px;
+  right: calc(-1 * var(--jiyu-space-md));
+  left: 20px;
+  height: 1px;
+  background: var(--jiyu-color-border);
+  content: "";
+}
+.status-timeline li:last-child::after {
+  display: none;
+}
+.step-dot {
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--jiyu-color-border-strong);
+  border-radius: 50%;
+  background: var(--jiyu-color-surface);
+}
+.status-timeline li.done .step-dot,
+.status-timeline li.current .step-dot {
+  border-color: var(--jiyu-color-primary);
+  background: var(--jiyu-color-primary);
+}
+.status-timeline li.current strong {
+  color: var(--jiyu-color-primary);
+}
+.status-timeline li.cancelled .step-dot {
+  border-color: var(--jiyu-color-muted);
+  background: var(--jiyu-color-muted);
+}
+.status-timeline strong,
+.status-timeline small {
+  display: block;
+}
+.status-timeline strong {
+  color: var(--jiyu-color-primary-deep);
+}
+.status-timeline small {
+  margin-top: var(--jiyu-space-xs);
+  font-size: var(--jiyu-font-label);
+}
+.cancelled-note {
+  margin: var(--jiyu-space-lg) 0 0;
+  color: var(--jiyu-color-muted);
+}
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.8fr);
@@ -255,13 +387,38 @@ dt {
   font-size: var(--jiyu-font-label);
 }
 .item-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--jiyu-space-sm);
+}
+.item-copy {
   display: grid;
   gap: var(--jiyu-space-xs);
+}
+.item-thumb {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 38px;
+  flex: 0 0 48px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--jiyu-radius-xs);
+  color: var(--jiyu-color-primary);
+  background: var(--jiyu-color-surface-soft);
+  font-size: 8px;
+}
+.item-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .item-cell strong {
   color: var(--jiyu-color-primary-deep);
 }
-.item-cell span {
+.item-copy span {
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
 }
@@ -312,6 +469,17 @@ dd {
   .status-strip,
   .detail-grid {
     grid-template-columns: 1fr;
+  }
+  .status-timeline {
+    grid-template-columns: 1fr;
+  }
+  .status-timeline li::after {
+    top: 18px;
+    right: auto;
+    bottom: calc(-1 * var(--jiyu-space-md));
+    left: 5px;
+    width: 1px;
+    height: auto;
   }
 }
 </style>

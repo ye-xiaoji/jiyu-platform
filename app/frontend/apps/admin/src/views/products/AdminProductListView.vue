@@ -3,12 +3,15 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
   ApiError,
+  adminGetProduct,
   adminListProducts,
   adminSetProductRecommendation,
+  adminUpdateProduct,
   getCategories,
 } from "@jiyu/api-client";
 import {
   formatPriceCents,
+  safeMediaUrl,
   type AdminProductListView,
   type CategoryView,
   type PageResult,
@@ -60,6 +63,10 @@ function priceText(product: AdminProductListView) {
   return min === max ? min : `${min} – ${max}`;
 }
 
+function coverSrc(product: AdminProductListView) {
+  return safeMediaUrl(product.coverUrl);
+}
+
 async function load(page = 1) {
   const sequence = ++requestSeq;
   filters.page = page;
@@ -98,6 +105,35 @@ async function toggleRecommendation(row: AdminProductListView, value: boolean) {
     ElMessage.success(value ? "已加入推荐" : "已取消推荐");
   } catch (cause) {
     ElMessage.error(cause instanceof ApiError ? cause.message : "推荐状态更新失败，请重试");
+  } finally {
+    actionKey.value = "";
+  }
+}
+
+async function toggleStatus(row: AdminProductListView) {
+  if (actionKey.value) return;
+  const key = `status-${row.id}`;
+  actionKey.value = key;
+  try {
+    const detail = (await adminGetProduct(row.id)).data;
+    const response = await adminUpdateProduct(row.id, {
+      title: detail.title,
+      subtitle: detail.subtitle ?? undefined,
+      brand: detail.brand ?? undefined,
+      categoryId: detail.categoryId,
+      coverUrl: detail.coverUrl,
+      images: detail.images,
+      videoUrl: detail.videoUrl ?? undefined,
+      description: detail.description ?? undefined,
+      params: detail.params,
+      scenario: detail.scenario ?? undefined,
+      status: detail.status === "ON_SALE" ? "OFF_SHELF" : "ON_SALE",
+      version: detail.version,
+    });
+    Object.assign(row, response.data);
+    ElMessage.success(response.data.status === "ON_SALE" ? "商品已上架" : "商品已下架");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "商品状态更新失败，请重试");
   } finally {
     actionKey.value = "";
   }
@@ -146,7 +182,12 @@ onMounted(async () => {
           :value="category.id"
         />
       </el-select>
-      <el-select v-model="filters.status" aria-label="商品状态" @change="load(1)">
+      <el-select
+        v-model="filters.status"
+        aria-label="商品状态"
+        placeholder="全部状态"
+        @change="load(1)"
+      >
         <el-option
           v-for="option in statusOptions"
           :key="option.value"
@@ -154,7 +195,12 @@ onMounted(async () => {
           :value="option.value"
         />
       </el-select>
-      <el-select v-model="filters.recommended" aria-label="推荐状态" @change="load(1)">
+      <el-select
+        v-model="filters.recommended"
+        aria-label="推荐状态"
+        placeholder="全部推荐状态"
+        @change="load(1)"
+      >
         <el-option
           v-for="option in recommendationOptions"
           :key="option.value"
@@ -163,6 +209,7 @@ onMounted(async () => {
         />
       </el-select>
       <el-button :loading="refreshing" @click="load(products.page)">刷新</el-button>
+      <span class="toolbar-note">筛选与分页由服务端执行</span>
     </section>
 
     <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" />
@@ -179,9 +226,12 @@ onMounted(async () => {
         <el-table-column label="商品" min-width="310">
           <template #default="{ row }">
             <div class="product-cell">
+              <span class="product-cover-fallback" aria-hidden="true">商品</span>
               <img
-                :src="row.coverUrl"
+                v-if="coverSrc(row)"
+                :src="coverSrc(row) || undefined"
                 :alt="row.title"
+                loading="lazy"
                 @error="($event.target as HTMLImageElement).style.display = 'none'"
               />
               <div>
@@ -215,8 +265,14 @@ onMounted(async () => {
         <el-table-column label="创建时间" width="170"
           ><template #default="{ row }">{{ formatDate(row.createdAt) }}</template></el-table-column
         >
-        <el-table-column label="操作" width="90" align="right"
+        <el-table-column label="操作" width="150" align="right"
           ><template #default="{ row }"
+            ><el-button
+              link
+              type="primary"
+              :loading="actionKey === `status-${row.id}`"
+              @click.stop="toggleStatus(row)"
+              >{{ row.status === "ON_SALE" ? "下架" : "上架" }}</el-button
             ><el-button link type="primary" @click="openEdit(row.id)">编辑</el-button></template
           ></el-table-column
         >
@@ -281,6 +337,11 @@ h1 {
 .toolbar .el-select {
   width: 180px;
 }
+.toolbar-note {
+  margin-left: auto;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+}
 .table-panel,
 .state-panel {
   border: 1px solid var(--jiyu-color-border);
@@ -321,13 +382,31 @@ h1 {
   gap: var(--jiyu-space-sm);
   min-width: 0;
 }
+.product-cell {
+  position: relative;
+}
 .product-cell img {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
   width: 52px;
   height: 40px;
   flex: 0 0 auto;
   border-radius: var(--jiyu-radius-xs);
   object-fit: cover;
   background: var(--jiyu-color-surface-soft);
+}
+.product-cover-fallback {
+  display: grid;
+  width: 52px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--jiyu-radius-xs);
+  color: var(--jiyu-color-primary);
+  background: var(--jiyu-color-surface-soft);
+  font-size: 9px;
 }
 .product-cell div {
   display: grid;
@@ -384,6 +463,10 @@ h1 {
   }
   .toolbar .el-select {
     width: calc(50% - var(--jiyu-space-xs));
+  }
+  .toolbar-note {
+    width: 100%;
+    margin-left: 0;
   }
   .table-panel {
     overflow-x: auto;

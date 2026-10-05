@@ -17,6 +17,7 @@ const error = ref("");
 const errorCode = ref("");
 const status = ref<OrderStatus | "">("");
 const orders = ref<PageResult<AdminOrderSummary>>({ items: [], page: 1, size: 20, total: 0 });
+let requestSeq = 0;
 const statusOptions: Array<{ value: OrderStatus | ""; label: string }> = [
   { value: "", label: "全部状态" },
   { value: "PENDING_PAYMENT", label: ORDER_STATUS_TEXT.PENDING_PAYMENT },
@@ -35,22 +36,26 @@ function statusText(value: OrderStatus) {
 }
 
 async function loadOrders(page = 1) {
+  const sequence = ++requestSeq;
   loading.value = true;
   error.value = "";
   errorCode.value = "";
   try {
-    orders.value = (
+    const response = (
       await adminListOrders({
         page,
         size: orders.value.size,
         status: status.value || undefined,
       })
     ).data;
+    if (sequence === requestSeq) orders.value = response;
   } catch (cause) {
-    error.value = cause instanceof ApiError ? cause.message : "订单加载失败，请重试";
-    errorCode.value = cause instanceof ApiError ? (cause.code ?? "") : "";
+    if (sequence === requestSeq) {
+      error.value = cause instanceof ApiError ? cause.message : "订单加载失败，请重试";
+      errorCode.value = cause instanceof ApiError ? (cause.code ?? "") : "";
+    }
   } finally {
-    loading.value = false;
+    if (sequence === requestSeq) loading.value = false;
   }
 }
 
@@ -77,7 +82,12 @@ onMounted(() => loadOrders());
 
     <section class="toolbar" aria-label="订单筛选">
       <div class="filter-label">状态筛选</div>
-      <el-select v-model="status" aria-label="订单状态" @change="loadOrders(1)">
+      <el-select
+        v-model="status"
+        aria-label="订单状态"
+        placeholder="全部状态"
+        @change="loadOrders(1)"
+      >
         <el-option
           v-for="item in statusOptions"
           :key="item.value"
@@ -86,22 +96,18 @@ onMounted(() => loadOrders());
         />
       </el-select>
       <el-button :loading="loading" @click="loadOrders(orders.page)">刷新</el-button>
+      <p class="filter-note">状态筛选通过正式分页接口查询，作用于全部订单。</p>
     </section>
-
-    <el-alert
-      v-if="error"
-      :title="errorCode === 'FORBIDDEN' ? '当前账号没有管理员订单权限' : error"
-      type="error"
-      show-icon
-      :closable="false"
-    />
 
     <section v-if="loading" class="state-panel" aria-live="polite">正在加载订单…</section>
-    <section v-else-if="!error && orders.items.length === 0" class="state-panel">
-      <h2>暂无符合条件的订单</h2>
-      <p>调整状态筛选后重新查看。</p>
+    <section v-else-if="error" class="state-panel">
+      <p>{{ errorCode === "FORBIDDEN" ? "当前账号没有管理员订单权限" : error }}</p>
+      <el-button type="primary" @click="loadOrders(orders.page)">重新加载</el-button>
     </section>
-    <section v-else-if="!error" class="table-panel">
+    <section v-else-if="orders.items.length === 0" class="state-panel">
+      <el-empty description="暂无符合条件的订单" />
+    </section>
+    <section v-else class="table-panel">
       <el-table
         :data="orders.items"
         row-key="id"
@@ -186,9 +192,16 @@ h1 {
 }
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--jiyu-space-sm);
   margin-bottom: var(--jiyu-space-md);
+}
+.filter-note {
+  width: 100%;
+  margin: 0;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
 }
 .filter-label {
   color: var(--jiyu-color-muted);
@@ -209,10 +222,8 @@ h1 {
   padding: var(--jiyu-space-xl);
   text-align: center;
 }
-.state-panel h2 {
-  margin: 0 0 var(--jiyu-space-sm);
-  color: var(--jiyu-color-primary-deep);
-  font-size: var(--jiyu-font-title);
+.state-panel .el-empty {
+  padding: 0;
 }
 .state-panel p {
   margin: 0;
@@ -267,9 +278,6 @@ h1 {
 :deep(.el-table td.el-table__cell),
 :deep(.el-table th.el-table__cell) {
   border-bottom-color: var(--jiyu-color-border);
-}
-:deep(.el-alert) {
-  margin-bottom: var(--jiyu-space-md);
 }
 @media (max-width: 700px) {
   .page-heading {

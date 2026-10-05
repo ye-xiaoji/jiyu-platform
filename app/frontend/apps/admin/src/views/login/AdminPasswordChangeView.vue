@@ -4,6 +4,7 @@ import { ElMessage } from "element-plus";
 import { ApiError, changePassword } from "@jiyu/api-client";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
+import AdminAuthShell from "../../components/admin/AdminAuthShell.vue";
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -27,6 +28,7 @@ async function submit() {
     ElMessage.warning("两次输入的新密码不一致");
     return;
   }
+
   loading.value = true;
   try {
     await changePassword({ oldPassword: form.oldPassword, newPassword: form.newPassword });
@@ -42,94 +44,91 @@ async function submit() {
 </script>
 
 <template>
-  <main class="password-change-page">
-    <section class="password-change-card">
-      <div class="admin-mark">R</div>
-      <p class="kicker">SECURITY REQUIRED</p>
-      <h1>首次登录，请修改密码</h1>
-      <p class="hint">为了保护管理端账号，修改密码前不能进入工作台。完成后请使用新密码重新登录。</p>
-      <el-form @submit.prevent="submit">
-        <el-form-item label="当前密码">
-          <el-input v-model="form.oldPassword" type="password" show-password autocomplete="current-password" />
-        </el-form-item>
-        <el-form-item label="新密码">
-          <el-input
-            v-model="form.newPassword"
-            type="password"
-            show-password
-            autocomplete="new-password"
-            placeholder="8–64 位，含字母和数字"
-          />
-        </el-form-item>
-        <el-form-item label="确认新密码">
-          <el-input v-model="form.confirmPassword" type="password" show-password autocomplete="new-password" />
-        </el-form-item>
-        <el-button class="primary-action" native-type="submit" :loading="loading">修改密码并重新登录</el-button>
-      </el-form>
-    </section>
-  </main>
+  <AdminAuthShell
+    eyebrow="SECURITY REQUIRED"
+    title="首次登录，先更新密码。"
+    description="管理端强制改密流程不会绕过正式路由守卫；完成后旧登录态由前端 store 清理并返回登录页。"
+  >
+    <div class="form-heading">
+      <p>PASSWORD UPDATE</p>
+      <h2>更新管理密码</h2>
+      <span>修改完成后需要使用新密码重新登录。</span>
+    </div>
+
+    <p class="security-note">密码强度规则由后端最终确认，前端提示仅用于减少无效提交。</p>
+
+    <el-form label-position="top" @submit.prevent="submit">
+      <el-form-item label="当前密码">
+        <el-input
+          v-model="form.oldPassword"
+          type="password"
+          show-password
+          autocomplete="current-password"
+        />
+      </el-form-item>
+      <el-form-item label="新密码">
+        <el-input
+          v-model="form.newPassword"
+          type="password"
+          show-password
+          autocomplete="new-password"
+          placeholder="8–64 位，含字母和数字"
+        />
+      </el-form-item>
+      <el-form-item label="确认新密码">
+        <el-input
+          v-model="form.confirmPassword"
+          type="password"
+          show-password
+          autocomplete="new-password"
+        />
+      </el-form-item>
+      <el-button
+        class="primary-action"
+        native-type="submit"
+        type="primary"
+        :loading="loading"
+        :disabled="loading"
+      >
+        修改密码并重新登录
+      </el-button>
+    </el-form>
+  </AdminAuthShell>
 </template>
 
 <style scoped>
-.password-change-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: var(--jiyu-space-xl) var(--jiyu-space-lg);
-  background: var(--jiyu-color-bg);
-  color: var(--jiyu-color-ink);
+.form-heading {
+  margin-bottom: var(--jiyu-space-lg);
 }
-.password-change-card {
-  width: min(100% - var(--jiyu-space-xl), 460px);
-  padding: var(--jiyu-space-xl);
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
-  background: var(--jiyu-color-surface);
-}
-.admin-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  margin-bottom: var(--jiyu-space-md);
-  place-items: center;
-  border-radius: var(--jiyu-radius-sm);
-  color: var(--jiyu-color-surface);
-  background: var(--jiyu-color-primary-deep);
-  font-family: Georgia, serif;
-  font-size: var(--jiyu-font-title);
-  font-weight: var(--jiyu-font-weight-headline);
-}
-.kicker {
+.form-heading p {
+  margin: 0 0 var(--jiyu-space-xs);
   color: var(--jiyu-color-primary);
   font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
   letter-spacing: var(--jiyu-letter-label);
 }
-h1 {
-  margin: var(--jiyu-space-lg) 0 var(--jiyu-space-sm);
+.form-heading h2 {
+  margin: 0 0 var(--jiyu-space-xs);
   color: var(--jiyu-color-primary-deep);
   font-size: var(--jiyu-font-headline);
-  letter-spacing: var(--jiyu-letter-headline);
+  line-height: var(--jiyu-line-headline);
 }
-.hint {
-  margin-bottom: var(--jiyu-space-xl);
+.form-heading span {
   color: var(--jiyu-color-muted);
+}
+.security-note {
+  margin: 0 0 var(--jiyu-space-xl);
+  padding: var(--jiyu-space-sm) var(--jiyu-space-md);
+  border-left: 3px solid var(--jiyu-color-primary);
+  border-radius: var(--jiyu-radius-control);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface-soft);
+  font-size: var(--jiyu-font-label);
   line-height: var(--jiyu-line-body);
-}
-:deep(.el-form-item__label) {
-  color: var(--jiyu-color-muted);
-}
-:deep(.el-input__wrapper) {
-  background: var(--jiyu-color-surface);
-  box-shadow: 0 0 0 1px var(--jiyu-color-border-strong) inset;
 }
 .primary-action {
   width: 100%;
   height: var(--jiyu-control-height);
-  margin-top: var(--jiyu-space-md);
-  border: 0;
-  border-radius: var(--jiyu-radius-sm);
-  background: var(--jiyu-color-primary);
-  color: var(--jiyu-color-surface);
-  font-weight: var(--jiyu-font-weight-title);
+  margin-top: var(--jiyu-space-sm);
 }
 </style>

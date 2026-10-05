@@ -9,6 +9,8 @@ import {
   getCategories,
 } from "@jiyu/api-client";
 import {
+  safeMediaUrl,
+  safeServerMediaUrl,
   type AdminProductDetailView,
   type AdminProductSkuView,
   type CategoryView,
@@ -55,6 +57,14 @@ const skuForms = ref<
 >({});
 
 const productId = computed(() => Number(route.params.id));
+const coverPreview = computed(() => safeMediaUrl(form.coverUrl));
+const imagePreviews = computed(() =>
+  form.imagesText
+    .split(/\r?\n/)
+    .map((url) => safeMediaUrl(url.trim()))
+    .filter((url): url is string => Boolean(url))
+    .slice(0, 6),
+);
 const statusOptions: Array<{ value: ProductStatus; label: string }> = [
   { value: "ON_SALE", label: "上架中" },
   { value: "OFF_SHELF", label: "已下架" },
@@ -120,10 +130,34 @@ function parseJson(text: string, label: string) {
 
 async function saveProduct() {
   if (!product.value || saving.value) return;
+  if (!form.title.trim()) {
+    ElMessage.warning("请输入商品标题");
+    return;
+  }
+  if (!form.categoryId) {
+    ElMessage.warning("请选择商品分类");
+    return;
+  }
   const params = parseJson(form.paramsText, "技术参数");
   if (!params) return;
-  if (!/^https?:\/\/.+/.test(form.coverUrl)) {
-    ElMessage.error("封面 URL 必须为 http(s) 地址");
+  const coverUrl = safeServerMediaUrl(form.coverUrl);
+  if (!coverUrl) {
+    ElMessage.error("封面必须使用站内媒体地址");
+    return;
+  }
+  const imageUrls = form.imagesText
+    .split(/\r?\n/)
+    .map((url) => url.trim())
+    .filter(Boolean)
+    .map(safeServerMediaUrl);
+  if (imageUrls.some((url) => !url)) {
+    ElMessage.error("图集必须使用站内媒体地址");
+    return;
+  }
+  const videoUrl = form.videoUrl.trim();
+  const normalizedVideoUrl = videoUrl ? safeServerMediaUrl(videoUrl) : "";
+  if (videoUrl && !normalizedVideoUrl) {
+    ElMessage.error("视频必须使用站内媒体地址");
     return;
   }
   saving.value = true;
@@ -133,12 +167,9 @@ async function saveProduct() {
       subtitle: form.subtitle,
       brand: form.brand,
       categoryId: form.categoryId,
-      coverUrl: form.coverUrl,
-      images: form.imagesText
-        .split(/\r?\n/)
-        .map((url) => url.trim())
-        .filter(Boolean),
-      videoUrl: form.videoUrl,
+      coverUrl,
+      images: imageUrls.filter((url): url is string => Boolean(url)),
+      videoUrl: normalizedVideoUrl || undefined,
       description: form.description,
       params,
       scenario: form.scenario,
@@ -149,7 +180,12 @@ async function saveProduct() {
     fillForm(response.data);
     ElMessage.success("商品信息已保存");
   } catch (cause) {
-    ElMessage.error(cause instanceof ApiError ? cause.message : "商品保存失败，请重试");
+      if (cause instanceof ApiError && cause.code === "VERSION_CONFLICT") {
+        ElMessage.error("商品已被其他操作修改，页面已刷新，请重新编辑");
+        await load();
+        return;
+      }
+      ElMessage.error(cause instanceof ApiError ? cause.message : "商品保存失败，请重试");
   } finally {
     saving.value = false;
   }
@@ -180,6 +216,11 @@ async function saveSku(sku: AdminProductSkuView) {
     );
     ElMessage.success("SKU 已保存");
   } catch (cause) {
+    if (cause instanceof ApiError && cause.code === "VERSION_CONFLICT") {
+      ElMessage.error("SKU 已被其他操作修改，页面已刷新，请重新编辑");
+      await load();
+      return;
+    }
     ElMessage.error(cause instanceof ApiError ? cause.message : "SKU 保存失败，请重试");
   } finally {
     savingSkuId.value = undefined;
@@ -238,10 +279,19 @@ onMounted(load);
                   :value="category.id" /></el-select
             ></el-form-item>
             <el-form-item label="封面 URL" required
-              ><el-input v-model="form.coverUrl" placeholder="https://..."
-            /></el-form-item>
+              ><el-input v-model="form.coverUrl" placeholder="/api/media/{id} 或 /media/..." />
+              <div class="cover-preview">
+                <span class="cover-preview-fallback">封面不可用</span>
+                <img
+                  v-if="coverPreview"
+                  :src="coverPreview"
+                  :alt="form.title || '商品封面预览'"
+                  loading="lazy"
+                />
+              </div>
+            </el-form-item>
             <el-form-item label="视频 URL"
-              ><el-input v-model="form.videoUrl" placeholder="可选，https://..."
+              ><el-input v-model="form.videoUrl" placeholder="可选，/api/media/{id} 或 /media/..."
             /></el-form-item>
             <el-form-item label="销售状态" required
               ><el-select v-model="form.status" class="full-width"
@@ -257,8 +307,14 @@ onMounted(load);
               v-model="form.imagesText"
               type="textarea"
               :rows="4"
-              placeholder="每行一个 https:// 图片地址"
-          /></el-form-item>
+              placeholder="每行一个站内媒体地址：/api/media/{id} 或 /media/..."
+            />
+            <div v-if="imagePreviews.length" class="gallery-preview">
+              <span v-for="(image, index) in imagePreviews" :key="`${image}-${index}`">
+                <img :src="image" :alt="`图集预览 ${index + 1}`" loading="lazy" />
+              </span>
+            </div>
+          </el-form-item>
           <el-form-item label="商品描述"
             ><el-input
               v-model="form.description"
@@ -400,6 +456,50 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 var(--jiyu-space-lg);
 }
+.cover-preview {
+  position: relative;
+  display: grid;
+  width: min(100%, 320px);
+  aspect-ratio: 4 / 3;
+  margin-top: var(--jiyu-space-sm);
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-sm);
+  color: var(--jiyu-color-muted);
+  background: var(--jiyu-color-surface-soft);
+}
+.cover-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-preview-fallback {
+  padding: var(--jiyu-space-sm);
+  text-align: center;
+}
+.gallery-preview {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--jiyu-space-sm);
+  margin-top: var(--jiyu-space-sm);
+}
+.gallery-preview span {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-xs);
+  background: var(--jiyu-color-surface-soft);
+}
+.gallery-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .full-width {
   width: 100%;
 }
@@ -466,6 +566,9 @@ h2 {
   }
   .sku-fields {
     grid-template-columns: 1fr;
+  }
+  .gallery-preview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 </style>

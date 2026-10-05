@@ -59,6 +59,7 @@
 - [正式前端迁移批次E-v1](plan/正式前端迁移批次E-v1.md)：迁移用户端社区、论坛、文章和媒体编辑流程视觉，保留 Markdown 安全、媒体上传、评论互动、求助状态与权限边界；含 Community/Interaction/Media 集成测试结果
 - [正式前端迁移批次F-v1](plan/正式前端迁移批次F-v1.md)：迁移用户个人中心与互动数据视觉，保留资料、密码、邮箱、内容、收藏、评论、统计、购买意愿和强制改密边界；含 Account/Interaction/PurchaseIntent/Media 集成测试结果
 - [正式前端迁移批次G-v1](plan/正式前端迁移批次G-v1.md)：新增正式 `/ai` 全屏页并复用 AI store/SSE、停止、引用、配额和会话 API，保留其他页面右下浮层；含 Ai 集成测试和三档视口结果
+- [正式前端迁移批次H1-v1](plan/正式前端迁移批次H1-v1.md)：迁移管理端统一 Shell、认证/强制改密、概览、订单、商品与内容视觉，保留 ADMIN 权限、状态机、乐观锁和写操作边界
 - [正式前端迁移批次G-v1-review](plan/正式前端迁移批次G-v1-review.md)：批次 G Review 记录（`/ai` 全屏路由、AI store/SSE 复用、停止/引用/配额、浮层共存、AI 集成与三档视口复核）
 - [正式前端迁移批次F-v1-review](plan/正式前端迁移批次F-v1-review.md)：批次 F Review 记录（资料/统计、六个 Tab、头像媒体白名单、账号安全、强制改密、Account/Interaction/PurchaseIntent/Media 集成与三档视口复核）
 - [正式前端迁移批次E-v1-review](plan/正式前端迁移批次E-v1-review.md)：批次 E Review 记录（动态矩阵、评论分页/重试、Markdown 安全、媒体上传、Community/Interaction/Media 集成与三档视口复核）
