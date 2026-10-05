@@ -57,6 +57,7 @@
 - [正式前端迁移批次C2-v1](plan/正式前端迁移批次C2-v1.md)：迁移正式商城列表与商品详情视觉，保留真实分类/商品 API、URL 筛选、分页、SKU、购物车、购买意向和 AI 咨询边界；含 web/admin 与商品集成测试结果
 - [正式前端迁移批次D-v1](plan/正式前端迁移批次D-v1.md)：迁移正式购物车、结算、订单列表与订单详情视觉，保留服务端金额/库存、状态机、模拟支付、取消和权限边界；含 Cart/Order 集成测试与三档视口结果
 - [正式前端迁移批次E-v1](plan/正式前端迁移批次E-v1.md)：迁移用户端社区、论坛、文章和媒体编辑流程视觉，保留 Markdown 安全、媒体上传、评论互动、求助状态与权限边界；含 Community/Interaction/Media 集成测试结果
+- [正式前端迁移批次F-v1](plan/正式前端迁移批次F-v1.md)：迁移用户个人中心与互动数据视觉，保留资料、密码、邮箱、内容、收藏、评论、统计、购买意愿和强制改密边界；含 Account/Interaction/PurchaseIntent/Media 集成测试结果
 - [正式前端迁移批次E-v1-review](plan/正式前端迁移批次E-v1-review.md)：批次 E Review 记录（动态矩阵、评论分页/重试、Markdown 安全、媒体上传、Community/Interaction/Media 集成与三档视口复核）
 - [正式前端迁移批次D-v1-review](plan/正式前端迁移批次D-v1-review.md)：批次 D Review 记录（购物车选择预览、结算幂等、订单筛选/分页、详细状态机、Cart/Order 集成测试与三档视口复核）
 - [正式前端迁移批次C2-v1-review](plan/正式前端迁移批次C2-v1-review.md)：批次 C2 Review 记录（商城筛选/分页、商品详情/SKU、正式 API 契约、统一媒体 helper 与三档视口复核）

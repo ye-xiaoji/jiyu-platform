@@ -40,24 +40,22 @@ import ToggleActions from "../../components/ToggleActions.vue";
 import MyAiSessions from "../../components/MyAiSessions.vue";
 import { useAuthStore } from "../../stores/auth";
 import { useResendCountdown } from "../../composables/useResendCountdown";
+import { safeMediaUrl } from "../../utils/media";
 
 type MeTab = "posts" | "articles" | "favorites" | "intents" | "comments" | "ai";
-const validTabs = new Set<MeTab>([
-  "posts",
-  "articles",
-  "favorites",
-  "intents",
-  "comments",
-  "ai",
-]);
+const validTabs = new Set<MeTab>(["posts", "articles", "favorites", "intents", "comments", "ai"]);
 
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
+const mustChangePassword = computed(() => Boolean(auth.user?.mustChangePassword));
 const profile = ref<ProfileView>();
 const stats = ref<StatsView>();
 const profileLoading = ref(true);
+const profileError = ref("");
 const statsLoading = ref(true);
+const statsError = ref("");
+const avatarFailed = ref(false);
 const tab = ref<MeTab>(
   typeof route.query.tab === "string" && validTabs.has(route.query.tab as MeTab)
     ? (route.query.tab as MeTab)
@@ -137,6 +135,10 @@ const activeItems = computed(() => {
 const initialLetter = computed(() =>
   (profile.value?.nickname || profile.value?.username || "机").slice(0, 1),
 );
+const avatarSrc = computed(() =>
+  avatarFailed.value ? null : safeMediaUrl(profile.value?.avatarUrl),
+);
+const avatarPreviewSrc = computed(() => safeMediaUrl(profileForm.avatarUrl));
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("zh-CN", {
@@ -144,6 +146,24 @@ function formatDate(value: string) {
     month: "long",
     day: "numeric",
   });
+}
+
+function normalizeAvatarUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) return null;
+  const safe = safeMediaUrl(trimmed);
+  if (!safe) return null;
+  try {
+    const parsed = new URL(safe, window.location.origin);
+    if (parsed.origin !== window.location.origin) return null;
+    if (!parsed.pathname.startsWith("/media/") && !parsed.pathname.startsWith("/api/media/")) {
+      return null;
+    }
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return null;
+  }
 }
 
 function authorName(author: { nickname: string | null; username: string }) {
@@ -156,10 +176,13 @@ function contentKey() {
 
 async function loadProfile() {
   profileLoading.value = true;
+  profileError.value = "";
   try {
     profile.value = (await getMyProfile()).data;
+    avatarFailed.value = false;
   } catch (cause) {
-    ElMessage.error(cause instanceof ApiError ? cause.message : "个人资料加载失败，请重试");
+    profileError.value = cause instanceof ApiError ? cause.message : "个人资料加载失败，请重试";
+    ElMessage.error(profileError.value);
   } finally {
     profileLoading.value = false;
   }
@@ -167,10 +190,12 @@ async function loadProfile() {
 
 async function loadStats() {
   statsLoading.value = true;
+  statsError.value = "";
   try {
     stats.value = (await getMyStats()).data;
   } catch (cause) {
-    ElMessage.error(cause instanceof ApiError ? cause.message : "个人统计加载失败，请重试");
+    statsError.value = cause instanceof ApiError ? cause.message : "个人统计加载失败，请重试";
+    ElMessage.error(statsError.value);
   } finally {
     statsLoading.value = false;
   }
@@ -257,16 +282,14 @@ function openProfileDialog() {
 
 async function saveProfile() {
   const nickname = profileForm.nickname.trim();
-  const avatarUrl = profileForm.avatarUrl.trim();
+  const avatarUrl = normalizeAvatarUrl(profileForm.avatarUrl);
   const bio = profileForm.bio.trim();
   if (!nickname || nickname.length > 64) {
     ElMessage.warning("昵称不能为空且最多 64 个字符");
     return;
   }
-  const validHttp = /^https?:\/\/.+/.test(avatarUrl);
-  const validMedia = /^\/api\/media\/\d+$/.test(avatarUrl);
-  if (avatarUrl && (avatarUrl.length > 512 || !(validHttp || validMedia))) {
-    ElMessage.warning("头像 URL 必须是有效的 http(s) 地址或站内媒体地址且不超过 512 个字符");
+  if (avatarUrl === null) {
+    ElMessage.warning("头像必须使用站内媒体地址");
     return;
   }
   if (bio.length > 200) {
@@ -275,12 +298,14 @@ async function saveProfile() {
   }
   profileSaving.value = true;
   try {
-    profile.value = (await updateMyProfile({
-      nickname,
-      avatarUrl,
-      bio,
-      techDirection: profileForm.techDirection,
-    })).data;
+    profile.value = (
+      await updateMyProfile({
+        nickname,
+        avatarUrl,
+        bio,
+        techDirection: profileForm.techDirection,
+      })
+    ).data;
     profileDialog.value = false;
     ElMessage.success("资料已更新");
   } catch (cause) {
@@ -451,6 +476,11 @@ function retryContent() {
 }
 
 onMounted(() => {
+  if (mustChangePassword.value) {
+    ElMessage.warning("首次登录需先修改密码");
+    openPasswordDialog();
+    return;
+  }
   void Promise.all([loadProfile(), loadStats(), loadContent()]);
 });
 </script>
@@ -466,24 +496,40 @@ onMounted(() => {
           <p>管理你的资料、内容和在机域留下的每一次互动。</p>
         </div>
         <div class="heading-actions">
-          <el-button @click="openProfileDialog">编辑资料</el-button>
-          <el-button @click="openEmailDialog">修改邮箱</el-button>
+          <el-button v-if="!mustChangePassword" @click="openProfileDialog">编辑资料</el-button>
+          <el-button v-if="!mustChangePassword" @click="openEmailDialog">修改邮箱</el-button>
           <el-button type="primary" @click="openPasswordDialog">修改密码</el-button>
         </div>
       </div>
 
-      <div v-if="profileLoading" class="profile-skeleton" aria-label="个人资料加载中">
+      <section v-if="mustChangePassword" class="security-gate">
+        <p class="kicker">ACCOUNT SECURITY</p>
+        <h2>首次登录需修改密码</h2>
+        <p>完成正式改密流程后，当前会话会退出，请使用新密码重新登录。</p>
+        <el-button type="primary" @click="openPasswordDialog">打开修改密码</el-button>
+      </section>
+      <div
+        v-if="!mustChangePassword && profileLoading"
+        class="profile-skeleton"
+        aria-label="个人资料加载中"
+      >
         <div class="skeleton-avatar" />
         <div class="skeleton-copy" />
         <div class="skeleton-copy short" />
       </div>
-      <section v-else-if="profile" class="profile-panel">
+      <div v-else-if="!mustChangePassword && profileError" class="state-card">
+        <h2>{{ profileError }}</h2>
+        <p>个人资料未使用本地假数据替代。</p>
+        <el-button type="primary" @click="loadProfile">重新加载资料</el-button>
+      </div>
+      <section v-else-if="!mustChangePassword && profile" class="profile-panel">
         <div class="profile-identity">
           <img
-            v-if="profile.avatarUrl"
+            v-if="avatarSrc"
             class="avatar"
-            :src="profile.avatarUrl"
+            :src="avatarSrc"
             :alt="profile.nickname"
+            @error="avatarFailed = true"
           />
           <span v-else class="avatar avatar-placeholder">{{ initialLetter }}</span>
           <div>
@@ -495,6 +541,10 @@ onMounted(() => {
         <p class="bio">{{ profile.bio || "还没有写个人简介。" }}</p>
         <p v-if="profile.techDirection" class="tech-direction">
           技术方向：{{ ARTICLE_CATEGORY_TEXT[profile.techDirection] }}
+        </p>
+        <p v-if="statsError" class="stats-error">
+          {{ statsError }}
+          <button type="button" @click="loadStats">重试统计</button>
         </p>
         <div class="stats-grid" aria-label="个人统计">
           <div>
@@ -516,7 +566,7 @@ onMounted(() => {
         </div>
       </section>
 
-      <section class="content-panel">
+      <section v-if="!mustChangePassword" class="content-panel">
         <div class="content-tabs" role="tablist" aria-label="我的内容">
           <button
             v-for="item in tabs"
@@ -544,7 +594,8 @@ onMounted(() => {
 
         <MyAiSessions v-if="tab === 'ai'" />
 
-        <div v-else
+        <div
+          v-else
           class="content-results"
           :class="{ 'is-refreshing': refreshing }"
           :aria-busy="refreshing"
@@ -565,9 +616,9 @@ onMounted(() => {
                     ? "还没有购买意愿"
                     : tab === "comments"
                       ? "还没有评论"
-                    : tab === "posts"
-                      ? "还没有动态"
-                      : "还没有文章"
+                      : tab === "posts"
+                        ? "还没有动态"
+                        : "还没有文章"
               }}
             </h2>
             <p>
@@ -578,13 +629,18 @@ onMounted(() => {
                     ? "在商品详情页提交咨询或采购意向，后续可在这里跟进。"
                     : tab === "comments"
                       ? "参与动态或文章讨论后，你的评论会集中显示在这里。"
-                    : "去技术社区留下你的第一条内容吧。"
+                      : "去技术社区留下你的第一条内容吧。"
               }}
             </p>
-            <el-button v-if="tab === 'posts' || tab === 'articles' || tab === 'comments'" type="primary" @click="router.push('/community')"
+            <el-button
+              v-if="tab === 'posts' || tab === 'articles' || tab === 'comments'"
+              type="primary"
+              @click="router.push('/community')"
               >去技术社区</el-button
             >
-            <el-button v-else-if="tab === 'favorites'" type="primary" @click="router.push('/mall')">去商城看看</el-button>
+            <el-button v-else-if="tab === 'favorites'" type="primary" @click="router.push('/mall')"
+              >去商城看看</el-button
+            >
           </div>
           <div v-else-if="tab === 'posts'" class="content-list">
             <article
@@ -635,9 +691,16 @@ onMounted(() => {
             </article>
           </div>
           <div v-else-if="tab === 'intents'" class="content-list">
-            <article v-for="intent in intents.items" :key="intent.id" class="content-row intent-row">
+            <article
+              v-for="intent in intents.items"
+              :key="intent.id"
+              class="content-row intent-row"
+            >
               <div class="row-copy">
-                <span class="type-label">{{ PURCHASE_INTENT_TYPE_TEXT[intent.type] }} · {{ PURCHASE_INTENT_STATUS_TEXT[intent.status] }}</span>
+                <span class="type-label"
+                  >{{ PURCHASE_INTENT_TYPE_TEXT[intent.type] }} ·
+                  {{ PURCHASE_INTENT_STATUS_TEXT[intent.status] }}</span
+                >
                 <h3>{{ intent.productTitle }}</h3>
                 <p>{{ intent.message }} · 提交于 {{ formatDate(intent.createdAt) }}</p>
               </div>
@@ -652,7 +715,11 @@ onMounted(() => {
             </article>
           </div>
           <div v-else-if="tab === 'comments'" class="content-list">
-            <article v-for="comment in comments.items" :key="comment.id" class="content-row comment-row">
+            <article
+              v-for="comment in comments.items"
+              :key="comment.id"
+              class="content-row comment-row"
+            >
               <div class="row-copy">
                 <span class="type-label">
                   {{ comment.targetType === "POST" ? "动态评论" : "文章评论" }}
@@ -662,7 +729,13 @@ onMounted(() => {
                   :is="comment.targetExists ? 'RouterLink' : 'span'"
                   class="comment-target"
                   :class="{ 'is-deleted': !comment.targetExists }"
-                  :to="comment.targetExists ? (comment.targetType === 'POST' ? `/posts/${comment.targetId}` : `/articles/${comment.targetId}`) : undefined"
+                  :to="
+                    comment.targetExists
+                      ? comment.targetType === 'POST'
+                        ? `/posts/${comment.targetId}`
+                        : `/articles/${comment.targetId}`
+                      : undefined
+                  "
                 >
                   {{ comment.targetExists ? comment.targetTitle : "目标已删除" }}
                 </component>
@@ -678,9 +751,14 @@ onMounted(() => {
               :to="favoritePath(item)"
             >
               <div class="favorite-cover">
-                <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" loading="lazy" /><span v-else
-                  >机域</span
-                >
+                <span>机域</span>
+                <img
+                  v-if="safeMediaUrl(item.coverUrl)"
+                  :src="safeMediaUrl(item.coverUrl) || undefined"
+                  :alt="item.title"
+                  loading="lazy"
+                  @error="($event.target as HTMLImageElement).hidden = true"
+                />
               </div>
               <div class="row-copy">
                 <span class="type-label">{{ item.targetType }}</span>
@@ -719,8 +797,24 @@ onMounted(() => {
           ><el-input v-model="profileForm.nickname" maxlength="64" show-word-limit
         /></el-form-item>
         <el-form-item label="头像"
-          ><input ref="avatarInput" hidden type="file" accept="image/*" @change="uploadAvatar" /><el-button type="button" :loading="avatarUploading" @click="avatarInput?.click()">选择头像</el-button><img v-if="profileForm.avatarUrl" class="profile-avatar-preview" :src="profileForm.avatarUrl" alt="头像预览" loading="lazy"
-        /></el-form-item>
+          ><input
+            ref="avatarInput"
+            hidden
+            type="file"
+            accept="image/*"
+            @change="uploadAvatar"
+          /><el-button native-type="button" :loading="avatarUploading" @click="avatarInput?.click()"
+            >选择头像</el-button
+          ><img
+            v-if="avatarPreviewSrc"
+            class="profile-avatar-preview"
+            :src="avatarPreviewSrc"
+            alt="头像预览"
+            loading="lazy"
+          /><span v-else-if="profileForm.avatarUrl" class="profile-avatar-preview-fallback"
+            >头像预览不可用</span
+          ></el-form-item
+        >
         <el-form-item label="个人简介"
           ><el-input
             v-model="profileForm.bio"
@@ -810,7 +904,11 @@ onMounted(() => {
         <el-form-item label="验证码">
           <div class="code-row">
             <el-input v-model="emailForm.code" maxlength="6" inputmode="numeric" />
-            <el-button :loading="emailCodeSending" :disabled="emailCountdown > 0" @click="sendEmailCode">
+            <el-button
+              :loading="emailCodeSending"
+              :disabled="emailCountdown > 0"
+              @click="sendEmailCode"
+            >
               {{ emailCountdown > 0 ? `${emailCountdown}s 后重发` : "发送验证码" }}
             </el-button>
           </div>
@@ -865,12 +963,29 @@ h1 {
   gap: var(--jiyu-space-sm);
   flex-wrap: wrap;
 }
+.security-gate,
 .profile-panel,
 .content-panel,
 .profile-skeleton {
   border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
+  border-radius: var(--jiyu-radius-lg);
   background: var(--jiyu-color-surface);
+  box-shadow: 0 18px 50px rgb(23 50 77 / 5%);
+}
+.security-gate {
+  display: grid;
+  justify-items: start;
+  gap: var(--jiyu-space-md);
+  margin-bottom: var(--jiyu-space-xl);
+  padding: var(--jiyu-space-xl);
+}
+.security-gate h2 {
+  margin: 0;
+  color: var(--jiyu-color-primary-deep);
+}
+.security-gate p:not(.kicker) {
+  margin: 0;
+  color: var(--jiyu-color-muted);
 }
 .profile-panel {
   display: grid;
@@ -1066,7 +1181,23 @@ h1 {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-title);
 }
+.stats-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--jiyu-color-danger);
+  font-size: var(--jiyu-font-label);
+}
+.stats-error button {
+  padding: 0;
+  border: 0;
+  color: var(--jiyu-color-primary);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
 .favorite-cover {
+  position: relative;
   display: grid;
   width: 92px;
   height: 68px;
@@ -1104,6 +1235,9 @@ h1 {
   }
 }
 .favorite-cover img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1159,7 +1293,15 @@ h1 {
   margin: 0;
   font-size: var(--jiyu-font-label);
 }
-.profile-avatar-preview{display:block;width:72px;height:72px;margin-left:var(--jiyu-space-sm);border-radius:50%;object-fit:cover;border:1px solid var(--jiyu-color-border)}
+.profile-avatar-preview {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin-left: var(--jiyu-space-sm);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--jiyu-color-border);
+}
 @media (max-width: 900px) {
   .profile-panel {
     grid-template-columns: 1fr 1fr;
