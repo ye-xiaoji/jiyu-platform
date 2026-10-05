@@ -54,6 +54,7 @@
 - [正式前端迁移批次A-v1](plan/正式前端迁移批次A-v1.md)：迁移非 AI 设计 token 与用户端全局页脚/纵向壳层；含 token 对照、web/admin 门禁和 1400/1024/390 浏览器检查结果
 - [正式前端迁移批次B-v1](plan/正式前端迁移批次B-v1.md)：迁移用户端认证与账号安全视觉，保留正式登录/注册/邮箱验证/重置密码 API、store 和路由契约；含正向后端集成测试与三档浏览器检查结果
 - [正式前端迁移批次C1-v1](plan/正式前端迁移批次C1-v1.md)：迁移正式公开首页与 `/` 路由边界，接入正式商品/动态/文章 API、本地 Hero/世界素材和同源媒体 fallback；含 web/admin 门禁、三档视口、空/错态与路由边界验证
+- [正式前端迁移批次C1-v1-review](plan/正式前端迁移批次C1-v1-review.md)：批次 C1 Review 记录（公开首页、正式列表 API、素材 fallback、路由边界、三档视口与状态复核）
 - [正式前端迁移批次B-v1-review](plan/正式前端迁移批次B-v1-review.md)：批次 B Review 记录（认证视觉迁移、正式 API/store/路由契约不回退、构建、集成测试与三档浏览器复核）
 - [正式前端迁移批次A-v1-review](plan/正式前端迁移批次A-v1-review.md)：批次 A Review 记录（token 增量迁移、全局页脚/壳层、web/admin 门禁与视口复核）
 - [正式前端迁移差距审计-v1-review](plan/正式前端迁移差距审计-v1-review.md)：审计 Review 记录（路由/API/端点映射复核、正式工程门禁与迁移前所有者决策）
