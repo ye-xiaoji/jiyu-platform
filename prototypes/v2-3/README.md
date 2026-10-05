@@ -91,6 +91,15 @@ pnpm dev -- --port 5177
 - 候选图清理：13 个带中文、空格和括号的候选原文件已移出 `public/media/home/dynamic/` 并归档到仓库外；页面不引用这批文件名，动态区继续使用已规范化的 ASCII kebab-case 文件名。
 - 轮播图说明：当前三张为本地既有候选的 16:9 / 2400×1350 无水印裁切版，用于接通页面与验证布局；待图像生成工具可用后，按 `docs/plan/首页素材与图片提示词-v1.md` 的三条提示词替换，文件名与槽位保持不变。
 
+#### v2-3 当前商城与订单链路素材现状（2026-10-05）
+
+- `/mall` 的六张商品卡继续读取 `fullContent.ts` 的 `media` 映射；`public/media/home/products/` 下六张商品图已原位清理右下角“豆包AI生成”水印，保持 2304×1728 尺寸与文件名不变，原图已备份到仓库外。
+- RoboArm M2 在商品详情中的实际图片为：主图 `public/media/home/products/roboarm-m2.png`、细节图 1 `public/media/home/dynamic/roboarm-powered.png`、细节图 2 `public/media/home/dynamic/roboarm-parts.png`；三张均为 RoboArm 语义，主图和细节图不混用其他商品。
+- Sense Lite 触觉模组使用独立本地矢量产品图 `public/media/commerce/sense-lite.svg`，不再复用 Grip Mini 或其他商品图；`/cart` 与 `/checkout` 通过 `src/data/commerceMedia.ts` 的 `orderItemMedia` 按商品名映射。
+- `src/data/commerceMedia.ts` 集中维护 `product-hero`、`product-detail-1/2`、`checkout-map` 和两件购物车商品的实际本地 `src`；`checkout-map` 使用 `public/media/commerce/checkout-map.svg`，不请求外部图片、图标或 CDN。
+- `/orders` 与 `/orders/1` 的 RoboArm 商品图沿用 `product-hero` 主图映射；`?slots=1` 仍保留槽位角标核对入口。
+- `product-demo-video` 仍无本地视频源，规格 tab 使用已清理水印的 RoboArm 主图作海报；这不代替商品演示视频终稿。
+
 替换真实照片只需三步：
 
 1. 将小尺寸图片放入约定的本地资源目录，例如 `public/media/`，不要使用外部 CDN。
@@ -115,7 +124,7 @@ pnpm dev -- --port 5177
 
 ## 2-2c 批次 1：素材清单
 
-`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。默认态只渲染槽位小角标（槽位名），完整说明块仅在 `?slots=1` 时展开；视频占位在小角标之外另带播放按钮与时长角标。首页商城、动态、论坛和世界轮播已通过本地 `src` 加载演示素材，其余未提供素材的槽位继续显示占位。
+`MediaSlot` 以 `src/assets/placeholders/manifest.json` 为单一事实源读取 label、类型、比例和建议尺寸；页面只传 slot，未知 slot 才使用传入 label 作为降级值。默认态只渲染槽位小角标（槽位名），完整说明块仅在 `?slots=1` 时展开；视频占位在小角标之外另带播放按钮与时长角标。首页商城、动态、论坛、世界轮播以及商城订单链路的指定图片槽位已通过本地 `src` 加载演示素材；商品演示视频仍无本地视频源，使用本地商品图作海报，其余未提供素材的槽位继续显示占位。
 
 | 槽位 | 用途 | 类型 | 比例 | 建议分辨率 / 时长 | 替换路径 |
 | --- | --- | --- | --- | --- | --- |
@@ -127,7 +136,7 @@ pnpm dev -- --port 5177
 | `product-detail-1/2` | 商品细节图 | 图 | 1:1 | 640×640 | `public/media/product-detail-{n}.webp` |
 | `admin-product-thumb` | 后台商品缩略图 | 图 | 1:1 | 320×320 | `public/media/admin-product-thumb.webp` |
 | `mall-card-1..6` | 商城商品卡 | 图 | 4:3 | 640×480 | `public/media/mall-card-{n}.webp` |
-| `checkout-map` | 结算配送示意 | 图 | 16:9 | 960×540 | `public/media/checkout-map.webp` |
+| `checkout-map` | 结算配送示意 | 图 | 16:9 | 960×540 | 本地实现：`public/media/commerce/checkout-map.svg`（manifest 建议名：`public/media/checkout-map.webp`） |
 | `post-card-1/2/3` | 动态卡片 | 图 | 4:3 | 640×480 | `public/media/post-card-{n}.webp` |
 | `community-publish-media-1/2/3` | 动态发布媒体 | 图 | 4:3 | 640×480 | `public/media/community-publish-media-{n}.webp` |
 | `post-detail-hero` | 动态详情媒体 | 图 | 16:9 | 1200×675 | `public/media/post-detail-hero.webp` |
