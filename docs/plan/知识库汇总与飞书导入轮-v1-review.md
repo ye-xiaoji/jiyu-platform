@@ -46,3 +46,15 @@
 - **未执行/待所有者**：未登录飞书、未验证导入后渲染与相对链接保留（手工导入后由所有者复核）；静态列名核对不替代运行时 DDL 检测；六类脱敏检测不宣称覆盖任意自由文本 PII。
 - **仍挂账的待所有者裁决（沿袭前几轮，非本轮范围）**：AI 检索能力变更（MIN 价格标注/stock/spec/POST 召回契约，2-9）；发布侧媒体校验（2-8）；TEMP 大文件（答案原文/台账）未归档，复测回源执行记录。
 - 本记录结论段由评审维护；执行者未自评验收结论、未改写任何 Review。
+
+## 六、飞书导入记录（审批者执行，2026-10-06）
+
+**所有者决策变更**：原"飞书由所有者手工导入、不做 API 同步"边界由所有者确认解除（聊天确认，选择"路线 A：审批者经 Lark CLI 导入"）。本节记录实际导入；仓库原文仍为唯一事实源，飞书为发布面。
+
+- **方式**：本机安装 Lark CLI（@larksuite/cli 1.0.97），所有者完成应用配置与 docs/drive/wiki 范围的用户 OAuth 授权；文档以 `wiki +node-create`（建节点）+ `docs +update overwrite`（写入 Markdown）创建，内容与 `docs/kb/飞书导入包/` 逐字一致（仅当文件首行 H1 与导入标题重复时去掉该行，标题由飞书文档承载）。
+- **目标**：飞书知识库空间 `robot`（space_id `7693513715244600251`，租户"用户664614的组织"）。
+- **结果**：20/20 成功——"00-项目主页"为知识库首页，其余 19 篇（协作机制、架构与领域模型、10 张模块卡、数据字典、测试与验收、决策记录与 ADR、指标卡索引、踩坑与红线、演示动线、AI 冻结评测集资产）挂为其子节点；结构核对 19 子节点齐全，内容抽查（指标卡索引）表格/引言块渲染正常。
+- **说明**：① 各篇最终标题取自各 md 的 H1（如"协作机制""模块卡：auth（含admin认证）"），未保留"01-"文件序号前缀，树内顺序即导入顺序（同 README 顺序），所有者可在飞书内手动调整排序；② 评测集 JSON 按既定口径不入飞书，仅归档仓库 `docs/kb/ai/评测集-v1.json`；③ 空间内既有的"未命名文档"为所有者自建，未触碰；④ 相对链接在飞书中为不可点的文字说明，仓库绝对路径注明"飞书中不可点"，回仓库读源文。
+- **首页链接**：https://zcnd91mm0dfw.feishu.cn/wiki/Bn2hwV2SPiBQs5kjPsIcjCegnyc
+- **逐篇链接**：01-协作机制 https://zcnd91mm0dfw.feishu.cn/wiki/FY2Qw2BKIiDe9Mk9ygtcxoxuntG ；02-架构与领域模型 https://zcnd91mm0dfw.feishu.cn/wiki/Cqo4w9YTQia3FzkSPHvcptejnYf ；auth https://zcnd91mm0dfw.feishu.cn/wiki/EefdwMXe6iFULXkEc9IcwS38nQh ；product https://zcnd91mm0dfw.feishu.cn/wiki/R3Wiwy2lmi0eiWktReCcdyvYnze ；cart https://zcnd91mm0dfw.feishu.cn/wiki/V7YNwV5cAij2o1k8yZdc6XLQnbd ；order https://zcnd91mm0dfw.feishu.cn/wiki/If7Nw9HiMizXfzkDFlcc9X0cnlc ；community https://zcnd91mm0dfw.feishu.cn/wiki/YCSGw0WdAiF1sckXSFFcn8npn2c ；interaction https://zcnd91mm0dfw.feishu.cn/wiki/GmhHw7FloiImyrk0gH0chlqbnYg ；purchase-intent https://zcnd91mm0dfw.feishu.cn/wiki/BV8awSpsJilvT0kjkvqc3htznkd ；ai https://zcnd91mm0dfw.feishu.cn/wiki/PeOSw1xZLiXD6vk09eBcVce2nhe ；media https://zcnd91mm0dfw.feishu.cn/wiki/QNVSwj0TtiHpSAkr1JzczDrfnNd ；user/admin https://zcnd91mm0dfw.feishu.cn/wiki/U57MwMzPxibTsSks0iLc5DvBnng ；04-数据字典 https://zcnd91mm0dfw.feishu.cn/wiki/Ixhlwfoqyi11j4kz72gc47sbneb ；05-测试与验收 https://zcnd91mm0dfw.feishu.cn/wiki/WSFKwDyBfiGio3kcGsvcGGnenJg ；06-决策记录与ADR https://zcnd91mm0dfw.feishu.cn/wiki/ASdzwqWGgiyWUukj5kJckVkdnYf ；07-指标卡 https://zcnd91mm0dfw.feishu.cn/wiki/Eot4w1MKwiVt91kf0nWc3yhHnZf ；08-踩坑与红线 https://zcnd91mm0dfw.feishu.cn/wiki/RnLQwiWRSiwCyxkzLHucL3bln3c ；09-演示动线 https://zcnd91mm0dfw.feishu.cn/wiki/MLZjwbJ23i8ParkShaIchB0wnhf ；AI 冻结评测集资产 https://zcnd91mm0dfw.feishu.cn/wiki/Nt9FwIBYliTZtOkcsSicnBE0nNb 。
+- **凭据安全**：CLI 凭据与 OAuth token 仅存本机 CLI 配置；未写入仓库、日志或本文档。
