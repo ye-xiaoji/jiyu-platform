@@ -58,3 +58,53 @@
 - **首页链接**：https://zcnd91mm0dfw.feishu.cn/wiki/Bn2hwV2SPiBQs5kjPsIcjCegnyc
 - **逐篇链接**：01-协作机制 https://zcnd91mm0dfw.feishu.cn/wiki/FY2Qw2BKIiDe9Mk9ygtcxoxuntG ；02-架构与领域模型 https://zcnd91mm0dfw.feishu.cn/wiki/Cqo4w9YTQia3FzkSPHvcptejnYf ；auth https://zcnd91mm0dfw.feishu.cn/wiki/EefdwMXe6iFULXkEc9IcwS38nQh ；product https://zcnd91mm0dfw.feishu.cn/wiki/R3Wiwy2lmi0eiWktReCcdyvYnze ；cart https://zcnd91mm0dfw.feishu.cn/wiki/V7YNwV5cAij2o1k8yZdc6XLQnbd ；order https://zcnd91mm0dfw.feishu.cn/wiki/If7Nw9HiMizXfzkDFlcc9X0cnlc ；community https://zcnd91mm0dfw.feishu.cn/wiki/YCSGw0WdAiF1sckXSFFcn8npn2c ；interaction https://zcnd91mm0dfw.feishu.cn/wiki/GmhHw7FloiImyrk0gH0chlqbnYg ；purchase-intent https://zcnd91mm0dfw.feishu.cn/wiki/BV8awSpsJilvT0kjkvqc3htznkd ；ai https://zcnd91mm0dfw.feishu.cn/wiki/PeOSw1xZLiXD6vk09eBcVce2nhe ；media https://zcnd91mm0dfw.feishu.cn/wiki/QNVSwj0TtiHpSAkr1JzczDrfnNd ；user/admin https://zcnd91mm0dfw.feishu.cn/wiki/U57MwMzPxibTsSks0iLc5DvBnng ；04-数据字典 https://zcnd91mm0dfw.feishu.cn/wiki/Ixhlwfoqyi11j4kz72gc47sbneb ；05-测试与验收 https://zcnd91mm0dfw.feishu.cn/wiki/WSFKwDyBfiGio3kcGsvcGGnenJg ；06-决策记录与ADR https://zcnd91mm0dfw.feishu.cn/wiki/ASdzwqWGgiyWUukj5kJckVkdnYf ；07-指标卡 https://zcnd91mm0dfw.feishu.cn/wiki/Eot4w1MKwiVt91kf0nWc3yhHnZf ；08-踩坑与红线 https://zcnd91mm0dfw.feishu.cn/wiki/RnLQwiWRSiwCyxkzLHucL3bln3c ；09-演示动线 https://zcnd91mm0dfw.feishu.cn/wiki/MLZjwbJ23i8ParkShaIchB0wnhf ；AI 冻结评测集资产 https://zcnd91mm0dfw.feishu.cn/wiki/Nt9FwIBYliTZtOkcsSicnBE0nNb 。
 - **凭据安全**：CLI 凭据与 OAuth token 仅存本机 CLI 配置；未写入仓库、日志或本文档。
+
+## 七、知识库改版（求职/学习导向，2026-10-06）
+
+**所有者要求**：整册按参考范本（外部「项目创研录」知识库）改造为求职/学习导向——简历/API 文档/开发路线/亮点难点/面试题/配置，尽量详细，含文档间关联。仓库 side 不做改动（本册内容为发布面讲解，数字与结论均源自已入库 Review 与指标卡）。
+
+**改版后结构**（根层 9 项；原 19 页全部保留并下移至「工程档案」）：
+
+- 机域 · 项目知识库（根页改版：项目是什么/技术栈/学习方法/子页导航）
+- 项目简历示例（粗略版 + 精修版；每条亮点链接到对应深入页）
+- API 文档（86 个前端调用/11 模块 端点表，含鉴权与信封约定）
+- 项目开发路线图（技术栈/目录/依赖方向/真实开发顺序）
+- 项目开发路线（从0开发）——13 个子页，逐模块：相关文件/从0做了什么/关键决策与坑/实测证据
+- 项目亮点与难点——7 篇深入页：背景问题→方案→为什么→实测证据→面试怎么讲
+- 面试问题汇总（真实场景）——50 题，按 7 个模块分章
+- 项目配置（环境依赖/环境变量/yml 关键项/启动步骤/门禁命令/测量脚本）
+- 其他资料与延伸阅读（仓库文档地图/方法论/学习路线/FAQ）
+- 工程档案（原 19 页：模块卡×10、数据字典、指标卡索引、ADR、测试与验收、协作机制、架构与领域模型、踩坑与红线、演示动线、AI 冻结评测集资产）
+
+**链接**：根页 https://zcnd91mm0dfw.feishu.cn/wiki/Bn2hwV2SPiBQs5kjPsIcjCegnyc ；从0路线容器 https://zcnd91mm0dfw.feishu.cn/wiki/KMu6w3QKwirjFckjWyQceUCZn8c ；亮点与难点容器 https://zcnd91mm0dfw.feishu.cn/wiki/GBopwXcaginGqSkQXgscVokOnNg ；工程档案容器 https://zcnd91mm0dfw.feishu.cn/wiki/SCIuwWqDHitvpLkacJbcvoo0nwh 。逐篇链接（新增 28 篇）见下表。
+
+| 页面 | 类型 | 飞书链接 |
+| --- | --- | --- |
+| 项目简历示例 | 顶层 | https://zcnd91mm0dfw.feishu.cn/wiki/QQHmwmAnciBGbvkv8CJc70kondd |
+| API 文档 | 顶层 | https://zcnd91mm0dfw.feishu.cn/wiki/IU3cwxzuNiEpHVkfUoncJ2hfnPs |
+| 项目开发路线图 | 顶层 | https://zcnd91mm0dfw.feishu.cn/wiki/JBPfwAYt9ioqSbky56ec3GOqnee |
+| 从0开发 · 工程骨架与规范 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/HiPqwy8auiZnI9koifacDCsvnqh |
+| 从0开发 · 用户与认证 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/I2oaw06fJiECfgkgqjbc7jmvnuf |
+| 从0开发 · 商品与库存 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/Ki8Mw4Qa7i0BrGkmjzccr6dvn7e |
+| 从0开发 · 购物车 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/JfIXwFSdTim8rHktNafcgAmunTc |
+| 从0开发 · 订单与沙箱支付 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/XfwwwLS1SiiwswkxQUvcc8DVnhc |
+| 从0开发 · 社区内容 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/Uk54wKDQEiUGC0kI0m1cxeeonNh |
+| 从0开发 · 互动与个人中心 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/OsaMwPwPuihMmkkTFnVclflSnUd |
+| 从0开发 · 购买意向 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/TKAvw7A2NiMQymkxrzUcNCnZnkb |
+| 从0开发 · AI 助手 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/Rk2bwTHOGi4TXFkmWJ4cvIDRned |
+| 从0开发 · 媒体与存储 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/ZREcwpB8iiCnOdkCTDdc9MAPnAc |
+| 从0开发 · 管理端 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/WkXAwDVeOigcNLkuiAzc1rxxnLb |
+| 从0开发 · 前端视觉统一迁移 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/Qk59wrkLjiy7k8krE39cwfb5nZd |
+| 从0开发 · 性能与质量专项 | 从0路线子页 | https://zcnd91mm0dfw.feishu.cn/wiki/EyepwMeKgiVP5pkDrPKcCAU1n17 |
+| 亮点 · 会话安全与令牌治理 | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/ULDPwVfmXikAJtked3GcOqlcnng |
+| 亮点 · 订单幂等与库存一致性 | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/OcSswr4m9iaCpik1nfEcUUtGncb |
+| 亮点 · 媒体孤立清理的 TOCTOU 修复 | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/LRndwEWAGiDaHWkneGOcTbOrnDg |
+| 亮点 · 互动计数一致性与 advisory lock | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/V7ztwO3C2iel9IkXmkDcFq0Hndg |
+| 亮点 · 列表查询性能优化 | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/KnnlwRjdDiELhGkkVAyc9Id1nFh |
+| 亮点 · AI 质量评测方法论 | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/JAPQwxjH2iFH7YkXzsEcIaTunBf |
+| 亮点 · 前端视觉回归方法论 | 亮点子页 | https://zcnd91mm0dfw.feishu.cn/wiki/TmGkwPxeXiVdTUkEw5VcEq6OnHf |
+| 面试问题汇总（真实场景） | 顶层 | https://zcnd91mm0dfw.feishu.cn/wiki/T2a4wp8dLi7QM1kPQsvcmEGpnyf |
+| 项目配置 | 顶层 | https://zcnd91mm0dfw.feishu.cn/wiki/FnHTwWN8CiK36YkNwnQcMZJZnId |
+| 其他资料与延伸阅读 | 顶层 | https://zcnd91mm0dfw.feishu.cn/wiki/WfSPwBbRcidcUzkRpArcwpBbnFd |
+
+**说明**：① 新增 28 篇（含 2 个容器页）全部内容逐篇写入并抽查；② 原 19 页未改内容、仅改挂载位置（工程档案下）；③ 根页改版后标题为「机域 · 项目知识库」；④ 内容依据全部来自仓库已入库文档（Review/指标卡/迁移/源码），未引入未经验证的结论；⑤ 改版草稿与导入脚本在 TEMP，未新增仓库文件。
