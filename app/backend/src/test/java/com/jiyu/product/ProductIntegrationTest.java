@@ -1,5 +1,6 @@
 package com.jiyu.product;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -124,6 +125,67 @@ class ProductIntegrationTest extends AbstractIntegrationTest {
         .perform(get("/api/products").param("stockLevel", "FULL"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+  }
+
+  @Test
+  void recommendedPaginationShouldKeepTotalsSkuAggregationAndUnavailableRowsExcluded()
+      throws Exception {
+    long noSkuId = insertProduct("无规格-" + suffix, "聚合边界", "TestBrand", categoryId, 0, "ON_SALE");
+    long disabledSkuId =
+        insertProduct("仅禁用规格-" + suffix, "聚合边界", "TestBrand", categoryId, 0, "ON_SALE");
+    insertSku(disabledSkuId, "禁用", 9999, 30, "DISABLED");
+    jdbcTemplate.update(
+        "UPDATE product SET recommended=TRUE WHERE id IN (?, ?, ?, ?) OR category_id=?",
+        onSaleId,
+        noSkuId,
+        disabledSkuId,
+        offShelfId,
+        disabledCategoryId);
+
+    mockMvc
+        .perform(
+            get("/api/products")
+                .param("categoryId", String.valueOf(categoryId))
+                .param("keyword", suffix)
+                .param("sort", "recommended")
+                .param("page", "1")
+                .param("size", "2"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value("OK"))
+        .andExpect(jsonPath("$.data.total").value(7))
+        .andExpect(jsonPath("$.data.items.length()").value(2))
+        .andExpect(jsonPath("$.data.items[0].id").value(disabledSkuId))
+        .andExpect(jsonPath("$.data.items[0].priceMinCents").value(nullValue()))
+        .andExpect(jsonPath("$.data.items[0].priceMaxCents").value(nullValue()))
+        .andExpect(jsonPath("$.data.items[0].stockLevel").value("OUT_OF_STOCK"))
+        .andExpect(jsonPath("$.data.items[1].id").value(noSkuId));
+    mockMvc
+        .perform(
+            get("/api/products")
+                .param("categoryId", String.valueOf(categoryId))
+                .param("keyword", suffix)
+                .param("sort", "recommended")
+                .param("page", "2")
+                .param("size", "2"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.total").value(7))
+        .andExpect(jsonPath("$.data.items[0].id").value(onSaleId))
+        .andExpect(jsonPath("$.data.items[0].priceMinCents").value(1000))
+        .andExpect(jsonPath("$.data.items[0].priceMaxCents").value(4000))
+        .andExpect(jsonPath("$.data.items[0].stockLevel").value("SUFFICIENT"));
+
+    mockMvc
+        .perform(
+            get("/api/products")
+                .param("categoryId", String.valueOf(categoryId))
+                .param("keyword", suffix)
+                .param("sort", "recommended")
+                .param("minPriceCents", "1000")
+                .param("maxPriceCents", "4000")
+                .param("stockLevel", "SUFFICIENT"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.total").value(1))
+        .andExpect(jsonPath("$.data.items[0].id").value(onSaleId));
   }
 
   private long insertCategory(String name, int sort, String status) {

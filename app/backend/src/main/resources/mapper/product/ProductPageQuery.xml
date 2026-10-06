@@ -20,13 +20,35 @@
     </constructor>
   </resultMap>
   <select id="selectPageQuery" resultMap="ProductPageRowMap">
+    <!-- 推荐排序没有聚合筛选时按商品索引逐行取 SKU 汇总，避免全量聚合后再取首页。 -->
+    <bind name="lookupSku" value="query.sort == 'recommended' and query.minPriceCents == null and query.maxPriceCents == null and query.stockLevel == null"/>
     SELECT p.id, p.title, p.subtitle, p.brand, p.category_id, c.name AS category_name,
-           p.cover_url, MIN(s.price_cents) AS price_min_cents,
+           p.cover_url,
+    <choose>
+      <when test="lookupSku">
+           s.price_min_cents, s.price_max_cents, COALESCE(s.total_stock, 0) AS total_stock,
+      </when>
+      <otherwise>
+           MIN(s.price_cents) AS price_min_cents,
            MAX(s.price_cents) AS price_max_cents, COALESCE(SUM(s.stock), 0) AS total_stock,
+      </otherwise>
+    </choose>
            p.sales, p.favorite_count, p.recommended, p.created_at
     FROM product p
     JOIN product_category c ON c.id = p.category_id AND c.status = 'ENABLED'
-    LEFT JOIN product_sku s ON s.product_id = p.id AND s.status = 'ENABLED'
+    <choose>
+      <when test="lookupSku">
+        LEFT JOIN LATERAL (
+          SELECT MIN(sku.price_cents) AS price_min_cents,
+                 MAX(sku.price_cents) AS price_max_cents, SUM(sku.stock) AS total_stock
+          FROM product_sku sku
+          WHERE sku.product_id = p.id AND sku.status = 'ENABLED'
+        ) s ON true
+      </when>
+      <otherwise>
+        LEFT JOIN product_sku s ON s.product_id = p.id AND s.status = 'ENABLED'
+      </otherwise>
+    </choose>
     WHERE p.status = 'ON_SALE'
     <if test="query.categoryId != null">AND p.category_id = #{query.categoryId}</if>
     <if test="query.brand != null and query.brand != ''">AND p.brand = #{query.brand}</if>
@@ -34,7 +56,7 @@
       AND (p.title ILIKE CONCAT('%', #{query.keyword}, '%')
         OR p.subtitle ILIKE CONCAT('%', #{query.keyword}, '%'))
     </if>
-    GROUP BY p.id, c.name
+    <if test="!lookupSku">GROUP BY p.id, c.name</if>
     <if test="query.minPriceCents != null or query.maxPriceCents != null or query.stockLevel != null">
       HAVING 1 = 1
       <if test="query.minPriceCents != null">AND MIN(s.price_cents) &gt;= #{query.minPriceCents}</if>
