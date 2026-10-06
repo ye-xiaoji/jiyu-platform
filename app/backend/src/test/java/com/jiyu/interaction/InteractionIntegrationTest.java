@@ -11,7 +11,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.common.security.JwtTokenProvider;
+import java.util.ArrayList;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +25,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /** 点赞、收藏和个人中心接口集成测试；关系与计数直接核对测试库。 */
 @AutoConfigureMockMvc
@@ -402,6 +411,162 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     mockMvc.perform(get("/api/me/profile")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  void concurrentTogglesShouldPreserveEveryTransitionAndCounterForPostsAndArticles()
+      throws Exception {
+    long postId = createPost(userToken, "并发切换动态");
+    long articleId = createArticle(userToken);
+    for (String type : new String[] {"POST", "ARTICLE"}) {
+      long targetId = type.equals("POST") ? postId : articleId;
+      String table = type.equals("POST") ? "post" : "article";
+      for (String kind : new String[] {"likes", "favorites"}) {
+        String relation = kind.equals("likes") ? "content_like" : "favorite";
+        String countColumn = kind.equals("likes") ? "like_count" : "favorite_count";
+        for (int requests : new int[] {32, 33}) {
+          var pool = Executors.newFixedThreadPool(requests);
+          var ready = new CountDownLatch(requests);
+          var start = new CountDownLatch(1);
+          var futures = new ArrayList<Future<Void>>();
+          try {
+            for (int i = 0; i < requests; i++) {
+              futures.add(
+                  pool.submit(
+                      () -> {
+                        ready.countDown();
+                        assertThat(start.await(10, TimeUnit.SECONDS)).isTrue();
+                        mockMvc
+                            .perform(
+                                post("/api/" + kind + "/toggle")
+                                    .header("Authorization", "Bearer " + userToken)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                        "{\"targetType\":\""
+                                            + type
+                                            + "\",\"targetId\":"
+                                            + targetId
+                                            + "}"))
+                            .andExpect(status().isOk())
+                            .andExpect(jsonPath("$.code").value("OK"));
+                        return null;
+                      }));
+            }
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            for (Future<Void> future : futures) future.get(30, TimeUnit.SECONDS);
+          } finally {
+            start.countDown();
+            pool.shutdownNow();
+            assertThat(pool.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+          }
+          int expected = requests % 2;
+          assertThat(
+                  jdbcTemplate.queryForObject(
+                      "SELECT count(*) FROM "
+                          + relation
+                          + " WHERE user_id=? AND target_type=? AND target_id=?",
+                      Integer.class,
+                      userId,
+                      type,
+                      targetId))
+              .isEqualTo(expected);
+          assertThat(
+                  jdbcTemplate.queryForObject(
+                      "SELECT " + countColumn + " FROM " + table + " WHERE id=?",
+                      Integer.class,
+                      targetId))
+              .isEqualTo(expected);
+        }
+      }
+    }
+  }
+
+  @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  void concurrentAndSequentialProductFavoritesShouldPreserveEveryTransitionAndCounter()
+      throws Exception {
+    for (int requests : new int[] {32, 33}) {
+      var pool = Executors.newFixedThreadPool(requests);
+      var ready = new CountDownLatch(requests);
+      var start = new CountDownLatch(1);
+      var futures = new ArrayList<Future<Void>>();
+      try {
+        for (int i = 0; i < requests; i++) {
+          futures.add(
+              pool.submit(
+                  () -> {
+                    ready.countDown();
+                    assertThat(start.await(10, TimeUnit.SECONDS)).isTrue();
+                    mockMvc
+                        .perform(
+                            post("/api/favorites/toggle")
+                                .header("Authorization", "Bearer " + userToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                    "{\"targetType\":\"PRODUCT\",\"targetId\":" + productId + "}"))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.code").value("OK"));
+                    return null;
+                  }));
+        }
+        assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+        start.countDown();
+        for (Future<Void> future : futures) future.get(30, TimeUnit.SECONDS);
+      } finally {
+        start.countDown();
+        pool.shutdownNow();
+        assertThat(pool.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+      }
+      assertProductFavoriteState(requests % 2);
+    }
+    // 33 次并发后的终态为 1，继续两次串行切换应为 0、1。
+    for (int expected : new int[] {0, 1}) {
+      mockMvc
+          .perform(
+              post("/api/favorites/toggle")
+                  .header("Authorization", "Bearer " + userToken)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"targetType\":\"PRODUCT\",\"targetId\":" + productId + "}"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.code").value("OK"))
+          .andExpect(jsonPath("$.data.favorited").value(expected == 1))
+          .andExpect(jsonPath("$.data.favoriteCount").value(expected));
+      assertProductFavoriteState(expected);
+    }
+  }
+
+  private void assertProductFavoriteState(int expected) {
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM favorite WHERE target_type='PRODUCT' AND target_id=?",
+                Integer.class,
+                productId))
+        .isEqualTo(expected);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT favorite_count FROM product WHERE id=?", Integer.class, productId))
+        .isEqualTo(expected);
+  }
+
+  /** 并发测试不使用线程绑定的测试事务，已提交夹具必须显式清理；其他测试仍自动回滚。 */
+  @AfterEach
+  void clearCommittedConcurrentFixture() {
+    if (TestTransaction.isActive()) return;
+    var categories =
+        jdbcTemplate.queryForList(
+            "SELECT category_id FROM product WHERE id=?", Long.class, productId);
+    jdbcTemplate.update("DELETE FROM content_like WHERE user_id IN (?, ?)", userId, otherId);
+    jdbcTemplate.update("DELETE FROM favorite WHERE user_id IN (?, ?)", userId, otherId);
+    jdbcTemplate.update("DELETE FROM comment WHERE user_id IN (?, ?)", userId, otherId);
+    jdbcTemplate.update("DELETE FROM post WHERE user_id IN (?, ?)", userId, otherId);
+    jdbcTemplate.update("DELETE FROM article WHERE user_id IN (?, ?)", userId, otherId);
+    jdbcTemplate.update("DELETE FROM product WHERE id=?", productId);
+    for (Long category : categories) {
+      jdbcTemplate.update("DELETE FROM product_category WHERE id=?", category);
+    }
+    jdbcTemplate.update("DELETE FROM sys_user WHERE id IN (?, ?)", userId, otherId);
   }
 
   private long createPost(String token, String text) throws Exception {

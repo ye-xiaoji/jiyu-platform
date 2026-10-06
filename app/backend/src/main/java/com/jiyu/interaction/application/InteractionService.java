@@ -42,6 +42,7 @@ public class InteractionService {
   @Transactional
   public InteractionDtos.LikeToggleView toggleLike(
       Long userId, LikeTargetType targetType, Long targetId) {
+    contentLikeMapper.lockToggle(userId, targetType, targetId);
     ensureLikeTarget(targetType, targetId);
     int inserted = contentLikeMapper.insertIgnore(userId, targetType, targetId);
     boolean liked = inserted == 1;
@@ -57,6 +58,8 @@ public class InteractionService {
   @Transactional
   public InteractionDtos.FavoriteToggleView toggleFavorite(
       Long userId, FavoriteTargetType targetType, Long targetId) {
+    // PRODUCT 与 POST/ARTICLE 的关系插入/删除及计数路径同构，均按同用户同目标加事务锁。
+    favoriteMapper.lockToggle(userId, targetType, targetId);
     ensureFavoriteTarget(targetType, targetId);
     int inserted = favoriteMapper.insertIgnore(userId, targetType, targetId);
     boolean favorited = inserted == 1;
