@@ -28,17 +28,24 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 /** 媒体上传、读取、删除与孤立清理。 */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MediaService {
   private final MediaFileMapper mediaFileMapper;
   private final MediaStorage mediaStorage;
   private final MediaProperties properties;
+  private final PlatformTransactionManager transactionManager;
 
   @Transactional
   public MediaDtos.View upload(Long ownerId, MultipartFile file) {
@@ -175,15 +182,22 @@ public class MediaService {
     return orphanMedia().size();
   }
 
-  @Transactional
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
   public long cleanupOrphans() {
+    TransactionTemplate deletion = new TransactionTemplate(transactionManager);
+    deletion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     long count = 0;
     for (MediaFileDO media : orphanMedia()) {
+      // 快照后可能新增引用；条件更新重新判断，并独立提交后才执行不可回滚的文件删除。
+      Integer changed =
+          deletion.execute(status -> mediaFileMapper.softDeleteIfOrphan(media.getId()));
+      if (changed == null || changed != 1) continue;
+      count++;
       try {
         mediaStorage.delete(media.getStorageKey());
-        count += mediaFileMapper.softDelete(media.getId());
-      } catch (IOException ignored) {
-        // 文件删除失败保留元数据，下一次清理可重试。
+      } catch (IOException ex) {
+        // 软删已提交；保留磁盘残留的明确记录，不能伪称删除成功或回滚元数据。
+        log.warn("媒体 GC 软删已提交但物理删除失败，磁盘文件残留：mediaId={}", media.getId(), ex);
       }
     }
     return count;

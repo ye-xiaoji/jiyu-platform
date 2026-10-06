@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.common.security.JwtTokenProvider;
+import com.jiyu.media.infrastructure.persistence.MediaFileMapper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -18,6 +19,7 @@ import java.sql.Timestamp;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,9 +28,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /** 本地媒体上传与公开读取回归；物理文件只写入 JUnit 临时目录。 */
 @AutoConfigureMockMvc
@@ -54,6 +59,7 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
   @Autowired private JwtTokenProvider jwtTokenProvider;
   @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
   @Autowired private com.jiyu.media.application.MediaService mediaService;
+  @Autowired private MediaFileMapper mediaFileMapper;
   private String token;
   private long userId;
   private String username;
@@ -72,6 +78,14 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
             "hash",
             "媒体用户");
     token = jwtTokenProvider.createAccessToken(userId, "USER");
+  }
+
+  @AfterEach
+  void cleanCommittedGcFixtures() {
+    if (!TestTransaction.isActive()) {
+      jdbc.update("DELETE FROM media_file WHERE owner_id = ?", userId);
+      jdbc.update("DELETE FROM sys_user WHERE id = ?", userId);
+    }
   }
 
   @Test
@@ -328,6 +342,7 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
   void orphanCleanupHonorsGracePeriodAndIsIdempotent() throws Exception {
     Path fresh = writeMedia(201L, "media/fresh.png");
     Path old = writeMedia(202L, "media/old.png");
@@ -341,6 +356,60 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
     assertThat(old).doesNotExist();
     assertThat(fresh).exists();
     assertThat(mediaService.cleanupOrphans()).isZero();
+    Files.deleteIfExists(fresh);
+  }
+
+  @Test
+  void staleOrphanCandidatesWithNewReferencesCannotBeSoftDeleted() throws Exception {
+    Timestamp old = Timestamp.from(java.time.Instant.now().minus(java.time.Duration.ofHours(25)));
+    for (long id = 401; id <= 405; id++) {
+      insertMedia(id, "media/protected-" + id + ".png", old);
+      writeMedia(id, "media/protected-" + id + ".png");
+    }
+    var candidates = mediaFileMapper.selectActive();
+    assertThat(candidates).extracting("id").contains(401L, 402L, 403L, 404L, 405L);
+    long imagePost = insertPost("[\"/api/media/401\"]", "新增图片引用");
+    jdbc.update("UPDATE post SET visibility_status = 'HIDDEN' WHERE id = ?", imagePost);
+    long videoPost = insertPost("[]", "新增视频引用");
+    jdbc.update("UPDATE post SET video_url = '/api/media/402' WHERE id = ?", videoPost);
+    long cover = insertArticle("新增封面引用", "body");
+    jdbc.update("UPDATE article SET cover_url = '/api/media/403' WHERE id = ?", cover);
+    insertArticle("新增正文引用", "![图片](/api/media/404)");
+    jdbc.update("UPDATE sys_user SET avatar_url = '/api/media/405' WHERE id = ?", userId);
+    for (long id = 401; id <= 405; id++) {
+      assertThat(mediaFileMapper.softDeleteIfOrphan(id)).isZero();
+      assertThat(mediaFileMapper.selectActiveById(id)).isNotNull();
+      assertThat(mediaRoot.resolve("media/protected-" + id + ".png")).exists();
+    }
+    insertMedia(406L, "media/boundary.png", old);
+    insertPost("[\"/api/media/4060\"]", "数字边界不构成引用");
+    assertThat(mediaFileMapper.softDeleteIfOrphan(406L)).isEqualTo(1);
+    assertThat(mediaFileMapper.softDeleteIfOrphan(406L)).isZero();
+  }
+
+  @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  void failedPhysicalGcDeletionLeavesCommittedSoftDeleteAndDocumentedDiskResidual()
+      throws Exception {
+    Path directory = mediaRoot.resolve("media/not-empty");
+    Files.createDirectories(directory);
+    Path retainedFile = Files.write(directory.resolve("retained.png"), ONE_PIXEL_PNG);
+    insertMedia(
+        501L,
+        "media/not-empty",
+        Timestamp.from(java.time.Instant.now().minus(java.time.Duration.ofHours(25))));
+    try {
+      assertThat(mediaService.cleanupOrphans()).isEqualTo(1);
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT deleted_at IS NOT NULL FROM media_file WHERE id = 501", Boolean.class))
+          .isTrue();
+      assertThat(retainedFile).exists();
+      assertThat(mediaService.cleanupOrphans()).isZero();
+    } finally {
+      Files.deleteIfExists(retainedFile);
+      Files.deleteIfExists(directory);
+    }
   }
 
   @Test

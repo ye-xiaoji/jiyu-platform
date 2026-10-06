@@ -58,4 +58,18 @@ public interface MediaFileMapper extends BaseMapper<MediaFileDO> {
   @Update(
       "UPDATE media_file SET deleted_at = CURRENT_TIMESTAMP, version = version + 1 WHERE id = #{id} AND deleted_at IS NULL")
   int softDelete(@Param("id") Long id);
+
+  // 候选列表只是快照；把完整引用谓词放进删除决策，保护快照后已提交的新引用。
+  @Update(
+      "UPDATE media_file m SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP, "
+          + "version = version + 1 WHERE m.id = #{id} AND m.deleted_at IS NULL "
+          + "AND NOT EXISTS (SELECT 1 FROM post p WHERE "
+          + "p.images::text ~ ('/api/media/' || m.id || '([^0-9]|$)') "
+          + "OR p.video_url = CONCAT('/api/media/', m.id)) "
+          + "AND NOT EXISTS (SELECT 1 FROM article a WHERE "
+          + "a.cover_url = CONCAT('/api/media/', m.id) "
+          + "OR a.content ~ ('/api/media/' || m.id || '([^0-9]|$)')) "
+          + "AND NOT EXISTS (SELECT 1 FROM sys_user u WHERE "
+          + "u.avatar_url = CONCAT('/api/media/', m.id))")
+  int softDeleteIfOrphan(@Param("id") Long id);
 }
