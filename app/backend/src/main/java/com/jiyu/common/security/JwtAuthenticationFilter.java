@@ -18,7 +18,13 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** 解析 Bearer access token，并按 token claim 强制首次改密；全流程不访问数据库。 */
+/**
+ * 解析 Bearer access token 并写入 Spring Security 上下文；全流程<b>不访问数据库</b>——角色、改密标记等全部来自签发时写入的
+ * claim，单个请求零额外查询，代价是状态变化（禁用、改密）要到令牌过期或重新登录才生效。
+ *
+ * <p>额外承担强制改密的网关拦截：claim 标记为真时只放行白名单端点（见 {@link #isPasswordChangeAllowed}），保证用户能完成"改密 →
+ * 重新登录"闭环而被挡在其余业务之外。
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -33,6 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     if (header != null && header.startsWith("Bearer ")) {
       try {
         Claims claims = tokenProvider.parseAccessToken(header.substring(7));
+        // 角色（ROLE_ADMIN / ROLE_USER）来自签发时写入的 claim，供方法级 @PreAuthorize 使用。
         var authorities =
             java.util.List.of(
                 new SimpleGrantedAuthority("ROLE_" + claims.get("role", String.class)));
@@ -40,6 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             new UsernamePasswordAuthenticationToken(claims.getSubject(), null, authorities);
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        // 改密拦截发生在认证成功之后：未登录请求由 EntryPoint 走 401，已登录但未改密走 403。
         if (Boolean.TRUE.equals(claims.get("mustChangePassword", Boolean.class))
             && !isPasswordChangeAllowed(request)) {
           writePasswordChangeRequired(response);

@@ -2,9 +2,11 @@ spring:
   application:
     name: jiyu-backend
   profiles:
+    # 默认 dev：本地启动走 application-dev.yml 的数据源；测试 profile 由集成测试显式激活
     default: dev
   flyway:
     enabled: true
+    # 迁移版本即 schema 契约：测试库与主库都必须追到同一版本
     locations: classpath:db/migration
   servlet:
     multipart:
@@ -13,42 +15,54 @@ spring:
       max-request-size: 60MB
   ai:
     retry:
+      # 最多重试 2 次；4xx 全部排除——参数/鉴权/配额类错误重试没有意义，只会拖慢失败反馈
       max-attempts: 2
       exclude-on-http-codes: [400, 401, 403, 404, 422, 429, 500, 502, 503, 504]
     openai:
       base-url: https://api.xiaomimimo.com
+      # 密钥只从环境变量注入；占位值让"未配置密钥"也能正常启动（调用时返回 AI_NOT_CONFIGURED）
       api-key: ${MIMO_KEY:not-configured}
       chat:
         options:
           model: mimo-v2.5
+          # 低温度：助手定位是"依据检索资料回答"，不鼓励发散
           temperature: 0.2
           max-tokens: 2048
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
   configuration:
+    # 数据库列全蛇形命名，实体驼峰——开启后不用逐字段写 @TableField
     map-underscore-to-camel-case: true
 
 jiyu:
   ai:
     provider: mimo
     model: mimo-v2.5
+    # 每用户每日调用上限；Redis 计数，跨天自动释放
     daily-quota: 20
+    # 单条消息与上下文消息数上限：同时受 DB 列宽与单次 token 成本约束
     message-max-length: 2000
     session-message-max: 50
+    # 读超时必须大于模型生成长回答的最坏耗时，否则 SSE 中途断流
     read-timeout: 75s
   security:
     jwt:
       secret: ${JWT_SECRET}
+      # 短访问令牌 + 长刷新令牌：access 泄露的窗口有限，持久会话由 refresh 换取
       access-ttl: 30m
       refresh-ttl: 7d
     admin:
       username: ${ADMIN_USERNAME:admin}
+      # 初始密码留空则跳过管理员初始化
       initial-password: ${ADMIN_INITIAL_PASSWORD:}
   media:
     root: ${JIYU_MEDIA_ROOT:var/media}
+    # 引用页里写回前端的基址（动态/文章里的媒体 URL 拼接用）
     web-base-url: ${JIYU_WEB_BASE_URL:http://localhost:5173}
     image-max-size: 5MB
     video-max-size: 50MB
+    # 像素上限防"解压炸弹"：小文件也可能解出超大位图耗尽内存
     max-pixels: 50000000
+    # 孤立媒体宽限期：给"误删后重传/延迟引用"留缓冲，到期才可被清理
     orphan-grace-period: 24h

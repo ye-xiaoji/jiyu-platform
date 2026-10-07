@@ -16,11 +16,19 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/** 无状态 JWT 安全链。 */
+/**
+ * 无状态 JWT 安全链：会话不落服务端、CSRF 关闭（无 Cookie 会话可劫持），令牌校验全部交给前置的 {@link JwtAuthenticationFilter}。
+ *
+ * <p>授权分两层：URL 级在这里声明公开集合（匿名可浏览的商城/社区读接口、认证流程、API 文档）；其余接口一律要求登录， 细粒度的角色与归属判断由各 Controller 上的
+ * {@code @PreAuthorize} 与服务层校验完成——前端守卫同理只管入口，最终裁决在后端。
+ *
+ * <p>CORS 白名单锁定用户端与管理端的开发端口（5173/5174）；换端口会导致经代理的请求被拒，这是有意配置而非疏漏。
+ */
 @Configuration
 @EnableMethodSecurity
 @EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
+  /** BCrypt 强度 10：单次校验约 100ms 量级，在登录低频场景下安全与耗时平衡。 */
   @Bean
   PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder(10);
@@ -43,8 +51,10 @@ public class SecurityConfig {
                 exceptions.authenticationEntryPoint(entryPoint).accessDeniedHandler(deniedHandler))
         .authorizeHttpRequests(
             auth ->
+                // ASYNC 与 ERROR 分发不带认证信息，放行否则异步/错误派发会被安全链二次拦截。
                 auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR)
                     .permitAll()
+                    // 认证流程本身与 API 文档：登录之前没有令牌可用。
                     .requestMatchers(
                         "/api/health",
                         "/api/auth/register",
@@ -57,6 +67,7 @@ public class SecurityConfig {
                         "/swagger-ui/**",
                         "/v3/api-docs/**")
                     .permitAll()
+                    // 公开商城与社区读接口：匿名可浏览，写操作与个人数据仍要求登录（下方 anyRequest）。
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/categories",
@@ -67,6 +78,7 @@ public class SecurityConfig {
                         "/api/comments/**",
                         "/api/media/**")
                     .permitAll()
+                    // CORS 预检请求不携带 Authorization，必须放行才能完成协商。
                     .requestMatchers(HttpMethod.OPTIONS, "/**")
                     .permitAll()
                     .anyRequest()
@@ -75,6 +87,7 @@ public class SecurityConfig {
     return http.build();
   }
 
+  /** CORS 白名单只开放两个前端开发端口——新增部署域名时在这里显式追加，保持"能连上的来源都可枚举"。 */
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();

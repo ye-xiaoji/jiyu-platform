@@ -8,7 +8,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-/** Redis 字符串/集合操作门面；写入 TTL 必须由调用方显式传入。 */
+/**
+ * Redis 字符串/集合操作门面：业务类统一经由本类访问 Redis，<b>禁止直接注入 StringRedisTemplate</b>。
+ *
+ * <p>门面存在的意义是把两条纪律集中到一处强制执行：<b>每个键必须显式 TTL</b>（{@link #requireTtl} 拒绝空与非正，
+ * 防止"索引键永不过期"式的泄漏）与<b>只使用字符串序列化</b>（默认序列化器一旦变更，既有键全部失配）。 键名必须遵循 <code>jiyu:{domain}:{entity}:…
+ * </code> 模板且可变段定长化，键名一旦上线即视为接口。
+ */
 @Component
 @RequiredArgsConstructor
 public class RedisStringStore {
@@ -30,6 +36,7 @@ public class RedisStringStore {
     return Boolean.TRUE.equals(redis.hasKey(key));
   }
 
+  /** 自增并续期：AI 每日配额使用；"先增后设 TTL"非原子，但首次自增会创建键，TTL 立即补齐，窗口可忽略。 */
   public Long incrementAndExpire(String key, Duration ttl) {
     Duration validTtl = requireTtl(ttl);
     Long value = redis.opsForValue().increment(key);

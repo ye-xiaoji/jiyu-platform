@@ -12,7 +12,13 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** 开发/生产启动时按环境变量幂等创建管理员。 */
+/**
+ * 开发/生产启动时按环境变量幂等创建管理员。
+ *
+ * <p>幂等策略：用户名已存在即跳过，<b>不覆盖密码与状态</b>——多实例同时启动或反复重启都不会重复创建，也不会把运维改过的密码重置。
+ * 初始密码留空则整个初始化跳过（生产可用环境变量关掉默认入口）；新管理员带 mustChangePassword 标记，首登强制改密。 测试 profile
+ * 不运行（@Profile("!test")），隔离测试库的账号由脚本显式管理。
+ */
 @Component
 @Profile("!test")
 @Slf4j
