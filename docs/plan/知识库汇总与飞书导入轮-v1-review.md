@@ -129,3 +129,17 @@
 **校验**：11 页逐个 `docs +fetch` 复核——跨页引用全部解析为带标题的可点击引用（未解析 0），两处画板已生成真实画板对象（带 token），callout 与表格渲染正常。原 19 页工程档案内容未改。
 
 **说明**：本次美化只改飞书侧呈现，草稿（XML）与导入脚本留在 TEMP，未新增仓库文件；事实与数字仍以仓库 Review 与指标卡为准。
+
+## 九、「项目配置相关文件」页（2026-10-06，审批者执行）
+
+**所有者要求**：参考范本知识库的同名页（其格式为：callout 说明"解释都在注释里" → 按"一、二、三"分节 → 每文件一节并贴**完整源码**），在 robot 知识库补齐同名页。
+
+- **页面**：https://zcnd91mm0dfw.feishu.cn/wiki/U5jQwRbPTiuVyFkHHxRcx60KnGd （所有者创建的空页，内容由审批者填充）
+- **收录文件（17 个，均为仓库真实文件全文，约 1030 行）**：
+  - 一、项目初始化与配置：`app/backend/pom.xml`、`JiyuApplication.java`、`application.yml`、`application-dev.yml`、`.env.example`
+  - 二、安全与令牌：`SecurityConfig.java`、`JwtAuthenticationFilter.java`、`JwtTokenProvider.java`、`AdminAccountInitializer.java`
+  - 三、公共底座（common）：`ApiResponse.java`、`ErrorCode.java`、`GlobalExceptionHandler.java`、`MybatisPlusConfig.java`、`AuditMetaObjectHandler.java`、`BaseDO.java`、`RedisStringStore.java`
+  - 四、前端配置：`apps/web/vite.config.ts`（admin 同构，注明）
+- **挂载位置**：移入「项目开发路线（从0开发）」之下作为第 14 个子页——与范本把该页挂在开发路线下的做法一致。
+- **脱敏预检**：收录前核对了 `application-dev.yml` 与 `.env.example`——全部为 `${DB_PASSWORD}` 类占位符与 `replace-with-*` 样例值，无真实密钥。
+- **校验**：渲染后 4 大节 / 17 个文件节 / 17 个代码块 / 3 个跨页引用（从0开发、亮点与难点、项目配置口径页），XML 转义无遗漏。
