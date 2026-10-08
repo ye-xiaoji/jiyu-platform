@@ -42,3 +42,6 @@ application-local.yml
 
 # Local prototype demo media; provide separately after clone
 prototypes/v2-3/public/media/
+
+# 飞书知识库跟进记录：仅本地跟进、不推送远端（新增同类跟进文档时按此追加）
+docs/plan/知识库汇总与飞书导入轮-v1-review.md
