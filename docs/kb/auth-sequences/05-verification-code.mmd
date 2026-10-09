@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端
+  participant AC as AuthController
+  participant V as 验证码服务
+  participant R as Redis
+  participant M as 邮件发送
+  C->>AC: 发码（注册 / 验证邮箱 / 换邮箱 / 重置密码）
+  AC->>V: send(purpose, email, enforceCooldown)
+  V->>R: 检查冷却（60 秒）
+  alt 仍在冷却期
+    V-->>C: RESEND_TOO_FREQUENT
+  else 可发送
+    V->>V: SecureRandom → 6 位数字
+    V->>R: 存码（TTL 10 分钟）+ 清空失败计数 + 标记冷却
+    V->>M: sendVerificationCode（开发实现打日志）
+    V-->>C: 200
+  end
+  C->>AC: 提交验证码
+  AC->>V: verify(purpose, email, code)
+  V->>R: 取码
+  alt 不匹配
+    V->>R: 失败计数 +1；累计达 5 次即删除验证码
+    V-->>C: VERIFICATION_CODE_INVALID
+  else 匹配
+    V->>R: 删除验证码与失败计数
+    V-->>C: 通过
+  end
+  Note over V: 用途参与键名，四条流程的验证码互不通用

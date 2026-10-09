@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端 api-client
+  participant AC as AuthController
+  participant AS as AuthService
+  participant UM as 用户查询
+  participant JWT as 令牌签发
+  participant R as Redis
+  C->>AC: POST /api/auth/login
+  AC->>AS: login(identifier, password)
+  AS->>UM: 按用户名或邮箱查用户
+  UM-->>AS: UserDO 或 null
+  Note over AS: 判定顺序：查不到或已删除 → CREDENTIALS_INVALID；禁用 → ACCOUNT_DISABLED；未验证或邮箱未验证 → EMAIL_NOT_VERIFIED；BCrypt 不匹配 → CREDENTIALS_INVALID
+  AS->>JWT: createAccessToken(userId, role, mustChangePassword)
+  JWT-->>AS: access JWT（sub / role / type=access / mustChangePassword）
+  AS->>AS: SecureRandom 32 字节 → Base64URL
+  AS->>R: save(refresh, userId, refreshTtl)
+  R-->>AS: 键 refresh:token:<sha256>；集合 refresh:user:<id>
+  AS-->>AC: TokenResponse{access, refresh, expiresIn, user}
+  AC-->>C: 200 ApiResponse

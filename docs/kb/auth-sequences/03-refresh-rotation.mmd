@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端 api-client
+  participant AC as AuthController
+  participant AS as AuthService
+  participant R as Redis
+  C->>AC: POST /api/auth/refresh
+  AC->>AS: refresh(token)
+  AS->>R: findUserId(sha256(token))
+  alt 查不到（过期 / 已用过 / 伪造）
+    AS-->>C: 401 REFRESH_TOKEN_INVALID
+  else 命中
+    AS->>R: delete(token) —— 单次使用，立即失效
+    AS->>AS: 用户必须仍为 NORMAL
+    alt 用户被禁用或已删除
+      AS-->>C: 401 REFRESH_TOKEN_INVALID
+    else 正常
+      AS->>R: save(新 refresh, userId, ttl)
+      AS-->>C: 新 access + 新 refresh
+    end
+  end
+  Note over AS: 轮换语义是旧令牌即刻失效；没有检测到重用就吊销整个令牌家族的机制

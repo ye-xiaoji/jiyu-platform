@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端 api-client
+  participant F as 认证过滤器
+  participant EP as 401 出口
+  participant SC as SecurityContext
+  participant CT as Controller
+  C->>F: 请求 + Authorization: Bearer <access>
+  alt 未带 Bearer 头
+    F->>CT: 直接放行（匿名，后续按 URL 规则裁决）
+  else 带 Bearer
+    F->>F: parseAccessToken（全流程不访问数据库）
+    alt 令牌过期
+      F->>EP: authErrorCode = TOKEN_EXPIRED
+      EP-->>C: 401 TOKEN_EXPIRED（前端走静默刷新）
+    else 签名无效或 type 不是 access
+      F->>EP: authErrorCode = TOKEN_INVALID
+      EP-->>C: 401 TOKEN_INVALID（前端跳登录页）
+    else 令牌有效
+      F->>SC: 写入 Authentication（ROLE_* 来自 claim）
+      alt mustChangePassword 为真且不在白名单
+        F-->>C: 403 PASSWORD_CHANGE_REQUIRED（过滤器直写 JSON）
+      else 放行
+        F->>CT: chain.doFilter
+        CT-->>C: 200 业务响应
+      end
+    end
+  end
+  Note over CT: 方法级拒绝由全局异常处理器输出 403 FORBIDDEN，与 URL 级出口同一契约；强制改密白名单只有四条路径：POST /api/me/password、GET /api/me/profile、POST /api/auth/refresh、POST /api/auth/logout
