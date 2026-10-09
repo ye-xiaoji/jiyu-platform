@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  participant T as 定时任务（fixedDelay 60s）
+  participant S as OrderService
+  participant OM as OrderMapper
+  participant SM as ProductSkuMapper
+  T->>S: cancelExpiredOrders()
+  S->>OM: 查待支付且创建时间早于 now - pendingExpireMinutes（升序，一次最多 100 条）
+  loop 逐条处理
+    S->>OM: markCancelled(orderId, userId) —— 条件更新
+    alt 影响行数 = 0（已被支付/取消抢先处理）
+      Note over S: 跳过，不回补库存
+    else 影响行数 = 1
+      S->>SM: 按快照明细逐行 restoreStock
+    end
+  end
+  Note over S: 条件迁移保证多实例同时扫描时也只有一个执行者能回补库存

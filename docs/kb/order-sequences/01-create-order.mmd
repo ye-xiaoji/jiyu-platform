@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（结算/立即购买）
+  participant OC as OrderController
+  participant S as OrderService
+  participant CM as CartItemMapper
+  participant OM as OrderMapper
+  participant SM as ProductSkuMapper
+  C->>OC: POST /api/orders（带 idempotencyKey）
+  OC->>S: create(userId, request)
+  S->>OM: findByRequest(userId, key)
+  alt 幂等命中
+    S-->>C: 直接返回既有订单（不重复下单）
+  else 首次
+    alt 来源 = CART
+      S->>CM: selectForUpdateByUserId（锁住本人购物车）
+      S->>OM: 锁后再次 findByRequest（并发复查）
+      alt 购物车为空
+        S-->>C: EMPTY_CART
+      end
+    end
+    Note over S: 计算总价（单位：分）后写入订单头——最多重试 5 次换订单号，insertIgnore 由唯一约束兜底；插入失败即再查一次幂等重放
+    S->>CM: consumeCart（删除已结算条目）
+    S->>SM: 逐行 deductStock（扣库存，乐观锁失败即整体回滚）
+    S->>OM: saveItems（写入明细快照）
+    S-->>C: 订单详情
+  end
+  Note over S: 以上全部在同一个事务里；任一校验或乐观锁失败都会回滚全部动作

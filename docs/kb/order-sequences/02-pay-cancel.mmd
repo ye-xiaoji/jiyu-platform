@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（订单详情）
+  participant OC as OrderController
+  participant S as OrderService
+  participant OM as OrderMapper
+  participant SM as ProductSkuMapper
+  C->>OC: POST /api/orders/{id}/pay（沙箱结果）
+  OC->>S: pay(userId, orderId, result)
+  alt 订单不是待支付
+    S-->>C: 按状态机拒绝迁移
+  else 待支付
+    alt 沙箱支付失败
+      S-->>C: 业务失败（可重试，订单状态不变）
+    else 成功
+      S->>OM: 置为已支付并记录支付时间
+      S-->>C: 订单详情
+    end
+  end
+  C->>OC: POST /api/orders/{id}/cancel
+  OC->>S: cancel(userId, orderId)
+  Note over S: 只有待支付可取消；状态更新与库存回补在同一事务，不会出现"已取消但库存没回来"
+  S->>OM: 条件置为已取消
+  S->>SM: 逐行 restoreStock（回补库存）

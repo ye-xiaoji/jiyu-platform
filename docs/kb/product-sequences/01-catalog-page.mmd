@@ -1,0 +1,16 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（首页/商城）
+  participant PC as ProductController
+  participant S as ProductQueryService
+  participant M as ProductMapper
+  participant I as InteractionService
+  C->>PC: GET /api/products?category&keyword&sort&page&size
+  PC->>S: page(query, currentUserId)  —— 匿名时为 null
+  S->>M: selectPageQuery(Page, query)
+  M-->>S: ProductPageRow 列表（价格区间、库存汇总、收藏数）
+  S->>I: favoritedIds(userId, PRODUCT, ids)
+  I-->>S: 已收藏 id 集合（匿名返回空集）
+  Note over S: 逐行组装：totalStock 经 StockLevel.fromTotal 变成"充足/紧张/缺货"三档，库存原值不出接口
+  S-->>PC: PageResult（ProductListView 列表）
+  PC-->>C: 200 ApiResponse

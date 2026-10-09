@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  participant A as 管理端
+  participant AC as AdminProductController
+  participant S as AdminProductService
+  participant M as ProductMapper / ProductSkuMapper
+  A->>AC: PUT /api/admin/products/{id}（带 version）
+  AC->>S: update(id, request)
+  S->>M: updateAdminProduct(..., WHERE id=? AND version=?)
+  Note over M: 乐观锁：条件成立即写成功并 version+1
+  alt 影响行数 = 0
+    S->>M: 重读最新记录
+    alt 记录已不存在
+      S-->>A: PRODUCT_NOT_FOUND
+    else 版本已变（他人先改过）
+      S-->>A: VERSION_CONFLICT —— 前端提示刷新后重试
+    end
+  else 影响行数 = 1
+    S-->>A: 更新后的详情
+  end
+  Note over S: 推荐位有单独的条件更新入口；SKU 更新同理（记录不存在 → SKU_UNAVAILABLE）；本模块不提供删除接口

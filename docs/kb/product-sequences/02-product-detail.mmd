@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（商品详情页）
+  participant PC as ProductController
+  participant S as ProductQueryService
+  participant PM as ProductMapper
+  participant SM as ProductSkuMapper
+  participant CM as CategoryMapper
+  C->>PC: GET /api/products/{id}
+  PC->>S: detail(id, currentUserId)
+  S->>PM: 按 id + status=ON_SALE 查 SPU
+  alt 未命中（下架或不存在）
+    S-->>C: PRODUCT_NOT_FOUND —— 两种情形同一业务码，不泄露"存在但下架"
+  else 命中
+    S->>SM: 查 status=ENABLED 的 SKU（按 id 升序）
+    S->>CM: 查分类名
+    Note over S: images / params 为 JSONB，解析失败返回空对象；SKU 库存同样只出三档，并给出 maxBuyQty（缺货 0 / 紧张 10 / 充足取上限）
+    S-->>C: ProductDetailView（含 isFavorited）
+  end
