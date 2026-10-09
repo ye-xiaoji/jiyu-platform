@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（动态/文章详情）
+  participant S as CommunityService
+  participant M as CommentMapper
+  C->>S: GET /api/comments（targetType、targetId 参数，分页）
+  S->>M: 平铺读取一级评论与回复（按创建时间正序，只取 VISIBLE）
+  Note over M: 谓词里排除"父评论已被隐藏"的回复 —— 隐藏父评论时其直接回复不再展示，但数据仍在
+  M-->>S: 评论分页行
+  S-->>C: PageResult（CommentView 列表）
+  C->>S: POST /api/comments（带 parentId 即回复）
+  alt 带 parentId
+    S->>M: 校验父评论存在、可见、且属于同一目标、且本身不是回复
+    Note over S: 只允许一级回复：对回复再回复会被拒绝
+  end
+  S->>M: 写入评论（VISIBLE）
+  S-->>C: 新评论视图

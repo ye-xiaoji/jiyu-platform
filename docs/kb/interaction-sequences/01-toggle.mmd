@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（卡片/详情）
+  participant IC as InteractionController
+  participant S as InteractionService
+  participant M as ContentLikeMapper / FavoriteMapper
+  participant T as 目标表（动态/文章/商品）
+  C->>IC: POST /api/interactions/like 或 /favorite
+  IC->>S: toggleLike / toggleFavorite(userId, targetType, targetId)
+  S->>M: lockToggle —— pg_advisory_xact_lock(同用户 + 同目标)
+  Note over M: 事务级咨询锁：同一个人对同一个目标的并发切换被串行化，事务结束自动释放
+  S->>T: 校验目标存在且可见（商品需在售）
+  S->>M: insertIgnore（唯一约束 ON CONFLICT DO NOTHING）
+  alt 插入成功
+    S->>T: 原子加计数（count = count + 1）
+    S-->>C: 已点赞/已收藏 + 最新计数
+  else 插入被唯一约束挡下（说明关系已存在）
+    S->>M: deleteByUserTarget —— 条件删除
+    alt 删除命中 1 行
+      S->>T: 原子减计数（count = count - 1）
+    end
+    S-->>C: 已取消 + 最新计数
+  end
+  Note over S: 计数只在关系真的变化时动；数据库唯一约束是最终裁判

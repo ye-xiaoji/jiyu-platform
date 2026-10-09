@@ -1,0 +1,12 @@
+sequenceDiagram
+  autonumber
+  participant A as 管理端
+  participant AC as AdminAiController
+  participant S as AdminAiService
+  participant L as ai_call_log / ai_session
+  A->>AC: GET /api/admin/ai/stats
+  AC->>S: 统计用例
+  S->>L: 聚合查询：调用次数、成功率、失败码分布、近七日趋势、会话计数
+  Note over S: 查询范围严格限制在调用日志与会话计数；任何路径都不读 ai_message
+  L-->>S: 聚合行
+  S-->>A: 统计视图（不含任何聊天正文）

@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  participant A as 管理员
+  participant S as MediaService
+  participant DB as media_file
+  participant ST as LocalMediaStorage
+  A->>S: POST /api/admin/media/cleanup（或先预览孤立数量）
+  Note over S: 该方法标注 NOT_SUPPORTED，刻意不放在一个事务里：先快照候选，再逐条重新判断
+  S->>DB: 扫描孤立候选（创建时间早于宽限期）
+  loop 逐条处理
+    S->>DB: 条件软删：重新判断「没有任何引用」+ 仍未删除
+    alt 影响行数 = 0
+      Note over S: 快照之后新增了引用，跳过 —— 不删
+    else 影响行数 = 1
+      Note over S: 软删提交之后，再执行不可回滚的物理删除
+      S->>ST: 删除磁盘文件
+      alt 物理删除失败
+        Note over S: 记录残留日志（告警），不谎称成功、不回滚已提交的软删
+      end
+    end
+  end
+  S-->>A: 清理结果（含失败留痕）

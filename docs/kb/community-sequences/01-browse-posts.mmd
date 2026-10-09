@@ -1,0 +1,12 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（社区）
+  participant CC as CommunityController
+  participant S as CommunityService
+  participant M as PostMapper
+  C->>CC: GET /api/posts（sort、page、size 参数，可匿名）
+  CC->>S: listPosts(query, currentUserId?)
+  S->>M: 按 VISIBLE 过滤 + 白名单排序 + 分页
+  M-->>S: 动态分页行（含点赞/收藏计数快照）
+  Note over S: 排序字段走白名单，未知排序不会拼进 SQL；匿名时 currentUserId 为 null，isOwner 恒为 false
+  S-->>C: PageResult（PostView 列表）

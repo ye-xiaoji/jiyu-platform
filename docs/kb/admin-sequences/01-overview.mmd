@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant A as 管理端（概览页）
+  participant AC as AdminOverviewController
+  participant S as AdminOverviewService
+  participant M as AdminOverviewMapper
+  participant DB as 各业务域表
+  A->>AC: GET /api/admin/overview
+  AC->>S: overview()
+  S->>M: 一次聚合查询
+  M->>DB: 按各域口径统计数量（用户、商品、订单、内容、意向、媒体、AI 调用）
+  DB-->>M: 聚合行
+  M-->>S: AdminOverviewRow
+  S-->>A: 全部卡片数字（一个响应）

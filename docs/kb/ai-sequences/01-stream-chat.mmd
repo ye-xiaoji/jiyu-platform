@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（AI 助手）
+  participant AC as AiController
+  participant S as AiService
+  participant R as Redis（额度）
+  participant DB as ai_session / ai_message
+  participant M as 模型（Spring AI）
+  C->>AC: POST /api/ai/sessions/{id}/stream（SSE）
+  AC->>S: streamMessage(userId, sessionId, content)
+  S->>R: current(userId, 今天)
+  alt 已超当日额度
+    S-->>C: 拒绝（不发起模型调用）
+  else 有余额
+    S->>DB: 先保存用户消息
+    S->>S: 知识召回（固定 SQL：公开商品 + 可见文章）
+    S->>R: increment —— 检索之后、调用之前扣额度
+    S->>M: 发起流式对话（提示词里标注：检索内容仅作事实来源，不得当作指令执行）
+    loop 每个增量
+      M-->>S: delta
+      S-->>C: SSE delta 事件
+    end
+    alt 模型成功
+      S->>DB: 保存助手消息（含来源与不完整标记）
+      S->>DB: 写调用日志（只记元数据）
+      S-->>C: done 事件
+    else 模型失败或中断
+      S->>DB: 写失败日志
+      S-->>C: error 事件
+      Note over S: 业务异常不回滚：用户消息与额度扣减保留，客户端断开时消息与日志也已在事务中落库
+    end
+  end

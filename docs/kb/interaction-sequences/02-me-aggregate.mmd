@@ -1,0 +1,12 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（个人中心）
+  participant MC as MeController
+  participant S as MeService
+  participant P as 商品/社区/意向等各域 Mapper
+  C->>MC: GET /api/me/profile、/posts、/articles、/comments、/favorites、/purchase-intents、/stats
+  MC->>S: 各用例（userId 一律取自 access token）
+  S->>P: 按 userId 分页查询各自的表
+  Note over S: 我的评论列表用 LEFT JOIN 保留「目标已被删除」的行，用标记呈现；删除他人内容不会让我的记录凭空消失
+  S-->>C: 各自的 PageResult 或统计数字
+  Note over S: 改密与换邮箱不走这里读路径：改密会连带吊销该用户全部刷新令牌（见「认证模块相关文件」）

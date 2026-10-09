@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  participant A as 管理端
+  participant SC as SecurityConfig / 过滤器
+  participant AS as AuthService
+  participant M as MeController（改密落点）
+  A->>AS: POST /api/auth/login（管理员账号）
+  AS-->>A: access + refresh，access 里带 mustChangePassword 标记
+  A->>SC: 访问任意后台接口
+  alt 标记为真且不在白名单
+    SC-->>A: 403 PASSWORD_CHANGE_REQUIRED
+  else 已改密或不在拦截范围
+    SC-->>A: 正常响应
+  end
+  A->>M: POST /api/me/password
+  M->>M: 校验旧密码 → 更新哈希 → 清改密标记 → 吊销该用户全部刷新令牌
+  Note over A: 旧 access 仍带标记且刷新令牌已吊销，因此前端只能重新登录；详见「认证（登录注册）模块相关文件」

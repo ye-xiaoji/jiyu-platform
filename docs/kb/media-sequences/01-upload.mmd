@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（发布页/个人中心）
+  participant MC as MediaController
+  participant S as MediaService
+  participant ST as LocalMediaStorage
+  participant DB as media_file
+  C->>MC: POST /api/media（multipart 上传）
+  MC->>S: upload(ownerId, file)
+  S->>S: 校验：类型属于 IMAGE/VIDEO、大小不超过该类上限、像素不超过上限
+  alt 校验不通过
+    S-->>C: 业务失败（不落盘、不落库）
+  else 通过
+    S->>S: 生成 storage_key（服务端生成，不含原始文件名）
+    S->>ST: 先写临时文件，再迁移到最终路径
+    S->>DB: 写入元数据（含 storage_key、media_type、size_bytes）
+    alt 落库失败
+      S->>ST: 清理临时文件与已写入的文件（静默清理，不掩盖原错误）
+      S-->>C: 失败
+    else 成功
+      S-->>C: 媒体视图（含可访问 URL）
+    end
+  end

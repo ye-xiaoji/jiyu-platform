@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（商品详情/意向表单）
+  participant IC as PurchaseIntentController
+  participant S as PurchaseIntentService
+  participant M as PurchaseIntentMapper
+  participant DB as PostgreSQL（部分唯一索引）
+  C->>IC: POST /api/purchase-intents
+  IC->>S: create(userId, request)
+  S->>S: 校验商品与 SKU、归一化联系方式
+  S->>M: findPending(userId, productId, type)
+  alt 已有待处理意向
+    M-->>S: 命中 —— 复用该条，并回填本次的规格/留言/联系方式
+    S-->>C: 返回既有线索
+  else 没有待处理意向
+    S->>DB: INSERT ... ON CONFLICT (user_id, product_id, type) WHERE status='PENDING' DO NOTHING
+    alt 插入成功
+      S->>M: 再查一次拿到新记录
+    else 并发下被唯一索引挡下
+      S->>M: 再查一次 —— 复用对手刚插入的那条
+    end
+    S-->>C: 返回线索（用户看到的是同一条）
+  end
+  Note over DB: 并发安全由这条部分唯一索引兜底，应用层不加锁

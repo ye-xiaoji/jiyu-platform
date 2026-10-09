@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant A as 管理员
+  participant S as PurchaseIntentService
+  participant M as PurchaseIntentMapper
+  U->>S: POST /api/purchase-intents/{id}/cancel
+  alt 已是已取消
+    S-->>U: 返回既有记录（幂等）
+  else 不是待处理
+    S-->>U: PURCHASE_INTENT_STATE_INVALID —— 已联系的线索不能撤回
+  else 待处理
+    S->>M: cancelByUser(id, userId) —— 条件更新（同时限定本人）
+    alt 影响行数 = 0
+      S->>M: 复核最新状态
+      Note over S: 仍不是已取消 → 说明已被后台推进，返回状态非法
+    end
+    S-->>U: 撤回后的记录（CANCELED 留痕，不物理删除）
+  end
+  A->>S: PATCH /api/admin/purchase-intents/{id}/status
+  Note over S: 只允许正向推进一步：PENDING→CONTACTED→CLOSED；重复设置相同状态幂等
+  S->>M: updateStatus(状态, version 条件)
+  S-->>A: 后台视图

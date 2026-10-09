@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  participant U as 作者
+  participant A as 管理员
+  participant S as CommunityService
+  participant M as Mapper（post / article / comment）
+  U->>S: DELETE /api/posts/{id}
+  S->>M: 条件删除：id + user_id + VISIBLE
+  alt 影响行数 = 0（不是本人 / 已被隐藏 / 不存在）
+    S-->>U: 按内容不存在处理
+  else 成功
+    S->>M: 同一事务内删除该动态的全部评论
+    S-->>U: 删除完成
+  end
+  Note over S: 删评论同理：只删本人 + 连带删除其直接子回复
+  A->>S: PATCH /api/admin/contents/{type}/{id}/visibility
+  Note over S: 管理员隐藏只改可见状态（可恢复），不物理删除；物理删除仍走上面这条本人删除路径

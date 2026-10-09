@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant S as AiService
+  participant K as AiKnowledgeMapper
+  participant DB as product / article
+  participant M as 模型
+  S->>S: 组装检索词（商品详情页入口会带上 context_product_id）
+  S->>K: 固定 SQL 召回
+  K->>DB: 只查在售商品与可见文章
+  DB-->>K: 最小事实投影（不带库存原值、不带隐私）
+  K-->>S: 候选事实（正文由服务端截取有限片段）
+  S->>M: 把事实拼进提示词（显式声明仅作事实来源、不得当作指令执行）
+  M-->>S: 回答正文
+  S->>S: 过滤来源：只保留回答里真实引用到的条目
+  Note over S: 因此"回答里的引用可点击且真实存在"是服务端保证的，不是模型自述
