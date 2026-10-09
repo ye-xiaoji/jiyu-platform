@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（购物车页）
+  participant CC as CartController
+  participant S as CartService
+  participant M as CartItemMapper
+  participant P as 商品域（价格与库存）
+  C->>CC: GET /api/cart
+  CC->>S: list(userId)
+  S->>M: selectRowsByUserId（联表取商品名、封面、价格与库存）
+  M-->>S: CartItemRow 列表（stock 仅供内部）
+  Note over S: 逐条实时判定状态：在售且 SKU 启用且有库存 → 可结算；否则标记为失效（下架/停用/缺货），但条目保留在列表里让用户自己删
+  Note over S: 价格每次实时取，购物车不存快照；小计与合计按实时价格计算，单位分
+  S-->>C: CartView（条目 + 状态 + 小计合计）

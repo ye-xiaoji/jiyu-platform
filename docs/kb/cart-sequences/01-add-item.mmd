@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  participant C as 前端（商品详情/列表）
+  participant CC as CartController
+  participant S as CartService
+  participant SM as ProductSkuMapper
+  participant PM as ProductMapper
+  participant M as CartItemMapper
+  C->>CC: POST /api/cart/items {skuId, quantity}
+  CC->>S: add(userId, skuId, quantity)
+  S->>SM: 查 SKU
+  S->>PM: 查所属商品
+  Note over S: 实时校验：商品在售 + SKU 启用 + (当前数量 + 新增) 不超过可购上限
+  S->>M: 按 userId + skuId 查既有条目
+  alt 已有条目
+    S->>M: updateById(数量 = 当前 + 新增) —— 合并而不是新增行
+  else 首次加购
+    S->>M: insert(数量 = 新增)
+  end
+  S-->>C: 返回条目数（总件数）
