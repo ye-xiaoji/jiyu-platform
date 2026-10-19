@@ -12,15 +12,15 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class AuditMetaObjectHandler implements MetaObjectHandler {
-  @Override
-  public void insertFill(MetaObject metaObject) {
-    Instant now = Instant.now();
-    strictInsertFill(metaObject, "createdAt", Instant.class, now);
-    strictInsertFill(metaObject, "updatedAt", Instant.class, now);
-  }
+    @Override
+    public void insertFill(MetaObject metaObject) {
+        Instant now = Instant.now();
+        strictInsertFill(metaObject, "createdAt", Instant.class, now);
+        strictInsertFill(metaObject, "updatedAt", Instant.class, now);
+    }
 
-  @Override
-  public void updateFill(MetaObject metaObject) {
-    strictUpdateFill(metaObject, "updatedAt", Instant.class, Instant.now());
-  }
+    @Override
+    public void updateFill(MetaObject metaObject) {
+        strictUpdateFill(metaObject, "updatedAt", Instant.class, Instant.now());
+    }
 }

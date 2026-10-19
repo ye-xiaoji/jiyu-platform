@@ -7,21 +7,25 @@ import java.time.Instant;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-/** 订单头持久化对象；金额字段统一以分保存。 */
+/**
+ * 订单头持久化对象；金额字段统一以分保存。
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("orders")
 public class OrderDO extends BaseDO {
-  private Long userId;
-  private String orderNo;
-  private OrderStatus status;
+    private Long userId;
+    private String orderNo;
+    private OrderStatus status;
 
-  /** 金额单位：分。 */
-  private Long totalPriceCents;
+    /**
+     * 金额单位：分。
+     */
+    private Long totalPriceCents;
 
-  private String contactName;
-  private String contactEmail;
-  private String remark;
-  private String clientRequestId;
-  private Instant paidAt;
+    private String contactName;
+    private String contactEmail;
+    private String remark;
+    private String clientRequestId;
+    private Instant paidAt;
 }

@@ -12,49 +12,48 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.annotation.Transactional;
 
 class UserMapperIntegrationTest extends AbstractIntegrationTest {
-  private final UserMapper userMapper;
+    private final UserMapper userMapper;
 
-  @Autowired
-  UserMapperIntegrationTest(UserMapper userMapper) {
-    this.userMapper = userMapper;
-  }
+    @Autowired
+    UserMapperIntegrationTest(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
 
-  @Test
-  @Transactional
-  void insertShouldFillIdentityEnumsAuditFieldsAndVersion() {
-    UserDO user = newUser("mapper-user", "mapper@example.com");
+    @Test
+    @Transactional
+    void insertShouldFillIdentityEnumsAuditFieldsAndVersion() {
+        UserDO user = newUser("mapper-user", "mapper@example.com");
 
-    userMapper.insert(user);
+        userMapper.insert(user);
 
-    assertThat(user.getId()).isNotNull();
-    UserDO saved = userMapper.selectById(user.getId());
-    assertThat(saved).isNotNull();
-    assertThat(saved.getRole()).isEqualTo(UserRole.USER);
-    assertThat(saved.getStatus()).isEqualTo(UserStatus.NORMAL);
-    assertThat(saved.getCreatedAt()).isNotNull();
-    assertThat(saved.getUpdatedAt()).isNotNull();
-    assertThat(saved.getVersion()).isZero();
-  }
+        assertThat(user.getId()).isNotNull();
+        UserDO saved = userMapper.selectById(user.getId());
+        assertThat(saved).isNotNull();
+        assertThat(saved.getRole()).isEqualTo(UserRole.USER);
+        assertThat(saved.getStatus()).isEqualTo(UserStatus.NORMAL);
+        assertThat(saved.getCreatedAt()).isNotNull();
+        assertThat(saved.getUpdatedAt()).isNotNull();
+        assertThat(saved.getVersion()).isZero();
+    }
 
-  @Test
-  @Transactional
-  void duplicateUsernameShouldRaiseDuplicateKeyException() {
-    userMapper.insert(newUser("duplicate-user", "one@example.com"));
+    @Test
+    @Transactional
+    void duplicateUsernameShouldRaiseDuplicateKeyException() {
+        userMapper.insert(newUser("duplicate-user", "one@example.com"));
 
-    assertThrows(
-        DuplicateKeyException.class,
-        () -> userMapper.insert(newUser("duplicate-user", "two@example.com")));
-  }
+        assertThrows(DuplicateKeyException.class,
+                () -> userMapper.insert(newUser("duplicate-user", "two@example.com")));
+    }
 
-  private UserDO newUser(String username, String email) {
-    UserDO user = new UserDO();
-    user.setUsername(username);
-    user.setEmail(email);
-    user.setPasswordHash("encoded-password");
-    user.setNickname("测试用户");
-    user.setRole(UserRole.USER);
-    user.setStatus(UserStatus.NORMAL);
-    user.setEmailVerified(true);
-    return user;
-  }
+    private UserDO newUser(String username, String email) {
+        UserDO user = new UserDO();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPasswordHash("encoded-password");
+        user.setNickname("测试用户");
+        user.setRole(UserRole.USER);
+        user.setStatus(UserStatus.NORMAL);
+        user.setEmailVerified(true);
+        return user;
+    }
 }

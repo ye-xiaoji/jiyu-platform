@@ -16,36 +16,38 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 管理端媒体列表与孤立清理。 */
+/**
+ * 管理端媒体列表与孤立清理。
+ */
 @RestController
 @RequestMapping("/api/admin/media")
 @RequiredArgsConstructor
 public class AdminMediaController {
-  private final MediaService mediaService;
+    private final MediaService mediaService;
 
-  @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PageResult<MediaDtos.AdminView>> list(
-      @Valid PageQuery query, MediaType type, Boolean orphan, String sort) {
-    return ApiResponse.success(mediaService.listAdmin(query, type, orphan, sort));
-  }
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResult<MediaDtos.AdminView>> list(@Valid PageQuery query, MediaType type, Boolean orphan,
+            String sort) {
+        return ApiResponse.success(mediaService.listAdmin(query, type, orphan, sort));
+    }
 
-  @DeleteMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<Void> delete(Authentication authentication, @PathVariable Long id) {
-    mediaService.delete(Long.valueOf(authentication.getName()), true, id);
-    return ApiResponse.success(null);
-  }
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> delete(Authentication authentication, @PathVariable Long id) {
+        mediaService.delete(Long.valueOf(authentication.getName()), true, id);
+        return ApiResponse.success(null);
+    }
 
-  @GetMapping("/orphans/preview")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<MediaDtos.CleanupResult> previewOrphans() {
-    return ApiResponse.success(new MediaDtos.CleanupResult(mediaService.orphanCount()));
-  }
+    @GetMapping("/orphans/preview")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<MediaDtos.CleanupResult> previewOrphans() {
+        return ApiResponse.success(new MediaDtos.CleanupResult(mediaService.orphanCount()));
+    }
 
-  @PostMapping("/orphans/cleanup")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<MediaDtos.CleanupResult> cleanupOrphans() {
-    return ApiResponse.success(new MediaDtos.CleanupResult(mediaService.cleanupOrphans()));
-  }
+    @PostMapping("/orphans/cleanup")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<MediaDtos.CleanupResult> cleanupOrphans() {
+        return ApiResponse.success(new MediaDtos.CleanupResult(mediaService.cleanupOrphans()));
+    }
 }

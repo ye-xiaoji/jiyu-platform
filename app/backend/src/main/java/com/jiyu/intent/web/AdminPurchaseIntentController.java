@@ -18,27 +18,27 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 管理后台购买意愿接口；管理员只能筛选和推进状态，不删除线索。 */
+/**
+ * 管理后台购买意愿接口；管理员只能筛选和推进状态，不删除线索。
+ */
 @RestController
 @RequestMapping("/api/admin/purchase-intents")
 @RequiredArgsConstructor
 public class AdminPurchaseIntentController {
-  private final PurchaseIntentService purchaseIntentService;
+    private final PurchaseIntentService purchaseIntentService;
 
-  @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PageResult<PurchaseIntentDtos.AdminView>> list(
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) PurchaseIntentStatus status,
-      @RequestParam(required = false) PurchaseIntentType type,
-      @RequestParam(required = false) Long productId) {
-    return ApiResponse.success(purchaseIntentService.adminList(query, status, type, productId));
-  }
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResult<PurchaseIntentDtos.AdminView>> list(@Valid @ModelAttribute PageQuery query,
+            @RequestParam(required = false) PurchaseIntentStatus status,
+            @RequestParam(required = false) PurchaseIntentType type, @RequestParam(required = false) Long productId) {
+        return ApiResponse.success(purchaseIntentService.adminList(query, status, type, productId));
+    }
 
-  @PatchMapping("/{id}/status")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PurchaseIntentDtos.AdminView> updateStatus(
-      @PathVariable Long id, @Valid @RequestBody PurchaseIntentDtos.StatusRequest request) {
-    return ApiResponse.success(purchaseIntentService.updateStatus(id, request.status()));
-  }
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PurchaseIntentDtos.AdminView> updateStatus(@PathVariable Long id,
+            @Valid @RequestBody PurchaseIntentDtos.StatusRequest request) {
+        return ApiResponse.success(purchaseIntentService.updateStatus(id, request.status()));
+    }
 }

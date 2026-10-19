@@ -23,91 +23,87 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 当前登录用户的个人中心接口，路由默认受 SecurityConfig 的 authenticated 约束。 */
+/**
+ * 当前登录用户的个人中心接口，路由默认受 SecurityConfig 的 authenticated 约束。
+ */
 @RestController
 @RequestMapping("/api/me")
 @RequiredArgsConstructor
 @Validated
 public class MeController {
-  private final MeService meService;
-  private final PurchaseIntentService purchaseIntentService;
-  private final AuthService authService;
+    private final MeService meService;
+    private final PurchaseIntentService purchaseIntentService;
+    private final AuthService authService;
 
-  @GetMapping("/profile")
-  public ApiResponse<MeDtos.ProfileView> profile(Authentication authentication) {
-    return ApiResponse.success(meService.profile(userId(authentication)));
-  }
+    @GetMapping("/profile")
+    public ApiResponse<MeDtos.ProfileView> profile(Authentication authentication) {
+        return ApiResponse.success(meService.profile(userId(authentication)));
+    }
 
-  @PatchMapping("/profile")
-  public ApiResponse<MeDtos.ProfileView> updateProfile(
-      Authentication authentication, @Valid @RequestBody MeDtos.UpdateProfileRequest request) {
-    return ApiResponse.success(meService.updateProfile(userId(authentication), request));
-  }
+    @PatchMapping("/profile")
+    public ApiResponse<MeDtos.ProfileView> updateProfile(Authentication authentication,
+            @Valid @RequestBody MeDtos.UpdateProfileRequest request) {
+        return ApiResponse.success(meService.updateProfile(userId(authentication), request));
+    }
 
-  @PostMapping("/password")
-  public ApiResponse<Void> changePassword(
-      Authentication authentication, @Valid @RequestBody MeDtos.ChangePasswordRequest request) {
-    meService.changePassword(userId(authentication), request);
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/password")
+    public ApiResponse<Void> changePassword(Authentication authentication,
+            @Valid @RequestBody MeDtos.ChangePasswordRequest request) {
+        meService.changePassword(userId(authentication), request);
+        return ApiResponse.success(null);
+    }
 
-  @PostMapping("/email/send-code")
-  public ApiResponse<Void> sendEmailCode(
-      Authentication authentication, @Valid @RequestBody MeDtos.SendEmailCodeRequest request) {
-    authService.sendChangeEmailCode(userId(authentication), request.newEmail(), request.password());
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/email/send-code")
+    public ApiResponse<Void> sendEmailCode(Authentication authentication,
+            @Valid @RequestBody MeDtos.SendEmailCodeRequest request) {
+        authService.sendChangeEmailCode(userId(authentication), request.newEmail(), request.password());
+        return ApiResponse.success(null);
+    }
 
-  @PatchMapping("/email")
-  public ApiResponse<AuthDtos.UserView> changeEmail(
-      Authentication authentication, @Valid @RequestBody AuthDtos.ChangeEmailRequest request) {
-    return ApiResponse.success(authService.changeEmail(userId(authentication), request));
-  }
+    @PatchMapping("/email")
+    public ApiResponse<AuthDtos.UserView> changeEmail(Authentication authentication,
+            @Valid @RequestBody AuthDtos.ChangeEmailRequest request) {
+        return ApiResponse.success(authService.changeEmail(userId(authentication), request));
+    }
 
-  @GetMapping("/posts")
-  public ApiResponse<PageResult<com.jiyu.community.web.CommunityDtos.PostView>> posts(
-      Authentication authentication, @Valid @ModelAttribute PageQuery query) {
-    return ApiResponse.success(meService.posts(userId(authentication), query));
-  }
+    @GetMapping("/posts")
+    public ApiResponse<PageResult<com.jiyu.community.web.CommunityDtos.PostView>> posts(Authentication authentication,
+            @Valid @ModelAttribute PageQuery query) {
+        return ApiResponse.success(meService.posts(userId(authentication), query));
+    }
 
-  @GetMapping("/articles")
-  public ApiResponse<PageResult<com.jiyu.community.web.CommunityDtos.ArticleView>> articles(
-      Authentication authentication,
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) ArticleCategory category) {
-    return ApiResponse.success(meService.articles(userId(authentication), query, category));
-  }
+    @GetMapping("/articles")
+    public ApiResponse<PageResult<com.jiyu.community.web.CommunityDtos.ArticleView>> articles(
+            Authentication authentication, @Valid @ModelAttribute PageQuery query,
+            @RequestParam(required = false) ArticleCategory category) {
+        return ApiResponse.success(meService.articles(userId(authentication), query, category));
+    }
 
-  @GetMapping("/favorites")
-  public ApiResponse<PageResult<MeDtos.FavoriteItemView>> favorites(
-      Authentication authentication,
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) FavoriteTargetType targetType) {
-    return ApiResponse.success(meService.favorites(userId(authentication), query, targetType));
-  }
+    @GetMapping("/favorites")
+    public ApiResponse<PageResult<MeDtos.FavoriteItemView>> favorites(Authentication authentication,
+            @Valid @ModelAttribute PageQuery query, @RequestParam(required = false) FavoriteTargetType targetType) {
+        return ApiResponse.success(meService.favorites(userId(authentication), query, targetType));
+    }
 
-  @GetMapping("/stats")
-  public ApiResponse<MeDtos.StatsView> stats(Authentication authentication) {
-    return ApiResponse.success(meService.stats(userId(authentication)));
-  }
+    @GetMapping("/stats")
+    public ApiResponse<MeDtos.StatsView> stats(Authentication authentication) {
+        return ApiResponse.success(meService.stats(userId(authentication)));
+    }
 
-  @GetMapping("/purchase-intents")
-  public ApiResponse<PageResult<PurchaseIntentDtos.UserView>> purchaseIntents(
-      Authentication authentication, @Valid @ModelAttribute PageQuery query) {
-    return ApiResponse.success(purchaseIntentService.listMine(userId(authentication), query));
-  }
+    @GetMapping("/purchase-intents")
+    public ApiResponse<PageResult<PurchaseIntentDtos.UserView>> purchaseIntents(Authentication authentication,
+            @Valid @ModelAttribute PageQuery query) {
+        return ApiResponse.success(purchaseIntentService.listMine(userId(authentication), query));
+    }
 
-  @GetMapping("/comments")
-  public ApiResponse<PageResult<MeDtos.CommentView>> comments(
-      Authentication authentication,
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(defaultValue = "created_desc")
-          @jakarta.validation.constraints.Pattern(regexp = "created_desc|created_asc")
-          String sort) {
-    return ApiResponse.success(meService.comments(userId(authentication), query, sort));
-  }
+    @GetMapping("/comments")
+    public ApiResponse<PageResult<MeDtos.CommentView>> comments(Authentication authentication,
+            @Valid @ModelAttribute PageQuery query,
+            @RequestParam(defaultValue = "created_desc") @jakarta.validation.constraints.Pattern(regexp = "created_desc|created_asc") String sort) {
+        return ApiResponse.success(meService.comments(userId(authentication), query, sort));
+    }
 
-  private Long userId(Authentication authentication) {
-    return Long.valueOf(authentication.getName());
-  }
+    private Long userId(Authentication authentication) {
+        return Long.valueOf(authentication.getName());
+    }
 }

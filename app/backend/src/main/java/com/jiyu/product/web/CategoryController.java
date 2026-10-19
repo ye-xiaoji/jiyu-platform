@@ -8,16 +8,20 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 公开商品分类接口。 */
+/**
+ * 公开商品分类接口。
+ */
 @RestController
 @RequestMapping("/api/categories")
 @RequiredArgsConstructor
 public class CategoryController {
-  private final CategoryService categoryService;
+    private final CategoryService categoryService;
 
-  /** 返回启用分类。 */
-  @GetMapping
-  public ApiResponse<List<ProductDtos.CategoryView>> list() {
-    return ApiResponse.success(categoryService.listEnabled());
-  }
+    /**
+     * 返回启用分类。
+     */
+    @GetMapping
+    public ApiResponse<List<ProductDtos.CategoryView>> list() {
+        return ApiResponse.success(categoryService.listEnabled());
+    }
 }

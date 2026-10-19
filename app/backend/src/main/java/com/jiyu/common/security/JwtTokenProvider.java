@@ -20,69 +20,67 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class JwtTokenProvider {
-  private final JwtProperties properties;
-  private final SecretKey key;
+    private final JwtProperties properties;
+    private final SecretKey key;
 
-  /** 手写构造器：SecretKey 需要从配置密钥一次性派生，无法用字段注入表达。 */
-  public JwtTokenProvider(JwtProperties properties) {
-    this.properties = properties;
-    this.key = Keys.hmacShaKeyFor(properties.secret().getBytes(StandardCharsets.UTF_8));
-  }
-
-  public String createAccessToken(Long userId, String role) {
-    return createAccessToken(userId, role, false);
-  }
-
-  /** 签发带首次改密标记的 access token；标记来自用户状态，不在 token 外另查数据库。 */
-  public String createAccessToken(Long userId, String role, boolean mustChangePassword) {
-    Instant now = Instant.now();
-    return Jwts.builder()
-        .subject(userId.toString())
-        .claim("role", role)
-        .claim("type", "access")
-        .claim("mustChangePassword", mustChangePassword)
-        .issuedAt(Date.from(now))
-        .expiration(Date.from(now.plus(properties.accessTtl())))
-        .signWith(key)
-        .compact();
-  }
-
-  public Claims parseAccessToken(String token) {
-    try {
-      Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
-      // type claim 防止 refresh 令牌被冒充 access 使用——两类令牌密钥相同，仅靠类型区分。
-      if (!"access".equals(claims.get("type", String.class))) {
-        throw new JwtAuthenticationException(ErrorCode.TOKEN_INVALID);
-      }
-      return claims;
-    } catch (ExpiredJwtException exception) {
-      // 过期单独成码：前端 api-client 据此走静默刷新，其余无效令牌直接跳登录。
-      throw new JwtAuthenticationException(ErrorCode.TOKEN_EXPIRED, exception);
-    } catch (JwtAuthenticationException exception) {
-      throw exception;
-    } catch (Exception exception) {
-      throw new JwtAuthenticationException(ErrorCode.TOKEN_INVALID, exception);
-    }
-  }
-
-  public Duration accessTtl() {
-    return properties.accessTtl();
-  }
-
-  public static class JwtAuthenticationException extends RuntimeException {
-    private final ErrorCode errorCode;
-
-    public JwtAuthenticationException(ErrorCode errorCode, Throwable cause) {
-      super(errorCode.name(), cause);
-      this.errorCode = errorCode;
+    /**
+     * 手写构造器：SecretKey 需要从配置密钥一次性派生，无法用字段注入表达。
+     */
+    public JwtTokenProvider(JwtProperties properties) {
+        this.properties = properties;
+        this.key = Keys.hmacShaKeyFor(properties.secret().getBytes(StandardCharsets.UTF_8));
     }
 
-    public JwtAuthenticationException(ErrorCode errorCode) {
-      this(errorCode, null);
+    public String createAccessToken(Long userId, String role) {
+        return createAccessToken(userId, role, false);
     }
 
-    public ErrorCode errorCode() {
-      return errorCode;
+    /**
+     * 签发带首次改密标记的 access token；标记来自用户状态，不在 token 外另查数据库。
+     */
+    public String createAccessToken(Long userId, String role, boolean mustChangePassword) {
+        Instant now = Instant.now();
+        return Jwts.builder().subject(userId.toString()).claim("role", role).claim("type", "access")
+                .claim("mustChangePassword", mustChangePassword).issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(properties.accessTtl()))).signWith(key).compact();
     }
-  }
+
+    public Claims parseAccessToken(String token) {
+        try {
+            Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+            // type claim 防止 refresh 令牌被冒充 access 使用——两类令牌密钥相同，仅靠类型区分。
+            if (!"access".equals(claims.get("type", String.class))) {
+                throw new JwtAuthenticationException(ErrorCode.TOKEN_INVALID);
+            }
+            return claims;
+        } catch (ExpiredJwtException exception) {
+            // 过期单独成码：前端 api-client 据此走静默刷新，其余无效令牌直接跳登录。
+            throw new JwtAuthenticationException(ErrorCode.TOKEN_EXPIRED, exception);
+        } catch (JwtAuthenticationException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new JwtAuthenticationException(ErrorCode.TOKEN_INVALID, exception);
+        }
+    }
+
+    public Duration accessTtl() {
+        return properties.accessTtl();
+    }
+
+    public static class JwtAuthenticationException extends RuntimeException {
+        private final ErrorCode errorCode;
+
+        public JwtAuthenticationException(ErrorCode errorCode, Throwable cause) {
+            super(errorCode.name(), cause);
+            this.errorCode = errorCode;
+        }
+
+        public JwtAuthenticationException(ErrorCode errorCode) {
+            this(errorCode, null);
+        }
+
+        public ErrorCode errorCode() {
+            return errorCode;
+        }
+    }
 }

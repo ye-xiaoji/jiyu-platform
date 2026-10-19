@@ -7,18 +7,20 @@ import com.jiyu.community.domain.ContentVisibilityStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-/** 技术文章持久化对象。 */
+/**
+ * 技术文章持久化对象。
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("article")
 public class ArticleDO extends BaseDO {
-  private Long userId;
-  private ArticleCategory category;
-  private String title;
-  private String coverUrl;
-  private String summary;
-  private String content;
-  private ContentVisibilityStatus visibilityStatus;
-  private Integer likeCount;
-  private Integer favoriteCount;
+    private Long userId;
+    private ArticleCategory category;
+    private String title;
+    private String coverUrl;
+    private String summary;
+    private String content;
+    private ContentVisibilityStatus visibilityStatus;
+    private Integer likeCount;
+    private Integer favoriteCount;
 }

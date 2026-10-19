@@ -19,55 +19,53 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 管理端商品与 SKU 接口；只允许 ADMIN 维护，不暴露任何删除动作。 */
+/**
+ * 管理端商品与 SKU 接口；只允许 ADMIN 维护，不暴露任何删除动作。
+ */
 @RestController
 @RequestMapping("/api/admin/products")
 @RequiredArgsConstructor
 public class AdminProductController {
-  private final AdminProductService service;
+    private final AdminProductService service;
 
-  @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PageResult<AdminProductDtos.ProductListView>> page(
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) Long categoryId,
-      @RequestParam(required = false) ProductStatus status,
-      @RequestParam(required = false) Boolean recommended) {
-    return ApiResponse.success(service.page(query, categoryId, status, recommended));
-  }
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResult<AdminProductDtos.ProductListView>> page(@Valid @ModelAttribute PageQuery query,
+            @RequestParam(required = false) Long categoryId, @RequestParam(required = false) ProductStatus status,
+            @RequestParam(required = false) Boolean recommended) {
+        return ApiResponse.success(service.page(query, categoryId, status, recommended));
+    }
 
-  @GetMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminProductDtos.ProductDetailView> detail(@PathVariable Long id) {
-    return ApiResponse.success(service.detail(id));
-  }
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminProductDtos.ProductDetailView> detail(@PathVariable Long id) {
+        return ApiResponse.success(service.detail(id));
+    }
 
-  @PutMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminProductDtos.ProductDetailView> update(
-      @PathVariable Long id, @Valid @RequestBody AdminProductDtos.UpdateProductRequest request) {
-    return ApiResponse.success(service.update(id, request));
-  }
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminProductDtos.ProductDetailView> update(@PathVariable Long id,
+            @Valid @RequestBody AdminProductDtos.UpdateProductRequest request) {
+        return ApiResponse.success(service.update(id, request));
+    }
 
-  @PatchMapping("/{id}/recommendation")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminProductDtos.ProductDetailView> updateRecommendation(
-      @PathVariable Long id, @Valid @RequestBody AdminProductDtos.RecommendationRequest request) {
-    return ApiResponse.success(service.updateRecommendation(id, request));
-  }
+    @PatchMapping("/{id}/recommendation")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminProductDtos.ProductDetailView> updateRecommendation(@PathVariable Long id,
+            @Valid @RequestBody AdminProductDtos.RecommendationRequest request) {
+        return ApiResponse.success(service.updateRecommendation(id, request));
+    }
 
-  @GetMapping("/{id}/skus")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<List<AdminProductDtos.SkuView>> skus(@PathVariable Long id) {
-    return ApiResponse.success(service.skus(id));
-  }
+    @GetMapping("/{id}/skus")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<List<AdminProductDtos.SkuView>> skus(@PathVariable Long id) {
+        return ApiResponse.success(service.skus(id));
+    }
 
-  @PutMapping("/{productId}/skus/{skuId}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminProductDtos.SkuView> updateSku(
-      @PathVariable Long productId,
-      @PathVariable Long skuId,
-      @Valid @RequestBody AdminProductDtos.UpdateSkuRequest request) {
-    return ApiResponse.success(service.updateSku(productId, skuId, request));
-  }
+    @PutMapping("/{productId}/skus/{skuId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminProductDtos.SkuView> updateSku(@PathVariable Long productId, @PathVariable Long skuId,
+            @Valid @RequestBody AdminProductDtos.UpdateSkuRequest request) {
+        return ApiResponse.success(service.updateSku(productId, skuId, request));
+    }
 }

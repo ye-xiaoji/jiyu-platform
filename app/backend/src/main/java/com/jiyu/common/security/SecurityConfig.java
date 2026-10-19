@@ -1,6 +1,7 @@
 package com.jiyu.common.security;
 
 import jakarta.servlet.DispatcherType;
+import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,81 +29,56 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableMethodSecurity
 @EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
-  /** BCrypt 强度 10：单次校验约 100ms 量级，在登录低频场景下安全与耗时平衡。 */
-  @Bean
-  PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder(10);
-  }
+    /**
+     * BCrypt 强度 10：单次校验约 100ms 量级，在登录低频场景下安全与耗时平衡。
+     */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(10);
+    }
 
-  @Bean
-  SecurityFilterChain securityFilterChain(
-      HttpSecurity http,
-      JwtAuthenticationFilter jwtFilter,
-      RestAuthenticationEntryPoint entryPoint,
-      RestAccessDeniedHandler deniedHandler)
-      throws Exception {
-    http.csrf(csrf -> csrf.disable())
-        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-        .sessionManagement(
-            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .exceptionHandling(
-            // URL 级拒绝由安全链直接响应，方法级拒绝交给全局异常处理器，保证两条路径返回同一契约。
-            exceptions ->
-                exceptions.authenticationEntryPoint(entryPoint).accessDeniedHandler(deniedHandler))
-        .authorizeHttpRequests(
-            auth ->
-                // ASYNC 与 ERROR 分发不带认证信息，放行否则异步/错误派发会被安全链二次拦截。
-                auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR)
-                    .permitAll()
-                    // 认证流程本身与 API 文档：登录之前没有令牌可用。
-                    .requestMatchers(
-                        "/api/health",
-                        "/api/auth/register",
-                        "/api/auth/send-verification-code",
-                        "/api/auth/verify-email",
-                        "/api/auth/login",
-                        "/api/auth/refresh",
-                        "/api/auth/password-reset/**",
-                        "/swagger-ui.html",
-                        "/swagger-ui/**",
-                        "/v3/api-docs/**")
-                    .permitAll()
-                    // 公开商城与社区读接口：匿名可浏览，写操作与个人数据仍要求登录（下方 anyRequest）。
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/categories",
-                        "/api/products",
-                        "/api/products/**",
-                        "/api/posts/**",
-                        "/api/articles/**",
-                        "/api/comments/**",
-                        "/api/media/**")
-                    .permitAll()
-                    // CORS 预检请求不携带 Authorization，必须放行才能完成协商。
-                    .requestMatchers(HttpMethod.OPTIONS, "/**")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
-        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-    return http.build();
-  }
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter,
+            RestAuthenticationEntryPoint entryPoint, RestAccessDeniedHandler deniedHandler) throws Exception {
+        http.csrf(csrf -> csrf.disable()).cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(
+                        // URL 级拒绝由安全链直接响应，方法级拒绝交给全局异常处理器，保证两条路径返回同一契约。
+                        exceptions -> exceptions.authenticationEntryPoint(entryPoint)
+                                .accessDeniedHandler(deniedHandler))
+                .authorizeHttpRequests(auth ->
+                        // ASYNC 与 ERROR 分发不带认证信息，放行否则异步/错误派发会被安全链二次拦截。
+                        auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
+                                // 认证流程本身与 API 文档：登录之前没有令牌可用。
+                                .requestMatchers("/api/health", "/api/auth/register", "/api/auth/send-verification-code",
+                                        "/api/auth/verify-email", "/api/auth/login", "/api/auth/refresh",
+                                        "/api/auth/password-reset/**", "/swagger-ui.html", "/swagger-ui/**",
+                                        "/v3/api-docs/**")
+                                .permitAll()
+                                // 公开商城与社区读接口：匿名可浏览，写操作与个人数据仍要求登录（下方 anyRequest）。
+                                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/products", "/api/products/*",
+                                        "/api/posts", "/api/posts/*", "/api/articles", "/api/articles/*", "/api/comments",
+                                        "/api/media/*")
+                                .permitAll()
+                                // CORS 预检请求不携带 Authorization，必须放行才能完成协商。
+                                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll().anyRequest().authenticated())
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
 
-  /** CORS 白名单只开放两个前端开发端口——新增部署域名时在这里显式追加，保持"能连上的来源都可枚举"。 */
-  @Bean
-  CorsConfigurationSource corsConfigurationSource() {
-    CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(
-        java.util.List.of(
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://127.0.0.1:5173",
-            "http://127.0.0.1:5174"));
-    configuration.setAllowedMethods(
-        java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-    configuration.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type"));
-    configuration.setAllowCredentials(true);
-    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    source.registerCorsConfiguration("/**", configuration);
-    return source;
-  }
+    /**
+     * CORS 白名单只开放两个前端开发端口——新增部署域名时在这里显式追加，保持"能连上的来源都可枚举"。
+     */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:5174",
+                "http://127.0.0.1:5173", "http://127.0.0.1:5174"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 }

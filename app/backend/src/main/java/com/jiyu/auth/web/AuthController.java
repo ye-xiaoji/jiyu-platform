@@ -10,68 +10,66 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 登录鉴权接口。 */
+/**
+ * 登录鉴权接口。
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-  private final AuthService authService;
+    private final AuthService authService;
 
-  public AuthController(AuthService authService) {
-    this.authService = authService;
-  }
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
-  @PostMapping("/register")
-  public ApiResponse<Void> register(@Valid @RequestBody AuthDtos.RegisterRequest request) {
-    authService.register(request);
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/register")
+    public ApiResponse<Void> register(@Valid @RequestBody AuthDtos.RegisterRequest request) {
+        authService.register(request);
+        return ApiResponse.success(null);
+    }
 
-  @PostMapping("/send-verification-code")
-  public ApiResponse<Void> sendCode(@Valid @RequestBody AuthDtos.EmailRequest request) {
-    authService.sendCode(request.email());
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/send-verification-code")
+    public ApiResponse<Void> sendCode(@Valid @RequestBody AuthDtos.EmailRequest request) {
+        authService.sendCode(request.email());
+        return ApiResponse.success(null);
+    }
 
-  @PostMapping("/verify-email")
-  public ApiResponse<Void> verify(@Valid @RequestBody AuthDtos.VerifyEmailRequest request) {
-    authService.verifyEmail(request.email(), request.code());
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/verify-email")
+    public ApiResponse<Void> verify(@Valid @RequestBody AuthDtos.VerifyEmailRequest request) {
+        authService.verifyEmail(request.email(), request.code());
+        return ApiResponse.success(null);
+    }
 
-  @PostMapping("/password-reset/send-code")
-  public ApiResponse<Void> sendPasswordResetCode(
-      @Valid @RequestBody AuthDtos.PasswordResetSendCodeRequest request) {
-    authService.sendPasswordResetCode(request.email());
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/password-reset/send-code")
+    public ApiResponse<Void> sendPasswordResetCode(@Valid @RequestBody AuthDtos.PasswordResetSendCodeRequest request) {
+        authService.sendPasswordResetCode(request.email());
+        return ApiResponse.success(null);
+    }
 
-  @PostMapping("/password-reset/confirm")
-  public ApiResponse<Void> resetPassword(
-      @Valid @RequestBody AuthDtos.PasswordResetConfirmRequest request) {
-    authService.resetPassword(request);
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/password-reset/confirm")
+    public ApiResponse<Void> resetPassword(@Valid @RequestBody AuthDtos.PasswordResetConfirmRequest request) {
+        authService.resetPassword(request);
+        return ApiResponse.success(null);
+    }
 
-  @PostMapping("/login")
-  public ApiResponse<AuthDtos.TokenResponse> login(
-      @Valid @RequestBody AuthDtos.LoginRequest request) {
-    return ApiResponse.success(authService.login(request.identifier(), request.password()));
-  }
+    @PostMapping("/login")
+    public ApiResponse<AuthDtos.TokenResponse> login(@Valid @RequestBody AuthDtos.LoginRequest request) {
+        return ApiResponse.success(authService.login(request.identifier(), request.password()));
+    }
 
-  @PostMapping("/refresh")
-  public ApiResponse<AuthDtos.TokenResponse> refresh(
-      @Valid @RequestBody AuthDtos.RefreshRequest request) {
-    return ApiResponse.success(authService.refresh(request.refreshToken()));
-  }
+    @PostMapping("/refresh")
+    public ApiResponse<AuthDtos.TokenResponse> refresh(@Valid @RequestBody AuthDtos.RefreshRequest request) {
+        return ApiResponse.success(authService.refresh(request.refreshToken()));
+    }
 
-  @PostMapping("/logout")
-  public ApiResponse<Void> logout(@Valid @RequestBody AuthDtos.RefreshRequest request) {
-    authService.logout(request.refreshToken());
-    return ApiResponse.success(null);
-  }
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(@Valid @RequestBody AuthDtos.RefreshRequest request) {
+        authService.logout(request.refreshToken());
+        return ApiResponse.success(null);
+    }
 
-  @GetMapping("/me")
-  public ApiResponse<AuthDtos.UserView> me(Authentication authentication) {
-    return ApiResponse.success(authService.me(Long.valueOf(authentication.getName())));
-  }
+    @GetMapping("/me")
+    public ApiResponse<AuthDtos.UserView> me(Authentication authentication) {
+        return ApiResponse.success(authService.me(Long.valueOf(authentication.getName())));
+    }
 }

@@ -2,6 +2,7 @@ package com.jiyu.common.infrastructure.redis;
 
 import java.time.Duration;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -18,53 +19,58 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class RedisStringStore {
-  private final StringRedisTemplate redis;
+    private final StringRedisTemplate redis;
 
-  public void set(String key, String value, Duration ttl) {
-    redis.opsForValue().set(key, value, requireTtl(ttl));
-  }
+    public void set(String key, String value, Duration ttl) {
+        redis.opsForValue().set(key, value, requireTtl(ttl));
+    }
 
-  public String get(String key) {
-    return redis.opsForValue().get(key);
-  }
+    public String get(String key) {
+        return redis.opsForValue().get(key);
+    }
 
-  public void delete(String... keys) {
-    if (keys.length > 0) redis.delete(java.util.List.of(keys));
-  }
+    public void delete(String... keys) {
+        if (keys.length > 0)
+            redis.delete(List.of(keys));
+    }
 
-  public boolean hasKey(String key) {
-    return Boolean.TRUE.equals(redis.hasKey(key));
-  }
+    public boolean hasKey(String key) {
+        return Boolean.TRUE.equals(redis.hasKey(key));
+    }
 
-  /** 自增并续期：AI 每日配额使用；"先增后设 TTL"非原子，但首次自增会创建键，TTL 立即补齐，窗口可忽略。 */
-  public Long incrementAndExpire(String key, Duration ttl) {
-    Duration validTtl = requireTtl(ttl);
-    Long value = redis.opsForValue().increment(key);
-    redis.expire(key, validTtl);
-    return value;
-  }
+    /**
+     * 自增并续期：AI 每日配额使用；"先增后设 TTL"非原子，但首次自增会创建键，TTL 立即补齐，窗口可忽略。
+     */
+    public Long incrementAndExpire(String key, Duration ttl) {
+        Duration validTtl = requireTtl(ttl);
+        Long value = redis.opsForValue().increment(key);
+        redis.expire(key, validTtl);
+        return value;
+    }
 
-  public void addToSet(String key, String member, Duration ttl) {
-    Duration validTtl = requireTtl(ttl);
-    redis.opsForSet().add(key, member);
-    redis.expire(key, validTtl);
-  }
+    public void addToSet(String key, String member, Duration ttl) {
+        Duration validTtl = requireTtl(ttl);
+        redis.opsForSet().add(key, member);
+        redis.expire(key, validTtl);
+    }
 
-  public void removeFromSet(String key, String member) {
-    redis.opsForSet().remove(key, member);
-  }
+    public void removeFromSet(String key, String member) {
+        redis.opsForSet().remove(key, member);
+    }
 
-  public Set<String> membersOfSet(String key) {
-    return redis.opsForSet().members(key);
-  }
+    public Set<String> membersOfSet(String key) {
+        return redis.opsForSet().members(key);
+    }
 
-  public void deleteKeys(Collection<String> keys) {
-    if (!keys.isEmpty()) redis.delete(keys);
-  }
+    public void deleteKeys(Collection<String> keys) {
+        if (!keys.isEmpty())
+            redis.delete(keys);
+    }
 
-  private Duration requireTtl(Duration ttl) {
-    Objects.requireNonNull(ttl, "Redis TTL 不能为空");
-    if (ttl.isZero() || ttl.isNegative()) throw new IllegalArgumentException("Redis TTL 必须为正数");
-    return ttl;
-  }
+    private Duration requireTtl(Duration ttl) {
+        Objects.requireNonNull(ttl, "Redis TTL 不能为空");
+        if (ttl.isZero() || ttl.isNegative())
+            throw new IllegalArgumentException("Redis TTL 必须为正数");
+        return ttl;
+    }
 }

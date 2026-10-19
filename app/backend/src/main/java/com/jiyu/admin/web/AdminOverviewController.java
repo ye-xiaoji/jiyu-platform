@@ -8,16 +8,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 管理端概览接口；一次响应返回所有概况数字。 */
+/**
+ * 管理端概览接口；一次响应返回所有概况数字。
+ */
 @RestController
 @RequestMapping("/api/admin/overview")
 @RequiredArgsConstructor
 public class AdminOverviewController {
-  private final AdminOverviewService adminOverviewService;
+    private final AdminOverviewService adminOverviewService;
 
-  @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminOverviewDtos.Overview> getOverview() {
-    return ApiResponse.success(adminOverviewService.getOverview());
-  }
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminOverviewDtos.Overview> getOverview() {
+        return ApiResponse.success(adminOverviewService.getOverview());
+    }
 }

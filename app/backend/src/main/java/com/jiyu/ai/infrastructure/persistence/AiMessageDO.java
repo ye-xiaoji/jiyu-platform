@@ -11,24 +11,26 @@ import com.jiyu.ai.domain.AiMessageRole;
 import java.time.Instant;
 import lombok.Data;
 
-/** AI 消息持久化对象；不包含 reasoning_content。 */
+/**
+ * AI 消息持久化对象；不包含 reasoning_content。
+ */
 @Data
 @TableName(value = "ai_message", autoResultMap = true)
 public class AiMessageDO {
-  @TableId(type = IdType.AUTO)
-  private Long id;
+    @TableId(type = IdType.AUTO)
+    private Long id;
 
-  private Long sessionId;
-  private AiMessageRole role;
-  private String content;
-  private Integer promptTokens;
-  private Integer completionTokens;
+    private Long sessionId;
+    private AiMessageRole role;
+    private String content;
+    private Integer promptTokens;
+    private Integer completionTokens;
 
-  @TableField(typeHandler = JacksonTypeHandler.class)
-  private JsonNode sources;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private JsonNode sources;
 
-  private Boolean incomplete;
+    private Boolean incomplete;
 
-  @TableField(fill = FieldFill.INSERT)
-  private Instant createdAt;
+    @TableField(fill = FieldFill.INSERT)
+    private Instant createdAt;
 }

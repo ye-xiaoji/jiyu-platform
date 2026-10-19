@@ -14,11 +14,11 @@ import java.time.Instant;
  * @param timestamp 响应创建时间，用于排障时与日志对账
  */
 public record ApiResponse<T>(String code, String message, T data, Instant timestamp) {
-  public static <T> ApiResponse<T> success(T data) {
-    return new ApiResponse<>("OK", "success", data, Instant.now());
-  }
+    public static <T> ApiResponse<T> success(T data) {
+        return new ApiResponse<>("OK", "success", data, Instant.now());
+    }
 
-  public static <T> ApiResponse<T> error(String code, String message) {
-    return new ApiResponse<>(code, message, null, Instant.now());
-  }
+    public static <T> ApiResponse<T> error(String code, String message) {
+        return new ApiResponse<>(code, message, null, Instant.now());
+    }
 }

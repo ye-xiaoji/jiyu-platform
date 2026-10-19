@@ -18,76 +18,75 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 管理员内容管理接口；每个端点显式声明 ADMIN 权限，用户端权限不作为安全边界。 */
+/**
+ * 管理员内容管理接口；每个端点显式声明 ADMIN 权限，用户端权限不作为安全边界。
+ */
 @RestController
 @RequestMapping("/api/admin/content")
 @RequiredArgsConstructor
 public class AdminContentController {
-  private final AdminContentService adminContentService;
+    private final AdminContentService adminContentService;
 
-  @GetMapping("/posts")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PageResult<AdminContentDtos.PostView>> listPosts(
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) ContentVisibilityStatus status) {
-    return ApiResponse.success(adminContentService.listPosts(query, status));
-  }
+    @GetMapping("/posts")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResult<AdminContentDtos.PostView>> listPosts(@Valid @ModelAttribute PageQuery query,
+            @RequestParam(required = false) ContentVisibilityStatus status) {
+        return ApiResponse.success(adminContentService.listPosts(query, status));
+    }
 
-  @GetMapping("/articles")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PageResult<AdminContentDtos.ArticleView>> listArticles(
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) ContentVisibilityStatus status) {
-    return ApiResponse.success(adminContentService.listArticles(query, status));
-  }
+    @GetMapping("/articles")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResult<AdminContentDtos.ArticleView>> listArticles(@Valid @ModelAttribute PageQuery query,
+            @RequestParam(required = false) ContentVisibilityStatus status) {
+        return ApiResponse.success(adminContentService.listArticles(query, status));
+    }
 
-  @GetMapping("/comments")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<PageResult<AdminContentDtos.CommentView>> listComments(
-      @Valid @ModelAttribute PageQuery query,
-      @RequestParam(required = false) ContentVisibilityStatus status) {
-    return ApiResponse.success(adminContentService.listComments(query, status));
-  }
+    @GetMapping("/comments")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResult<AdminContentDtos.CommentView>> listComments(@Valid @ModelAttribute PageQuery query,
+            @RequestParam(required = false) ContentVisibilityStatus status) {
+        return ApiResponse.success(adminContentService.listComments(query, status));
+    }
 
-  @PatchMapping("/posts/{id}/visibility")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminContentDtos.PostView> setPostVisibility(
-      @PathVariable Long id, @Valid @RequestBody AdminContentDtos.VisibilityRequest request) {
-    return ApiResponse.success(adminContentService.setPostVisibility(id, request.hidden()));
-  }
+    @PatchMapping("/posts/{id}/visibility")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminContentDtos.PostView> setPostVisibility(@PathVariable Long id,
+            @Valid @RequestBody AdminContentDtos.VisibilityRequest request) {
+        return ApiResponse.success(adminContentService.setPostVisibility(id, request.hidden()));
+    }
 
-  @PatchMapping("/articles/{id}/visibility")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminContentDtos.ArticleView> setArticleVisibility(
-      @PathVariable Long id, @Valid @RequestBody AdminContentDtos.VisibilityRequest request) {
-    return ApiResponse.success(adminContentService.setArticleVisibility(id, request.hidden()));
-  }
+    @PatchMapping("/articles/{id}/visibility")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminContentDtos.ArticleView> setArticleVisibility(@PathVariable Long id,
+            @Valid @RequestBody AdminContentDtos.VisibilityRequest request) {
+        return ApiResponse.success(adminContentService.setArticleVisibility(id, request.hidden()));
+    }
 
-  @PatchMapping("/comments/{id}/visibility")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<AdminContentDtos.CommentView> setCommentVisibility(
-      @PathVariable Long id, @Valid @RequestBody AdminContentDtos.VisibilityRequest request) {
-    return ApiResponse.success(adminContentService.setCommentVisibility(id, request.hidden()));
-  }
+    @PatchMapping("/comments/{id}/visibility")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AdminContentDtos.CommentView> setCommentVisibility(@PathVariable Long id,
+            @Valid @RequestBody AdminContentDtos.VisibilityRequest request) {
+        return ApiResponse.success(adminContentService.setCommentVisibility(id, request.hidden()));
+    }
 
-  @DeleteMapping("/posts/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<Void> deletePost(@PathVariable Long id) {
-    adminContentService.deletePost(id);
-    return ApiResponse.success(null);
-  }
+    @DeleteMapping("/posts/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> deletePost(@PathVariable Long id) {
+        adminContentService.deletePost(id);
+        return ApiResponse.success(null);
+    }
 
-  @DeleteMapping("/articles/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<Void> deleteArticle(@PathVariable Long id) {
-    adminContentService.deleteArticle(id);
-    return ApiResponse.success(null);
-  }
+    @DeleteMapping("/articles/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> deleteArticle(@PathVariable Long id) {
+        adminContentService.deleteArticle(id);
+        return ApiResponse.success(null);
+    }
 
-  @DeleteMapping("/comments/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ApiResponse<Void> deleteComment(@PathVariable Long id) {
-    adminContentService.deleteComment(id);
-    return ApiResponse.success(null);
-  }
+    @DeleteMapping("/comments/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> deleteComment(@PathVariable Long id) {
+        adminContentService.deleteComment(id);
+        return ApiResponse.success(null);
+    }
 }

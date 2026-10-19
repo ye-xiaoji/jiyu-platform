@@ -19,73 +19,74 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class UserAccountService {
-  private final UserMapper userMapper;
-  private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-  public UserAccountService(UserMapper userMapper, PasswordEncoder passwordEncoder) {
-    this.userMapper = userMapper;
-    this.passwordEncoder = passwordEncoder;
-  }
-
-  @Transactional
-  public UserDO createPendingUser(String email, String username, String password, String nickname) {
-    if (userMapper.selectForAuthByUsername(username) != null) {
-      throw new BizException(ErrorCode.USERNAME_TAKEN);
+    public UserAccountService(UserMapper userMapper, PasswordEncoder passwordEncoder) {
+        this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
-    if (userMapper.selectForAuthByEmail(email) != null) {
-      throw new BizException(ErrorCode.EMAIL_TAKEN);
+
+    @Transactional
+    public UserDO createPendingUser(String email, String username, String password, String nickname) {
+        if (userMapper.selectForAuthByUsername(username) != null) {
+            throw new BizException(ErrorCode.USERNAME_TAKEN);
+        }
+        if (userMapper.selectForAuthByEmail(email) != null) {
+            throw new BizException(ErrorCode.EMAIL_TAKEN);
+        }
+        UserDO user = new UserDO();
+        user.setEmail(normalizeEmail(email));
+        user.setUsername(username);
+        user.setPasswordHash(passwordEncoder.encode(password));
+        user.setNickname(nickname == null || nickname.isBlank() ? username : nickname);
+        user.setRole(UserRole.USER);
+        user.setStatus(UserStatus.UNVERIFIED);
+        user.setEmailVerified(false);
+        try {
+            userMapper.insert(user);
+            return user;
+        } catch (DuplicateKeyException exception) {
+            String constraint = exception.getMostSpecificCause().getMessage();
+            if (constraint != null && constraint.contains("uk_sys_user_username_lower")) {
+                throw new BizException(ErrorCode.USERNAME_TAKEN);
+            }
+            if (constraint != null && constraint.contains("uk_sys_user_email_lower")) {
+                throw new BizException(ErrorCode.EMAIL_TAKEN);
+            }
+            throw new BizException(ErrorCode.EMAIL_TAKEN);
+        }
     }
-    UserDO user = new UserDO();
-    user.setEmail(normalizeEmail(email));
-    user.setUsername(username);
-    user.setPasswordHash(passwordEncoder.encode(password));
-    user.setNickname(nickname == null || nickname.isBlank() ? username : nickname);
-    user.setRole(UserRole.USER);
-    user.setStatus(UserStatus.UNVERIFIED);
-    user.setEmailVerified(false);
-    try {
-      userMapper.insert(user);
-      return user;
-    } catch (DuplicateKeyException exception) {
-      String constraint = exception.getMostSpecificCause().getMessage();
-      if (constraint != null && constraint.contains("uk_sys_user_username_lower")) {
-        throw new BizException(ErrorCode.USERNAME_TAKEN);
-      }
-      if (constraint != null && constraint.contains("uk_sys_user_email_lower")) {
-        throw new BizException(ErrorCode.EMAIL_TAKEN);
-      }
-      throw new BizException(ErrorCode.EMAIL_TAKEN);
+
+    @Transactional
+    public UserDO markEmailVerifiedAndActivate(String email) {
+        UserDO user = userMapper.selectForAuthByEmail(normalizeEmail(email));
+        if (user == null || user.getStatus() != UserStatus.UNVERIFIED)
+            return null;
+        user.setStatus(UserStatus.NORMAL);
+        user.setEmailVerified(true);
+        userMapper.updateById(user);
+        return user;
     }
-  }
 
-  @Transactional
-  public UserDO markEmailVerifiedAndActivate(String email) {
-    UserDO user = userMapper.selectForAuthByEmail(normalizeEmail(email));
-    if (user == null || user.getStatus() != UserStatus.UNVERIFIED) return null;
-    user.setStatus(UserStatus.NORMAL);
-    user.setEmailVerified(true);
-    userMapper.updateById(user);
-    return user;
-  }
+    public UserDO findForLogin(String identifier) {
+        UserDO user = userMapper.selectForAuthByUsername(identifier);
+        return user != null ? user : userMapper.selectForAuthByEmail(normalizeEmail(identifier));
+    }
 
-  public UserDO findForLogin(String identifier) {
-    UserDO user = userMapper.selectForAuthByUsername(identifier);
-    return user != null ? user : userMapper.selectForAuthByEmail(normalizeEmail(identifier));
-  }
+    public UserDO findById(Long id) {
+        return userMapper.selectById(id);
+    }
 
-  public UserDO findById(Long id) {
-    return userMapper.selectById(id);
-  }
+    public UserDO findByEmail(String email) {
+        return userMapper.selectForAuthByEmail(normalizeEmail(email));
+    }
 
-  public UserDO findByEmail(String email) {
-    return userMapper.selectForAuthByEmail(normalizeEmail(email));
-  }
+    public String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
 
-  public String normalizeEmail(String email) {
-    return email.trim().toLowerCase(Locale.ROOT);
-  }
-
-  public boolean passwordMatches(UserDO user, String password) {
-    return passwordEncoder.matches(password, user.getPasswordHash());
-  }
+    public boolean passwordMatches(UserDO user, String password) {
+        return passwordEncoder.matches(password, user.getPasswordHash());
+    }
 }

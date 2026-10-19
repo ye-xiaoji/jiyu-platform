@@ -6,9 +6,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 集成测试基类。 */
+/**
+ * 集成测试基类。
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
 @Import(AiTestConfiguration.class)
-public abstract class AbstractIntegrationTest {}
+public abstract class AbstractIntegrationTest {
+}

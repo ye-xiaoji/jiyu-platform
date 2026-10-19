@@ -16,14 +16,15 @@ import lombok.Data;
  */
 @Data
 public abstract class BaseDO {
-  @TableId(type = IdType.AUTO)
-  private Long id;
+    @TableId(type = IdType.AUTO)
+    private Long id;
 
-  @Version private Long version;
+    @Version
+    private Long version;
 
-  @TableField(fill = FieldFill.INSERT)
-  private Instant createdAt;
+    @TableField(fill = FieldFill.INSERT)
+    private Instant createdAt;
 
-  @TableField(fill = FieldFill.INSERT_UPDATE)
-  private Instant updatedAt;
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private Instant updatedAt;
 }

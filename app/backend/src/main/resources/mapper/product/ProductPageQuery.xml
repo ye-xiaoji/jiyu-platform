@@ -51,6 +51,17 @@
     </choose>
     WHERE p.status = 'ON_SALE'
     <if test="query.categoryId != null">AND p.category_id = #{query.categoryId}</if>
+    <if test="query.categoryIds != null">
+      <choose>
+        <when test="query.categoryIds.size() > 0">
+          AND p.category_id IN
+          <foreach collection="query.categoryIds" item="categoryId" open="(" separator="," close=")">
+            #{categoryId}
+          </foreach>
+        </when>
+        <otherwise>AND 1 = 0</otherwise>
+      </choose>
+    </if>
     <if test="query.brand != null and query.brand != ''">AND p.brand = #{query.brand}</if>
     <if test="query.keyword != null and query.keyword != ''">
       AND (p.title ILIKE CONCAT('%', #{query.keyword}, '%')

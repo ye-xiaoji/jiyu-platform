@@ -8,18 +8,20 @@ import com.jiyu.community.domain.PostType;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-/** 动态持久化对象。 */
+/**
+ * 动态持久化对象。
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("post")
 public class PostDO extends BaseDO {
-  private Long userId;
-  private PostType type;
-  private HelpStatus helpStatus;
-  private String text;
-  private String images;
-  private String videoUrl;
-  private ContentVisibilityStatus visibilityStatus;
-  private Integer likeCount;
-  private Integer favoriteCount;
+    private Long userId;
+    private PostType type;
+    private HelpStatus helpStatus;
+    private String text;
+    private String images;
+    private String videoUrl;
+    private ContentVisibilityStatus visibilityStatus;
+    private Integer likeCount;
+    private Integer favoriteCount;
 }

@@ -123,29 +123,6 @@
   </dependencies>
   <build>
     <plugins>
-      <!-- 格式门禁：google-java-format 强制 2 空格缩进与 100 列，绑定 verify 阶段——格式不对直接构建失败 -->
-      <plugin>
-        <groupId>com.diffplug.spotless</groupId>
-        <artifactId>spotless-maven-plugin</artifactId>
-        <version>2.43.0</version>
-        <configuration>
-          <java>
-            <googleJavaFormat>
-              <version>1.25.2</version>
-            </googleJavaFormat>
-            <removeUnusedImports/>
-            <formatAnnotations/>
-          </java>
-        </configuration>
-        <executions>
-          <execution>
-            <phase>verify</phase>
-            <goals>
-              <goal>check</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>

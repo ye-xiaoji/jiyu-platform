@@ -23,38 +23,36 @@ import org.springframework.stereotype.Component;
 @Profile("!test")
 @Slf4j
 public class AdminAccountInitializer implements ApplicationRunner {
-  private final AdminProperties properties;
-  private final UserMapper mapper;
-  private final UserAccountService users;
-  private final PasswordEncoder encoder;
+    private final AdminProperties properties;
+    private final UserMapper mapper;
+    private final UserAccountService users;
+    private final PasswordEncoder encoder;
 
-  public AdminAccountInitializer(
-      AdminProperties properties,
-      UserMapper mapper,
-      UserAccountService users,
-      PasswordEncoder encoder) {
-    this.properties = properties;
-    this.mapper = mapper;
-    this.users = users;
-    this.encoder = encoder;
-  }
-
-  public void run(ApplicationArguments args) {
-    if (properties.initialPassword() == null || properties.initialPassword().isBlank()) {
-      log.warn("未设置 ADMIN_INITIAL_PASSWORD，跳过管理员初始化");
-      return;
+    public AdminAccountInitializer(AdminProperties properties, UserMapper mapper, UserAccountService users,
+            PasswordEncoder encoder) {
+        this.properties = properties;
+        this.mapper = mapper;
+        this.users = users;
+        this.encoder = encoder;
     }
-    if (mapper.selectForAuthByUsername(properties.username()) != null) return;
-    UserDO admin = new UserDO();
-    admin.setUsername(properties.username());
-    admin.setEmail(properties.username() + "@local.invalid");
-    admin.setPasswordHash(encoder.encode(properties.initialPassword()));
-    admin.setNickname(properties.username());
-    admin.setRole(UserRole.ADMIN);
-    admin.setStatus(UserStatus.NORMAL);
-    admin.setEmailVerified(true);
-    admin.setMustChangePassword(true);
-    mapper.insert(admin);
-    log.info("管理员账号 {} 初始化完成", properties.username());
-  }
+
+    public void run(ApplicationArguments args) {
+        if (properties.initialPassword() == null || properties.initialPassword().isBlank()) {
+            log.warn("未设置 ADMIN_INITIAL_PASSWORD，跳过管理员初始化");
+            return;
+        }
+        if (mapper.selectForAuthByUsername(properties.username()) != null)
+            return;
+        UserDO admin = new UserDO();
+        admin.setUsername(properties.username());
+        admin.setEmail(properties.username() + "@local.invalid");
+        admin.setPasswordHash(encoder.encode(properties.initialPassword()));
+        admin.setNickname(properties.username());
+        admin.setRole(UserRole.ADMIN);
+        admin.setStatus(UserStatus.NORMAL);
+        admin.setEmailVerified(true);
+        admin.setMustChangePassword(true);
+        mapper.insert(admin);
+        log.info("管理员账号 {} 初始化完成", properties.username());
+    }
 }

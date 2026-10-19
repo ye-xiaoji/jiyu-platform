@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/health")
 public class HealthController {
-  @GetMapping
-  public ApiResponse<HealthResponse> health() {
-    return ApiResponse.success(new HealthResponse("jiyu-backend", "UP"));
-  }
+    @GetMapping
+    public ApiResponse<HealthResponse> health() {
+        return ApiResponse.success(new HealthResponse("jiyu-backend", "UP"));
+    }
 }

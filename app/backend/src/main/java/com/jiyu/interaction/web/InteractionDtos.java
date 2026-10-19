@@ -5,17 +5,22 @@ import com.jiyu.interaction.domain.LikeTargetType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-/** 点赞与收藏接口请求、响应 DTO。 */
+/**
+ * 点赞与收藏接口请求、响应 DTO。
+ */
 public final class InteractionDtos {
-  private InteractionDtos() {}
+    private InteractionDtos() {
+    }
 
-  public record LikeToggleRequest(
-      @NotNull LikeTargetType targetType, @NotNull @Positive Long targetId) {}
+    public record LikeToggleRequest(@NotNull LikeTargetType targetType, @NotNull @Positive Long targetId) {
+    }
 
-  public record FavoriteToggleRequest(
-      @NotNull FavoriteTargetType targetType, @NotNull @Positive Long targetId) {}
+    public record FavoriteToggleRequest(@NotNull FavoriteTargetType targetType, @NotNull @Positive Long targetId) {
+    }
 
-  public record LikeToggleView(boolean liked, int likeCount) {}
+    public record LikeToggleView(boolean liked, int likeCount) {
+    }
 
-  public record FavoriteToggleView(boolean favorited, int favoriteCount) {}
+    public record FavoriteToggleView(boolean favorited, int favoriteCount) {
+    }
 }
