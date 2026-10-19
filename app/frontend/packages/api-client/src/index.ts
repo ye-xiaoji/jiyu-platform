@@ -173,6 +173,8 @@ export type ProductListQuery = {
   page?: number;
   size?: number;
   categoryId?: number;
+  /** 汇总大类下的多个真实分类，服务端统一排序和分页。 */
+  categoryIds?: number[];
   brand?: string;
   keyword?: string;
   /** 金额单位：分。 */
@@ -185,7 +187,9 @@ export type ProductListQuery = {
 
 export function listProducts(query: ProductListQuery = {}) {
   const params = Object.fromEntries(
-    Object.entries(query).filter(([, value]) => value !== undefined),
+    Object.entries(query)
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => [key, key === "categoryIds" ? (value as number[]).join(",") : value]),
   );
   return http
     .get<ApiResponse<PageResult<ProductListView>>>("/products", { params })

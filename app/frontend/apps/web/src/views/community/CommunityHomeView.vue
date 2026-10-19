@@ -157,13 +157,25 @@ onMounted(load);
     <section class="community-shell">
       <div class="hero">
         <div>
-          <p class="kicker">COMMUNITY SQUARE</p>
+          <p class="kicker"><span class="signal-dot" aria-hidden="true" />COMMUNITY SQUARE</p>
           <h1>把正在发生的事，分享给同路人。</h1>
           <p>记录一次调试、一个进展，或者一个值得认真回答的问题。</p>
         </div>
-        <el-button type="primary" @click="publish">发布动态</el-button>
+        <div class="hero-action">
+          <span class="hero-note">BUILD · SHARE · LEARN</span>
+          <el-button type="primary" @click="publish"
+            >发布动态 <span aria-hidden="true">→</span></el-button
+          >
+        </div>
       </div>
       <CommunityTabs />
+      <div class="feed-heading">
+        <div>
+          <p class="section-kicker">THE LIVE FEED</p>
+          <h2>社区动态</h2>
+        </div>
+        <span>{{ posts.total }} 条记录</span>
+      </div>
       <div class="post-toolbar">
         <span id="post-sort-label">动态排序</span>
         <div class="sort-options" role="group" aria-labelledby="post-sort-label">
@@ -277,47 +289,148 @@ onMounted(load);
 <style scoped>
 .community-page {
   min-height: 100vh;
-  background: var(--jiyu-color-bg);
+  background: var(--jiyu-background-page);
   color: var(--jiyu-color-ink);
 }
 .community-shell {
-  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 960px);
+  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 1120px);
   margin: 0 auto;
-  padding: var(--jiyu-space-section) 0;
+  padding: 56px 0 76px;
 }
 .hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: var(--jiyu-space-lg);
-  margin-bottom: var(--jiyu-space-xl);
+  min-height: 278px;
+  margin-bottom: 22px;
+  padding: 40px 44px;
+  border-radius: var(--jiyu-radius-hero);
+  color: var(--jiyu-color-on-dark);
+  background: var(--jiyu-background-dark-panel);
+  box-shadow: 0 6px 8px rgb(23 50 77 / 14%);
+}
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  top: -124px;
+  right: -32px;
+  width: 380px;
+  height: 380px;
+  border: 1px solid rgb(141 225 227 / 22%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px rgb(141 225 227 / 5%),
+    0 0 0 52px rgb(128 89 168 / 6%);
+  content: "";
+}
+.hero::after {
+  position: absolute;
+  right: 18%;
+  bottom: -48px;
+  width: 160px;
+  height: 160px;
+  border: 1px solid rgb(141 225 227 / 12%);
+  border-radius: 50%;
+  content: "";
+}
+.hero > div:first-child,
+.hero-action {
+  position: relative;
+  z-index: 1;
 }
 .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
+  color: var(--jiyu-color-on-dark-accent);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-headline);
+  letter-spacing: var(--jiyu-letter-label);
+}
+.signal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jiyu-color-cyan);
+  box-shadow: 0 0 0 4px rgb(141 225 227 / 18%);
+}
+.hero h1 {
+  max-width: 720px;
+  margin: var(--jiyu-space-sm) 0;
+  color: var(--jiyu-color-on-dark);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.hero p:last-child {
+  margin: 0;
+  color: var(--jiyu-color-on-dark-muted);
+  line-height: var(--jiyu-line-body);
+}
+.hero-action {
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+}
+.hero-note {
+  color: rgb(217 245 238 / 72%);
+  font-size: var(--jiyu-font-label);
+  letter-spacing: var(--jiyu-letter-label);
+}
+.hero-action :deep(.el-button--primary) {
+  min-height: 48px;
+  padding-inline: 20px;
+  border-color: var(--jiyu-color-cyan);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-cyan);
+}
+.hero-action :deep(.el-button--primary:hover) {
+  border-color: var(--jiyu-color-surface);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+}
+.hero-action :deep(.el-button span) {
+  margin-left: 8px;
+}
+.feed-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--jiyu-space-md);
+  margin: 32px 0 14px;
+}
+.section-kicker {
+  margin: 0 0 4px;
   color: var(--jiyu-color-primary);
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-headline);
   letter-spacing: var(--jiyu-letter-label);
 }
-.hero h1 {
-  max-width: 720px;
-  margin: var(--jiyu-space-sm) 0;
-  color: var(--jiyu-color-primary-deep);
-  font-size: var(--jiyu-font-display);
-  line-height: var(--jiyu-line-display);
-  letter-spacing: var(--jiyu-letter-display);
-  text-wrap: balance;
-}
-.hero p:last-child {
+.feed-heading h2 {
   margin: 0;
+  color: var(--jiyu-color-primary-deep);
+  font-size: 1.5rem;
+}
+.feed-heading > span {
   color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
 }
 .post-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--jiyu-space-md);
-  margin-bottom: var(--jiyu-space-md);
+  margin-bottom: var(--jiyu-space-lg);
+  padding: 10px 14px;
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-md);
+  background: color-mix(in srgb, var(--jiyu-color-surface) 90%, transparent);
   color: var(--jiyu-color-primary-deep);
   font-weight: var(--jiyu-font-weight-title);
 }
@@ -326,6 +439,7 @@ onMounted(load);
   gap: var(--jiyu-space-xs);
 }
 .sort-options button {
+  min-height: 44px;
   padding: var(--jiyu-space-xs) var(--jiyu-space-md);
   border: 1px solid var(--jiyu-color-border);
   border-radius: var(--jiyu-radius-pill);
@@ -348,7 +462,7 @@ onMounted(load);
 .post-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--jiyu-space-md);
+  gap: 20px;
   align-items: start;
 }
 .post-results {
@@ -399,18 +513,40 @@ onMounted(load);
   background: var(--jiyu-color-surface-soft);
 }
 .post-card {
+  position: relative;
+  overflow: hidden;
   padding: var(--jiyu-space-lg);
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
+  border: 1px solid color-mix(in srgb, var(--jiyu-color-border) 88%, var(--jiyu-color-cyan));
+  border-radius: var(--jiyu-radius-lg);
   background: var(--jiyu-color-surface);
   cursor: pointer;
   transition:
     border-color 0.2s ease,
     transform 0.2s ease;
 }
+.post-card::before {
+  position: absolute;
+  top: 0;
+  right: 18%;
+  left: 18%;
+  height: 2px;
+  border-radius: 0 0 var(--jiyu-radius-pill) var(--jiyu-radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--jiyu-color-cyan),
+    var(--jiyu-color-primary),
+    var(--jiyu-color-ai)
+  );
+  content: "";
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
 .post-card:hover {
-  border-color: var(--jiyu-color-primary);
+  border-color: color-mix(in srgb, var(--jiyu-color-primary) 64%, var(--jiyu-color-cyan));
   transform: translateY(-1px);
+}
+.post-card:hover::before {
+  opacity: 1;
 }
 .post-meta {
   display: flex;
@@ -420,16 +556,18 @@ onMounted(load);
   font-size: var(--jiyu-font-label);
 }
 .type-chip {
+  flex-shrink: 0;
   padding: var(--jiyu-space-xs) var(--jiyu-space-sm);
   border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-primary-deep);
-  background: var(--jiyu-color-surface-soft);
+  background: color-mix(in srgb, var(--jiyu-color-cyan) 26%, var(--jiyu-color-surface));
 }
 .help-chip {
+  flex-shrink: 0;
   padding: var(--jiyu-space-xs) var(--jiyu-space-sm);
   border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-primary-deep);
-  background: var(--jiyu-color-brand-soft);
+  background: var(--jiyu-color-mint);
 }
 .post-text {
   margin: var(--jiyu-space-md) 0;
@@ -545,11 +683,21 @@ onMounted(load);
 }
 @media (max-width: 600px) {
   .community-shell {
-    padding-top: var(--jiyu-space-xl);
+    padding-top: 32px;
   }
   .hero {
     align-items: start;
+    min-height: 0;
+    padding: 28px 24px;
     flex-direction: column;
+  }
+  .hero-action {
+    width: 100%;
+    align-items: start;
+    justify-items: start;
+  }
+  .hero-action :deep(.el-button) {
+    width: 100%;
   }
   .hero h1 {
     font-size: 2.5rem;
@@ -558,9 +706,22 @@ onMounted(load);
     align-items: flex-start;
     flex-direction: column;
   }
+  .sort-options {
+    width: 100%;
+  }
+  .sort-options button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .feed-heading {
+    margin-top: 24px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .post-card {
+    transition: none;
+  }
+  .post-card::before {
     transition: none;
   }
 }

@@ -6,12 +6,12 @@
   --jiyu-color-surface: #ffffff;
   --jiyu-color-surface-soft: #e9f3f6;
   --jiyu-color-ink: #20303d;
-  --jiyu-color-muted: #697b86;
+  --jiyu-color-muted: #536976;
   --jiyu-color-border: #e0e8ed;
   --jiyu-color-border-strong: #d8e4e8;
   --jiyu-color-mint: #d9f5ee;
   --jiyu-color-cyan: #8de1e3;
-  --jiyu-color-success: #348d6d;
+  --jiyu-color-success: #267859;
   --jiyu-color-success-soft: #e6f4f0;
   --jiyu-color-warning: #a36a1d;
   --jiyu-color-warning-soft: #fff0d5;
@@ -21,6 +21,34 @@
   --jiyu-color-on-dark: var(--jiyu-color-surface);
   --jiyu-color-on-dark-muted: var(--jiyu-color-surface-soft);
   --jiyu-color-on-dark-accent: var(--jiyu-color-cyan);
+
+  --jiyu-background-page:
+    linear-gradient(180deg, rgb(247 249 252 / 0%) 36rem, #f7f9fc 88rem),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='96' viewBox='0 0 144 96'%3E%3Cpath d='M143.5 7V89M7 95.5H137' fill='none' stroke='%236997a7' stroke-opacity='.065'/%3E%3C/svg%3E")
+      0 0 / 144px 96px repeat,
+    radial-gradient(ellipse 42rem 34rem at 50% 28rem, rgb(255 255 255 / 70%), transparent 75%),
+    radial-gradient(ellipse 54rem 30rem at 12% 2rem, rgb(141 225 227 / 26%), transparent 74%),
+    radial-gradient(ellipse 62rem 32rem at 96% 8rem, rgb(168 155 218 / 27%), transparent 74%),
+    radial-gradient(ellipse 58rem 30rem at 100% 38rem, rgb(98 151 203 / 25%), transparent 74%),
+    radial-gradient(ellipse 56rem 30rem at 0% 34rem, rgb(115 195 170 / 24%), transparent 74%),
+    linear-gradient(180deg, #f0f5fa, #f7f9fc);
+  --jiyu-background-dark-panel:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--jiyu-color-cyan) 17%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(ellipse at 0% 100%, rgb(115 195 170 / 12%), transparent 60%),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--jiyu-color-ai) 13%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      var(--jiyu-color-primary-deep),
+      color-mix(in srgb, var(--jiyu-color-primary) 35%, var(--jiyu-color-primary-deep))
+    );
 
   --jiyu-radius-xs: 5px;
   --jiyu-radius-sm: 8px;
@@ -42,10 +70,10 @@
   --jiyu-header-scroll-threshold: 24px;
   --jiyu-section-spacing: 80px;
 
-  --jiyu-font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --jiyu-font-label: 11px;
-  --jiyu-font-body: 13px;
-  --jiyu-font-title: 16px;
+  --jiyu-font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --jiyu-font-label: 0.875rem;
+  --jiyu-font-body: 1rem;
+  --jiyu-font-title: 1.125rem;
   --jiyu-font-headline: 28px;
   --jiyu-font-display: clamp(2.75rem, 5vw, 4.25rem);
   --jiyu-font-weight-regular: 400;
@@ -60,10 +88,10 @@
   --jiyu-letter-headline: -0.025em;
   --jiyu-letter-display: -0.04em;
   --jiyu-control-height: 45px;
-  --jiyu-input-height: 42px;
+  --jiyu-input-height: 44px;
 
   --jiyu-shadow-panel: 0 6px 8px rgb(23 50 77 / 10%);
-  --jiyu-shadow-hover: 0 12px 28px rgb(23 50 77 / 13%);
+  --jiyu-shadow-hover: 0 4px 8px rgb(23 50 77 / 10%);
   --jiyu-focus-ring: 0 0 0 3px rgb(42 111 151 / 10%);
   --jiyu-motion-duration-fast: 150ms;
   --jiyu-motion-duration-ease: 200ms;
@@ -93,6 +121,8 @@
   --el-border-radius-small: var(--jiyu-radius-xs);
   --el-font-size-base: var(--jiyu-font-body);
   --el-font-family: var(--jiyu-font-family);
+  --el-component-size: 44px;
+  --el-text-color-placeholder: var(--jiyu-color-muted);
 }
 
 *,
@@ -107,6 +137,21 @@ html {
   color: var(--jiyu-color-ink);
   background: var(--jiyu-color-bg);
   text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-cyan);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 body {
@@ -151,6 +196,14 @@ select:focus-visible {
   --el-button-active-border-color: var(--jiyu-color-primary-deep);
 }
 
+.el-button:not(.el-button--small):not(.is-text):not(.is-link) {
+  min-height: var(--jiyu-control-height);
+}
+
+.el-select__wrapper {
+  min-height: var(--jiyu-input-height);
+}
+
 .el-input__wrapper {
   border-radius: var(--jiyu-radius-sm);
   box-shadow: 0 0 0 1px var(--jiyu-color-border-strong) inset;
@@ -165,4 +218,15 @@ select:focus-visible {
 .el-message {
   border-radius: var(--jiyu-radius-sm);
   font-family: var(--jiyu-font-family);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

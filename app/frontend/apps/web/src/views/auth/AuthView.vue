@@ -25,19 +25,19 @@ const form = reactive({
 });
 
 const visualTitle = computed(() => {
-  if (mode.value === "register") return "从一次注册，开始记录你的机器人实践。";
-  if (mode.value === "verify") return "确认邮箱，完成账号启用。";
-  return "欢迎回到机域，继续你的工程实践。";
+  if (mode.value === "register") return "让热爱有迹可循，\n从这里开始。";
+  if (mode.value === "verify") return "确认你的邮箱，\n开启新的探索。";
+  return "欢迎回来，\n继续创造。";
 });
 const visualDescription = computed(() => {
   if (mode.value === "register") return "一个账号连接商城、社区、文章与 AI 助手。";
-  if (mode.value === "verify") return "验证邮箱后即可登录，所有内容与订单状态仍由正式服务保存。";
+  if (mode.value === "verify") return "完成邮箱验证，开启你的机器人实践。";
   return "登录后继续管理订单、收藏内容，并参与技术交流。";
 });
 const authNote = computed(() =>
   mode.value === "verify"
     ? "开发环境验证码请查看后端日志，不要向他人泄露。"
-    : "账号、订单与社区内容均由正式服务提供。",
+    : "同一个账号，连接商城、社区与 AI 助手。",
 );
 
 const rules: FormRules = {
@@ -160,8 +160,9 @@ async function resend() {
       </button></template
     >
     <div class="auth-panel-heading">
-      <p class="panel-kicker">ACCOUNT ACCESS</p>
-      <h2>{{ mode === "login" ? "登录账号" : mode === "register" ? "创建账号" : "验证邮箱" }}</h2>
+      <h2>
+        {{ mode === "login" ? "登录机域" : mode === "register" ? "创建机域账号" : "验证邮箱" }}
+      </h2>
       <p>
         {{
           mode === "login"
@@ -172,18 +173,31 @@ async function resend() {
         }}
       </p>
     </div>
-    <div v-if="mode !== 'verify'" class="mode-tabs">
-      <button :class="{ active: mode === 'login' }" type="button" @click="switchMode('login')">
+    <div v-if="mode !== 'verify'" class="mode-tabs" role="group" aria-label="登录或注册">
+      <button
+        :class="{ active: mode === 'login' }"
+        :aria-pressed="mode === 'login'"
+        type="button"
+        @click="switchMode('login')"
+      >
         账号登录</button
       ><button
         :class="{ active: mode === 'register' }"
+        :aria-pressed="mode === 'register'"
         type="button"
         @click="switchMode('register')"
       >
         邮箱注册
       </button>
     </div>
-    <el-form ref="formRef" :model="form" :rules="rules" class="auth-form" @submit.prevent="submit">
+    <el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-position="top"
+      class="auth-form"
+      @submit.prevent="submit"
+    >
       <template v-if="mode === 'login'">
         <el-form-item prop="identifier" label="用户名或邮箱"
           ><el-input
@@ -197,6 +211,7 @@ async function resend() {
             v-model="form.password"
             :type="showPassword ? 'text' : 'password'"
             autocomplete="current-password"
+            placeholder="输入你的登录密码"
             @input="clearFieldError('password')"
             ><template #suffix
               ><button
@@ -300,203 +315,159 @@ async function resend() {
 </template>
 
 <style scoped>
-.kicker {
-  margin: 0;
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-headline);
-  letter-spacing: var(--jiyu-letter-label);
-}
-h1 {
-  margin: var(--jiyu-space-md) 0 var(--jiyu-space-sm);
-  color: var(--jiyu-color-primary-deep);
-  font-size: var(--jiyu-font-headline);
-  line-height: var(--jiyu-line-headline);
-  letter-spacing: var(--jiyu-letter-headline);
-}
-.mode-tabs {
-  display: flex;
-  gap: var(--jiyu-space-lg);
-  margin-bottom: var(--jiyu-space-lg);
-  border-bottom: 1px solid var(--jiyu-color-border);
-}
-.mode-tabs button {
-  position: relative;
-  padding: 0 0 var(--jiyu-space-sm);
-  border: 0;
-  color: var(--jiyu-color-muted);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-.mode-tabs button.active {
-  color: var(--jiyu-color-primary-deep);
-  font-weight: var(--jiyu-font-weight-title);
-}
-.mode-tabs button.active::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--jiyu-color-primary);
-  content: "";
-}
-:deep(.el-form-item__label) {
-  color: var(--jiyu-color-ink);
-  font-weight: var(--jiyu-font-weight-title);
-}
-:deep(.el-form-item__error) {
-  color: var(--jiyu-color-danger);
-  font-weight: var(--jiyu-font-weight-title);
-}
-:deep(.el-input__inner) {
-  color: var(--jiyu-color-ink);
-  font-weight: var(--jiyu-font-weight-regular);
-}
-:deep(.el-input__wrapper) {
-  min-height: var(--jiyu-input-height);
-  border-radius: var(--jiyu-radius-sm);
-  box-shadow: 0 0 0 1px var(--jiyu-color-border-strong) inset;
-}
-:deep(.el-input__wrapper.is-focus) {
-  box-shadow:
-    0 0 0 2px var(--jiyu-color-primary) inset,
-    var(--jiyu-focus-ring);
-}
-.primary-action {
-  width: 100%;
-  height: var(--jiyu-control-height);
-  margin-top: var(--jiyu-space-sm);
-  border: 0;
-  border-radius: var(--jiyu-radius-sm);
-  background: var(--jiyu-color-primary);
-  color: var(--jiyu-color-surface);
-  font-weight: var(--jiyu-font-weight-title);
-}
-.primary-action span {
-  margin-left: var(--jiyu-space-sm);
-}
-.primary-action:hover {
-  background: var(--jiyu-color-primary-hover);
-}
-.text-action {
-  border: 0;
-  background: transparent;
-  color: var(--jiyu-color-primary);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--jiyu-font-body);
-}
-.text-action:hover {
-  color: var(--jiyu-color-primary-deep);
-  text-decoration: underline;
-}
-.text-action:disabled {
-  color: var(--jiyu-color-muted);
-  cursor: not-allowed;
-  text-decoration: none;
-}
-.action-row {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--jiyu-space-lg);
-}
 .auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 18px;
   padding: 0;
   border: 0;
   color: var(--jiyu-color-primary);
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: var(--jiyu-font-body);
+  font-size: var(--jiyu-font-label);
+}
+.auth-back-link:hover {
+  color: var(--jiyu-color-primary-deep);
 }
 .auth-panel-heading {
-  margin-bottom: var(--jiyu-space-lg);
-}
-.panel-kicker {
-  margin: 0 0 var(--jiyu-space-xs);
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-headline);
-  letter-spacing: var(--jiyu-letter-label);
+  margin-bottom: 24px;
 }
 .auth-panel-heading h2 {
   margin: 0;
   color: var(--jiyu-color-primary-deep);
-  font-size: var(--jiyu-font-headline);
-  line-height: var(--jiyu-line-headline);
+  font-size: 2rem;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
 }
-.auth-panel-heading p:last-child {
-  margin: var(--jiyu-space-xs) 0 0;
+.auth-panel-heading p {
+  margin: 8px 0 0;
   color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+  line-height: 1.65;
 }
 .mode-tabs {
   display: flex;
-  gap: var(--jiyu-space-lg);
-  margin: var(--jiyu-space-lg) 0;
-  border-bottom: 1px solid var(--jiyu-color-border);
+  gap: 4px;
+  margin-bottom: 28px;
+  padding: 4px;
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-control);
+  background: var(--jiyu-color-surface-soft);
 }
 .mode-tabs button {
-  position: relative;
-  padding: 0 0 var(--jiyu-space-sm);
+  flex: 1;
+  min-height: 44px;
+  padding: 0 10px;
   border: 0;
+  border-radius: 6px;
   color: var(--jiyu-color-muted);
   background: transparent;
   cursor: pointer;
   font: inherit;
+  font-size: var(--jiyu-font-label);
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.mode-tabs button:hover {
+  color: var(--jiyu-color-primary-deep);
 }
 .mode-tabs button.active {
   color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+  box-shadow: 0 2px 6px rgb(23 50 77 / 10%);
   font-weight: var(--jiyu-font-weight-title);
 }
-.mode-tabs button.active::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--jiyu-color-primary);
-  content: "";
+.auth-form :deep(.el-form-item) {
+  margin-bottom: 20px;
 }
-.auth-form .el-form-item {
-  margin-bottom: var(--jiyu-space-lg);
+.auth-form :deep(.el-form-item__label) {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--jiyu-color-ink);
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
+  line-height: 1.5;
 }
-.auth-form .primary-action {
+.auth-form :deep(.el-form-item__error) {
+  position: static;
   width: 100%;
-  height: var(--jiyu-control-height);
-  margin-top: var(--jiyu-space-sm);
+  padding-top: 6px;
+  font-size: var(--jiyu-font-label);
+  line-height: 1.5;
+}
+.auth-form :deep(.el-input__inner) {
+  font-size: var(--jiyu-font-label);
+}
+.primary-action {
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
   border: 0;
   border-radius: var(--jiyu-radius-control);
   background: var(--jiyu-color-primary);
   color: var(--jiyu-color-surface);
+  box-shadow: 0 4px 8px rgb(42 111 151 / 18%);
   font-weight: var(--jiyu-font-weight-title);
+  transition:
+    transform 150ms var(--jiyu-motion-ease-out),
+    background 150ms ease;
 }
-.auth-form .primary-action:hover {
+.primary-action span {
+  margin-left: 10px;
+}
+.primary-action:hover:not(.is-loading):not(:disabled) {
   background: var(--jiyu-color-primary-hover);
+  transform: translateY(-1px);
+}
+.primary-action:active {
+  transform: translateY(0);
+}
+.text-action {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--jiyu-color-primary);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--jiyu-font-label);
+}
+.text-action:hover {
+  color: var(--jiyu-color-primary-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.text-action:disabled {
+  color: var(--jiyu-color-muted);
+  cursor: not-allowed;
+  text-decoration: none;
 }
 .auth-form__secondary {
   display: block;
-  margin: var(--jiyu-space-md) auto 0;
+  margin: 10px auto 0;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
 }
 .auth-note {
-  margin: var(--jiyu-space-lg) 0 0;
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--jiyu-color-border);
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
-  line-height: var(--jiyu-line-body);
+  line-height: 1.65;
   text-align: center;
 }
-@media (max-width: 480px) {
-  .auth-form .primary-action {
-    min-height: var(--jiyu-control-height);
-  }
-  .auth-form__secondary {
-    width: 100%;
-    text-align: center;
-  }
-}
-
 .password-toggle {
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   color: var(--jiyu-color-primary);
@@ -507,8 +478,15 @@ h1 {
   font-weight: var(--jiyu-font-weight-title);
 }
 .password-toggle:focus-visible {
-  border-radius: var(--jiyu-radius-control);
-  box-shadow: var(--jiyu-focus-ring);
-  outline: none;
+  border-radius: 4px;
+  outline-offset: 0;
+}
+@media (max-width: 480px) {
+  .auth-back-link {
+    margin-bottom: 12px;
+  }
+  .auth-panel-heading h2 {
+    font-size: 1.75rem;
+  }
 }
 </style>

@@ -52,7 +52,9 @@ function formatDate(value: string) {
 
 <style scoped>
 .post-card {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  min-height: 15rem;
   min-width: 0;
   gap: var(--jiyu-space-md);
   overflow: hidden;
@@ -72,9 +74,9 @@ function formatDate(value: string) {
 .post-media {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 2px;
-  min-height: 154px;
+  height: 12rem;
   overflow: hidden;
   background: var(--jiyu-color-surface-soft);
 }
@@ -83,7 +85,7 @@ function formatDate(value: string) {
   z-index: 1;
   width: 100%;
   height: 100%;
-  min-height: 154px;
+  min-height: 0;
   object-fit: cover;
   background: transparent;
 }
@@ -99,7 +101,9 @@ function formatDate(value: string) {
 .post-copy {
   display: grid;
   gap: var(--jiyu-space-sm);
-  padding: 0 var(--jiyu-space-md) var(--jiyu-space-md);
+  flex: 1;
+  align-content: start;
+  padding: 1.5rem;
 }
 .chip-row {
   display: flex;
@@ -120,7 +124,11 @@ function formatDate(value: string) {
   color: var(--jiyu-color-primary-deep);
   background: var(--jiyu-color-mint);
 }
+.post-media + .post-copy {
+  padding-top: 0.5rem;
+}
 .post-copy p {
+  min-height: 3.3rem;
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
@@ -136,5 +144,8 @@ function formatDate(value: string) {
   gap: var(--jiyu-space-xs) var(--jiyu-space-sm);
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--jiyu-color-border);
 }
 </style>

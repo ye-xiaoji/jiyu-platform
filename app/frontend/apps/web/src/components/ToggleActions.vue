@@ -124,10 +124,10 @@ async function handleFavorite() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-width: 30px;
-  min-height: 30px;
+  min-width: var(--jiyu-control-height);
+  min-height: var(--jiyu-control-height);
   justify-content: center;
-  padding: 3px 7px;
+  padding: 6px 10px;
   border: 1px solid transparent;
   border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-muted);

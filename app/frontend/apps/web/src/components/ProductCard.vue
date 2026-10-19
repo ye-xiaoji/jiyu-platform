@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 import { formatPriceCents, STOCK_LEVEL_TEXT, type ProductListView } from "@jiyu/shared";
 import { safeMediaUrl } from "../utils/media";
 import ToggleActions from "./ToggleActions.vue";
+import MediaPlaceholder from "./MediaPlaceholder.vue";
 
 const props = defineProps<{ product: ProductListView }>();
 const imageFailed = ref(false);
@@ -25,10 +26,7 @@ function priceLabel(product: ProductListView) {
 <template>
   <RouterLink class="product-card" :to="`/products/${product.id}`">
     <div class="product-media">
-      <div class="media-fallback" aria-hidden="true">
-        <span>ROBOTICS / JIYU</span>
-        <small>{{ product.categoryName }}</small>
-      </div>
+      <MediaPlaceholder :label="product.categoryName" />
       <img
         v-if="coverSrc && !imageFailed"
         :src="coverSrc"
@@ -68,7 +66,7 @@ function priceLabel(product: ProductListView) {
   display: block;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--jiyu-color-border);
+  border: 1px solid color-mix(in srgb, var(--jiyu-color-border) 86%, var(--jiyu-color-cyan));
   border-radius: var(--jiyu-radius-card);
   color: var(--jiyu-color-ink);
   background: var(--jiyu-color-surface);
@@ -80,17 +78,27 @@ function priceLabel(product: ProductListView) {
     transform var(--jiyu-motion-duration-ease) var(--jiyu-motion-ease-out);
 }
 .product-card:hover {
-  border-color: var(--jiyu-color-primary);
-  box-shadow: var(--jiyu-shadow-hover);
+  border-color: color-mix(in srgb, var(--jiyu-color-primary) 64%, var(--jiyu-color-cyan));
+  box-shadow: 0 6px 8px rgb(23 50 77 / 10%);
   transform: translateY(-2px);
 }
 .product-media {
   position: relative;
   display: grid;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 4;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(145deg, var(--jiyu-color-surface-soft), var(--jiyu-color-bg));
+  background:
+    radial-gradient(circle at 72% 22%, rgb(141 225 227 / 34%), transparent 40%),
+    linear-gradient(145deg, var(--jiyu-color-surface-soft), #f5f7fb);
+}
+.product-media::after {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgb(42 111 151 / 11%);
+  border-radius: var(--jiyu-radius-sm);
+  content: "";
+  pointer-events: none;
 }
 .product-media > img {
   position: absolute;
@@ -98,20 +106,10 @@ function priceLabel(product: ProductListView) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--jiyu-motion-duration-ease) var(--jiyu-motion-ease-out);
 }
-.media-fallback {
-  display: grid;
-  gap: var(--jiyu-space-xs);
-  color: var(--jiyu-color-primary);
-  text-align: center;
-}
-.media-fallback span {
-  font-size: var(--jiyu-font-label);
-  letter-spacing: var(--jiyu-letter-label);
-}
-.media-fallback small {
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
+.product-card:hover .product-media > img {
+  transform: scale(1.035);
 }
 .product-toggles {
   position: absolute;
@@ -139,10 +137,15 @@ function priceLabel(product: ProductListView) {
 .product-content {
   display: grid;
   gap: var(--jiyu-space-xs);
-  padding: var(--jiyu-space-md);
+  padding: 20px;
 }
 .category-tag {
+  display: inline-flex;
+  width: max-content;
+  padding: 3px 8px;
+  border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-primary);
+  background: var(--jiyu-color-surface-soft);
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-title);
 }
@@ -157,7 +160,7 @@ h2 {
 }
 .subtitle {
   display: -webkit-box;
-  min-height: calc(2 * var(--jiyu-line-body));
+  min-height: calc(2em * var(--jiyu-line-body));
   overflow: hidden;
   margin: 0;
   color: var(--jiyu-color-muted);

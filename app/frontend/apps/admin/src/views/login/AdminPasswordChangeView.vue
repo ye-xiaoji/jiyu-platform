@@ -116,7 +116,7 @@ async function submit() {
 .security-note {
   margin: 0 0 var(--jiyu-space-xl);
   padding: var(--jiyu-space-sm) var(--jiyu-space-md);
-  border-left: 3px solid var(--jiyu-color-primary);
+  border: 1px solid var(--jiyu-color-border-strong);
   border-radius: var(--jiyu-radius-control);
   color: var(--jiyu-color-primary-deep);
   background: var(--jiyu-color-surface-soft);

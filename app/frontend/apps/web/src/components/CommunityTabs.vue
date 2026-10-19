@@ -39,18 +39,37 @@ const forumActive = computed(
   display: flex;
   gap: var(--jiyu-space-lg);
   margin-bottom: var(--jiyu-space-xl);
-  border-bottom: 1px solid var(--jiyu-color-border);
+  width: max-content;
+  padding: 4px;
+  border: 1px solid var(--jiyu-color-border);
+  border-radius: var(--jiyu-radius-pill);
+  background: color-mix(in srgb, var(--jiyu-color-surface) 88%, transparent);
 }
 .community-tabs a {
-  padding-bottom: var(--jiyu-space-sm);
-  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--jiyu-radius-pill);
   color: var(--jiyu-color-muted);
   text-decoration: none;
 }
 .community-tabs a:hover,
 .community-tabs a.active {
-  border-bottom-color: var(--jiyu-color-primary);
   color: var(--jiyu-color-primary-deep);
   font-weight: var(--jiyu-font-weight-title);
+  background: var(--jiyu-color-surface-soft);
+}
+@media (max-width: 600px) {
+  .community-tabs {
+    width: 100%;
+    gap: 4px;
+  }
+  .community-tabs a {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
 }
 </style>

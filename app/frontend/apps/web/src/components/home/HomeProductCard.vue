@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { formatPriceCents, STOCK_LEVEL_TEXT, type ProductListView } from "@jiyu/shared";
 import { safeMediaUrl } from "../../utils/media";
+import MediaPlaceholder from "../MediaPlaceholder.vue";
 
 const props = defineProps<{ product: ProductListView }>();
 const coverSrc = computed(() => safeMediaUrl(props.product.coverUrl));
+const imageFailed = ref(false);
+watch(coverSrc, () => {
+  imageFailed.value = false;
+});
 
 function priceLabel(product: ProductListView) {
   const min = formatPriceCents(product.priceMinCents);
@@ -16,13 +21,13 @@ function priceLabel(product: ProductListView) {
 <template>
   <RouterLink class="home-product-card" :to="`/products/${product.id}`">
     <div class="home-product-card__media">
-      <span aria-hidden="true">ROBOTICS / JIYU</span
-      ><img
-        v-if="coverSrc"
+      <MediaPlaceholder :label="product.categoryName" />
+      <img
+        v-if="coverSrc && !imageFailed"
         :src="coverSrc"
         :alt="product.title"
         loading="lazy"
-        @error="($event.target as HTMLImageElement).style.display = 'none'"
+        @error="imageFailed = true"
       />
     </div>
     <div class="home-product-card__copy">
@@ -42,7 +47,9 @@ function priceLabel(product: ProductListView) {
 
 <style scoped>
 .home-product-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--jiyu-color-border);
   border-radius: var(--jiyu-radius-card);
@@ -64,7 +71,7 @@ function priceLabel(product: ProductListView) {
   place-items: center;
   overflow: hidden;
   color: var(--jiyu-color-primary);
-  background: linear-gradient(145deg, var(--jiyu-color-surface-soft), var(--jiyu-color-bg));
+  background: var(--jiyu-color-surface-soft);
   font-size: var(--jiyu-font-label);
   letter-spacing: var(--jiyu-letter-label);
 }
@@ -74,11 +81,16 @@ function priceLabel(product: ProductListView) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--jiyu-motion-duration-ease) var(--jiyu-motion-ease-out);
+}
+.home-product-card:hover img {
+  transform: scale(1.035);
 }
 .home-product-card__copy {
+  flex: 1;
   display: grid;
   gap: var(--jiyu-space-xs);
-  padding: var(--jiyu-space-md);
+  padding: 1.5rem;
 }
 .tag-row,
 .meta {
@@ -115,7 +127,9 @@ p {
   -webkit-line-clamp: 2;
 }
 .meta {
-  margin-top: var(--jiyu-space-xs);
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--jiyu-color-border);
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
 }

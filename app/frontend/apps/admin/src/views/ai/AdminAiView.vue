@@ -205,7 +205,7 @@ onMounted(() => void load());
   gap: var(--jiyu-space-xs);
   margin-top: var(--jiyu-space-md);
   padding: var(--jiyu-space-md) var(--jiyu-space-lg);
-  border-left: 3px solid var(--jiyu-color-primary);
+  border: 1px solid var(--jiyu-color-border-strong);
   border-radius: var(--jiyu-radius-control);
   color: var(--jiyu-color-primary-deep);
   background: var(--jiyu-color-surface-soft);

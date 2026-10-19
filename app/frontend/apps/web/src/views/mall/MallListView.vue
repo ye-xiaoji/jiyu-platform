@@ -13,9 +13,12 @@ import {
 import { useRoute, useRouter } from "vue-router";
 import ProductCard from "../../components/ProductCard.vue";
 import SiteHeader from "../../components/SiteHeader.vue";
+import { catalogCategoryIds, catalogTaxonomy, findCatalogSelection } from "./catalogTaxonomy";
 const route = useRoute();
 const router = useRouter();
 const categories = ref<CategoryView[]>([]);
+const categoriesLoading = ref(true);
+const categoriesError = ref(false);
 const products = ref<PageResult<ProductListView>>({ items: [], page: 1, size: 12, total: 0 });
 const initialLoading = ref(true);
 const refreshing = ref(false);
@@ -25,12 +28,20 @@ let productRequestSeq = 0;
 const filters = reactive<{
   page: number;
   categoryId?: number;
+  primary?: string;
+  secondary?: string;
   keyword: string;
   sort: ProductSort;
   stockLevel?: StockLevel;
   minPrice?: number;
   maxPrice?: number;
 }>({ page: 1, keyword: "", sort: "default" });
+const legacySelection = computed(() => findCatalogSelection(categories.value, filters.categoryId));
+const selectedPrimary = computed(() => filters.primary ?? legacySelection.value?.primary);
+const selectedSecondary = computed(() => filters.secondary ?? legacySelection.value?.secondary);
+const primaryCategory = computed(() =>
+  catalogTaxonomy.find((item) => item.name === selectedPrimary.value),
+);
 const stockOptions: Array<{ value?: StockLevel; label: string }> = [
   { label: "全部库存" },
   { value: "SUFFICIENT", label: STOCK_LEVEL_TEXT.SUFFICIENT },
@@ -40,20 +51,26 @@ const stockOptions: Array<{ value?: StockLevel; label: string }> = [
 const hasFilters = computed(() =>
   Boolean(
     filters.categoryId ||
+    filters.primary ||
     filters.keyword ||
     filters.stockLevel ||
     filters.minPrice ||
     filters.maxPrice,
   ),
 );
+const hasAdvancedFilters = computed(() =>
+  Boolean(filters.stockLevel || filters.minPrice !== undefined || filters.maxPrice !== undefined),
+);
 const scopeLabel = computed(() => {
   const category = categories.value.find((item) => item.id === filters.categoryId);
-  if (filters.keyword) return filters.keyword;
-  return category?.name || "全部商品";
+  const selection = [selectedPrimary.value, selectedSecondary.value].filter(Boolean).join(" / ");
+  const scope = selection || category?.name || "全部商品";
+  return filters.keyword ? `${scope} · “${filters.keyword}”` : scope;
 });
 const resultSummary = computed(() => {
   if (initialLoading.value) return "正在读取商品目录";
   if (error.value) return "目录暂时不可用";
+  if (refreshing.value) return `当前范围：${scopeLabel.value} · 正在更新`;
   return `当前范围：${scopeLabel.value} · ${products.value.total} 件`;
 });
 function numberQuery(value: unknown) {
@@ -63,6 +80,10 @@ function numberQuery(value: unknown) {
 function restoreFromUrl() {
   filters.page = numberQuery(route.query.page) ?? 1;
   filters.categoryId = numberQuery(route.query.categoryId);
+  const primary = catalogTaxonomy.find((item) => item.name === route.query.primary);
+  filters.primary = primary?.name;
+  filters.secondary = primary?.children.find((item) => item.name === route.query.secondary)?.name;
+  if (filters.primary) filters.categoryId = undefined;
   filters.keyword = typeof route.query.keyword === "string" ? route.query.keyword : "";
   const sort = route.query.sort;
   filters.sort = ["default", "recommended", "sales", "price_asc", "price_desc"].includes(
@@ -81,6 +102,8 @@ async function syncUrl() {
   const query: Record<string, string> = {};
   if (filters.page > 1) query.page = String(filters.page);
   if (filters.categoryId) query.categoryId = String(filters.categoryId);
+  if (filters.primary) query.primary = filters.primary;
+  if (filters.secondary) query.secondary = filters.secondary;
   if (filters.keyword) query.keyword = filters.keyword;
   if (filters.sort !== "default") query.sort = filters.sort;
   if (filters.stockLevel) query.stockLevel = filters.stockLevel;
@@ -96,6 +119,8 @@ async function syncUrl() {
   await router.replace({ query });
 }
 async function loadProducts() {
+  // 分类加载完成后再解析大类，避免首屏或刷新时短暂显示全部商品。
+  if (categoriesLoading.value || categoriesError.value) return;
   const requestSeq = ++productRequestSeq;
   if (
     filters.minPrice !== undefined &&
@@ -112,10 +137,21 @@ async function loadProducts() {
   else refreshing.value = true;
   error.value = false;
   try {
+    const categoryIds = filters.primary
+      ? catalogCategoryIds(categories.value, filters.primary, filters.secondary)
+      : undefined;
+    if (categoryIds?.length === 0) {
+      products.value = { items: [], page: filters.page, size: 12, total: 0 };
+      initialLoading.value = false;
+      refreshing.value = false;
+      error.value = false;
+      return;
+    }
     const response = await listProducts({
       page: filters.page,
       size: 12,
       categoryId: filters.categoryId,
+      categoryIds,
       keyword: filters.keyword || undefined,
       minPriceCents:
         filters.minPrice === undefined ? undefined : Math.round(filters.minPrice * 100),
@@ -145,12 +181,22 @@ function handleKeywordInput() {
   if (keywordTimer.value) clearTimeout(keywordTimer.value);
   keywordTimer.value = setTimeout(applyFilters, 300);
 }
-function selectCategory(categoryId?: number) {
-  filters.categoryId = categoryId;
+function selectPrimary(primary?: string) {
+  filters.primary = primary;
+  filters.secondary = undefined;
+  filters.categoryId = undefined;
+  applyFilters();
+}
+function selectSecondary(secondary?: string) {
+  filters.primary = selectedPrimary.value;
+  filters.secondary = secondary;
+  filters.categoryId = undefined;
   applyFilters();
 }
 function clearFilters() {
   filters.categoryId = undefined;
+  filters.primary = undefined;
+  filters.secondary = undefined;
   filters.keyword = "";
   filters.sort = "default";
   filters.stockLevel = undefined;
@@ -162,13 +208,27 @@ function handlePageChange(page: number) {
   filters.page = page;
   void syncUrl();
 }
-onMounted(async () => {
+async function loadCategories() {
+  categoriesLoading.value = true;
+  categoriesError.value = false;
+  error.value = false;
   try {
     categories.value = (await getCategories()).data;
   } catch (cause) {
+    categoriesError.value = true;
+    error.value = true;
+    initialLoading.value = false;
     ElMessage.error(cause instanceof ApiError ? cause.message : "分类加载失败，请重试");
+  } finally {
+    categoriesLoading.value = false;
   }
-});
+  if (!categoriesError.value) await loadProducts();
+}
+function retryCatalog() {
+  if (categoriesError.value) void loadCategories();
+  else void loadProducts();
+}
+onMounted(loadCategories);
 onBeforeUnmount(() => {
   if (keywordTimer.value) clearTimeout(keywordTimer.value);
 });
@@ -186,54 +246,94 @@ watch(
     <SiteHeader bordered />
     <section class="mall-shell">
       <header class="mall-heading">
+        <div class="heading-orbit" aria-hidden="true"><span /><span /></div>
         <div class="heading-copy">
-          <p class="kicker">THE CATALOG / JIYU ROBOTICS</p>
+          <p class="kicker">
+            <span class="kicker-dot" aria-hidden="true" />THE CATALOG / JIYU ROBOTICS
+          </p>
           <h1>为下一次实验，<br />准备合适的工具。</h1>
           <p>从机器人本体到实验配件，按真实分类、库存与预算收窄范围。</p>
         </div>
         <div class="heading-summary">
-          <span>CATALOG STATUS</span>
-          <strong>{{ products.total }}</strong>
-          <small>件可浏览商品</small>
+          <span class="summary-label">机器人装备目录 <i aria-hidden="true">/ 01</i></span>
+          <strong>{{ products.total.toString().padStart(2, "0") }}</strong>
+          <small>件可浏览商品 <span aria-hidden="true">↗</span></small>
         </div>
       </header>
       <section class="filters" aria-label="商品筛选工作区">
-        <div class="filters-heading">
-          <div>
-            <p class="panel-kicker">FILTER WORKSPACE</p>
-            <h2>筛选工作区</h2>
+        <div class="filters-topline">
+          <div class="filters-heading">
+            <div>
+              <p class="panel-kicker">REFINE / 01</p>
+              <h2>筛选商品</h2>
+            </div>
+            <button v-if="hasFilters" class="clear-button" type="button" @click="clearFilters">
+              清空筛选
+            </button>
           </div>
-          <button v-if="hasFilters" class="clear-button" type="button" @click="clearFilters">
-            清空全部筛选
-          </button>
+          <el-input
+            v-model="filters.keyword"
+            class="search-input"
+            clearable
+            aria-label="搜索商品"
+            placeholder="搜索商品名称或副标题"
+            @input="handleKeywordInput"
+            ><template #prefix
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.5 4.5" /></svg></template
+          ></el-input>
         </div>
-        <el-input
-          v-model="filters.keyword"
-          class="search-input"
-          clearable
-          aria-label="搜索商品"
-          placeholder="搜索商品名称或副标题"
-          @input="handleKeywordInput"
-        />
-        <div class="filter-row">
+        <div class="catalog-filters">
           <div class="filter-block">
             <span class="filter-label">商品分类</span>
-            <div class="chip-group">
+            <div class="catalog-primary" role="group" aria-label="商品一级分类">
               <button
                 type="button"
-                class="chip"
-                :class="{ active: !filters.categoryId }"
-                @click="selectCategory()"
+                class="category-tab category-tab--all"
+                :class="{ active: !selectedPrimary && !filters.categoryId }"
+                :aria-pressed="!selectedPrimary && !filters.categoryId"
+                @click="selectPrimary()"
               >
-                全部分类
+                全部
               </button>
               <button
-                v-for="category in categories"
-                :key="category.id"
+                v-for="category in catalogTaxonomy"
+                :key="category.name"
                 type="button"
-                class="chip"
-                :class="{ active: filters.categoryId === category.id }"
-                @click="selectCategory(category.id)"
+                class="category-tab"
+                :class="{ active: selectedPrimary === category.name }"
+                :aria-pressed="selectedPrimary === category.name"
+                @click="selectPrimary(category.name)"
+              >
+                {{ category.name }}
+              </button>
+            </div>
+          </div>
+          <div v-if="primaryCategory?.children.length" class="catalog-subfilter">
+            <nav class="catalog-breadcrumb" aria-label="商品分类路径">
+              <button type="button" @click="selectPrimary()">全部</button>
+              <span aria-hidden="true">/</span>
+              <span>{{ selectedPrimary }}</span>
+            </nav>
+            <div class="catalog-secondary" role="group" :aria-label="`${selectedPrimary}二级分类`">
+              <button
+                type="button"
+                class="subcategory-tab subcategory-tab--all"
+                :class="{ active: !selectedSecondary }"
+                :aria-pressed="!selectedSecondary"
+                @click="selectSecondary()"
+              >
+                全部
+              </button>
+              <button
+                v-for="category in primaryCategory.children"
+                :key="category.name"
+                type="button"
+                class="subcategory-tab"
+                :class="{ active: selectedSecondary === category.name }"
+                :aria-pressed="selectedSecondary === category.name"
+                @click="selectSecondary(category.name)"
               >
                 {{ category.name }}
               </button>
@@ -255,52 +355,65 @@ watch(
             </el-select>
           </label>
         </div>
-        <div class="filter-row filter-row--secondary">
-          <div class="filter-block">
-            <span class="filter-label">库存状态</span>
-            <div class="chip-group">
-              <button
-                v-for="option in stockOptions"
-                :key="option.label"
-                type="button"
-                class="chip"
-                :class="{ active: filters.stockLevel === option.value }"
-                @click="
-                  filters.stockLevel = option.value;
-                  applyFilters();
-                "
-              >
-                {{ option.label }}
-              </button>
+        <details class="advanced-filters" :open="hasAdvancedFilters">
+          <summary>
+            <span>更多筛选</span>
+            <span class="advanced-summary-note">库存状态 · 价格区间</span>
+          </summary>
+          <div class="filter-row filter-row--secondary">
+            <div class="filter-block">
+              <span class="filter-label">库存状态</span>
+              <div class="chip-group">
+                <button
+                  v-for="option in stockOptions"
+                  :key="option.label"
+                  type="button"
+                  class="chip"
+                  :class="{ active: filters.stockLevel === option.value }"
+                  @click="
+                    filters.stockLevel = option.value;
+                    applyFilters();
+                  "
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
+            <div class="price-filter">
+              <span class="filter-label">价格区间（元）</span>
+              <div class="price-inputs">
+                <el-input-number
+                  v-model="filters.minPrice"
+                  :min="0"
+                  :precision="2"
+                  controls-position="right"
+                  aria-label="最低价格"
+                  placeholder="最低"
+                  @change="applyFilters"
+                />
+                <span aria-hidden="true">—</span>
+                <el-input-number
+                  v-model="filters.maxPrice"
+                  :min="0"
+                  :precision="2"
+                  controls-position="right"
+                  aria-label="最高价格"
+                  placeholder="最高"
+                  @change="applyFilters"
+                />
+              </div>
             </div>
           </div>
-          <div class="price-filter">
-            <span class="filter-label">价格区间（元）</span>
-            <div class="price-inputs">
-              <el-input-number
-                v-model="filters.minPrice"
-                :min="0"
-                :precision="2"
-                controls-position="right"
-                aria-label="最低价格"
-                placeholder="最低"
-                @change="applyFilters"
-              />
-              <span aria-hidden="true">—</span>
-              <el-input-number
-                v-model="filters.maxPrice"
-                :min="0"
-                :precision="2"
-                controls-position="right"
-                aria-label="最高价格"
-                placeholder="最高"
-                @change="applyFilters"
-              />
-            </div>
-          </div>
-        </div>
+        </details>
         <div class="catalog-scope" aria-live="polite">{{ resultSummary }}</div>
       </section>
+      <div class="results-header">
+        <div>
+          <p class="results-kicker">CATALOG RESULTS</p>
+          <h2>探索机器人装备</h2>
+        </div>
+        <span class="results-count">{{ products.total }} <small>ITEMS</small></span>
+      </div>
       <div class="product-results" :class="{ 'is-refreshing': refreshing }" :aria-busy="refreshing">
         <div v-if="initialLoading" class="product-grid" aria-label="商品加载中">
           <div v-for="index in 8" :key="index" class="skeleton-card">
@@ -313,13 +426,18 @@ watch(
           <p class="empty-kicker">CATALOG UNAVAILABLE</p>
           <h2>商品暂时无法加载</h2>
           <p>请检查服务状态后重试，当前筛选条件仍会保留。</p>
-          <el-button type="primary" @click="loadProducts">重新加载</el-button>
+          <el-button type="primary" @click="retryCatalog">重新加载</el-button>
         </div>
         <div v-else-if="products.items.length === 0" class="empty-state">
           <p class="empty-kicker">NO MATCHING PRODUCTS</p>
           <h2>没有找到匹配商品</h2>
-          <p>试试清空筛选条件，或换一个商品名称继续查找。</p>
-          <el-button v-if="hasFilters" @click="clearFilters">清空筛选</el-button>
+          <p>当前范围「{{ scopeLabel }}」暂无匹配商品，可以切换分类或调整筛选条件。</p>
+          <div class="empty-actions">
+            <el-button v-if="selectedSecondary" @click="selectSecondary()"
+              >查看该类全部商品</el-button
+            >
+            <el-button v-if="hasFilters" @click="clearFilters">查看全部商品</el-button>
+          </div>
         </div>
         <div v-else class="product-grid">
           <ProductCard v-for="product in products.items" :key="product.id" :product="product" />
@@ -343,34 +461,85 @@ watch(
 .mall-page {
   min-height: 100vh;
   color: var(--jiyu-color-ink);
-  background:
-    radial-gradient(
-      circle at 8% 0%,
-      color-mix(in srgb, var(--jiyu-color-mint) 42%, transparent),
-      transparent 26rem
-    ),
-    var(--jiyu-color-bg);
+  background: var(--jiyu-background-page);
 }
 .mall-shell {
+  position: relative;
   width: min(calc(100% - 2 * var(--jiyu-space-lg)), var(--jiyu-layout-page-max));
   margin: 0 auto;
-  padding: var(--jiyu-space-section) 0;
+  padding: 56px 0 76px;
 }
 .mall-heading {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
   align-items: end;
   gap: var(--jiyu-space-xl);
-  margin-bottom: var(--jiyu-space-xl);
+  min-height: 260px;
+  margin-bottom: 32px;
+  padding: 28px 0 24px;
+  isolation: isolate;
+}
+.heading-orbit {
+  position: absolute;
+  z-index: -1;
+  top: -32px;
+  right: 8%;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgb(42 111 151 / 13%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 24px rgb(141 225 227 / 8%),
+    0 0 0 56px rgb(128 89 168 / 5%);
+}
+.heading-orbit::before,
+.heading-orbit::after {
+  position: absolute;
+  border-radius: 50%;
+  content: "";
+}
+.heading-orbit::before {
+  inset: 72px;
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgb(141 225 227 / 62%),
+    rgb(128 89 168 / 10%) 55%,
+    transparent 72%
+  );
+  filter: blur(1px);
+}
+.heading-orbit::after {
+  top: 36px;
+  left: 44px;
+  width: 6px;
+  height: 6px;
+  background: var(--jiyu-color-cyan);
+  box-shadow: 0 0 0 5px rgb(141 225 227 / 20%);
 }
 .kicker,
 .panel-kicker,
-.empty-kicker {
+.empty-kicker,
+.results-kicker {
   margin: 0;
   color: var(--jiyu-color-primary);
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-headline);
   letter-spacing: var(--jiyu-letter-label);
+}
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.kicker-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jiyu-color-cyan);
+  box-shadow: 0 0 0 4px rgb(141 225 227 / 20%);
 }
 h1 {
   max-width: 760px;
@@ -390,7 +559,7 @@ h1 {
 .heading-summary {
   display: grid;
   justify-items: end;
-  padding: var(--jiyu-space-md);
+  padding: 18px 0 18px 24px;
   border-left: 1px solid var(--jiyu-color-border-strong);
   color: var(--jiyu-color-muted);
 }
@@ -398,23 +567,55 @@ h1 {
   font-size: var(--jiyu-font-label);
   letter-spacing: var(--jiyu-letter-label);
 }
+.heading-summary .summary-label {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+}
+.heading-summary i {
+  color: var(--jiyu-color-primary);
+  font-style: normal;
+  letter-spacing: 0;
+}
 .heading-summary strong {
   color: var(--jiyu-color-primary-deep);
-  font-size: clamp(44px, 6vw, 72px);
+  font-size: 2.5rem;
+  margin-block: 0.5rem;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 .heading-summary small {
   font-size: var(--jiyu-font-label);
 }
+.heading-summary small span {
+  color: var(--jiyu-color-primary);
+}
 .filters {
+  position: relative;
   display: grid;
-  gap: var(--jiyu-space-lg);
-  margin-bottom: var(--jiyu-space-xl);
-  padding: var(--jiyu-space-lg);
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
   border: 1px solid var(--jiyu-color-border);
   border-radius: var(--jiyu-radius-lg);
-  background: color-mix(in srgb, var(--jiyu-color-surface) 94%, transparent);
-  box-shadow: 0 18px 50px rgb(23 50 77 / 5%);
+  background: color-mix(in srgb, var(--jiyu-color-surface) 96%, transparent);
+  box-shadow: var(--jiyu-shadow-panel);
+}
+.filters::before {
+  position: absolute;
+  top: 0;
+  right: 15%;
+  left: 15%;
+  height: 2px;
+  border-radius: 0 0 var(--jiyu-radius-pill) var(--jiyu-radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--jiyu-color-cyan),
+    var(--jiyu-color-primary),
+    var(--jiyu-color-ai)
+  );
+  content: "";
 }
 .filters-heading {
   display: flex;
@@ -422,10 +623,17 @@ h1 {
   justify-content: space-between;
   gap: var(--jiyu-space-md);
 }
+.filters-topline {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.45fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: 28px;
+}
 .filters-heading h2 {
-  margin: var(--jiyu-space-xs) 0 0;
+  margin: 2px 0 0;
   color: var(--jiyu-color-primary-deep);
-  font-size: var(--jiyu-font-headline);
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 .clear-button {
   padding: 0;
@@ -437,13 +645,69 @@ h1 {
   font-weight: var(--jiyu-font-weight-title);
 }
 .search-input {
-  max-width: 560px;
+  width: 100%;
+  max-width: none;
+}
+.search-input :deep(.el-input__wrapper) {
+  min-height: 48px;
+  border-radius: var(--jiyu-radius-control);
+  background: var(--jiyu-color-bg);
+  box-shadow: 0 0 0 1px var(--jiyu-color-border-strong) inset;
+}
+.search-input :deep(.el-input__prefix) {
+  color: var(--jiyu-color-primary);
+}
+.search-input :deep(.el-input__prefix svg) {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
 }
 .filter-row {
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: var(--jiyu-space-xl);
+}
+.advanced-filters {
+  border-top: 1px solid var(--jiyu-color-border);
+}
+.advanced-filters summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jiyu-space-md);
+  color: var(--jiyu-color-primary);
+  cursor: pointer;
+  font-size: var(--jiyu-font-label);
+  font-weight: var(--jiyu-font-weight-title);
+  list-style: none;
+}
+.advanced-filters summary::-webkit-details-marker {
+  display: none;
+}
+.advanced-filters summary::after {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid currentcolor;
+  border-bottom: 1.5px solid currentcolor;
+  content: "";
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--jiyu-motion-duration-fast) ease;
+}
+.advanced-filters[open] summary::after {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.advanced-summary-note {
+  color: var(--jiyu-color-muted);
+  font-weight: var(--jiyu-font-weight-regular);
+}
+.advanced-filters .filter-row {
+  padding-top: 12px;
 }
 .filter-block,
 .sort-field,
@@ -457,13 +721,137 @@ h1 {
   font-size: var(--jiyu-font-label);
   font-weight: var(--jiyu-font-weight-title);
 }
+.catalog-primary,
+.catalog-secondary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--jiyu-space-lg);
+}
+@media (min-width: 1024px) {
+  .catalog-filters {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    column-gap: var(--jiyu-space-xl);
+  }
+  .catalog-filters > .sort-field {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .catalog-filters > .catalog-subfilter {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+.category-tab,
+.subcategory-tab {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  color: var(--jiyu-color-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  transition:
+    color var(--jiyu-motion-duration-fast) var(--jiyu-motion-ease-out),
+    border-color var(--jiyu-motion-duration-fast) var(--jiyu-motion-ease-out),
+    background var(--jiyu-motion-duration-fast) var(--jiyu-motion-ease-out);
+}
+.category-tab {
+  border-bottom-width: 2px;
+  font-size: var(--jiyu-font-title);
+}
+.category-tab:hover,
+.subcategory-tab:hover {
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface-soft);
+}
+.category-tab.active {
+  border-bottom-color: var(--jiyu-color-primary);
+  color: var(--jiyu-color-primary-deep);
+  font-weight: var(--jiyu-font-weight-headline);
+}
+.category-tab--all {
+  padding-inline: 1.25rem;
+  border: 1px solid var(--jiyu-color-border-strong);
+  border-radius: var(--jiyu-radius-pill);
+}
+.category-tab--all.active {
+  border-color: var(--jiyu-color-primary);
+  background: var(--jiyu-color-surface-soft);
+}
+.catalog-subfilter {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--jiyu-radius-control);
+  background: var(--jiyu-color-surface-soft);
+}
+.catalog-breadcrumb {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--jiyu-color-muted);
+  font-size: var(--jiyu-font-label);
+}
+.catalog-breadcrumb button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.catalog-breadcrumb button:hover {
+  color: var(--jiyu-color-primary-deep);
+  text-decoration: underline;
+}
+.subcategory-tab {
+  border-radius: var(--jiyu-radius-control);
+  font-size: var(--jiyu-font-label);
+}
+.subcategory-tab:hover {
+  border-color: var(--jiyu-color-border-strong);
+}
+.subcategory-tab.active {
+  border-color: var(--jiyu-color-primary);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+  font-weight: var(--jiyu-font-weight-title);
+}
+.subcategory-tab--all {
+  padding-inline: 1rem;
+  border-color: var(--jiyu-color-border-strong);
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+}
+@media (min-width: 768px) {
+  .catalog-subfilter {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
 .chip-group {
   display: flex;
   flex-wrap: wrap;
   gap: var(--jiyu-space-xs);
 }
 .chip {
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 var(--jiyu-space-md);
   border: 1px solid var(--jiyu-color-border);
   border-radius: var(--jiyu-radius-pill);
@@ -504,10 +892,38 @@ h1 {
   width: 138px;
 }
 .catalog-scope {
-  padding-top: var(--jiyu-space-md);
+  padding-top: 12px;
   border-top: 1px solid var(--jiyu-color-border);
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
+}
+.results-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--jiyu-space-lg);
+  margin: 40px 0 18px;
+}
+.results-kicker {
+  margin-bottom: 6px;
+}
+.results-header h2 {
+  margin: 0;
+  color: var(--jiyu-color-primary-deep);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+.results-count {
+  color: var(--jiyu-color-primary-deep);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--jiyu-font-weight-headline);
+}
+.results-count small {
+  color: var(--jiyu-color-muted);
+  font-size: 0.7rem;
+  font-weight: var(--jiyu-font-weight-title);
+  letter-spacing: var(--jiyu-letter-label);
 }
 .product-results {
   position: relative;
@@ -575,6 +991,15 @@ h1 {
   margin-bottom: var(--jiyu-space-lg);
   color: var(--jiyu-color-muted);
 }
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--jiyu-space-sm);
+}
+.empty-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
 .pagination {
   justify-content: center;
   margin-top: var(--jiyu-space-xl);
@@ -587,6 +1012,10 @@ h1 {
     align-items: stretch;
     flex-direction: column;
   }
+  .filters-topline {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
   .sort-field {
     flex-basis: auto;
   }
@@ -594,11 +1023,19 @@ h1 {
 @media (max-width: 700px) {
   .mall-shell {
     width: min(calc(100% - 2 * var(--jiyu-space-md)), var(--jiyu-layout-page-max));
-    padding-top: var(--jiyu-space-xl);
+    padding-top: 32px;
   }
   .mall-heading {
     grid-template-columns: 1fr;
+    min-height: 0;
     gap: var(--jiyu-space-lg);
+    padding-top: 12px;
+  }
+  .heading-orbit {
+    top: -8px;
+    right: -80px;
+    width: 220px;
+    height: 220px;
   }
   .heading-summary {
     justify-items: start;
@@ -606,11 +1043,16 @@ h1 {
     border-left: 0;
     padding: var(--jiyu-space-md) 0 0;
   }
+  .heading-summary .summary-label {
+    justify-content: flex-start;
+    gap: 14px;
+  }
   h1 {
     font-size: 36px;
   }
   .filters {
-    padding: var(--jiyu-space-md);
+    gap: 14px;
+    padding: 18px;
   }
   .filters-heading {
     align-items: start;
@@ -628,9 +1070,18 @@ h1 {
   .product-grid {
     grid-template-columns: 1fr;
   }
+  .results-header {
+    align-items: start;
+    margin-top: 32px;
+  }
+  .results-count {
+    font-size: 1.25rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chip {
+  .chip,
+  .category-tab,
+  .subcategory-tab {
     transition: none;
   }
 }

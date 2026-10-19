@@ -314,7 +314,7 @@ async function signOut() {
   .sidebar-close {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
+    min-height: var(--jiyu-control-height);
     padding: 0 var(--jiyu-space-sm);
     border: 1px solid color-mix(in srgb, var(--jiyu-color-on-dark) 24%, transparent);
     border-radius: var(--jiyu-radius-control);
@@ -332,7 +332,7 @@ async function signOut() {
   }
   .nav-toggle {
     display: inline-flex;
-    min-height: 34px;
+    min-height: var(--jiyu-control-height);
     align-items: center;
     padding: 0 var(--jiyu-space-sm);
     border: 1px solid var(--jiyu-color-border-strong);

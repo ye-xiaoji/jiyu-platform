@@ -27,6 +27,11 @@ const isAiPage = computed(() => route.path === "/ai");
 </template>
 
 <style>
+:where(.home-page, .mall-page, .community-page, .forum-page, .auth-shell-page) {
+  --jiyu-color-primary: #245f86;
+  --jiyu-color-muted: #485f75;
+}
+
 .app-shell {
   display: flex;
   min-height: 100vh;

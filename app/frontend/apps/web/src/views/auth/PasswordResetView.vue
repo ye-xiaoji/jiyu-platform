@@ -307,6 +307,8 @@ button:disabled {
 }
 
 .password-toggle {
+  min-width: var(--jiyu-control-height);
+  min-height: var(--jiyu-control-height);
   padding: 0;
   border: 0;
   color: var(--jiyu-color-primary);
