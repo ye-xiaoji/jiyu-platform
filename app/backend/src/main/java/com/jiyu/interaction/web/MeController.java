@@ -11,6 +11,7 @@ import com.jiyu.intent.web.PurchaseIntentDtos;
 import com.jiyu.interaction.application.MeService;
 import com.jiyu.interaction.domain.FavoriteTargetType;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
@@ -55,15 +56,16 @@ public class MeController {
 
     @PostMapping("/email/send-code")
     public ApiResponse<Void> sendEmailCode(Authentication authentication,
-            @Valid @RequestBody MeDtos.SendEmailCodeRequest request) {
-        authService.sendChangeEmailCode(userId(authentication), request.newEmail(), request.password());
+            @Valid @RequestBody MeDtos.SendEmailCodeRequest request, HttpServletRequest httpRequest) {
+        authService.sendChangeEmailCode(userId(authentication), request.newEmail(), request.password(),
+                clientIp(httpRequest));
         return ApiResponse.success(null);
     }
 
     @PatchMapping("/email")
     public ApiResponse<AuthDtos.UserView> changeEmail(Authentication authentication,
-            @Valid @RequestBody AuthDtos.ChangeEmailRequest request) {
-        return ApiResponse.success(authService.changeEmail(userId(authentication), request));
+            @Valid @RequestBody AuthDtos.ChangeEmailRequest request, HttpServletRequest httpRequest) {
+        return ApiResponse.success(authService.changeEmail(userId(authentication), request, clientIp(httpRequest)));
     }
 
     @GetMapping("/posts")
@@ -105,5 +107,9 @@ public class MeController {
 
     private Long userId(Authentication authentication) {
         return Long.valueOf(authentication.getName());
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        return request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
     }
 }

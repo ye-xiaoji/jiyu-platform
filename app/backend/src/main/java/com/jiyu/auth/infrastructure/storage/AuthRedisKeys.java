@@ -23,8 +23,32 @@ public final class AuthRedisKeys {
         return PREFIX + "attempts:" + purpose.keySegment() + ":" + emailHash(email);
     }
 
+    public static String penalty(CodePurpose purpose, String email) {
+        return PREFIX + "penalty:" + purpose.keySegment() + ":" + emailHash(email);
+    }
+
     public static String cooldown(CodePurpose purpose, String email) {
         return PREFIX + "cooldown:" + purpose.keySegment() + ":" + emailHash(email);
+    }
+
+    public static String verificationDailyEmail(String email) {
+        return PREFIX + "daily-code:email:" + emailHash(email);
+    }
+
+    public static String verificationDailyIp(String ip) {
+        return PREFIX + "daily-code:ip:" + sha256Hex(ip == null ? "unknown" : ip);
+    }
+
+    public static String loginAccount(String identifier) {
+        return PREFIX + "login:account:" + sha256Hex(identifier == null ? "unknown" : identifier);
+    }
+
+    public static String loginUser(Long userId) {
+        return PREFIX + "login:user:" + userId;
+    }
+
+    public static String loginIp(String ip) {
+        return PREFIX + "login:ip:" + sha256Hex(ip == null ? "unknown" : ip);
     }
 
     public static String refreshToken(String token) {
@@ -32,7 +56,11 @@ public final class AuthRedisKeys {
     }
 
     public static String refreshUser(Long userId) {
-        return PREFIX + "refresh:user:" + userId;
+        return refreshUserPrefix() + userId;
+    }
+
+    public static String refreshUserPrefix() {
+        return PREFIX + "refresh:user:";
     }
 
     private static String emailHash(String email) {

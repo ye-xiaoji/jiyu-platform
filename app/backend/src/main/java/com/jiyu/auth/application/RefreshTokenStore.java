@@ -10,6 +10,11 @@ public interface RefreshTokenStore {
 
     Long findUserId(String token);
 
+    /**
+     * 原子消费刷新令牌：返回所属用户并立即撤销，重复消费必须返回 null。
+     */
+    Long consume(String token);
+
     void delete(String token);
 
     void deleteAllForUser(Long userId);

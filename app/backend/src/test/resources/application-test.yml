@@ -15,4 +15,21 @@ spring:
 jiyu:
   security:
     jwt:
-      secret: test-only-jwt-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
+      private-key:
+      public-key:
+      issuer: jiyu-test
+      audience: jiyu-test-api
+      key-id: jiyu-test-rs256-1
+      access-ttl: 30m
+      refresh-ttl: 7d
+    auth:
+      verification-ttl: 10m
+      verification-cooldown: 60s
+      verification-penalty: 30m
+      verification-max-attempts: 5
+      verification-daily-limit: 10
+      verification-ip-daily-limit: 50
+      login-failure-window: 15m
+      login-max-failures: 5
+      login-ip-window: 15m
+      login-ip-max-failures: 30

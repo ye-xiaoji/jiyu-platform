@@ -48,10 +48,25 @@ jiyu:
     read-timeout: 75s
   security:
     jwt:
-      secret: ${JWT_SECRET}
+      private-key: ${JWT_PRIVATE_KEY:}
+      public-key: ${JWT_PUBLIC_KEY:}
+      issuer: ${JWT_ISSUER:jiyu-backend}
+      audience: ${JWT_AUDIENCE:jiyu-api}
+      key-id: ${JWT_KEY_ID:jiyu-rs256-1}
       # 短访问令牌 + 长刷新令牌：access 泄露的窗口有限，持久会话由 refresh 换取
       access-ttl: 30m
       refresh-ttl: 7d
+    auth:
+      verification-ttl: 10m
+      verification-cooldown: 60s
+      verification-penalty: 30m
+      verification-max-attempts: 5
+      verification-daily-limit: 10
+      verification-ip-daily-limit: 50
+      login-failure-window: 15m
+      login-max-failures: 5
+      login-ip-window: 15m
+      login-ip-max-failures: 30
     admin:
       username: ${ADMIN_USERNAME:admin}
       # 初始密码留空则跳过管理员初始化

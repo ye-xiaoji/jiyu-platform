@@ -40,9 +40,9 @@
 重点看：
 
 - 是否引入 Spring Security、JJWT、springdoc，以及版本是否与任务书记录一致。
-- `JWT_SECRET` 是否必须通过环境变量提供；代码和文档中不得出现真实 secret。
+- `JWT_PRIVATE_KEY`、`JWT_PUBLIC_KEY` 是否必须通过环境变量提供；代码和文档中不得出现真实私钥。
 - `DB_PASSWORD`、`ADMIN_INITIAL_PASSWORD` 是否仍为环境变量配置。
-- 测试 profile 是否使用 test-only JWT secret，测试是否不会误连 Redis。
+- 测试 profile 是否使用 test-only 临时 RSA 密钥对，测试是否不会误连 Redis。
 
 预期结果：
 
@@ -192,7 +192,8 @@
 
 ```powershell
 $env:DB_PASSWORD = "<本地 PG 口令>"
-$env:JWT_SECRET = "<本地 JWT secret>"
+$env:JWT_PRIVATE_KEY = "<PKCS#8 PEM>"
+$env:JWT_PUBLIC_KEY = "<X.509 PEM>"
 $env:SPRING_PROFILES_ACTIVE = "test"
 Set-Location E:\projectfamily\web-project\robotdemo1\app\backend
 mvn -q verify
@@ -265,3 +266,5 @@ docs/modules/auth/代码Review跟进-<commit短哈希>-<模块名>.md
 - HTTP 状态和业务 code 是两层语义：不要只看 HTTP 200，也不要把正常业务失败误认为 HTTP 500。
 - 测试 hermetic 的核心是：测试输入、数据库、令牌存储和外部服务都可控，测试不能依赖开发 Redis 中已有数据。
 - `DELETED` 是软删除状态；登录对外应按凭据错误处理，避免账号枚举。
+
+\n

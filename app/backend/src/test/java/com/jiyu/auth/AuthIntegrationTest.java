@@ -11,14 +11,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.auth.domain.CodePurpose;
 import com.jiyu.auth.infrastructure.storage.InMemoryVerificationCodeStore;
+import com.jiyu.common.security.JwtTokenProvider;
 import com.jiyu.user.domain.UserRole;
 import com.jiyu.user.domain.UserStatus;
 import com.jiyu.user.infrastructure.persistence.UserDO;
 import com.jiyu.user.infrastructure.persistence.UserMapper;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import java.time.Duration;
+import java.time.Instant;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
+import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -37,8 +38,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @Import(TestAdminController.class)
 class AuthIntegrationTest extends AbstractIntegrationTest {
     private static final String PASSWORD = "Passw0rd123";
-    private static final String TEST_SECRET = "test-only-jwt-secret-key-0123456789abcdefghijklmnopqrstuvwxyz";
-
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -49,6 +48,8 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     private UserMapper userMapper;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private JwtTokenProvider jwt;
 
     @Test
     void registerDuplicateUsernameEmailAndInvalidInputShouldReturnExpectedCodes() throws Exception {
@@ -76,6 +77,52 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/auth/send-verification-code").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\"}")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("RESEND_TOO_FREQUENT"));
+    }
+
+    @Test
+    void verificationPenaltySurvivesResendAttempt() throws Exception {
+        String suffix = Long.toString(System.nanoTime());
+        String email = "penalty-" + suffix + "@example.com";
+        register(email, userName("penalty", suffix)).andExpect(status().isOk());
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mockMvc.perform(post("/api/auth/verify-email").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"email\":\"" + email + "\",\"code\":\"000000\"}"))
+                    .andExpect(status().isOk());
+        }
+        mockMvc.perform(post("/api/auth/send-verification-code").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"" + email + "\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("VERIFICATION_TOO_MANY_ATTEMPTS"));
+    }
+
+    @Test
+    void repeatedLoginFailuresShouldBeThrottledAndUseGenericCredentialError() throws Exception {
+        String suffix = Long.toString(System.nanoTime());
+        String email = "throttle-" + suffix + "@example.com";
+        String username = userName("throttle", suffix);
+        registerAndVerify(email, username);
+        for (int attempt = 0; attempt < 4; attempt++) {
+            login(attempt % 2 == 0 ? email : username, "WrongPass123")
+                    .andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
+        }
+        login(email, PASSWORD).andExpect(jsonPath("$.code").value("OK"));
+        for (int attempt = 0; attempt < 6; attempt++) {
+            login(attempt % 2 == 0 ? email : username, "WrongPass123")
+                    .andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
+        }
+        login(email, PASSWORD).andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
+    }
+
+    @Test
+    void accessTokenUsesRs256AndConfiguredKeyId() throws Exception {
+        String suffix = Long.toString(System.nanoTime());
+        String email = "rs256-" + suffix + "@example.com";
+        String username = userName("rs256", suffix);
+        registerAndVerify(email, username);
+        String token = data(login(username, PASSWORD).andExpect(jsonPath("$.code").value("OK")).andReturn())
+                .get("accessToken").asText();
+        String header = new String(Base64.getUrlDecoder().decode(token.substring(0, token.indexOf('.'))),
+                StandardCharsets.UTF_8);
+        assertThat(header).contains("\"alg\":\"RS256\"").contains("\"kid\":\"jiyu-test-rs256-1\"");
     }
 
     @Test
@@ -177,10 +224,8 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
         mockMvc.perform(get("/api/auth/me").with(bearer("not-a-token"))).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("TOKEN_INVALID"));
-        String expired = Jwts.builder().subject("1").claim("role", "USER").claim("type", "access")
-                .issuedAt(new Date(System.currentTimeMillis() - 2000))
-                .expiration(new Date(System.currentTimeMillis() - 1000))
-                .signWith(Keys.hmacShaKeyFor(TEST_SECRET.getBytes(StandardCharsets.UTF_8))).compact();
+        String expired = jwt.createAccessToken(1L, "USER", false, Instant.now().minusSeconds(2),
+                Duration.ofSeconds(1));
         mockMvc.perform(get("/api/auth/me").with(bearer(expired))).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("TOKEN_EXPIRED"));
         String suffix = Long.toString(System.nanoTime());

@@ -29,6 +29,13 @@ public class InMemoryRefreshTokenStore implements RefreshTokenStore {
         return entry.userId();
     }
 
+    public Long consume(String token) {
+        Entry entry = values.remove(token);
+        if (entry == null || entry.expiresAt().isBefore(Instant.now()))
+            return null;
+        return entry.userId();
+    }
+
     public void delete(String token) {
         values.remove(token);
     }

@@ -21,6 +21,8 @@ public enum ErrorCode {
     ADMIN_STATUS_CHANGE_FORBIDDEN("管理员账号不允许本轮状态变更"),
     CREDENTIALS_INVALID("用户名或密码错误"),
     VERIFICATION_CODE_INVALID("验证码错误或已失效"),
+    VERIFICATION_TOO_MANY_ATTEMPTS("验证码错误次数过多，请稍后再试"),
+    VERIFICATION_DAILY_LIMIT("验证码发送次数已达上限，请明天再试"),
     RESEND_TOO_FREQUENT("发送过于频繁，请稍后再试"),
     REFRESH_TOKEN_INVALID("登录状态已失效，请重新登录"),
     TOKEN_INVALID("登录状态无效"),

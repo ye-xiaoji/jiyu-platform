@@ -18,4 +18,9 @@ public interface VerificationCodeStore {
     boolean isCoolingDown(CodePurpose purpose, String email);
 
     void markCoolingDown(CodePurpose purpose, String email, Duration ttl);
+
+    VerificationCodeCheck verifyAtomically(CodePurpose purpose, String email, String code, int maxAttempts,
+            Duration codeTtl, Duration penaltyTtl);
+
+    boolean isPenalized(CodePurpose purpose, String email);
 }
