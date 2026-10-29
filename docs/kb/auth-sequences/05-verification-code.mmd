@@ -3,27 +3,38 @@ sequenceDiagram
   participant C as 前端
   participant AC as AuthController
   participant V as 验证码服务
+  participant L as 风控计数
   participant R as Redis
-  participant M as 邮件发送
-  C->>AC: 发码（注册 / 验证邮箱 / 换邮箱 / 重置密码）
-  AC->>V: send(purpose, email, enforceCooldown)
-  V->>R: 检查冷却（60 秒）
-  alt 仍在冷却期
-    V-->>C: RESEND_TOO_FREQUENT
-  else 可发送
-    V->>V: SecureRandom → 6 位数字
-    V->>R: 存码（TTL 10 分钟）+ 清空失败计数 + 标记冷却
-    V->>M: sendVerificationCode（开发实现打日志）
-    V-->>C: 200
+  participant AUD as 审计
+  C->>AC: 发码（注册 / 验证邮箱 / 换邮箱 / 重置密码，含客户端 IP）
+  AC->>V: send(purpose, email, enforceCooldown, ip)
+  V->>R: 惩罚键是否存在（30 分钟）
+  alt 仍在惩罚期
+    V->>AUD: record(verification_send, BLOCKED, penalty)
+    V-->>C: VERIFICATION_TOO_MANY_ATTEMPTS
+  else 未受罚
+    V->>R: 冷却键（60 秒）
+    alt 仍在冷却
+      V-->>C: RESEND_TOO_FREQUENT
+    else
+      V->>L: tryAcquire(邮箱日限 10)
+      V->>L: tryAcquire(IP 日限 50)
+      alt 任一超限
+        V->>AUD: record(verification_send, BLOCKED, email_daily_limit 或 ip_daily_limit)
+        V-->>C: VERIFICATION_DAILY_LIMIT
+      else 通过
+        V->>R: 生成 6 位码（TTL 10 分钟）+ 清空失败计数 + 标记冷却
+        V-->>C: 200
+      end
+    end
   end
   C->>AC: 提交验证码
-  AC->>V: verify(purpose, email, code)
-  V->>R: 取码
-  alt 不匹配
-    V->>R: 失败计数 +1；累计达 5 次即删除验证码
+  AC->>V: verify(purpose, email, code, ip)
+  V->>R: Lua VERIFY —— 一次完成读取 / 比对 / 失败计数 / 删除 / 惩罚
+  alt 惩罚中
+    V-->>C: VERIFICATION_TOO_MANY_ATTEMPTS
+  else 不匹配（累计达 5 次即写入 30 分钟惩罚）
     V-->>C: VERIFICATION_CODE_INVALID
   else 匹配
-    V->>R: 删除验证码与失败计数
     V-->>C: 通过
   end
-  Note over V: 用途参与键名，四条流程的验证码互不通用

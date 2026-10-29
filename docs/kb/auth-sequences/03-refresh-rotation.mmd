@@ -5,18 +5,19 @@ sequenceDiagram
   participant AS as AuthService
   participant R as Redis
   C->>AC: POST /api/auth/refresh
-  AC->>AS: refresh(token)
-  AS->>R: findUserId(sha256(token))
-  alt 查不到（过期 / 已用过 / 伪造）
-    AS-->>C: 401 REFRESH_TOKEN_INVALID
-  else 命中
-    AS->>R: delete(token) —— 单次使用，立即失效
+  AC->>AS: refresh(refreshToken)
+  AS->>R: consume(摘要键) —— Lua：GET + DEL + SREM 一次完成
+  alt 已被消费过或不存在
+    R-->>AS: null
+    AS-->>C: REFRESH_TOKEN_INVALID（并发刷新只有一个能成功）
+  else 消费成功
+    R-->>AS: userId
     AS->>AS: 用户必须仍为 NORMAL
-    alt 用户被禁用或已删除
-      AS-->>C: 401 REFRESH_TOKEN_INVALID
+    alt 用户被禁用或删除
+      AS-->>C: REFRESH_TOKEN_INVALID
     else 正常
-      AS->>R: save(新 refresh, userId, ttl)
+      AS->>R: save(新 refresh 摘要键, userId, 7 天)
       AS-->>C: 新 access + 新 refresh
     end
   end
-  Note over AS: 轮换语义是旧令牌即刻失效；没有检测到重用就吊销整个令牌家族的机制
+  Note over AS: 旧令牌在 consume 的一瞬间失效，不存在“先查后删”的并发窗口

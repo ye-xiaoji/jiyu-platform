@@ -3,18 +3,30 @@ sequenceDiagram
   participant C as 前端 api-client
   participant AC as AuthController
   participant AS as AuthService
+  participant R as Redis（风控计数）
   participant UM as 用户查询
-  participant JWT as 令牌签发
-  participant R as Redis
-  C->>AC: POST /api/auth/login
-  AC->>AS: login(identifier, password)
+  participant JWT as JwtTokenProvider
+  participant AUD as 审计
+  C->>AC: POST /api/auth/login（含客户端 IP）
+  AC->>AS: login(identifier, password, ip)
   AS->>UM: 按用户名或邮箱查用户
-  UM-->>AS: UserDO 或 null
-  Note over AS: 判定顺序：查不到或已删除 → CREDENTIALS_INVALID；禁用 → ACCOUNT_DISABLED；未验证或邮箱未验证 → EMAIL_NOT_VERIFIED；BCrypt 不匹配 → CREDENTIALS_INVALID
-  AS->>JWT: createAccessToken(userId, role, mustChangePassword)
-  JWT-->>AS: access JWT（sub / role / type=access / mustChangePassword）
-  AS->>AS: SecureRandom 32 字节 → Base64URL
-  AS->>R: save(refresh, userId, refreshTtl)
-  R-->>AS: 键 refresh:token:<sha256>；集合 refresh:user:<id>
-  AS-->>AC: TokenResponse{access, refresh, expiresIn, user}
-  AC-->>C: 200 ApiResponse
+  AS->>R: isBlocked(账号键, 5) / isBlocked(IP 键, 30)
+  alt 任一已超限
+    AS->>AUD: record(login, BLOCKED, rate_limit)
+    AS-->>C: CREDENTIALS_INVALID
+  else 未超限
+    Note over AS: 未知用户也对 dummy bcrypt 哈希做一次匹配，抹平耗时差异
+    AS->>AS: 校验密码 / 状态（禁用、邮箱未验证各有分支）
+    alt 密码错误或账号不可用
+      AS->>R: tryAcquire(账号键, 5 次/15 分钟) 与 IP 键(30 次/15 分钟)
+      AS->>AUD: record(login, BLOCKED, invalid_credentials 等)
+      AS-->>C: CREDENTIALS_INVALID（统一，不泄露原因）
+    else 成功
+      AS->>R: reset(账号键) / reset(IP 键)
+      AS->>JWT: createAccessToken(含 role / type=access / mustChangePassword)
+      JWT-->>AS: RS256 access JWT（kid / iss / aud）
+      AS->>R: save(refresh 摘要键, userId, 7 天)
+      AS->>AUD: record(login, SUCCESS, password)
+      AS-->>C: access + refresh
+    end
+  end

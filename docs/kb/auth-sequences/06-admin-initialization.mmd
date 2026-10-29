@@ -4,7 +4,7 @@ sequenceDiagram
   participant A as 管理员初始化
   participant P as 配置属性
   participant U as UserMapper
-  B->>A: ApplicationRunner.run（@Profile("!test")）
+  B->>A: ApplicationRunner.run（test profile 不运行）
   A->>P: initialPassword
   alt 未配置或为空
     A-->>B: 打 WARN 并整体跳过
@@ -13,7 +13,7 @@ sequenceDiagram
     alt 用户名已存在
       A-->>B: 跳过 —— 不覆盖密码与状态
     else 不存在
-      A->>U: insert(role=ADMIN, status=NORMAL, emailVerified=true, mustChangePassword=true)
+      A->>U: insert(ADMIN, NORMAL, emailVerified, mustChangePassword)
       A-->>B: 记录初始化完成
     end
   end
