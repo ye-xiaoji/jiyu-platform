@@ -719,4 +719,11 @@ R0 的盘点和文档同步已完成，业务代码未迁移，未提交、未�
 19. `docs/rules/代码质量规范-v1.md`
 20. `docs/rules/开发协作规则-v1.md`
 
-明确排除：`app/backend/src/main/resources/http-client.env.json`、`tmp/` 全部内容、`docs/design/` 设计资产、`docs/kb/` 知识库资产、前端计划文档、`app/frontend/apps/web/src/views/me/MeView.vue` 及其他不属于本次 MVC 基线的既有改动；不推送远端。
+第一个本地基线提交 `6e413f1b17cc1f4667f7f474bec66c974761dd90` 的 20 文件清单保留为历史事实。此前误列为排除项的 `app/frontend/apps/web/src/views/me/MeView.vue` 经所有者确认后纳入下一次补充归档；其余排除项仍为 `app/backend/src/main/resources/http-client.env.json`、`tmp/` 全部内容、`docs/design/` 设计资产、`docs/kb/` 知识库资产、前端计划文档及其他无关既有改动。
+
+## 13. MeView.vue 补充归档记录（待建立本地补充提交）
+
+- `app/frontend/apps/web/src/views/me/MeView.vue` 当前内容保持既有未提交版本，未做业务改写；工作区文件与 R0 外部快照 SHA-256 均为 `ECA8A29486CC66CF60D0CECBA8643DEE3CA17093C9D8041E652E6DA65A8C0D99`，大小均为 42,896 bytes。
+- 敏感信息复核未发现私钥块、真实 token、API key、Bearer 值或 JWT 环境变量；文件中的密码/邮箱字段是表单绑定和变量名，不含凭据值。
+- 补充提交范围：本文件、本文档本节归档记录，以及本轮已更新的 `docs/plan/DDD转MVC-R0基线与迁移映射-v1-review.md` 收口审核记录；不 amend `6e413f1`，不推送远端。
+- 补充提交完成后，交付记录提供其 SHA、精确文件清单和剩余工作区状态；`http-client.env.json`、`tmp/`、设计/知识库资产、前端计划文档及其他无关改动继续保持未提交。

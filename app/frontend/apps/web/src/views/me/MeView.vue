@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import {
   ApiError,
   changePassword,
@@ -450,6 +450,30 @@ async function savePassword() {
   }
 }
 
+async function signOut() {
+  try {
+    await ElMessageBox.confirm(
+      "退出后需要重新登录才能继续访问个人中心，确定要退出吗？",
+      "退出登录",
+      {
+        type: "warning",
+        confirmButtonText: "退出登录",
+        cancelButtonText: "取消",
+        distinguishCancelAndClose: true,
+      },
+    );
+  } catch {
+    return;
+  }
+
+  try {
+    await auth.signOut();
+    await router.replace("/login");
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "退出登录失败，请重试");
+  }
+}
+
 function openDetail(type: "POST" | "ARTICLE", id: number) {
   void router.push(type === "POST" ? `/posts/${id}` : `/articles/${id}`);
 }
@@ -499,6 +523,7 @@ onMounted(() => {
           <el-button v-if="!mustChangePassword" @click="openProfileDialog">编辑资料</el-button>
           <el-button v-if="!mustChangePassword" @click="openEmailDialog">修改邮箱</el-button>
           <el-button type="primary" @click="openPasswordDialog">修改密码</el-button>
+          <el-button class="logout-button" @click="signOut">退出登录</el-button>
         </div>
       </div>
 
@@ -962,6 +987,17 @@ h1 {
   display: flex;
   gap: var(--jiyu-space-sm);
   flex-wrap: wrap;
+}
+.logout-button {
+  color: var(--jiyu-color-danger);
+  border-color: color-mix(in srgb, var(--jiyu-color-danger) 35%, var(--jiyu-color-border));
+  background: color-mix(in srgb, var(--jiyu-color-danger) 4%, var(--jiyu-color-surface));
+}
+.logout-button:hover,
+.logout-button:focus-visible {
+  color: var(--jiyu-color-danger);
+  border-color: var(--jiyu-color-danger);
+  background: color-mix(in srgb, var(--jiyu-color-danger) 10%, var(--jiyu-color-surface));
 }
 .security-gate,
 .profile-panel,
