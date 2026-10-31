@@ -77,7 +77,9 @@ public class OrderService {
         } else {
             lines = List.of(prepareBuyNowLine(request));
         }
-        long totalPriceCents = lines.stream().mapToLong(this::lineTotal).sum();
+        long totalPriceCents = 0;
+        for (PurchaseLine line : lines)
+            totalPriceCents = addAmount(totalPriceCents, lineTotal(line));
 
         OrderDO order = newOrder(userId, request, totalPriceCents);
         boolean inserted = false;
@@ -135,6 +137,10 @@ public class OrderService {
         Instant paidAt = Instant.now();
         if (orderMapper.markPaid(orderId, userId, paidAt) != 1) {
             throwTransitionFailure(userId, orderId);
+        }
+        for (OrderItemDO item : items(orderId)) {
+            if (productMapper.incrementSales(item.getProductId(), item.getQuantity()) != 1)
+                throw new BizException(ErrorCode.INTERNAL_ERROR, "商品销量更新失败");
         }
         return toDetail(requireOrder(userId, orderId));
     }
@@ -367,7 +373,8 @@ public class OrderService {
     private OrderDtos.OrderItemView toItemView(OrderItemDO item) {
         return new OrderDtos.OrderItemView(item.getSkuId(), item.getProductId(), item.getTitleSnapshot(),
                 item.getCoverUrlSnapshot(), item.getSpecLabelSnapshot(), item.getSpecSnapshot(),
-                item.getPriceCentsSnapshot(), item.getQuantity(), item.getPriceCentsSnapshot() * item.getQuantity());
+                item.getPriceCentsSnapshot(), item.getQuantity(),
+                lineTotal(item.getPriceCentsSnapshot(), item.getQuantity()));
     }
 
     private JsonNode parseSpec(String value) {
@@ -382,7 +389,27 @@ public class OrderService {
     }
 
     private long lineTotal(PurchaseLine line) {
-        return line.sku().getPriceCents() * line.quantity();
+        try {
+            return Math.multiplyExact(line.sku().getPriceCents(), (long) line.quantity());
+        } catch (ArithmeticException exception) {
+            throw new BizException(ErrorCode.ORDER_AMOUNT_INVALID);
+        }
+    }
+
+    private long lineTotal(Long priceCents, Integer quantity) {
+        try {
+            return Math.multiplyExact(priceCents, quantity.longValue());
+        } catch (ArithmeticException exception) {
+            throw new BizException(ErrorCode.ORDER_AMOUNT_INVALID);
+        }
+    }
+
+    private long addAmount(long left, long right) {
+        try {
+            return Math.addExact(left, right);
+        } catch (ArithmeticException exception) {
+            throw new BizException(ErrorCode.ORDER_AMOUNT_INVALID);
+        }
     }
 
     private record PurchaseLine(ProductSkuDO sku, ProductDO product, int quantity) {

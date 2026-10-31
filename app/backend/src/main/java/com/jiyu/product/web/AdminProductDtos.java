@@ -1,8 +1,10 @@
 package com.jiyu.product.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.jiyu.product.domain.ProductConstants;
 import com.jiyu.product.domain.ProductStatus;
 import com.jiyu.product.domain.SkuStatus;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -54,7 +56,9 @@ public final class AdminProductDtos {
     }
 
     public record UpdateSkuRequest(@NotBlank @Size(max = 64) String specLabel, @NotNull JsonNode spec,
-            @NotNull @Min(0) Long priceCents, @NotNull @Min(0) Integer stock, @NotNull SkuStatus status,
+            @NotNull @Min(0) @Max(ProductConstants.MAX_PRICE_CENTS) Long priceCents,
+            @NotNull @Min(0) @Max(ProductConstants.MAX_STOCK) Integer stock,
+            @NotNull SkuStatus status,
             @NotNull Long version) {
     }
 }

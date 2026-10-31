@@ -52,4 +52,9 @@ public interface ProductMapper extends BaseMapper<ProductDO> {
 
     @Update("UPDATE product SET favorite_count = GREATEST(favorite_count - 1, 0), version = version + 1 WHERE id = #{id}")
     int decrementFavoriteCount(@Param("id") Long id);
+
+    /** 支付成功后按订单明细数量原子累计商品销量。 */
+    @Update("UPDATE product SET sales = sales + #{quantity}, version = version + 1, "
+            + "updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
+    int incrementSales(@Param("id") Long id, @Param("quantity") int quantity);
 }

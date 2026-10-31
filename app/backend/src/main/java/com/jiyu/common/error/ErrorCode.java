@@ -41,6 +41,7 @@ public enum ErrorCode {
     ORDER_STOCK_CONFLICT("库存状态已变化，请重试"),
     VERSION_CONFLICT("数据已被其他操作修改，请刷新后重试"),
     MOCK_PAYMENT_FAILED("模拟支付失败，请重试"),
+    ORDER_AMOUNT_INVALID("订单金额超出允许范围"),
     EMPTY_CART("没有可结算的商品"),
     CONTENT_NOT_FOUND("内容不存在或已删除"),
     // —— 购买意向 ——

@@ -41,7 +41,9 @@ public class CartService {
     public CartDtos.CartView list(Long userId) {
         List<CartDtos.CartItemView> items = cartItemMapper.selectRowsByUserId(userId).stream().map(this::toView)
                 .toList();
-        long total = items.stream().mapToLong(CartDtos.CartItemView::subtotalCents).sum();
+        long total = 0;
+        for (CartDtos.CartItemView item : items)
+            total = addAmount(total, item.subtotalCents());
         return new CartDtos.CartView(items, total);
     }
 
@@ -53,19 +55,16 @@ public class CartService {
         ProductSkuDO sku = requireSku(skuId);
         ProductDO product = requireProduct(sku.getProductId());
         ensurePurchasable(product, sku);
-        CartItemDO item = findItem(userId, skuId);
-        int current = item == null ? 0 : item.getQuantity();
-        int next = current + quantity;
-        ensureQuantity(next, sku.getStock());
-        if (item == null) {
-            item = new CartItemDO();
-            item.setUserId(userId);
-            item.setSkuId(skuId);
-            item.setQuantity(next);
-            cartItemMapper.insert(item);
-        } else {
-            item.setQuantity(next);
-            cartItemMapper.updateById(item);
+        int maxQuantity = Math.min(sku.getStock(), ProductConstants.MAX_BUY_QTY);
+        ensureQuantity(quantity, maxQuantity);
+        int updated = cartItemMapper.incrementQuantity(userId, skuId, quantity, maxQuantity);
+        if (updated == 0) {
+            int inserted = cartItemMapper.insertIgnore(userId, skuId, quantity);
+            if (inserted == 0)
+                updated = cartItemMapper.incrementQuantity(userId, skuId, quantity, maxQuantity);
+            if (inserted == 0 && updated == 0)
+                throw new BizException(ErrorCode.INSUFFICIENT_STOCK,
+                        "库存不足，当前最多可购 " + maxQuantity + " 件");
         }
         return new CartDtos.AddItemView(count(userId));
     }
@@ -79,9 +78,10 @@ public class CartService {
         ProductSkuDO sku = requireSku(item.getSkuId());
         ProductDO product = requireProduct(sku.getProductId());
         ensurePurchasable(product, sku);
-        ensureQuantity(quantity, sku.getStock());
+        ensureQuantity(quantity, Math.min(sku.getStock(), ProductConstants.MAX_BUY_QTY));
         item.setQuantity(quantity);
-        cartItemMapper.updateById(item);
+        if (cartItemMapper.updateById(item) != 1)
+            throw new BizException(ErrorCode.VERSION_CONFLICT);
     }
 
     /**
@@ -108,11 +108,6 @@ public class CartService {
     private int count(Long userId) {
         return cartItemMapper.selectList(new LambdaQueryWrapper<CartItemDO>().eq(CartItemDO::getUserId, userId))
                 .stream().mapToInt(CartItemDO::getQuantity).sum();
-    }
-
-    private CartItemDO findItem(Long userId, Long skuId) {
-        return cartItemMapper.selectOne(
-                new LambdaQueryWrapper<CartItemDO>().eq(CartItemDO::getUserId, userId).eq(CartItemDO::getSkuId, skuId));
     }
 
     private CartItemDO requireItem(Long userId, Long itemId) {
@@ -144,9 +139,8 @@ public class CartService {
         }
     }
 
-    private void ensureQuantity(int quantity, int stock) {
-        int maxBuyQty = Math.min(stock, ProductConstants.MAX_BUY_QTY);
-        if (quantity > maxBuyQty) {
+    private void ensureQuantity(int quantity, int maxBuyQty) {
+        if (quantity < 1 || quantity > maxBuyQty) {
             throw new BizException(ErrorCode.INSUFFICIENT_STOCK, "库存不足，当前最多可购 " + maxBuyQty + " 件");
         }
     }
@@ -154,7 +148,7 @@ public class CartService {
     private CartDtos.CartItemView toView(CartItemRow row) {
         CartItemState state = stateOf(row);
         int maxBuyQty = state == CartItemState.AVAILABLE ? maxBuyQty(StockLevel.fromTotal(row.stock())) : 0;
-        long subtotal = state == CartItemState.AVAILABLE ? row.unitPriceCents() * row.quantity() : 0;
+        long subtotal = state == CartItemState.AVAILABLE ? multiplyAmount(row.unitPriceCents(), row.quantity()) : 0;
         return new CartDtos.CartItemView(row.id(), row.skuId(), row.productId(), row.title(), row.coverUrl(),
                 row.brand(), row.specLabel(), parseSpec(row.spec()), row.unitPriceCents(), row.quantity(), state,
                 maxBuyQty, subtotal);
@@ -176,6 +170,22 @@ public class CartService {
         case LOW -> 10;
         case SUFFICIENT -> ProductConstants.MAX_BUY_QTY;
         };
+    }
+
+    private long multiplyAmount(Long priceCents, Integer quantity) {
+        try {
+            return Math.multiplyExact(priceCents, quantity.longValue());
+        } catch (ArithmeticException exception) {
+            throw new BizException(ErrorCode.ORDER_AMOUNT_INVALID);
+        }
+    }
+
+    private long addAmount(long left, long right) {
+        try {
+            return Math.addExact(left, right);
+        } catch (ArithmeticException exception) {
+            throw new BizException(ErrorCode.ORDER_AMOUNT_INVALID);
+        }
     }
 
     private JsonNode parseSpec(String value) {

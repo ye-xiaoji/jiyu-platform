@@ -19,3 +19,14 @@ spring:
 
 server:
   port: ${SERVER_PORT:8084}
+
+# 本地 dev 未提供 RS256 PEM 时，JwtTokenProvider 会在进程内生成临时密钥对。
+# JWT_SECRET 是旧 HS256 配置，不能作为 RS256 私钥；部署环境请改用 JWT_PRIVATE_KEY/JWT_PUBLIC_KEY。
+jiyu:
+  security:
+    jwt:
+      private-key: ${JWT_PRIVATE_KEY:}
+      public-key: ${JWT_PUBLIC_KEY:}
+      issuer: ${JWT_ISSUER:jiyu-backend}
+      audience: ${JWT_AUDIENCE:jiyu-api}
+      key-id: ${JWT_KEY_ID:jiyu-rs256-1}

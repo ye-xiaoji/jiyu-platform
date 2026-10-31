@@ -14,6 +14,7 @@ import java.util.Base64;
 import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
 class JwtTokenProviderTest {
     private static final String ISSUER = "jiyu-test";
@@ -49,6 +50,43 @@ class JwtTokenProviderTest {
     @Test
     void wrongAlgorithmIsRejectedEvenWithAValidRsaSignature() {
         assertInvalid(token(ISSUER, AUDIENCE, KEY_ID, SignatureAlgorithm.RS384));
+    }
+
+    @Test
+    void blankMetadataUsesSafeDefaults() {
+        JwtProperties properties = new JwtProperties(pem("PRIVATE KEY", keyPair.getPrivate().getEncoded()),
+                pem("PUBLIC KEY", keyPair.getPublic().getEncoded()), "  ", "", "\t", Duration.ofMinutes(30),
+                Duration.ofDays(7));
+        JwtTokenProvider defaulted = new JwtTokenProvider(properties, null);
+
+        var claims = defaulted.parseAccessToken(defaulted.createAccessToken(42L, "USER"));
+        assertThat(claims.getIssuer()).isEqualTo(JwtTokenProvider.DEFAULT_ISSUER);
+        assertThat(claims.getAudience()).containsExactly(JwtTokenProvider.DEFAULT_AUDIENCE);
+    }
+
+    @Test
+    void devWithoutPemGeneratesEphemeralRsaKeys() {
+        JwtProperties properties = new JwtProperties("", "", "", "", "", Duration.ofMinutes(30),
+                Duration.ofDays(7));
+        MockEnvironment environment = new MockEnvironment();
+        environment.setActiveProfiles("dev");
+        JwtTokenProvider devProvider = new JwtTokenProvider(properties, environment);
+
+        assertThat(devProvider.parseAccessToken(devProvider.createAccessToken(42L, "USER")).getSubject())
+                .isEqualTo("42");
+    }
+
+    @Test
+    void productionWithoutPemFailsFast() {
+        JwtProperties properties = new JwtProperties("", "", "", "", "", Duration.ofMinutes(30),
+                Duration.ofDays(7));
+
+        MockEnvironment environment = new MockEnvironment();
+        environment.setActiveProfiles("prod");
+        assertThatThrownBy(() -> new JwtTokenProvider(properties, environment))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("JWT_PRIVATE_KEY")
+                .hasMessageContaining("JWT_PUBLIC_KEY");
     }
 
     private String token(String issuer, String audience, String keyId, SignatureAlgorithm algorithm) {

@@ -40,6 +40,7 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
     private String otherUserToken;
     private long userId;
     private long skuId;
+    private long secondSkuId;
     private long productId;
 
     @BeforeEach
@@ -52,6 +53,7 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
         long categoryId = insertCategory("订单分类-" + suffix);
         productId = insertProduct("订单测试商品-" + suffix, categoryId, "ON_SALE");
         skuId = insertSku(productId, "标准版", 199900L, 10, "ENABLED");
+        secondSkuId = insertSku(productId, "专业版", 299900L, 10, "ENABLED");
     }
 
     @Test
@@ -114,6 +116,35 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void successfulPaymentShouldAggregateSalesOnceFromOrderItems() throws Exception {
+        jdbcTemplate.update("INSERT INTO cart_item(user_id, sku_id, quantity) VALUES (?, ?, ?)", userId, skuId, 2);
+        jdbcTemplate.update("INSERT INTO cart_item(user_id, sku_id, quantity) VALUES (?, ?, ?)", userId, secondSkuId,
+                3);
+        String response = mockMvc
+                .perform(post("/api/orders").header("Authorization", "Bearer " + userToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(createBody("CART", null, null,
+                                "sales-key-12345678")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK")).andReturn().getResponse()
+                .getContentAsString();
+        long orderId = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree(response).path("data")
+                .path("id").asLong();
+
+        mockMvc.perform(post("/api/orders/" + orderId + "/pay").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"mockResult\":\"SUCCESS\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAID"));
+        org.assertj.core.api.Assertions.assertThat(
+                jdbcTemplate.queryForObject("SELECT sales FROM product WHERE id = ?", Integer.class, productId))
+                .isEqualTo(5);
+
+        mockMvc.perform(post("/api/orders/" + orderId + "/pay").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"mockResult\":\"SUCCESS\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("ORDER_STATE_INVALID"));
+        org.assertj.core.api.Assertions.assertThat(
+                jdbcTemplate.queryForObject("SELECT sales FROM product WHERE id = ?", Integer.class, productId))
+                .isEqualTo(5);
+    }
+
+    @Test
     void paidOrderShouldKeepSnapshotAndRejectOtherUser() throws Exception {
         String body = createBody("BUY_NOW", skuId, 1, "snapshot-key-12345678");
         String response = mockMvc
@@ -143,6 +174,19 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(createBody("BUY_NOW", skuId, 11, "stock-key-12345678"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("INSUFFICIENT_STOCK"));
+        org.assertj.core.api.Assertions.assertThat(
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = ?", Integer.class, userId))
+                .isZero();
+    }
+
+    @Test
+    void overflowingOrderAmountShouldReturnBusinessErrorAndCreateNothing() throws Exception {
+        jdbcTemplate.update("UPDATE product_sku SET price_cents = ? WHERE id = ?", Long.MAX_VALUE, skuId);
+
+        mockMvc.perform(post("/api/orders").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON).content(createBody("BUY_NOW", skuId, 2,
+                        "overflow-key-123456"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("ORDER_AMOUNT_INVALID"));
         org.assertj.core.api.Assertions.assertThat(
                 jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = ?", Integer.class, userId))
                 .isZero();

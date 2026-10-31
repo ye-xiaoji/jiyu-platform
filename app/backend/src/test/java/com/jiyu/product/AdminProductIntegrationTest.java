@@ -141,6 +141,20 @@ class AdminProductIntegrationTest extends AbstractIntegrationTest {
                 .isEqualTo(2);
     }
 
+    @Test
+    void skuPriceAndStockShouldRejectValuesAboveBusinessBounds() throws Exception {
+        mockMvc.perform(put("/api/admin/products/" + productId + "/skus/" + skuId)
+                .header("Authorization", "Bearer " + adminToken).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"specLabel\":\"超限\",\"spec\":{},\"priceCents\":10000000001,"
+                                + "\"stock\":5,\"status\":\"ENABLED\",\"version\":0}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        mockMvc.perform(put("/api/admin/products/" + productId + "/skus/" + skuId)
+                .header("Authorization", "Bearer " + adminToken).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"specLabel\":\"超限\",\"spec\":{},\"priceCents\":1999,"
+                                + "\"stock\":10000001,\"status\":\"ENABLED\",\"version\":0}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
     private long insertUser(String username, String email) {
         return insertUser(username, email, "USER");
     }

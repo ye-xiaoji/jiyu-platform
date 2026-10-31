@@ -36,6 +36,7 @@ class CartIntegrationTest extends AbstractIntegrationTest {
     private long outOfStockSkuId;
     private long disabledSkuId;
     private long offShelfSkuId;
+    private long highStockSkuId;
 
     @BeforeEach
     void setUp() {
@@ -51,6 +52,7 @@ class CartIntegrationTest extends AbstractIntegrationTest {
         outOfStockSkuId = insertSku(productId, "无货版", 299900L, 0, "ENABLED");
         disabledSkuId = insertSku(productId, "禁用版", 399900L, 5, "DISABLED");
         offShelfSkuId = insertSku(offShelfProductId, "下架版", 499900L, 5, "ENABLED");
+        highStockSkuId = insertSku(productId, "高库存版", 599900L, 200, "ENABLED");
     }
 
     @Test
@@ -110,6 +112,21 @@ class CartIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.items[0].subtotalCents").value(0));
         mockMvc.perform(get("/api/cart")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
+    }
+
+    @Test
+    void updatingHighStockCartItemStillHonorsNinetyNineItemLimit() throws Exception {
+        mockMvc.perform(post("/api/cart/items").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"skuId\":" + highStockSkuId
+                        + ",\"quantity\":1}"))
+                .andExpect(status().isOk());
+        long itemId = itemIdFor(highStockSkuId);
+        mockMvc.perform(patch("/api/cart/items/" + itemId).header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":100}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        mockMvc.perform(patch("/api/cart/items/" + itemId).header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":99}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"));
     }
 
     private long itemIdFor(long skuId) {

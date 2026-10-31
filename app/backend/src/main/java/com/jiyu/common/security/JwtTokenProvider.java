@@ -28,30 +28,64 @@ import org.springframework.stereotype.Component;
 /**
  * 负责签发和解析 RS256 access JWT。
  *
- * <p>生产环境只从外部配置读取 PEM 公私钥；测试环境在未提供密钥时生成临时密钥对，避免测试密钥进入仓库。
+ * <p>生产环境只从外部配置读取 PEM 公私钥；dev/test 在未提供密钥时生成进程内临时密钥对，避免测试密钥进入仓库。
  */
 @Component
 public class JwtTokenProvider {
+    static final String DEFAULT_ISSUER = "jiyu-backend";
+    static final String DEFAULT_AUDIENCE = "jiyu-api";
+    static final String DEFAULT_KEY_ID = "jiyu-rs256-1";
+
     private final JwtProperties properties;
     private final RSAPrivateKey privateKey;
     private final RSAPublicKey publicKey;
 
     public JwtTokenProvider(JwtProperties properties, Environment environment) {
-        this.properties = properties;
-        if (blank(properties.issuer()) || blank(properties.audience()) || blank(properties.keyId())
-                || properties.accessTtl() == null || properties.accessTtl().isZero()
-                || properties.accessTtl().isNegative() || properties.refreshTtl() == null
-                || properties.refreshTtl().isZero() || properties.refreshTtl().isNegative())
-            throw new IllegalStateException("JWT issuer、audience、keyId 和有效期必须配置为有效值");
-        if (blank(properties.privateKey()) || blank(properties.publicKey())) {
-            if (!environment.acceptsProfiles(Profiles.of("test")))
-                throw new IllegalStateException("生产环境必须配置 JWT_PRIVATE_KEY 和 JWT_PUBLIC_KEY");
-            KeyPair pair = generateTestKeyPair();
-            this.privateKey = (RSAPrivateKey) pair.getPrivate();
-            this.publicKey = (RSAPublicKey) pair.getPublic();
-        } else {
-            this.privateKey = readPrivateKey(properties.privateKey());
-            this.publicKey = readPublicKey(properties.publicKey());
+        if (properties == null) {
+            throw new IllegalStateException("JWT 配置不能为空");
+        }
+        this.properties = withMetadataDefaults(properties);
+        if (this.properties.accessTtl() == null || this.properties.accessTtl().isZero()
+                || this.properties.accessTtl().isNegative() || this.properties.refreshTtl() == null
+                || this.properties.refreshTtl().isZero() || this.properties.refreshTtl().isNegative())
+            throw new IllegalStateException("JWT access/refresh TTL 必须配置为正值");
+        boolean missingPrivateKey = blank(this.properties.privateKey());
+        boolean missingPublicKey = blank(this.properties.publicKey());
+        if (missingPrivateKey || missingPublicKey) {
+            if (missingPrivateKey && missingPublicKey && isEphemeralKeyProfile(environment)) {
+                KeyPair pair = generateEphemeralKeyPair();
+                this.privateKey = (RSAPrivateKey) pair.getPrivate();
+                this.publicKey = (RSAPublicKey) pair.getPublic();
+                return;
+            }
+            throw new IllegalStateException(
+                    "当前运行环境必须配置 JWT_PRIVATE_KEY 和 JWT_PUBLIC_KEY；JWT_SECRET（旧 HS256 配置）不能用于 RS256");
+        }
+        this.privateKey = readPrivateKey(this.properties.privateKey());
+        this.publicKey = readPublicKey(this.properties.publicKey());
+    }
+
+    private static JwtProperties withMetadataDefaults(JwtProperties source) {
+        return new JwtProperties(source.privateKey(), source.publicKey(),
+                valueOrDefault(source.issuer(), DEFAULT_ISSUER), valueOrDefault(source.audience(), DEFAULT_AUDIENCE),
+                valueOrDefault(source.keyId(), DEFAULT_KEY_ID), source.accessTtl(), source.refreshTtl());
+    }
+
+    private static String valueOrDefault(String value, String defaultValue) {
+        return blank(value) ? defaultValue : value.trim();
+    }
+
+    private static boolean isEphemeralKeyProfile(Environment environment) {
+        return environment != null && environment.acceptsProfiles(Profiles.of("dev", "test"));
+    }
+
+    private static KeyPair generateEphemeralKeyPair() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            return generator.generateKeyPair();
+        } catch (Exception exception) {
+            throw new IllegalStateException("无法生成开发环境临时 RSA 密钥", exception);
         }
     }
 
@@ -98,16 +132,6 @@ public class JwtTokenProvider {
 
     public Duration accessTtl() {
         return properties.accessTtl();
-    }
-
-    private static KeyPair generateTestKeyPair() {
-        try {
-            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-            generator.initialize(2048);
-            return generator.generateKeyPair();
-        } catch (Exception exception) {
-            throw new IllegalStateException("无法生成测试 RSA 密钥", exception);
-        }
     }
 
     private static RSAPrivateKey readPrivateKey(String pem) {
