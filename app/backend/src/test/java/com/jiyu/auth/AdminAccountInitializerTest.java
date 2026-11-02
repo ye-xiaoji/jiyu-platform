@@ -5,11 +5,11 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.jiyu.auth.application.AdminAccountInitializer;
-import com.jiyu.auth.application.AdminProperties;
-import com.jiyu.user.application.UserAccountService;
-import com.jiyu.user.infrastructure.persistence.UserDO;
-import com.jiyu.user.infrastructure.persistence.UserMapper;
+import com.jiyu.auth.config.AdminAccountInitializer;
+import com.jiyu.auth.config.AdminProperties;
+import com.jiyu.user.service.UserAccountService;
+import com.jiyu.user.entity.UserDO;
+import com.jiyu.user.mapper.UserMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

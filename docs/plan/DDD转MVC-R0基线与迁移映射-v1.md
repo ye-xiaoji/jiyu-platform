@@ -719,11 +719,59 @@ R0 的盘点和文档同步已完成，业务代码未迁移，未提交、未�
 19. `docs/rules/代码质量规范-v1.md`
 20. `docs/rules/开发协作规则-v1.md`
 
-第一个本地基线提交 `6e413f1b17cc1f4667f7f474bec66c974761dd90` 的 20 文件清单保留为历史事实。此前误列为排除项的 `app/frontend/apps/web/src/views/me/MeView.vue` 经所有者确认后纳入下一次补充归档；其余排除项仍为 `app/backend/src/main/resources/http-client.env.json`、`tmp/` 全部内容、`docs/design/` 设计资产、`docs/kb/` 知识库资产、前端计划文档及其他无关既有改动。
+第一个本地基线提交 `6e413f1b17cc1f4667f7f474bec66c974761dd90` 的 20 文件清单保留为历史事实。此前误列为排除项的 `app/frontend/apps/web/src/views/me/MeView.vue` 已经所有者确认并纳入补充提交 `a641be60347a9a236e26d4e944576318da0d47a7`（2026-11-01 评审核实并同步状态）；其余排除项仍为 `app/backend/src/main/resources/http-client.env.json`、`tmp/` 全部内容、`docs/design/` 设计资产、`docs/kb/` 知识库资产、前端计划文档及其他无关既有改动。
 
-## 13. MeView.vue 补充归档记录（待建立本地补充提交）
+## 13. MeView.vue 补充归档记录（已完成，2026-11-01 评审核实）
 
-- `app/frontend/apps/web/src/views/me/MeView.vue` 当前内容保持既有未提交版本，未做业务改写；工作区文件与 R0 外部快照 SHA-256 均为 `ECA8A29486CC66CF60D0CECBA8643DEE3CA17093C9D8041E652E6DA65A8C0D99`，大小均为 42,896 bytes。
+- 补充提交：`a641be60347a9a236e26d4e944576318da0d47a7`，父提交为 `6e413f1b17cc1f4667f7f474bec66c974761dd90`；未 amend 或重写原提交。
+- `app/frontend/apps/web/src/views/me/MeView.vue` 已归档原有修改版本，未做业务改写；工作区文件与 R0 外部快照 SHA-256 均为 `ECA8A29486CC66CF60D0CECBA8643DEE3CA17093C9D8041E652E6DA65A8C0D99`，大小均为 42,896 bytes。
 - 敏感信息复核未发现私钥块、真实 token、API key、Bearer 值或 JWT 环境变量；文件中的密码/邮箱字段是表单绑定和变量名，不含凭据值。
 - 补充提交范围：本文件、本文档本节归档记录，以及本轮已更新的 `docs/plan/DDD转MVC-R0基线与迁移映射-v1-review.md` 收口审核记录；不 amend `6e413f1`，不推送远端。
-- 补充提交完成后，交付记录提供其 SHA、精确文件清单和剩余工作区状态；`http-client.env.json`、`tmp/`、设计/知识库资产、前端计划文档及其他无关改动继续保持未提交。
+- 评审已核实精确文件清单为 `app/frontend/apps/web/src/views/me/MeView.vue`、`docs/plan/DDD转MVC-R0基线与迁移映射-v1.md`、`docs/plan/DDD转MVC-R0基线与迁移映射-v1-review.md`，没有混入其他文件。核验时已跟踪工作区与暂存区均无差异；`http-client.env.json`、`tmp/`、设计/知识库资产、前端计划文档继续保持未跟踪，未纳入基线。
+- 本节完成状态由评审于 2026-11-01 根据实际 Git 提交同步，不表示执行者在创建提交前已知道自身 SHA。本次状态同步与最终审核结论属于后续文档改动，尚未提交；不要求为此再生成一轮基线补充提交。
+
+## 14. R1 执行记录：公共 Redis 门面与配置类型归位（2026-11-01）
+
+> R0 已通过审核后，按行动指南仅执行 R1。开工基线为 `a641be60347a9a236e26d4e944576318da0d47a7`，当前分支为 `refactor/ddd-to-mvc`。本节是执行记录，不改变两份审核文档的未提交更新或评审结论。
+
+### 14.1 迁移范围
+
+- 公共 Redis 门面仅由 `com.jiyu.common.infrastructure.redis` 归位到 `com.jiyu.common.redis`。
+- AI、Auth、Media 的配置/属性/初始化器分别归位到各模块 `.config`；公共 `common.config`、`common.security`、`JwtProperties` 保留原包。
+- 保持属性前缀、默认值、profile、Bean 名、初始化时机、JWT/安全逻辑、Redis 键格式与 TTL、SQL、数据库结构和业务方法不变。
+
+### 14.2 文件移动清单
+
+| 原路径 | 新路径 | 变更性质 |
+|---|---|---|
+| `app/backend/src/main/java/com/jiyu/common/infrastructure/redis/RedisStringStore.java` | `app/backend/src/main/java/com/jiyu/common/redis/RedisStringStore.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/ai/application/AiProperties.java` | `app/backend/src/main/java/com/jiyu/ai/config/AiProperties.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/ai/infrastructure/AiConfiguration.java` | `app/backend/src/main/java/com/jiyu/ai/config/AiConfiguration.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/auth/application/AdminAccountInitializer.java` | `app/backend/src/main/java/com/jiyu/auth/config/AdminAccountInitializer.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/auth/application/AdminProperties.java` | `app/backend/src/main/java/com/jiyu/auth/config/AdminProperties.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/auth/application/AuthPropertiesConfiguration.java` | `app/backend/src/main/java/com/jiyu/auth/config/AuthPropertiesConfiguration.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/auth/application/AuthSecurityProperties.java` | `app/backend/src/main/java/com/jiyu/auth/config/AuthSecurityProperties.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/media/infrastructure/MediaConfiguration.java` | `app/backend/src/main/java/com/jiyu/media/config/MediaConfiguration.java` | 仅包归位 |
+| `app/backend/src/main/java/com/jiyu/media/infrastructure/MediaProperties.java` | `app/backend/src/main/java/com/jiyu/media/config/MediaProperties.java` | 仅包归位 |
+
+### 14.3 引用更新清单
+
+仅更新包声明/import：`app/backend/src/main/java/com/jiyu/ai/application/AiService.java`、`app/backend/src/main/java/com/jiyu/ai/infrastructure/redis/RedisAiQuotaStore.java`、`app/backend/src/main/java/com/jiyu/auth/application/AuthService.java`、`app/backend/src/main/java/com/jiyu/auth/application/VerificationCodeService.java`、`app/backend/src/main/java/com/jiyu/auth/infrastructure/storage/RedisRefreshTokenStore.java`、`app/backend/src/main/java/com/jiyu/auth/infrastructure/storage/RedisVerificationCodeStore.java`、`app/backend/src/main/java/com/jiyu/media/application/MediaService.java`、`app/backend/src/main/java/com/jiyu/media/infrastructure/storage/LocalMediaStorage.java`、`app/backend/src/test/java/com/jiyu/auth/AdminAccountInitializerTest.java`。生产/测试源码中已无 R1 旧 FQCN 引用。
+
+### 14.4 验证命令与结果
+
+| 命令（工作目录 `app/backend`） | 结果 |
+|---|---|
+| `mvn -q -Dtest=JwtTokenProviderTest,GlobalExceptionHandlerTest,AdminAccountInitializerTest,AiConfigurationGuardTest test` | exit 0；四个 R1 指定测试类通过；上下文加载和 Flyway 25/25 成功 |
+| `mvn -q verify` | exit 0；22 份 Surefire 报告，113 tests、0 failures、0 errors、0 skipped；连接 `jdbc:postgresql://localhost:5432/jiyu_test` |
+| 静态旧 FQCN 扫描 `rg`（`app/backend/src/main`、`src/test`） | 无 `common.infrastructure.redis`、旧配置类 FQCN 残留 |
+| `git diff --find-renames --check` | 通过；未提交、未推送 |
+
+日志中的 PostgreSQL 18.6 高于 Flyway 已测试上限 17、Mockito 动态 agent 警告、预期的异常处理和媒体目录残留测试均沿用既有环境事实，不构成本轮失败。测试使用 `test` profile 的内存替身和 `jiyu_test`，未连接生产 Redis 或主库，未执行 reset SQL。
+
+### 14.5 停止点与保留项
+
+1. R1 仅完成公共 Redis 门面与配置类型归位；不提前执行 R2，不迁移 product 或其他业务模块。
+2. 不修改业务逻辑、JWT、安全策略、属性名/默认值、SQL、数据库结构、前端内容或审核结论。
+3. 当前两份审核文档的未提交更新保持原样；本节只追加到执行记录，等待 Claude 审核。
+4. 不自动 commit 或 push；工作区中的 `http-client.env.json`、`tmp/`、设计/知识库资产和其他无关未跟踪文件继续保留。

@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.common.security.JwtTokenProvider;
-import com.jiyu.media.infrastructure.persistence.MediaFileMapper;
+import com.jiyu.media.mapper.MediaFileMapper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -60,7 +60,7 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired
-    private com.jiyu.media.application.MediaService mediaService;
+    private com.jiyu.media.service.MediaService mediaService;
     @Autowired
     private MediaFileMapper mediaFileMapper;
     private String token;

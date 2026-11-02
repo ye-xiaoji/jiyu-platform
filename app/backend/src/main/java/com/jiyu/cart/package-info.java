@@ -1,4 +1,4 @@
 /**
- * 购物车相关能力。
+ * Cart controllers, DTOs, services, entities, projections, enums, and mappers.
  */
 package com.jiyu.cart;

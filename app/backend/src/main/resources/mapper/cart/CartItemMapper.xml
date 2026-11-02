@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.cart.infrastructure.persistence.CartItemMapper">
-  <resultMap id="CartItemRowMap" type="com.jiyu.cart.infrastructure.persistence.CartItemRow">
+<mapper namespace="com.jiyu.cart.mapper.CartItemMapper">
+  <resultMap id="CartItemRowMap" type="com.jiyu.cart.projection.CartItemRow">
     <constructor>
       <idArg name="id" column="id" javaType="long"/>
       <arg name="skuId" column="sku_id" javaType="long"/>
@@ -40,7 +40,7 @@
     ORDER BY c.id DESC
   </select>
 
-  <select id="selectForUpdateByUserId" resultType="com.jiyu.cart.infrastructure.persistence.CartItemDO">
+  <select id="selectForUpdateByUserId" resultType="com.jiyu.cart.entity.CartItemDO">
     SELECT id, user_id, sku_id, quantity, version, created_at, updated_at
     FROM cart_item
     WHERE user_id = #{userId}

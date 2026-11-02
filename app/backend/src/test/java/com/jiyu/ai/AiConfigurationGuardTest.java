@@ -2,7 +2,7 @@ package com.jiyu.ai;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.jiyu.ai.application.AiService;
+import com.jiyu.ai.service.AiService;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import org.junit.jupiter.api.Test;

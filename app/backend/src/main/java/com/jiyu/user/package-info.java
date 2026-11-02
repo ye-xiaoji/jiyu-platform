@@ -1,4 +1,4 @@
 /**
- * 用户资料与账户相关能力。
+ * User services, entities, enums, and mappers used by account and administrative flows.
  */
 package com.jiyu.user;

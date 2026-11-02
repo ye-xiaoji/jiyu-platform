@@ -1,4 +1,4 @@
 /**
- * 动态广场与技术论坛相关能力。
+ * Community controllers, DTOs, services, entities, projections, enums, and mappers.
  */
 package com.jiyu.community;

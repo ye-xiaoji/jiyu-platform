@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.common.security.JwtTokenProvider;
-import com.jiyu.product.infrastructure.persistence.ProductSkuMapper;
+import com.jiyu.product.mapper.ProductSkuMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

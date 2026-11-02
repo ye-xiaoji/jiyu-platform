@@ -1,4 +1,4 @@
 /**
- * 商品目录与 SKU 相关能力。
+ * Product controllers, DTOs, services, entities, projections, enums, constants, and mappers.
  */
 package com.jiyu.product;

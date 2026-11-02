@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.community.infrastructure.persistence.CommentMapper">
-  <resultMap id="MeCommentPageRowMap" type="com.jiyu.interaction.infrastructure.persistence.MeCommentPageRow">
+<mapper namespace="com.jiyu.community.mapper.CommentMapper">
+  <resultMap id="MeCommentPageRowMap" type="com.jiyu.interaction.projection.MeCommentPageRow">
     <constructor>
       <idArg name="id" column="id" javaType="long"/>
-      <arg name="targetType" column="target_type" javaType="com.jiyu.community.domain.CommentTargetType"/>
+      <arg name="targetType" column="target_type" javaType="com.jiyu.community.enums.CommentTargetType"/>
       <arg name="targetId" column="target_id" javaType="long"/>
       <arg name="targetTitle" column="target_title" javaType="string"/>
       <arg name="targetExists" column="target_exists" javaType="boolean"/>
-      <arg name="visibilityStatus" column="visibility_status" javaType="com.jiyu.community.domain.ContentVisibilityStatus"/>
+      <arg name="visibilityStatus" column="visibility_status" javaType="com.jiyu.community.enums.ContentVisibilityStatus"/>
       <arg name="content" column="content" javaType="string"/>
       <arg name="createdAt" column="created_at" javaType="java.time.Instant"/>
     </constructor>

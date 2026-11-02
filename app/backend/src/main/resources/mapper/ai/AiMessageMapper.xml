@@ -2,8 +2,8 @@
 <!DOCTYPE mapper
     PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.ai.infrastructure.persistence.AiMessageMapper">
-  <resultMap id="aiMessageResultMap" type="com.jiyu.ai.infrastructure.persistence.AiMessageDO">
+<mapper namespace="com.jiyu.ai.mapper.AiMessageMapper">
+  <resultMap id="aiMessageResultMap" type="com.jiyu.ai.entity.AiMessageDO">
     <id property="id" column="id"/>
     <result property="sessionId" column="session_id"/>
     <result property="role" column="role"/>

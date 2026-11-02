@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.product.infrastructure.persistence.ProductMapper">
-  <resultMap id="ProductPageRowMap" type="com.jiyu.product.infrastructure.persistence.ProductPageRow">
+<mapper namespace="com.jiyu.product.mapper.ProductMapper">
+  <resultMap id="ProductPageRowMap" type="com.jiyu.product.projection.ProductPageRow">
     <constructor>
       <idArg name="id" column="id" javaType="long"/>
       <arg name="title" column="title" javaType="string"/>
@@ -91,7 +91,7 @@
     </choose>
   </select>
 
-  <resultMap id="ProductAdminPageRowMap" type="com.jiyu.product.infrastructure.persistence.ProductAdminPageRow">
+  <resultMap id="ProductAdminPageRowMap" type="com.jiyu.product.projection.ProductAdminPageRow">
     <constructor>
       <idArg name="id" column="id" javaType="long"/>
       <arg name="title" column="title" javaType="string"/>

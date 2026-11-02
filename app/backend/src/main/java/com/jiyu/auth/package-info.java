@@ -1,4 +1,4 @@
 /**
- * 认证与授权相关能力。
+ * Authentication controllers, DTOs, services, enums, configuration, mail, and store implementations.
  */
 package com.jiyu.auth;

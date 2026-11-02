@@ -12,11 +12,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.jiyu.AbstractIntegrationTest;
-import com.jiyu.ai.application.AiService;
-import com.jiyu.ai.domain.AiMessageRole;
-import com.jiyu.ai.infrastructure.persistence.AiMessageDO;
-import com.jiyu.ai.infrastructure.persistence.AiMessageMapper;
-import com.jiyu.ai.infrastructure.redis.AiQuotaStore;
+import com.jiyu.ai.service.AiService;
+import com.jiyu.ai.enums.AiMessageRole;
+import com.jiyu.ai.entity.AiMessageDO;
+import com.jiyu.ai.mapper.AiMessageMapper;
+import com.jiyu.ai.store.AiQuotaStore;
 import com.jiyu.common.security.JwtTokenProvider;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;

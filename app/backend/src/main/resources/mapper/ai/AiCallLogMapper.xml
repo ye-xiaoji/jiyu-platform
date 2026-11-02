@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.ai.infrastructure.persistence.AiCallLogMapper">
-  <resultMap id="AiStatsRowMap" type="com.jiyu.ai.infrastructure.persistence.AiStatsRow">
+<mapper namespace="com.jiyu.ai.mapper.AiCallLogMapper">
+  <resultMap id="AiStatsRowMap" type="com.jiyu.ai.projection.AiStatsRow">
     <result property="callTotal" column="call_total"/>
     <result property="successTotal" column="success_total"/>
     <result property="failedTotal" column="failed_total"/>
@@ -11,12 +11,12 @@
     <result property="reasoningTokens" column="reasoning_tokens"/>
   </resultMap>
 
-  <resultMap id="AiErrorCountRowMap" type="com.jiyu.ai.infrastructure.persistence.AiErrorCountRow">
+  <resultMap id="AiErrorCountRowMap" type="com.jiyu.ai.projection.AiErrorCountRow">
     <result property="errorCode" column="error_code"/>
     <result property="count" column="count"/>
   </resultMap>
 
-  <resultMap id="AiTrendRowMap" type="com.jiyu.ai.infrastructure.persistence.AiTrendRow">
+  <resultMap id="AiTrendRowMap" type="com.jiyu.ai.projection.AiTrendRow">
     <result property="day" column="day"/>
     <result property="calls" column="calls"/>
     <result property="successes" column="successes"/>

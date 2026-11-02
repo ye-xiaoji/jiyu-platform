@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.ai.infrastructure.persistence.AiKnowledgeMapper">
-  <select id="searchProducts" resultType="com.jiyu.ai.infrastructure.persistence.ProductSearchRow">
+<mapper namespace="com.jiyu.ai.mapper.AiKnowledgeMapper">
+  <select id="searchProducts" resultType="com.jiyu.ai.projection.ProductSearchRow">
     SELECT p.id, p.title, p.brand, c.name AS category_name,
            COALESCE(MIN(s.price_cents), 0) AS price_cents,
            p.recommended, p.status,
@@ -32,7 +32,7 @@
     LIMIT 5
   </select>
 
-  <select id="findProduct" resultType="com.jiyu.ai.infrastructure.persistence.ProductSearchRow">
+  <select id="findProduct" resultType="com.jiyu.ai.projection.ProductSearchRow">
     SELECT p.id, p.title, p.brand, c.name AS category_name,
            COALESCE(MIN(s.price_cents), 0) AS price_cents,
            p.recommended, p.status
@@ -43,7 +43,7 @@
     GROUP BY p.id, c.name
   </select>
 
-  <select id="searchArticles" resultType="com.jiyu.ai.infrastructure.persistence.ArticleSearchRow">
+  <select id="searchArticles" resultType="com.jiyu.ai.projection.ArticleSearchRow">
     SELECT a.id, a.title, a.summary, a.content,
            (
              <foreach collection="keywords" item="keyword" separator=" + ">

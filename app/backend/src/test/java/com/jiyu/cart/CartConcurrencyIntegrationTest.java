@@ -3,9 +3,9 @@ package com.jiyu.cart;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jiyu.ai.AiTestConfiguration;
-import com.jiyu.cart.application.CartService;
-import com.jiyu.cart.infrastructure.persistence.CartItemDO;
-import com.jiyu.cart.infrastructure.persistence.CartItemMapper;
+import com.jiyu.cart.service.CartService;
+import com.jiyu.cart.entity.CartItemDO;
+import com.jiyu.cart.mapper.CartItemMapper;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.UUID;

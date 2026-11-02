@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.common.security.JwtTokenProvider;
-import com.jiyu.order.application.OrderService;
+import com.jiyu.order.service.OrderService;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -11,11 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.AbstractIntegrationTest;
-import com.jiyu.auth.domain.CodePurpose;
-import com.jiyu.auth.infrastructure.storage.InMemoryVerificationCodeStore;
+import com.jiyu.auth.enums.CodePurpose;
+import com.jiyu.auth.store.InMemoryVerificationCodeStore;
 import com.jiyu.common.security.JwtTokenProvider;
-import com.jiyu.user.domain.UserStatus;
-import com.jiyu.user.infrastructure.persistence.UserMapper;
+import com.jiyu.user.enums.UserStatus;
+import com.jiyu.user.mapper.UserMapper;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
