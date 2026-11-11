@@ -89,6 +89,21 @@ public class UserAccountService {
         return userMapper.selectForAuthByEmail(normalizeEmail(email));
     }
 
+    /** 编码后重置密码，激活与强制改密标记沿用原持久化语义。 */
+    public void resetPassword(Long userId, String rawPassword) {
+        userMapper.resetPassword(userId, passwordEncoder.encode(rawPassword));
+    }
+
+    /** 归一化后换绑邮箱；邮箱格式由调用方校验。 */
+    public void changeEmail(Long userId, String email) {
+        userMapper.updateEmail(userId, normalizeEmail(email));
+    }
+
+    /** 按当前状态条件迁移，返回影响行数供调用方判断并发冲突。 */
+    public int transitionStatus(Long id, UserStatus currentStatus, UserStatus nextStatus) {
+        return userMapper.updateAdminStatus(id, currentStatus, nextStatus);
+    }
+
     public String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }

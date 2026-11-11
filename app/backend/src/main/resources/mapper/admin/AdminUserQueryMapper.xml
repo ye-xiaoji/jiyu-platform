@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.jiyu.user.mapper.UserMapper">
+<mapper namespace="com.jiyu.admin.mapper.AdminUserQueryMapper">
   <resultMap id="AdminUserPageRowMap" type="com.jiyu.admin.projection.AdminUserPageRow">
     <constructor>
       <idArg name="id" column="id" javaType="long"/>

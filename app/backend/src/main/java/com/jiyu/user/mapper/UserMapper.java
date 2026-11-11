@@ -3,8 +3,6 @@ package com.jiyu.user.mapper;
 import com.jiyu.user.entity.UserDO;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.jiyu.admin.projection.AdminUserPageRow;
 import com.jiyu.community.enums.ArticleCategory;
 import com.jiyu.user.enums.UserStatus;
 import org.apache.ibatis.annotations.Mapper;
@@ -17,12 +15,6 @@ import org.apache.ibatis.annotations.Update;
  */
 @Mapper
 public interface UserMapper extends BaseMapper<UserDO> {
-    /**
-     * 管理端按状态、关键词和白名单排序分页查询；投影不包含密码哈希。
-     */
-    IPage<AdminUserPageRow> selectAdminPage(IPage<AdminUserPageRow> page, @Param("status") UserStatus status,
-            @Param("keyword") String keyword, @Param("sort") String sort);
-
     /**
      * 管理端只允许 NORMAL 与 DISABLED 之间的条件迁移。
      */

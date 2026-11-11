@@ -130,6 +130,8 @@ class MvcArchitectureTest {
                 String text = read(path);
                 if (violatesFirstModuleBoundary(packageName(text), text))
                     violations.add(path + ": forbidden cross-module mapper dependency");
+                if (violatesAccountModuleBoundary(packageName(text), text))
+                    violations.add(path + ": forbidden auth/admin user mapper dependency");
                 // MeService 的个人中心聚合留待后续轮次，本轮只保留这一具体类的例外。
                 if (!path.equals(MAIN_JAVA.resolve("com/jiyu/interaction/service/MeService.java"))
                         && violatesInteractionModuleBoundary(packageName(text), text))
@@ -164,6 +166,21 @@ class MvcArchitectureTest {
     private static boolean violatesInteractionModuleBoundary(String owner, String text) {
         return owner.matches("com\\.jiyu\\.interaction\\.service(?:\\..*)?")
                 && Pattern.compile("com\\.jiyu\\.(community|product)\\.mapper\\.").matcher(text).find();
+    }
+
+    @Test
+    void authAndAdminUseAccountServiceInsteadOfUserMapper() {
+        assertFalse(violatesAccountModuleBoundary("com.jiyu.auth.service", "import com.jiyu.user.service.UserAccountService;"));
+        assertFalse(violatesAccountModuleBoundary("com.jiyu.admin.service", "import com.jiyu.admin.mapper.AdminUserQueryMapper;"));
+        assertFalse(violatesAccountModuleBoundary("com.jiyu.user.service", "import com.jiyu.user.mapper.UserMapper;"));
+        assertTrue(violatesAccountModuleBoundary("com.jiyu.auth.service", "import com.jiyu.user.mapper.UserMapper;"));
+        assertTrue(violatesAccountModuleBoundary("com.jiyu.admin.service", "com.jiyu.user.mapper.UserMapper mapper;"));
+        assertTrue(violatesAccountModuleBoundary("com.jiyu.auth.service.internal", "import static com.jiyu.user.mapper.UserMapper.member;"));
+    }
+
+    private static boolean violatesAccountModuleBoundary(String owner, String text) {
+        return owner.matches("com\\.jiyu\\.(auth|admin)\\.service(?:\\..*)?")
+                && Pattern.compile("com\\.jiyu\\.user\\.mapper\\.").matcher(text).find();
     }
 
     private static boolean violatesFirstModuleBoundary(String owner, String text) {

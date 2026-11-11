@@ -10,7 +10,8 @@ import com.jiyu.common.web.PageResults;
 import com.jiyu.user.enums.UserRole;
 import com.jiyu.user.enums.UserStatus;
 import com.jiyu.user.entity.UserDO;
-import com.jiyu.user.mapper.UserMapper;
+import com.jiyu.user.service.UserAccountService;
+import com.jiyu.admin.mapper.AdminUserQueryMapper;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,14 +26,15 @@ public class AdminUserService {
     private static final Set<String> SORTS = Set.of("created_desc", "created_asc", "username_asc", "email_asc",
             "status");
 
-    private final UserMapper userMapper;
+    private final AdminUserQueryMapper adminUserQueryMapper;
+    private final UserAccountService users;
 
     @Transactional(readOnly = true)
     public PageResult<AdminUserDtos.View> list(PageQuery query, UserStatus status, String keyword, String sort) {
         if (!SORTS.contains(sort))
             throw new BizException(ErrorCode.VALIDATION_ERROR);
         String normalizedKeyword = keyword == null || keyword.isBlank() ? null : keyword.trim();
-        var page = userMapper.selectAdminPage(
+        var page = adminUserQueryMapper.selectAdminPage(
                 new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(query.page(), query.size()), status,
                 normalizedKeyword, sort);
         return PageResults.of(page, this::toView);
@@ -43,7 +45,7 @@ public class AdminUserService {
         if (nextStatus != UserStatus.NORMAL && nextStatus != UserStatus.DISABLED) {
             throw new BizException(ErrorCode.USER_STATUS_INVALID);
         }
-        UserDO target = userMapper.selectById(id);
+        UserDO target = users.findById(id);
         if (target == null || target.getStatus() == UserStatus.DELETED) {
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
@@ -57,8 +59,8 @@ public class AdminUserService {
         if (target.getStatus() != UserStatus.NORMAL && target.getStatus() != UserStatus.DISABLED) {
             throw new BizException(ErrorCode.USER_STATUS_INVALID);
         }
-        if (userMapper.updateAdminStatus(id, target.getStatus(), nextStatus) != 1) {
-            UserDO latest = userMapper.selectById(id);
+        if (users.transitionStatus(id, target.getStatus(), nextStatus) != 1) {
+            UserDO latest = users.findById(id);
             if (latest != null && latest.getStatus() == nextStatus)
                 return toView(latest);
             throw new BizException(ErrorCode.VERSION_CONFLICT);
@@ -67,7 +69,7 @@ public class AdminUserService {
     }
 
     private UserDO require(Long id) {
-        UserDO user = userMapper.selectById(id);
+        UserDO user = users.findById(id);
         if (user == null)
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         return user;

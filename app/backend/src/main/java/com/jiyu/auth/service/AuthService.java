@@ -14,7 +14,6 @@ import com.jiyu.auth.store.AuthRedisKeys;
 import com.jiyu.user.service.UserAccountService;
 import com.jiyu.user.enums.UserStatus;
 import com.jiyu.user.entity.UserDO;
-import com.jiyu.user.mapper.UserMapper;
 import java.security.SecureRandom;
 import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,7 +31,6 @@ public class AuthService {
     private final JwtTokenProvider jwt;
     private final JwtProperties jwtProperties;
     private final PasswordEncoder passwordEncoder;
-    private final UserMapper userMapper;
     private final AuthSecurityProperties securityProperties;
     private final AuthRateLimitStore rateLimits;
     private final AuthAuditService audit;
@@ -40,7 +38,7 @@ public class AuthService {
     private final String dummyPasswordHash = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
     public AuthService(UserAccountService users, VerificationCodeService codes, RefreshTokenStore refreshTokens,
-            JwtTokenProvider jwt, JwtProperties jwtProperties, PasswordEncoder passwordEncoder, UserMapper userMapper,
+            JwtTokenProvider jwt, JwtProperties jwtProperties, PasswordEncoder passwordEncoder,
             AuthSecurityProperties securityProperties, AuthRateLimitStore rateLimits, AuthAuditService audit) {
         this.users = users;
         this.codes = codes;
@@ -48,7 +46,6 @@ public class AuthService {
         this.jwt = jwt;
         this.jwtProperties = jwtProperties;
         this.passwordEncoder = passwordEncoder;
-        this.userMapper = userMapper;
         this.securityProperties = securityProperties;
         this.rateLimits = rateLimits;
         this.audit = audit;
@@ -178,7 +175,7 @@ public class AuthService {
         if (user.getStatus() == UserStatus.DISABLED) {
             throw new BizException(ErrorCode.ACCOUNT_DISABLED);
         }
-        userMapper.resetPassword(user.getId(), passwordEncoder.encode(request.newPassword()));
+        users.resetPassword(user.getId(), request.newPassword());
         refreshTokens.deleteAllForUser(user.getId());
     }
 
@@ -220,7 +217,7 @@ public class AuthService {
             throw new BizException(ErrorCode.EMAIL_TAKEN);
         codes.verify(CodePurpose.CHANGE_EMAIL, normalized, request.code(), ip);
         try {
-            userMapper.updateEmail(userId, normalized);
+            users.changeEmail(userId, normalized);
         } catch (org.springframework.dao.DuplicateKeyException exception) {
             throw new BizException(ErrorCode.EMAIL_TAKEN);
         }
