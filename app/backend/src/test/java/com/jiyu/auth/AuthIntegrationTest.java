@@ -243,7 +243,7 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
 
     private void registerAndVerify(String email, String username) throws Exception {
         register(email, username).andExpect(status().isOk());
-        String code = codeStore.find(CodePurpose.VERIFY_EMAIL, email);
+        String code = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.VERIFY_EMAIL, email);
         mockMvc.perform(post("/api/auth/verify-email").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"code\":\"" + code + "\"}")).andExpect(status().isOk());
     }

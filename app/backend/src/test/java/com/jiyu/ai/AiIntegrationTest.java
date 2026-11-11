@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.jiyu.AbstractIntegrationTest;
 import com.jiyu.ai.service.AiService;
+import com.jiyu.ai.dto.AiDtos;
 import com.jiyu.ai.enums.AiMessageRole;
 import com.jiyu.ai.entity.AiMessageDO;
 import com.jiyu.ai.mapper.AiMessageMapper;
@@ -35,6 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -73,6 +75,74 @@ class AiIntegrationTest extends AbstractIntegrationTest {
         otherToken = jwt.createAccessToken(otherId, "USER");
         fakeChatModel.clearPrompts();
         ReflectionTestUtils.setField(aiService, "configuredApiKey", "test-key");
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void synchronousSendCallsModelOutsideTransaction() throws Exception {
+        try {
+            long sessionId = createSession();
+            assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+            AiDtos.SendMessageView response = aiService.sendMessage(userId, sessionId, "同步事务探针");
+            assertThat(response.assistantMessage().content()).isEqualTo("这是测试环境的固定中文回答。");
+            assertThat(fakeChatModel.synchronousCallTransactions()).containsExactly(false);
+            assertThat(jdbc.queryForObject("SELECT status FROM ai_call_log WHERE session_id = ?",
+                    String.class, sessionId)).isEqualTo("SUCCESS");
+        } finally {
+            cleanupNonTransactionalAiData();
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void firstMessageCallsModelOutsideTransaction() {
+        try {
+            assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+            AiDtos.SessionDetail response = aiService.createSession(userId,
+                    new AiDtos.CreateSessionRequest("首条消息事务探针", null));
+            assertThat(fakeChatModel.synchronousCallTransactions()).containsExactly(false);
+            assertThat(response.messages()).hasSize(2);
+            assertThat(response.messages().get(1).content()).isEqualTo("这是测试环境的固定中文回答。");
+        } finally {
+            cleanupNonTransactionalAiData();
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void modelFailureCommitsUserMessageAndLogIncludingFirstMessage() throws Exception {
+        try {
+            long existingSession = createSession();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                    aiService.sendMessage(userId, existingSession, "__AI_FAILURE__"))
+                    .isInstanceOf(com.jiyu.common.error.BizException.class)
+                    .hasMessageContaining("AI");
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> aiService.createSession(userId,
+                    new AiDtos.CreateSessionRequest("__AI_FAILURE__", null)))
+                    .isInstanceOf(com.jiyu.common.error.BizException.class);
+            List<Long> sessions = jdbc.queryForList("SELECT id FROM ai_session WHERE user_id = ?", Long.class, userId);
+            assertThat(sessions).hasSize(2).contains(existingSession);
+            for (Long sessionId : sessions) {
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_message WHERE session_id = ? AND role = 'USER'",
+                        Integer.class, sessionId)).isEqualTo(1);
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_message WHERE session_id = ? AND role = 'ASSISTANT'",
+                        Integer.class, sessionId)).isZero();
+                assertThat(jdbc.queryForObject("SELECT status FROM ai_call_log WHERE session_id = ?",
+                        String.class, sessionId)).isEqualTo("FAILED");
+                assertThat(jdbc.queryForObject("SELECT error_code FROM ai_call_log WHERE session_id = ?",
+                        String.class, sessionId)).isEqualTo("NETWORK_ERROR");
+            }
+            assertThat(fakeChatModel.synchronousCallTransactions()).containsExactly(false, false);
+            assertThat(quotaStore.current(userId, LocalDate.now())).isEqualTo(2);
+        } finally {
+            cleanupNonTransactionalAiData();
+        }
+    }
+
+    private void cleanupNonTransactionalAiData() {
+        jdbc.update("DELETE FROM ai_session WHERE user_id IN (?, ?)", userId, otherId);
+        jdbc.update("DELETE FROM ai_call_log WHERE user_id IN (?, ?)", userId, otherId);
+        jdbc.update("DELETE FROM sys_user WHERE id IN (?, ?)", userId, otherId);
     }
 
     @Test

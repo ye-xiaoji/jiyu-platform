@@ -16,8 +16,7 @@ import com.jiyu.community.entity.PostDO;
 import com.jiyu.community.mapper.PostMapper;
 import com.jiyu.community.dto.AdminContentDtos;
 import com.jiyu.community.dto.CommunityDtos;
-import com.jiyu.user.entity.UserDO;
-import com.jiyu.user.mapper.UserMapper;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,15 +30,18 @@ public class AdminContentService {
     private final PostMapper postMapper;
     private final ArticleMapper articleMapper;
     private final CommentMapper commentMapper;
-    private final UserMapper userMapper;
-    private final CommunityService communityService;
+    private final ContentAuthorResolver authorResolver;
+    private final PostService postService;
+    private final ArticleService articleService;
+    private final CommentService commentService;
 
     @Transactional(readOnly = true)
     public PageResult<AdminContentDtos.PostView> listPosts(PageQuery query, ContentVisibilityStatus status) {
         IPage<PostDO> page = postMapper.selectPage(new Page<>(query.page(), query.size()),
                 new LambdaQueryWrapper<PostDO>().eq(status != null, PostDO::getVisibilityStatus, status)
                         .orderByDesc(PostDO::getCreatedAt).orderByDesc(PostDO::getId));
-        return new PageResult<>(page.getRecords().stream().map(this::toPostView).toList(), page.getCurrent(),
+        Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(PostDO::getUserId).toList());
+        return new PageResult<>(page.getRecords().stream().map(post -> toPostView(post, authors.get(post.getUserId()))).toList(), page.getCurrent(),
                 page.getSize(), page.getTotal());
     }
 
@@ -48,7 +50,8 @@ public class AdminContentService {
         IPage<ArticleDO> page = articleMapper.selectPage(new Page<>(query.page(), query.size()),
                 new LambdaQueryWrapper<ArticleDO>().eq(status != null, ArticleDO::getVisibilityStatus, status)
                         .orderByDesc(ArticleDO::getCreatedAt).orderByDesc(ArticleDO::getId));
-        return new PageResult<>(page.getRecords().stream().map(this::toArticleView).toList(), page.getCurrent(),
+        Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(ArticleDO::getUserId).toList());
+        return new PageResult<>(page.getRecords().stream().map(article -> toArticleView(article, authors.get(article.getUserId()))).toList(), page.getCurrent(),
                 page.getSize(), page.getTotal());
     }
 
@@ -57,7 +60,8 @@ public class AdminContentService {
         IPage<CommentDO> page = commentMapper.selectPage(new Page<>(query.page(), query.size()),
                 new LambdaQueryWrapper<CommentDO>().eq(status != null, CommentDO::getVisibilityStatus, status)
                         .orderByDesc(CommentDO::getCreatedAt).orderByDesc(CommentDO::getId));
-        return new PageResult<>(page.getRecords().stream().map(this::toCommentView).toList(), page.getCurrent(),
+        Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(CommentDO::getUserId).toList());
+        return new PageResult<>(page.getRecords().stream().map(comment -> toCommentView(comment, authors.get(comment.getUserId()))).toList(), page.getCurrent(),
                 page.getSize(), page.getTotal());
     }
 
@@ -84,17 +88,17 @@ public class AdminContentService {
 
     @Transactional
     public void deletePost(Long id) {
-        communityService.deletePostCascade(id);
+        postService.deletePostCascade(id);
     }
 
     @Transactional
     public void deleteArticle(Long id) {
-        communityService.deleteArticleCascade(id);
+        articleService.deleteArticleCascade(id);
     }
 
     @Transactional
     public void deleteComment(Long id) {
-        communityService.deleteCommentCascade(id);
+        commentService.deleteCommentCascade(id);
     }
 
     private PostDO requirePost(Long id) {
@@ -123,27 +127,33 @@ public class AdminContentService {
     }
 
     private AdminContentDtos.PostView toPostView(PostDO post) {
-        return new AdminContentDtos.PostView(post.getId(), post.getType(), post.getText(), author(post.getUserId()),
+        return toPostView(post, authorResolver.author(post.getUserId()));
+    }
+
+    private AdminContentDtos.PostView toPostView(PostDO post, CommunityDtos.AuthorView author) {
+        return new AdminContentDtos.PostView(post.getId(), post.getType(), post.getText(), author,
                 post.getCreatedAt(), post.getVisibilityStatus(), count(post.getLikeCount()),
                 count(post.getFavoriteCount()));
     }
 
     private AdminContentDtos.ArticleView toArticleView(ArticleDO article) {
+        return toArticleView(article, authorResolver.author(article.getUserId()));
+    }
+
+    private AdminContentDtos.ArticleView toArticleView(ArticleDO article, CommunityDtos.AuthorView author) {
         return new AdminContentDtos.ArticleView(article.getId(), article.getCategory(), article.getTitle(),
-                article.getSummary(), author(article.getUserId()), article.getCreatedAt(),
+                article.getSummary(), author, article.getCreatedAt(),
                 article.getVisibilityStatus(), count(article.getLikeCount()), count(article.getFavoriteCount()));
     }
 
     private AdminContentDtos.CommentView toCommentView(CommentDO comment) {
-        return new AdminContentDtos.CommentView(comment.getId(), comment.getTargetType(), comment.getTargetId(),
-                comment.getParentId(), comment.getContent(), author(comment.getUserId()), comment.getCreatedAt(),
-                comment.getVisibilityStatus());
+        return toCommentView(comment, authorResolver.author(comment.getUserId()));
     }
 
-    private CommunityDtos.AuthorView author(Long userId) {
-        UserDO user = userMapper.selectById(userId);
-        return user == null ? new CommunityDtos.AuthorView(userId, "unknown", "未知用户")
-                : new CommunityDtos.AuthorView(user.getId(), user.getUsername(), user.getNickname());
+    private AdminContentDtos.CommentView toCommentView(CommentDO comment, CommunityDtos.AuthorView author) {
+        return new AdminContentDtos.CommentView(comment.getId(), comment.getTargetType(), comment.getTargetId(),
+                comment.getParentId(), comment.getContent(), author, comment.getCreatedAt(),
+                comment.getVisibilityStatus());
     }
 
     private int count(Integer value) {

@@ -9,7 +9,8 @@ import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
-import com.jiyu.community.service.CommunityService;
+import com.jiyu.community.service.PostService;
+import com.jiyu.community.service.ArticleService;
 import com.jiyu.community.enums.ArticleCategory;
 import com.jiyu.community.enums.ContentVisibilityStatus;
 import com.jiyu.community.entity.ArticleDO;
@@ -49,7 +50,8 @@ public class MeService {
     private final ArticleMapper articleMapper;
     private final ProductMapper productMapper;
     private final InteractionService interactionService;
-    private final CommunityService communityService;
+    private final PostService postService;
+    private final ArticleService articleService;
 
     @Transactional(readOnly = true)
     public MeDtos.ProfileView profile(Long userId) {
@@ -97,13 +99,13 @@ public class MeService {
 
     @Transactional(readOnly = true)
     public PageResult<com.jiyu.community.dto.CommunityDtos.PostView> posts(Long userId, PageQuery query) {
-        return communityService.listPosts(query, userId, userId, "latest");
+        return postService.listPosts(query, userId, userId, "latest");
     }
 
     @Transactional(readOnly = true)
     public PageResult<com.jiyu.community.dto.CommunityDtos.ArticleView> articles(Long userId, PageQuery query,
             ArticleCategory category) {
-        return communityService.listArticles(query, category, userId, userId);
+        return articleService.listArticles(query, category, userId, userId);
     }
 
     @Transactional(readOnly = true)

@@ -5,6 +5,8 @@ import com.jiyu.media.projection.MediaReferenceRow;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import java.util.List;
+import java.time.Instant;
+import com.jiyu.media.enums.MediaType;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -46,8 +48,33 @@ public interface MediaFileMapper extends BaseMapper<MediaFileDO> {
             + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" + "</script>")
     List<MediaOwnerRow> selectOwnerUsernames(@Param("ids") List<Long> ids);
 
-    @Select("SELECT * FROM media_file WHERE deleted_at IS NULL ORDER BY created_at DESC")
+    @Select("SELECT * FROM media_file WHERE deleted_at IS NULL ORDER BY created_at DESC, id DESC")
     List<MediaFileDO> selectActive();
+
+    // 三类引用与条件软删使用相同谓词，保留数字边界及隐藏内容引用保护。
+    String REFERENCED = "(EXISTS (SELECT 1 FROM post p WHERE "
+            + "p.images::text ~ ('/api/media/' || m.id || '([^0-9]|$)') "
+            + "OR p.video_url = CONCAT('/api/media/', m.id)) "
+            + "OR EXISTS (SELECT 1 FROM article a WHERE a.cover_url = CONCAT('/api/media/', m.id) "
+            + "OR a.content::text ~ ('/api/media/' || m.id || '([^0-9]|$)')) "
+            + "OR EXISTS (SELECT 1 FROM sys_user u WHERE u.avatar_url = CONCAT('/api/media/', m.id)))";
+    String ADMIN_WHERE = " WHERE m.deleted_at IS NULL "
+            + "<if test='type != null'> AND m.media_type = #{type} </if>"
+            + "<if test='orphan != null'><choose><when test='orphan'> AND NOT " + REFERENCED
+            + "</when><otherwise> AND " + REFERENCED + "</otherwise></choose></if>";
+
+    @Select("<script>SELECT m.* FROM media_file m" + ADMIN_WHERE
+            + " ORDER BY <choose><when test=\"sort == 'created_asc'\">m.created_at ASC, m.id ASC</when>"
+            + "<otherwise>m.created_at DESC, m.id DESC</otherwise></choose> LIMIT #{limit} OFFSET #{offset}</script>")
+    List<MediaFileDO> selectAdminPage(@Param("offset") long offset, @Param("limit") int limit,
+            @Param("type") MediaType type, @Param("orphan") Boolean orphan, @Param("sort") String sort);
+
+    @Select("<script>SELECT COUNT(*) FROM media_file m" + ADMIN_WHERE + "</script>")
+    long countAdmin(@Param("type") MediaType type, @Param("orphan") Boolean orphan);
+
+    @Select("SELECT m.* FROM media_file m WHERE m.deleted_at IS NULL AND m.created_at < #{cutoff} AND NOT "
+            + REFERENCED + " ORDER BY m.created_at DESC, m.id DESC")
+    List<MediaFileDO> selectOrphansBefore(@Param("cutoff") Instant cutoff);
 
     @Update("UPDATE media_file SET deleted_at = CURRENT_TIMESTAMP, version = version + 1 WHERE id = #{id} AND deleted_at IS NULL")
     int softDelete(@Param("id") Long id);

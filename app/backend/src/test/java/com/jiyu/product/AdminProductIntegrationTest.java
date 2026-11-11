@@ -39,6 +39,22 @@ class AdminProductIntegrationTest extends AbstractIntegrationTest {
     private long skuId;
     private String productTitle;
 
+    @Test
+    void favoriteShouldNotInvalidateAdminEditVersion() throws Exception {
+        Long version = jdbcTemplate.queryForObject("SELECT version FROM product WHERE id = ?", Long.class, productId);
+        mockMvc.perform(post("/api/favorites/toggle").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetType\":\"PRODUCT\",\"targetId\":" + productId + "}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.favorited").value(true));
+        assertThat(jdbcTemplate.queryForObject("SELECT version FROM product WHERE id = ?", Long.class, productId))
+                .isEqualTo(version);
+        mockMvc.perform(patch("/api/admin/products/" + productId + "/recommendation")
+                .header("Authorization", "Bearer " + adminToken).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"recommended\":true,\"version\":" + version + "}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.favoriteCount").value(5));
+    }
+
     @BeforeEach
     void setUp() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
@@ -62,6 +78,14 @@ class AdminProductIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void adminCanFilterRecommendAndEditProductAndSkuWithVersion() throws Exception {
+        mockMvc.perform(get("/api/products/" + productId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.images[0]").value("https://example.com/one.png"))
+                .andExpect(jsonPath("$.data.params").isMap())
+                .andExpect(jsonPath("$.data.skus[0].spec.color").value("黑"));
+        mockMvc.perform(get("/api/admin/products/" + productId).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.images[0]").value("https://example.com/one.png"))
+                .andExpect(jsonPath("$.data.params").isMap())
+                .andExpect(jsonPath("$.data.skus[0].spec.color").value("黑"));
         mockMvc.perform(get("/api/admin/products").header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/products").header("Authorization", "Bearer " + adminToken)
@@ -99,6 +123,11 @@ class AdminProductIntegrationTest extends AbstractIntegrationTest {
                         + productVersion + "}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.title").value("后台商品已更新"))
                 .andExpect(jsonPath("$.data.status").value("OFF_SHELF"));
+        mockMvc.perform(get("/api/admin/products/" + productId).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.images").isArray())
+                .andExpect(jsonPath("$.data.images[0]").value("https://example.com/new.png"))
+                .andExpect(jsonPath("$.data.params").isMap())
+                .andExpect(jsonPath("$.data.params.轴").value("铝"));
         mockMvc.perform(post("/api/orders").header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"source\":\"BUY_NOW\",\"skuId\":" + skuId
@@ -110,7 +139,13 @@ class AdminProductIntegrationTest extends AbstractIntegrationTest {
                         "{\"specLabel\":\"标准版新\",\"spec\":{\"color\":\"银\"},\"priceCents\":2999,\"stock\":3,\"status\":\"DISABLED\",\"version\":0}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.priceCents").value(2999))
                 .andExpect(jsonPath("$.data.stock").value(3)).andExpect(jsonPath("$.data.status").value("DISABLED"));
+        mockMvc.perform(get("/api/admin/products/" + productId + "/skus").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].spec").isMap())
+                .andExpect(jsonPath("$.data[0].spec.color").value("银"));
         jdbcTemplate.update("UPDATE product SET status = 'ON_SALE' WHERE id = ?", productId);
+        mockMvc.perform(get("/api/products/" + productId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.images[0]").value("https://example.com/new.png"))
+                .andExpect(jsonPath("$.data.params.轴").value("铝"));
         mockMvc.perform(post("/api/orders").header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"source\":\"BUY_NOW\",\"skuId\":" + skuId
@@ -136,7 +171,9 @@ class AdminProductIntegrationTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/api/orders/" + orderId).header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.items[0].title").value(productTitle))
-                .andExpect(jsonPath("$.data.items[0].priceCents").value(1999));
+                .andExpect(jsonPath("$.data.items[0].priceCents").value(1999))
+                .andExpect(jsonPath("$.data.items[0].spec").isMap())
+                .andExpect(jsonPath("$.data.items[0].spec.color").value("黑"));
         assertThat(jdbcTemplate.queryForObject("SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId))
                 .isEqualTo(2);
     }

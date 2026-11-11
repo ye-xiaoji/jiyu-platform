@@ -83,7 +83,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
         String oldRefreshToken = session.get("refreshToken").asText();
         postJson("/api/auth/password-reset/send-code", "{\"email\":\"" + email + "\"}")
                 .andExpect(jsonPath("$.code").value("OK"));
-        String code = codeStore.find(CodePurpose.RESET_PASSWORD, email);
+        String code = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.RESET_PASSWORD, email);
         postJson("/api/auth/password-reset/confirm",
                 "{\"email\":\"" + email + "\",\"code\":\"" + code + "\",\"newPassword\":\"Newpass123\"}")
                 .andExpect(jsonPath("$.code").value("OK"));
@@ -97,7 +97,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
         long unverifiedId = insertUser("unverified" + suffix.substring(0, 8), unverifiedEmail, UserStatus.UNVERIFIED);
         postJson("/api/auth/password-reset/send-code", "{\"email\":\"" + unverifiedEmail + "\"}")
                 .andExpect(jsonPath("$.code").value("OK"));
-        String unverifiedCode = codeStore.find(CodePurpose.RESET_PASSWORD, unverifiedEmail);
+        String unverifiedCode = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.RESET_PASSWORD, unverifiedEmail);
         postJson("/api/auth/password-reset/confirm", "{\"email\":\"" + unverifiedEmail + "\",\"code\":\""
                 + unverifiedCode + "\",\"newPassword\":\"Newpass123\"}").andExpect(jsonPath("$.code").value("OK"));
         assertThat(userMapper.selectById(unverifiedId).getStatus()).isEqualTo(UserStatus.NORMAL);
@@ -106,7 +106,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
         insertUser("disabled" + suffix.substring(0, 8), disabledEmail, UserStatus.DISABLED);
         postJson("/api/auth/password-reset/send-code", "{\"email\":\"" + disabledEmail + "\"}")
                 .andExpect(jsonPath("$.code").value("OK"));
-        String disabledCode = codeStore.find(CodePurpose.RESET_PASSWORD, disabledEmail);
+        String disabledCode = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.RESET_PASSWORD, disabledEmail);
         postJson("/api/auth/password-reset/confirm", "{\"email\":\"" + disabledEmail + "\",\"code\":\"" + disabledCode
                 + "\",\"newPassword\":\"Newpass123\"}").andExpect(jsonPath("$.code").value("ACCOUNT_DISABLED"));
     }
@@ -125,11 +125,11 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/me/email/send-code").with(bearer(access)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"newEmail\":\"" + newEmail + "\",\"password\":\"wrong\"}"))
                 .andExpect(jsonPath("$.code").value("CREDENTIALS_INVALID"));
-        assertThat(codeStore.find(CodePurpose.CHANGE_EMAIL, newEmail)).isNull();
+        assertThat(com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.CHANGE_EMAIL, newEmail)).isNull();
         mockMvc.perform(post("/api/me/email/send-code").with(bearer(access)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"newEmail\":\"" + newEmail + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(jsonPath("$.code").value("OK"));
-        String code = codeStore.find(CodePurpose.CHANGE_EMAIL, newEmail);
+        String code = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.CHANGE_EMAIL, newEmail);
         mockMvc.perform(patch("/api/me/email").with(bearer(access)).contentType(MediaType.APPLICATION_JSON).content(
                 "{\"newEmail\":\"" + newEmail + "\",\"password\":\"" + PASSWORD + "\",\"code\":\"" + code + "\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
@@ -148,7 +148,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/me/email/send-code").with(bearer(access)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"newEmail\":\"" + occupiedEmail + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(jsonPath("$.code").value("OK"));
-        String occupiedCode = codeStore.find(CodePurpose.CHANGE_EMAIL, occupiedEmail);
+        String occupiedCode = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.CHANGE_EMAIL, occupiedEmail);
         mockMvc.perform(patch("/api/me/email").with(bearer(access)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"newEmail\":\"" + occupiedEmail + "\",\"password\":\"" + PASSWORD + "\",\"code\":\""
                         + occupiedCode + "\"}"))
@@ -162,7 +162,7 @@ class AccountIntegrationTest extends AbstractIntegrationTest {
                 post("/api/me/email/send-code").with(bearer(unverifiedAccess)).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"newEmail\":\"" + activatedEmail + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(jsonPath("$.code").value("OK"));
-        String activatedCode = codeStore.find(CodePurpose.CHANGE_EMAIL, activatedEmail);
+        String activatedCode = com.jiyu.auth.VerificationCodeTestAccess.find(codeStore, CodePurpose.CHANGE_EMAIL, activatedEmail);
         mockMvc.perform(patch("/api/me/email").with(bearer(unverifiedAccess)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"newEmail\":\"" + activatedEmail + "\",\"password\":\"" + PASSWORD + "\",\"code\":\""
                         + activatedCode + "\"}"))

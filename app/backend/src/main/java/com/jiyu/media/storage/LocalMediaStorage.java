@@ -6,8 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 /**
@@ -39,19 +37,6 @@ public class LocalMediaStorage implements MediaStorage {
         } catch (java.nio.file.AtomicMoveNotSupportedException ex) {
             Files.move(temp, target);
         }
-    }
-
-    @Override
-    public Resource read(String storageKey) throws IOException {
-        Path file = safePath(storageKey);
-        if (!Files.isRegularFile(file)) {
-            throw new IOException("媒体文件不存在");
-        }
-        Path realRoot = root.toRealPath();
-        if (!file.toRealPath().startsWith(realRoot)) {
-            throw new IOException("媒体路径越界");
-        }
-        return new FileSystemResource(file);
     }
 
     @Override

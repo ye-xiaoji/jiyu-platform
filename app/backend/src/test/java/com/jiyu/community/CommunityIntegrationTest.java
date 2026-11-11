@@ -56,10 +56,18 @@ class CommunityIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/posts")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"));
         String response = mockMvc.perform(post("/api/posts").header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"type\":\"PROJECT\",\"text\":\"社区测试动态\",\"images\":[\"https://example.com/a.png\"]}"))
+                .content("{\"type\":\"PROJECT\",\"text\":\"社区测试动态\",\"images\":[\"https://example.com/a.png\",\"https://example.com/b.png\"]}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.isOwner").value(true)).andReturn().getResponse()
                 .getContentAsString();
         long postId = JsonMapper.builder().build().readTree(response).path("data").path("id").asLong();
+        mockMvc.perform(get("/api/posts/" + postId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.images[0]").value("https://example.com/a.png"))
+                .andExpect(jsonPath("$.data.images[1]").value("https://example.com/b.png"))
+                .andExpect(jsonPath("$.data.images.length()").value(2));
+        mockMvc.perform(get("/api/posts").param("authorId", String.valueOf(userId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].images[0]").value("https://example.com/a.png"))
+                .andExpect(jsonPath("$.data.items[0].images[1]").value("https://example.com/b.png"));
 
         String commentResponse = mockMvc
                 .perform(post("/api/comments").header("Authorization", "Bearer " + userToken)
@@ -223,9 +231,13 @@ class CommunityIntegrationTest extends AbstractIntegrationTest {
                 .content("{\"targetType\":\"POST\",\"targetId\":" + postId + "}")).andExpect(status().isOk());
         mockMvc.perform(put("/api/posts/" + postId).header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"type\":\"PROJECT\",\"text\":\"编辑后\",\"images\":[\"https://example.com/edited.png\"]}"))
+                .content("{\"type\":\"PROJECT\",\"text\":\"编辑后\",\"images\":[\"https://example.com/edited.png\",\"https://example.com/second.png\"]}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.text").value("编辑后"))
                 .andExpect(jsonPath("$.data.likeCount").value(1)).andExpect(jsonPath("$.data.favoriteCount").value(1));
+        mockMvc.perform(get("/api/posts/" + postId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.images[0]").value("https://example.com/edited.png"))
+                .andExpect(jsonPath("$.data.images[1]").value("https://example.com/second.png"))
+                .andExpect(jsonPath("$.data.images.length()").value(2));
         assertThat(jdbcTemplate.queryForObject("SELECT user_id FROM post WHERE id = ?", Long.class, postId))
                 .isEqualTo(userId);
         assertThat(jdbcTemplate.queryForObject("SELECT created_at::text FROM post WHERE id = ?", String.class, postId))

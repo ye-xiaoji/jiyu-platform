@@ -36,8 +36,6 @@ public interface FavoriteMapper extends BaseMapper<FavoriteDO> {
     int deleteByUserTarget(@Param("userId") Long userId, @Param("targetType") FavoriteTargetType targetType,
             @Param("targetId") Long targetId);
 
-    @Delete("DELETE FROM favorite WHERE target_type = #{targetType} AND target_id = #{targetId}")
-    int deleteByTarget(@Param("targetType") FavoriteTargetType targetType, @Param("targetId") Long targetId);
 
     @Delete("DELETE FROM favorite WHERE target_type = #{targetType} AND target_id = #{targetId}")
     int deleteByTargetRaw(@Param("targetType") String targetType, @Param("targetId") Long targetId);

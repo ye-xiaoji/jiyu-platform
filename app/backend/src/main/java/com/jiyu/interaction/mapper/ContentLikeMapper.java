@@ -36,8 +36,6 @@ public interface ContentLikeMapper extends BaseMapper<ContentLikeDO> {
     int deleteByUserTarget(@Param("userId") Long userId, @Param("targetType") LikeTargetType targetType,
             @Param("targetId") Long targetId);
 
-    @Delete("DELETE FROM content_like WHERE target_type = #{targetType} AND target_id = #{targetId}")
-    int deleteByTarget(@Param("targetType") LikeTargetType targetType, @Param("targetId") Long targetId);
 
     @Delete("DELETE FROM content_like WHERE target_type = #{targetType} AND target_id = #{targetId}")
     int deleteByTargetRaw(@Param("targetType") String targetType, @Param("targetId") Long targetId);

@@ -1,8 +1,6 @@
 package com.jiyu.cart.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.cart.enums.CartItemState;
 import com.jiyu.cart.entity.CartItemDO;
 import com.jiyu.cart.mapper.CartItemMapper;
@@ -32,7 +30,6 @@ public class CartService {
     private final CartItemMapper cartItemMapper;
     private final ProductMapper productMapper;
     private final ProductSkuMapper skuMapper;
-    private final ObjectMapper objectMapper;
 
     /**
      * 读取当前用户的购物车，失效条目保留并以状态标记。
@@ -150,7 +147,7 @@ public class CartService {
         int maxBuyQty = state == CartItemState.AVAILABLE ? maxBuyQty(StockLevel.fromTotal(row.stock())) : 0;
         long subtotal = state == CartItemState.AVAILABLE ? multiplyAmount(row.unitPriceCents(), row.quantity()) : 0;
         return new CartDtos.CartItemView(row.id(), row.skuId(), row.productId(), row.title(), row.coverUrl(),
-                row.brand(), row.specLabel(), parseSpec(row.spec()), row.unitPriceCents(), row.quantity(), state,
+                row.brand(), row.specLabel(), row.spec() == null ? com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode() : row.spec(), row.unitPriceCents(), row.quantity(), state,
                 maxBuyQty, subtotal);
     }
 
@@ -188,14 +185,4 @@ public class CartService {
         }
     }
 
-    private JsonNode parseSpec(String value) {
-        if (value == null || value.isBlank())
-            return objectMapper.createObjectNode();
-        try {
-            JsonNode parsed = objectMapper.readTree(value);
-            return parsed == null ? objectMapper.createObjectNode() : parsed;
-        } catch (Exception exception) {
-            return objectMapper.createObjectNode();
-        }
-    }
 }

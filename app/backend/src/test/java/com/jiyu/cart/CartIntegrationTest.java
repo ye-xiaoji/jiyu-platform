@@ -65,6 +65,8 @@ class CartIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.count").value(5));
         mockMvc.perform(get("/api/cart").header("Authorization", "Bearer " + userToken)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].quantity").value(5))
+                .andExpect(jsonPath("$.data.items[0].spec").isMap())
+                .andExpect(jsonPath("$.data.items[0].spec.label").value("cart"))
                 .andExpect(jsonPath("$.data.items[0].unitPriceCents").value(199900))
                 .andExpect(jsonPath("$.data.items[0].state").value("AVAILABLE"))
                 .andExpect(jsonPath("$.data.items[0].maxBuyQty").value(10))

@@ -3,8 +3,7 @@ package com.jiyu.product.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageResult;
@@ -35,7 +34,6 @@ public class ProductQueryService {
     private final ProductMapper productMapper;
     private final ProductSkuMapper skuMapper;
     private final CategoryMapper categoryMapper;
-    private final ObjectMapper objectMapper;
     private final InteractionService interactionService;
 
     /**
@@ -66,8 +64,8 @@ public class ProductQueryService {
         String categoryName = categoryMapper.selectNameById(product.getCategoryId());
         return new ProductDtos.ProductDetailView(product.getId(), product.getTitle(), product.getSubtitle(),
                 product.getBrand(), product.getCategoryId(), categoryName, product.getCoverUrl(),
-                parseJsonOrEmpty(product.getImages()), product.getVideoUrl(), product.getDescription(),
-                parseJsonOrEmpty(product.getParams()), product.getScenario(), product.getSales(),
+                product.getImages() == null ? JsonNodeFactory.instance.objectNode() : product.getImages(), product.getVideoUrl(), product.getDescription(),
+                product.getParams() == null ? JsonNodeFactory.instance.objectNode() : product.getParams(), product.getScenario(), product.getSales(),
                 skus.stream().map(this::toSkuView).toList(), Boolean.TRUE.equals(product.getRecommended()),
                 product.getFavoriteCount() == null ? 0 : product.getFavoriteCount(),
                 interactionService.favoritedIds(currentUserId, FavoriteTargetType.PRODUCT, List.of(id)).contains(id));
@@ -83,7 +81,7 @@ public class ProductQueryService {
 
     private ProductDtos.ProductSkuView toSkuView(ProductSkuDO sku) {
         StockLevel stockLevel = StockLevel.fromTotal(sku.getStock());
-        return new ProductDtos.ProductSkuView(sku.getId(), sku.getSpecLabel(), parseJsonOrEmpty(sku.getSpec()),
+        return new ProductDtos.ProductSkuView(sku.getId(), sku.getSpecLabel(), sku.getSpec() == null ? JsonNodeFactory.instance.objectNode() : sku.getSpec(),
                 sku.getPriceCents(), stockLevel, maxBuyQty(stockLevel));
     }
 
@@ -95,18 +93,4 @@ public class ProductQueryService {
         };
     }
 
-    /**
-     * JSONB 数据损坏时返回空对象，避免详情接口泄露解析异常或直接变成 500。
-     */
-    private JsonNode parseJsonOrEmpty(String value) {
-        if (value == null || value.isBlank()) {
-            return objectMapper.createObjectNode();
-        }
-        try {
-            JsonNode parsed = objectMapper.readTree(value);
-            return parsed == null ? objectMapper.createObjectNode() : parsed;
-        } catch (Exception exception) {
-            return objectMapper.createObjectNode();
-        }
-    }
 }

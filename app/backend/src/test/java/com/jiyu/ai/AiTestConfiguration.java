@@ -19,6 +19,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.SignalType;
 
@@ -35,6 +36,7 @@ public class AiTestConfiguration {
 
     static final class FakeChatModel implements ChatModel {
         private final List<String> prompts = new CopyOnWriteArrayList<>();
+        private final List<Boolean> synchronousCallTransactions = new CopyOnWriteArrayList<>();
         private volatile String answer = "这是测试环境的固定中文回答。";
         private volatile List<String> streamChunks = List.of("流式", "回答");
         private volatile int streamFailureAfter = -1;
@@ -45,6 +47,7 @@ public class AiTestConfiguration {
 
         void clearPrompts() {
             prompts.clear();
+            synchronousCallTransactions.clear();
             answer = "这是测试环境的固定中文回答。";
             streamChunks = List.of("流式", "回答");
             streamFailureAfter = -1;
@@ -96,8 +99,13 @@ public class AiTestConfiguration {
             return prompts.size();
         }
 
+        List<Boolean> synchronousCallTransactions() {
+            return List.copyOf(synchronousCallTransactions);
+        }
+
         @Override
         public ChatResponse call(Prompt prompt) {
+            synchronousCallTransactions.add(TransactionSynchronizationManager.isActualTransactionActive());
             String contents = prompt.getInstructions().stream().map(Message::getText).reduce("", (a, b) -> a + b);
             prompts.add(contents);
             if (contents.contains("__AI_FAILURE__")) {

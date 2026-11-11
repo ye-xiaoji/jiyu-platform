@@ -7,6 +7,7 @@ import com.jiyu.product.entity.ProductDO;
 import com.jiyu.product.projection.ProductAdminPageRow;
 import com.jiyu.product.projection.ProductPageRow;
 import org.apache.ibatis.annotations.Mapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
@@ -31,14 +32,14 @@ public interface ProductMapper extends BaseMapper<ProductDO> {
      * 商品编辑沿用版本条件，防止后台并发编辑静默覆盖。
      */
     @Update("UPDATE product SET title = #{title}, subtitle = #{subtitle}, brand = #{brand}, "
-            + "category_id = #{categoryId}, cover_url = #{coverUrl}, images = CAST(#{images} AS jsonb), "
-            + "video_url = #{videoUrl}, description = #{description}, params = CAST(#{params} AS jsonb), "
+            + "category_id = #{categoryId}, cover_url = #{coverUrl}, images = CAST(#{images, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler} AS jsonb), "
+            + "video_url = #{videoUrl}, description = #{description}, params = CAST(#{params, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler} AS jsonb), "
             + "scenario = #{scenario}, status = #{status}, version = version + 1, "
             + "updated_at = CURRENT_TIMESTAMP WHERE id = #{id} AND version = #{version}")
     int updateAdminProduct(@Param("id") Long id, @Param("version") Long version, @Param("title") String title,
             @Param("subtitle") String subtitle, @Param("brand") String brand, @Param("categoryId") Long categoryId,
-            @Param("coverUrl") String coverUrl, @Param("images") String images, @Param("videoUrl") String videoUrl,
-            @Param("description") String description, @Param("params") String params,
+            @Param("coverUrl") String coverUrl, @Param("images") JsonNode images, @Param("videoUrl") String videoUrl,
+            @Param("description") String description, @Param("params") JsonNode params,
             @Param("scenario") String scenario, @Param("status") String status);
 
     /**
@@ -50,14 +51,16 @@ public interface ProductMapper extends BaseMapper<ProductDO> {
     int updateRecommendation(@Param("id") Long id, @Param("version") Long version,
             @Param("recommended") Boolean recommended);
 
-    @Update("UPDATE product SET favorite_count = favorite_count + 1, version = version + 1 WHERE id = #{id}")
+    /** 计数不参与内容编辑乐观锁；保留原子加减与下限保护。 */
+    @Update("UPDATE product SET favorite_count = favorite_count + 1 WHERE id = #{id}")
     int incrementFavoriteCount(@Param("id") Long id);
 
-    @Update("UPDATE product SET favorite_count = GREATEST(favorite_count - 1, 0), version = version + 1 WHERE id = #{id}")
+    /** 计数不参与内容编辑乐观锁；保留原子加减与下限保护。 */
+    @Update("UPDATE product SET favorite_count = GREATEST(favorite_count - 1, 0) WHERE id = #{id}")
     int decrementFavoriteCount(@Param("id") Long id);
 
-    /** 支付成功后按订单明细数量原子累计商品销量。 */
-    @Update("UPDATE product SET sales = sales + #{quantity}, version = version + 1, "
+    /** 支付成功后原子累计销量，保留更新时间但不参与内容编辑乐观锁。 */
+    @Update("UPDATE product SET sales = sales + #{quantity}, "
             + "updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
     int incrementSales(@Param("id") Long id, @Param("quantity") int quantity);
 }

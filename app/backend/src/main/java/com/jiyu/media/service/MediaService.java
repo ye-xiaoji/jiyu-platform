@@ -23,7 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
@@ -155,24 +154,17 @@ public class MediaService {
     }
 
     public PageResult<MediaDtos.AdminView> listAdmin(PageQuery query, MediaType type, Boolean orphan, String sort) {
-        List<MediaFileDO> active = mediaFileMapper.selectActive();
-        Map<Long, List<MediaDtos.ReferenceView>> references = batchReferences(active);
-        Map<Long, String> ownerNames = batchOwnerNames(active);
-        List<MediaDtos.AdminView> all = active.stream().map(media -> adminView(media, references, ownerNames)).toList();
-        List<MediaDtos.AdminView> filtered = all.stream()
-                .filter(view -> type == null || view.media().mediaType() == type)
-                .filter(view -> orphan == null || view.orphan() == orphan).toList();
-        if ("created_asc".equals(sort)) {
-            filtered = filtered.stream().sorted(java.util.Comparator.comparing(view -> view.media().createdAt()))
-                    .toList();
-        }
-        int from = Math.min((query.page() - 1) * query.size(), filtered.size());
-        int to = Math.min(from + query.size(), filtered.size());
-        return new PageResult<>(filtered.subList(from, to), query.page(), query.size(), filtered.size());
+        long total = mediaFileMapper.countAdmin(type, orphan);
+        List<MediaFileDO> page = mediaFileMapper.selectAdminPage((long) (query.page() - 1) * query.size(),
+                query.size(), type, orphan, sort);
+        Map<Long, List<MediaDtos.ReferenceView>> references = batchReferences(page);
+        Map<Long, String> ownerNames = batchOwnerNames(page);
+        List<MediaDtos.AdminView> items = page.stream().map(media -> adminView(media, references, ownerNames)).toList();
+        return new PageResult<>(items, query.page(), query.size(), total);
     }
 
     public long orphanCount() {
-        return orphanMedia().size();
+        return mediaFileMapper.countAdmin(null, true);
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -198,14 +190,7 @@ public class MediaService {
 
     private List<MediaFileDO> orphanMedia() {
         Instant cutoff = Instant.now().minus(properties.getOrphanGracePeriod());
-        List<MediaFileDO> active = mediaFileMapper.selectActive();
-        if (active.isEmpty())
-            return List.of();
-        Set<Long> referencedIds = mediaFileMapper
-                .selectReferencesByMediaIds(active.stream().map(MediaFileDO::getId).toList()).stream()
-                .map(MediaReferenceRow::getMediaId).collect(Collectors.toSet());
-        return active.stream().filter(media -> media.getCreatedAt() != null && media.getCreatedAt().isBefore(cutoff))
-                .filter(media -> !referencedIds.contains(media.getId())).toList();
+        return mediaFileMapper.selectOrphansBefore(cutoff);
     }
 
     private Map<Long, List<MediaDtos.ReferenceView>> batchReferences(List<MediaFileDO> media) {

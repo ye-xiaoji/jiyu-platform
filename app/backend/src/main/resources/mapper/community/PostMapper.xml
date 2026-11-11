@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jiyu.community.mapper.PostMapper">
-  <select id="selectPageBySort" resultType="com.jiyu.community.entity.PostDO">
+  <resultMap id="PostRowMap" type="com.jiyu.community.entity.PostDO" autoMapping="true">
+    <result property="images" column="images" javaType="com.fasterxml.jackson.databind.JsonNode"
+            typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+  </resultMap>
+  <select id="selectPageBySort" resultMap="PostRowMap">
     <!-- 全站互动排序一次汇总可见评论；作者筛选保留原相关计数，避免少量作者数据也全量汇总。 -->
     <bind name="aggregateComments" value="authorId == null and (sort == 'hot' or sort == 'recommended')"/>
     SELECT p.*

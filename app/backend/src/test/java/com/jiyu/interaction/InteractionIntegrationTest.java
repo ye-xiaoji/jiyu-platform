@@ -50,6 +50,41 @@ class InteractionIntegrationTest extends AbstractIntegrationTest {
     private String userToken;
     private String otherToken;
     private long productId;
+    @Autowired
+    private com.jiyu.community.mapper.PostMapper postMapper;
+    @Autowired
+    private com.jiyu.community.mapper.ArticleMapper articleMapper;
+
+    @Test
+    void interactionsShouldPreserveContentVersionAndAllowOldVersionSave() throws Exception {
+        long postId = createPost(userToken, "version-test");
+        long articleId = createArticle(userToken);
+        var originalPost = postMapper.selectById(postId);
+        var originalArticle = articleMapper.selectById(articleId);
+        for (String type : java.util.List.of("POST", "ARTICLE")) {
+            long id = type.equals("POST") ? postId : articleId;
+            for (String operation : java.util.List.of("likes", "favorites")) {
+                mockMvc.perform(post("/api/" + operation + "/toggle")
+                        .header("Authorization", "Bearer " + otherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetType\":\"" + type + "\",\"targetId\":" + id + "}"))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"));
+            }
+        }
+        assertThat(postMapper.selectById(postId).getVersion()).isEqualTo(originalPost.getVersion());
+        assertThat(articleMapper.selectById(articleId).getVersion()).isEqualTo(originalArticle.getVersion());
+        // 保留旧版本的编辑对象仍能通过乐观锁保存，避免互动误伤编辑。
+        var postEdit = new com.jiyu.community.entity.PostDO();
+        postEdit.setId(postId);
+        postEdit.setVersion(originalPost.getVersion());
+        postEdit.setText("saved after interaction");
+        var articleEdit = new com.jiyu.community.entity.ArticleDO();
+        articleEdit.setId(articleId);
+        articleEdit.setVersion(originalArticle.getVersion());
+        articleEdit.setTitle("saved after interaction");
+        assertThat(postMapper.updateById(postEdit)).isEqualTo(1);
+        assertThat(articleMapper.updateById(articleEdit)).isEqualTo(1);
+    }
 
     @BeforeEach
     void setUp() {

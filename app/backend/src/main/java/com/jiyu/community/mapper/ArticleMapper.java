@@ -26,15 +26,19 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
             + "version = version + 1 WHERE id = #{id} AND visibility_status <> #{status}")
     int updateVisibility(@Param("id") Long id, @Param("status") ContentVisibilityStatus status);
 
-    @Update("UPDATE article SET like_count = like_count + 1, version = version + 1 WHERE id = #{id}")
+    /** 计数不参与内容编辑乐观锁；保留原子加减与下限保护。 */
+    @Update("UPDATE article SET like_count = like_count + 1 WHERE id = #{id}")
     int incrementLikeCount(@Param("id") Long id);
 
-    @Update("UPDATE article SET like_count = GREATEST(like_count - 1, 0), version = version + 1 WHERE id = #{id}")
+    /** 计数不参与内容编辑乐观锁；保留原子加减与下限保护。 */
+    @Update("UPDATE article SET like_count = GREATEST(like_count - 1, 0) WHERE id = #{id}")
     int decrementLikeCount(@Param("id") Long id);
 
-    @Update("UPDATE article SET favorite_count = favorite_count + 1, version = version + 1 WHERE id = #{id}")
+    /** 计数不参与内容编辑乐观锁；保留原子加减与下限保护。 */
+    @Update("UPDATE article SET favorite_count = favorite_count + 1 WHERE id = #{id}")
     int incrementFavoriteCount(@Param("id") Long id);
 
-    @Update("UPDATE article SET favorite_count = GREATEST(favorite_count - 1, 0), version = version + 1 WHERE id = #{id}")
+    /** 计数不参与内容编辑乐观锁；保留原子加减与下限保护。 */
+    @Update("UPDATE article SET favorite_count = GREATEST(favorite_count - 1, 0) WHERE id = #{id}")
     int decrementFavoriteCount(@Param("id") Long id);
 }

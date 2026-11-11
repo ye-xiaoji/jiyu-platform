@@ -99,21 +99,24 @@ public class AiService {
         return new AiDtos.StatusView(isConfigured(), used, remaining, properties.getDailyQuota());
     }
 
-    @Transactional(noRollbackFor = BizException.class)
     public AiDtos.SessionDetail createSession(Long userId, AiDtos.CreateSessionRequest request) {
         String firstMessage = request == null ? null : blankToNull(request.message());
         Long contextProductId = request == null ? null : request.productId();
-        if (contextProductId != null && knowledgeMapper.findProduct(contextProductId) == null) {
-            throw new BizException(ErrorCode.PRODUCT_NOT_FOUND);
-        }
-        AiSessionDO session = new AiSessionDO();
-        session.setUserId(userId);
-        session.setTitle(firstMessage == null ? "新会话" : titleOf(firstMessage));
-        session.setContextProductId(contextProductId);
-        sessionMapper.insert(session);
+        // 会话先提交，首条消息的远程模型调用不占用数据库事务；模型失败时允许重试。
+        Long sessionId = new TransactionTemplate(transactionManager).execute(transaction -> {
+            if (contextProductId != null && knowledgeMapper.findProduct(contextProductId) == null) {
+                throw new BizException(ErrorCode.PRODUCT_NOT_FOUND);
+            }
+            AiSessionDO session = new AiSessionDO();
+            session.setUserId(userId);
+            session.setTitle(firstMessage == null ? "新会话" : titleOf(firstMessage));
+            session.setContextProductId(contextProductId);
+            sessionMapper.insert(session);
+            return session.getId();
+        });
         if (firstMessage != null)
-            sendMessage(userId, session.getId(), firstMessage);
-        return detail(userId, session.getId());
+            sendMessage(userId, sessionId, firstMessage);
+        return detail(userId, sessionId);
     }
 
     @Transactional(readOnly = true)
@@ -133,10 +136,10 @@ public class AiService {
                 loadMessages(sessionId).stream().map(this::toMessage).toList());
     }
 
-    @Transactional(noRollbackFor = BizException.class)
     public AiDtos.SendMessageView sendMessage(Long userId, Long sessionId, String content) {
-        PreparedCall prepared = prepareCall(userId, sessionId, content);
-        AiSessionDO session = prepared.session();
+        TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+        // 校验和用户消息在调用模型前提交；失败日志再单独提交，保留原有失败可追溯语义。
+        PreparedCall prepared = transactionTemplate.execute(transaction -> prepareCall(userId, sessionId, content));
         AiMessageDO userMessage = prepared.userMessage();
         RetrievalResult retrieval = prepared.retrieval();
         long started = System.nanoTime();
@@ -150,24 +153,29 @@ public class AiService {
             TokenUsage tokens = tokenUsage(usage);
             long latency = elapsedMillis(started);
             if ((answer == null || answer.isBlank()) && "length".equalsIgnoreCase(finishReason)) {
-                recordCall(userId, sessionId, AiCallStatus.FAILED, "GENERATION_LENGTH", tokens, latency);
+                transactionTemplate.executeWithoutResult(transaction ->
+                        recordCall(userId, sessionId, AiCallStatus.FAILED, "GENERATION_LENGTH", tokens, latency));
                 throw new BizException(ErrorCode.AI_UNAVAILABLE, "模型未完成回答，请重试");
             }
             if (answer == null || answer.isBlank()) {
-                recordCall(userId, sessionId, AiCallStatus.FAILED, "EMPTY_RESPONSE", tokens, latency);
+                transactionTemplate.executeWithoutResult(transaction ->
+                        recordCall(userId, sessionId, AiCallStatus.FAILED, "EMPTY_RESPONSE", tokens, latency));
                 throw new BizException(ErrorCode.AI_UNAVAILABLE, "模型未返回有效回答，请重试");
             }
             AiMessageDO assistantMessage = newMessage(sessionId, AiMessageRole.ASSISTANT, answer, tokens.promptTokens(),
                     tokens.completionTokens(), filterSources(retrieval.sources(), answer), false);
-            messageMapper.insertMessage(assistantMessage);
-            sessionMapper.touch(sessionId);
-            recordCall(userId, sessionId, AiCallStatus.SUCCESS, null, tokens, latency);
+            transactionTemplate.executeWithoutResult(transaction -> {
+                messageMapper.insertMessage(assistantMessage);
+                sessionMapper.touch(sessionId);
+                recordCall(userId, sessionId, AiCallStatus.SUCCESS, null, tokens, latency);
+            });
             return new AiDtos.SendMessageView(sessionId, toMessage(userMessage), toMessage(assistantMessage));
         } catch (BizException exception) {
             throw exception;
         } catch (Exception exception) {
             String errorCode = classifyFailure(exception);
-            recordCall(userId, sessionId, AiCallStatus.FAILED, errorCode, TokenUsage.ZERO, elapsedMillis(started));
+            transactionTemplate.executeWithoutResult(transaction ->
+                    recordCall(userId, sessionId, AiCallStatus.FAILED, errorCode, TokenUsage.ZERO, elapsedMillis(started)));
             throw new BizException(ErrorCode.AI_UNAVAILABLE);
         }
     }

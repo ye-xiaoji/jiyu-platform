@@ -45,28 +45,6 @@ public class RedisVerificationCodeStore implements VerificationCodeStore {
         redis.delete(AuthRedisKeys.attempts(purpose, email));
     }
 
-    public String find(CodePurpose purpose, String email) {
-        return redis.get(AuthRedisKeys.code(purpose, email));
-    }
-
-    public void delete(CodePurpose purpose, String email) {
-        redis.delete(AuthRedisKeys.code(purpose, email), AuthRedisKeys.attempts(purpose, email),
-                AuthRedisKeys.penalty(purpose, email));
-    }
-
-    public int incrementAttempts(CodePurpose purpose, String email, Duration ttl) {
-        Long attempts = redis.incrementAndExpire(AuthRedisKeys.attempts(purpose, email), ttl);
-        return attempts == null ? 0 : attempts.intValue();
-    }
-
-    public boolean isCoolingDown(CodePurpose purpose, String email) {
-        return redis.hasKey(AuthRedisKeys.cooldown(purpose, email));
-    }
-
-    public void markCoolingDown(CodePurpose purpose, String email, Duration ttl) {
-        redis.set(AuthRedisKeys.cooldown(purpose, email), "1", ttl);
-    }
-
     public VerificationCodeCheck verifyAtomically(CodePurpose purpose, String email, String code, int maxAttempts,
             Duration codeTtl, Duration penaltyTtl) {
         Long result = redisTemplate.execute(VERIFY,

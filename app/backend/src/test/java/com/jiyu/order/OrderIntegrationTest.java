@@ -35,6 +35,14 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
     private JwtTokenProvider jwtTokenProvider;
     @SpyBean
     private ProductSkuMapper skuMapper;
+    @Autowired
+    private com.jiyu.order.service.OrderService orderService;
+    @Autowired
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @Autowired
+    private org.mybatis.spring.SqlSessionTemplate sqlSession;
+    @SpyBean
+    private com.jiyu.order.mapper.OrderItemMapper orderItemMapper;
 
     private String userToken;
     private String otherUserToken;
@@ -67,6 +75,8 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
                 .andExpect(jsonPath("$.data.status").value("PENDING_PAYMENT"))
                 .andExpect(jsonPath("$.data.totalPriceCents").value(399800))
+                .andExpect(jsonPath("$.data.items[0].spec").isMap())
+                .andExpect(jsonPath("$.data.items[0].spec.label").value("order"))
                 .andExpect(jsonPath("$.data.items[0].title").value("订单测试商品-" + productSuffix())).andReturn()
                 .getResponse().getContentAsString();
         long orderId = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree(response).path("data")
@@ -193,8 +203,8 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void staleSkuVersionShouldReturnStockConflict() throws Exception {
-        doAnswer(invocation -> 0).when(skuMapper).deductStock(anyLong(), anyLong(), anyInt());
+    void sufficientStockWithoutUpdateShouldReturnStockConflict() throws Exception {
+        doAnswer(invocation -> 0).when(skuMapper).deductStock(anyLong(), anyInt());
 
         mockMvc.perform(post("/api/orders").header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -208,6 +218,125 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
     }
 
     private String suffix;
+
+    @Test
+    void listsShouldBatchQuantitySumsAndSkipEmptyPages() {
+        jdbcTemplate.update("INSERT INTO cart_item(user_id, sku_id, quantity) VALUES (?, ?, 2), (?, ?, 3)",
+                userId, skuId, userId, secondSkuId);
+        long id = orderService.create(userId, new com.jiyu.order.dto.OrderDtos.CreateOrderRequest(
+                com.jiyu.order.enums.OrderSource.CART, null, null, "batch-count-12345678", "test", "order@example.com", null)).id();
+        org.mockito.Mockito.clearInvocations(orderItemMapper);
+        var page = new com.jiyu.common.web.PageQuery(1, 50);
+        org.assertj.core.api.Assertions.assertThat(orderService.list(userId, page).items())
+                .extracting(com.jiyu.order.dto.OrderDtos.OrderListView::itemCount).containsExactly(5);
+        org.assertj.core.api.Assertions.assertThat(orderService.adminList(page, null).items())
+                .filteredOn(item -> item.id().equals(id)).singleElement()
+                .satisfies(item -> org.assertj.core.api.Assertions.assertThat(item.itemCount()).isEqualTo(5));
+        org.mockito.Mockito.verify(orderItemMapper, org.mockito.Mockito.times(2))
+                .sumQuantities(org.mockito.ArgumentMatchers.anyList());
+        org.mockito.Mockito.clearInvocations(orderItemMapper);
+        org.assertj.core.api.Assertions.assertThat(orderService.list(-1L, page).items()).isEmpty();
+        org.mockito.Mockito.verifyNoInteractions(orderItemMapper);
+    }
+
+    @Test
+    void stockRestorationShouldRespectMaximumAndStillAdvanceVersion() {
+        int max = com.jiyu.product.constants.ProductConstants.MAX_STOCK;
+        jdbcTemplate.update("UPDATE product_sku SET stock = ? WHERE id = ?", max - 1, skuId);
+        Long before = jdbcTemplate.queryForObject("SELECT version FROM product_sku WHERE id = ?", Long.class, skuId);
+        org.assertj.core.api.Assertions.assertThat(skuMapper.restoreStock(skuId, 10, max)).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId)).isEqualTo(max);
+        org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                "SELECT version FROM product_sku WHERE id = ?", Long.class, skuId)).isEqualTo(before + 1);
+    }
+
+    @Test
+    void priceEditBetweenReadAndDeductionShouldStillAllowOrder() throws Exception {
+        doAnswer(invocation -> {
+            jdbcTemplate.update("UPDATE product_sku SET price_cents = price_cents + 100, version = version + 1 WHERE id = ?", skuId);
+            return sqlSession.update("com.jiyu.product.mapper.ProductSkuMapper.deductStock",
+                    java.util.Map.of("id", invocation.getArgument(0), "quantity", invocation.getArgument(1)));
+        }).when(skuMapper).deductStock(anyLong(), anyInt());
+        mockMvc.perform(post("/api/orders").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(createBody("BUY_NOW", skuId, 2, "price-edit-12345678")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.items[0].priceCents").value(199900));
+        org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId)).isEqualTo(8);
+    }
+
+    @Test
+    void expiredOrdersShouldCommitIndividuallyAndRestoreEachStockOnce() throws Exception {
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        long thirdSkuId = insertSku(productId, "第三版", 399900L, 10, "ENABLED");
+        long first = orderService.create(userId, new com.jiyu.order.dto.OrderDtos.CreateOrderRequest(
+                com.jiyu.order.enums.OrderSource.BUY_NOW, skuId, 2, "expire-first-12345678", "test", "order@example.com", null)).id();
+        long second = orderService.create(userId, new com.jiyu.order.dto.OrderDtos.CreateOrderRequest(
+                com.jiyu.order.enums.OrderSource.BUY_NOW, secondSkuId, 3, "expire-second-12345678", "test", "order@example.com", null)).id();
+        long third = orderService.create(userId, new com.jiyu.order.dto.OrderDtos.CreateOrderRequest(
+                com.jiyu.order.enums.OrderSource.BUY_NOW, thirdSkuId, 4, "expire-third-12345678", "test", "order@example.com", null)).id();
+        jdbcTemplate.update("UPDATE orders SET created_at = CURRENT_TIMESTAMP - INTERVAL '3 hours' WHERE id = ?", first);
+        jdbcTemplate.update("UPDATE orders SET created_at = CURRENT_TIMESTAMP - INTERVAL '2 hours' WHERE id = ?", second);
+        jdbcTemplate.update("UPDATE orders SET created_at = CURRENT_TIMESTAMP - INTERVAL '1 hour' WHERE id = ?", third);
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+        try {
+            // 第二单取消和库存一起回滚，第一单已提交，第三单仍应继续处理并提交。
+            doAnswer(invocation -> {
+                if (invocation.<Long>getArgument(0).equals(secondSkuId))
+                    throw new IllegalStateException("test rollback");
+                return sqlSession.update("com.jiyu.product.mapper.ProductSkuMapper.restoreStock",
+                        java.util.Map.of("id", invocation.getArgument(0), "quantity", invocation.getArgument(1),
+                                "maxStock", invocation.getArgument(2)));
+            }).when(skuMapper).restoreStock(anyLong(), anyInt(), anyInt());
+            org.assertj.core.api.Assertions.assertThatCode(orderService::cancelExpiredOrders).doesNotThrowAnyException();
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM orders WHERE id = ?", String.class, first)).isEqualTo("CANCELLED");
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM orders WHERE id = ?", String.class, second)).isEqualTo("PENDING_PAYMENT");
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM orders WHERE id = ?", String.class, third)).isEqualTo("CANCELLED");
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId)).isEqualTo(10);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, secondSkuId)).isEqualTo(7);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, thirdSkuId)).isEqualTo(10);
+            org.mockito.Mockito.reset(skuMapper);
+            orderService.cancelExpiredOrders();
+            orderService.cancelExpiredOrders();
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM orders WHERE id = ?", String.class, first)).isEqualTo("CANCELLED");
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM orders WHERE id = ?", String.class, second)).isEqualTo("CANCELLED");
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM orders WHERE id = ?", String.class, third)).isEqualTo("CANCELLED");
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId)).isEqualTo(10);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, secondSkuId)).isEqualTo(10);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, thirdSkuId)).isEqualTo(10);
+            org.mockito.Mockito.verify(skuMapper, org.mockito.Mockito.times(1)).restoreStock(
+                    secondSkuId, 3, com.jiyu.product.constants.ProductConstants.MAX_STOCK);
+            org.mockito.Mockito.verify(skuMapper, org.mockito.Mockito.never()).restoreStock(
+                    org.mockito.ArgumentMatchers.eq(skuId), anyInt(), anyInt());
+            org.mockito.Mockito.verify(skuMapper, org.mockito.Mockito.never()).restoreStock(
+                    org.mockito.ArgumentMatchers.eq(thirdSkuId), anyInt(), anyInt());
+        } finally {
+            tx.executeWithoutResult(status -> {
+                jdbcTemplate.update("DELETE FROM order_item WHERE order_id IN (?, ?, ?)", first, second, third);
+                jdbcTemplate.update("DELETE FROM orders WHERE id IN (?, ?, ?)", first, second, third);
+                jdbcTemplate.update("DELETE FROM product_sku WHERE product_id = ?", productId);
+                Long category = jdbcTemplate.queryForObject("SELECT category_id FROM product WHERE id = ?", Long.class, productId);
+                jdbcTemplate.update("DELETE FROM product WHERE id = ?", productId);
+                jdbcTemplate.update("DELETE FROM product_category WHERE id = ?", category);
+                jdbcTemplate.update("DELETE FROM sys_user WHERE id = ? OR username = ?", userId, "order-other-" + suffix);
+            });
+        }
+    }
 
     private String productSuffix() {
         return suffix;

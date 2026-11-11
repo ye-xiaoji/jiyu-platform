@@ -80,6 +80,7 @@ class ProductIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         mockMvc.perform(get("/api/products/" + onSaleId)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.skus.length()").value(4))
+                .andExpect(jsonPath("$.data.skus[0].spec").isMap())
                 .andExpect(jsonPath("$.data.skus[0].maxBuyQty").value(0))
                 .andExpect(jsonPath("$.data.skus[1].maxBuyQty").value(10))
                 .andExpect(jsonPath("$.data.skus[2].maxBuyQty").value(10))

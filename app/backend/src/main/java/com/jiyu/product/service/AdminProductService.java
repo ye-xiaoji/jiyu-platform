@@ -3,8 +3,7 @@ package com.jiyu.product.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
@@ -33,7 +32,6 @@ public class AdminProductService {
     private final ProductMapper productMapper;
     private final ProductSkuMapper skuMapper;
     private final CategoryMapper categoryMapper;
-    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public PageResult<AdminProductDtos.ProductListView> page(PageQuery query, Long categoryId, ProductStatus status,
@@ -57,8 +55,8 @@ public class AdminProductService {
         }
         int affected = productMapper.updateAdminProduct(id, request.version(), request.title(), request.subtitle(),
                 request.brand(), request.categoryId(), request.coverUrl(),
-                json(request.images(), objectMapper.createArrayNode()), request.videoUrl(), request.description(),
-                json(request.params(), objectMapper.createObjectNode()), request.scenario(), request.status().name());
+                request.images() == null ? JsonNodeFactory.instance.arrayNode() : request.images(), request.videoUrl(), request.description(),
+                request.params() == null ? JsonNodeFactory.instance.objectNode() : request.params(), request.scenario(), request.status().name());
         ensureProductUpdate(affected, id, request.version());
         return detail(id);
     }
@@ -91,7 +89,7 @@ public class AdminProductService {
         if (current == null)
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         int affected = skuMapper.updateAdminSku(skuId, productId, request.version(), request.specLabel(),
-                json(request.spec(), objectMapper.createObjectNode()), request.priceCents(), request.stock(),
+                request.spec() == null ? JsonNodeFactory.instance.objectNode() : request.spec(), request.priceCents(), request.stock(),
                 request.status().name());
         if (affected == 0) {
             ProductSkuDO latest = skuMapper.selectById(skuId);
@@ -133,8 +131,8 @@ public class AdminProductService {
         String categoryName = categoryMapper.selectNameById(product.getCategoryId());
         return new AdminProductDtos.ProductDetailView(product.getId(), product.getTitle(), product.getSubtitle(),
                 product.getBrand(), product.getCategoryId(), categoryName, product.getCoverUrl(),
-                parseJson(product.getImages(), objectMapper.createArrayNode()), product.getVideoUrl(),
-                product.getDescription(), parseJson(product.getParams(), objectMapper.createObjectNode()),
+                product.getImages() == null ? JsonNodeFactory.instance.arrayNode() : product.getImages(), product.getVideoUrl(),
+                product.getDescription(), product.getParams() == null ? JsonNodeFactory.instance.objectNode() : product.getParams(),
                 product.getScenario(), product.getSales(),
                 product.getFavoriteCount() == null ? 0 : product.getFavoriteCount(),
                 Boolean.TRUE.equals(product.getRecommended()), ProductStatus.valueOf(product.getStatus()),
@@ -147,26 +145,8 @@ public class AdminProductService {
 
     private AdminProductDtos.SkuView toSkuView(ProductSkuDO sku) {
         return new AdminProductDtos.SkuView(sku.getId(), sku.getSpecLabel(),
-                parseJson(sku.getSpec(), objectMapper.createObjectNode()), sku.getPriceCents(), sku.getStock(),
+                sku.getSpec() == null ? JsonNodeFactory.instance.objectNode() : sku.getSpec(), sku.getPriceCents(), sku.getStock(),
                 SkuStatus.valueOf(sku.getStatus()), sku.getVersion());
     }
 
-    private String json(JsonNode value, JsonNode fallback) {
-        try {
-            return objectMapper.writeValueAsString(value == null ? fallback : value);
-        } catch (Exception exception) {
-            throw new RequestValidationException("JSON 字段格式不正确");
-        }
-    }
-
-    private JsonNode parseJson(String value, JsonNode fallback) {
-        if (value == null || value.isBlank())
-            return fallback;
-        try {
-            JsonNode parsed = objectMapper.readTree(value);
-            return parsed == null ? fallback : parsed;
-        } catch (Exception exception) {
-            return fallback;
-        }
-    }
 }

@@ -1,6 +1,9 @@
 package com.jiyu.product.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.jiyu.common.persistence.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,17 +13,19 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("product")
+@TableName(value = "product", autoResultMap = true)
 public class ProductDO extends BaseDO {
     private String title;
     private String subtitle;
     private String brand;
     private Long categoryId;
     private String coverUrl;
-    private String images;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private JsonNode images;
     private String videoUrl;
     private String description;
-    private String params;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private JsonNode params;
     private String scenario;
     private Integer sales;
     private Integer favoriteCount;

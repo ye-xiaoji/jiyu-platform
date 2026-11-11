@@ -10,7 +10,7 @@
       <arg name="coverUrl" column="cover_url" javaType="string"/>
       <arg name="brand" column="brand" javaType="string"/>
       <arg name="specLabel" column="spec_label" javaType="string"/>
-      <arg name="spec" column="spec" javaType="string"/>
+      <arg name="spec" column="spec" javaType="com.fasterxml.jackson.databind.JsonNode" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
       <arg name="unitPriceCents" column="unit_price_cents" javaType="long"/>
       <arg name="productStatus" column="product_status" javaType="string"/>
       <arg name="skuStatus" column="sku_status" javaType="string"/>
@@ -27,7 +27,7 @@
            p.cover_url,
            p.brand,
            s.spec_label,
-           s.spec::text AS spec,
+           s.spec AS spec,
            s.price_cents AS unit_price_cents,
            p.status AS product_status,
            s.status AS sku_status,

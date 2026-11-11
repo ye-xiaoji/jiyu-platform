@@ -268,8 +268,9 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         insertMedia(201L, "media/fresh.png", Timestamp.from(java.time.Instant.now()));
         insertMedia(202L, "media/old.png",
                 Timestamp.from(java.time.Instant.now().minus(java.time.Duration.ofHours(25))));
-        assertThat(mediaService.orphanCount()).isEqualTo(1);
+        assertThat(mediaService.orphanCount()).isEqualTo(2);
         assertThat(mediaService.cleanupOrphans()).isEqualTo(1);
+        assertThat(mediaService.orphanCount()).isEqualTo(1);
         assertThat(old).doesNotExist();
         assertThat(fresh).exists();
         assertThat(mediaService.cleanupOrphans()).isZero();
@@ -340,6 +341,87 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK")).andReturn().getResponse()
                 .getContentAsString();
         return JsonMapper.builder().build().readTree(response).path("data").path("id").asLong();
+    }
+
+    @Test
+    void activeMediaWithSameCreatedAtSortsByIdDescending() {
+        Timestamp createdAt = Timestamp.valueOf("2026-01-01 00:00:00");
+        long first = jdbc.queryForObject("SELECT nextval(pg_get_serial_sequence('media_file', 'id'))", Long.class);
+        long second = jdbc.queryForObject("SELECT nextval(pg_get_serial_sequence('media_file', 'id'))", Long.class);
+        long lower = Math.min(first, second);
+        long higher = Math.max(first, second);
+        insertMedia(lower, "stable-sort-lower.png", createdAt);
+        insertMedia(higher, "stable-sort-higher.png", createdAt);
+
+        assertThat(mediaFileMapper.selectActive().stream()
+                .map(com.jiyu.media.entity.MediaFileDO::getId)
+                .filter(id -> id == lower || id == higher).toList())
+                .containsExactly(higher, lower);
+    }
+
+    @Test
+    void adminPaginationFiltersBeforeLimitAndCountsAllMatchingRows() throws Exception {
+        java.time.Instant base = java.time.Instant.parse("2025-01-01T00:00:00Z");
+        for (long id = 8001; id <= 8008; id++) {
+            insertMedia(id, "page-" + id + ".png", Timestamp.from(base.plusSeconds((id - 8001) / 2)));
+            if (id % 2 == 0)
+                jdbc.update("UPDATE media_file SET media_type = 'VIDEO' WHERE id = ?", id);
+        }
+        // 五种字段均参与引用判断，隐藏内容也构成引用；80060 不得误认作 8006。
+        long post = insertPost("[\"/api/media/8001\"]", "分页引用");
+        jdbc.update("UPDATE post SET video_url = '/api/media/8002', visibility_status = 'HIDDEN' WHERE id = ?", post);
+        long article = insertArticle("分页引用", "![图片](/api/media/8003)");
+        jdbc.update("UPDATE article SET cover_url = '/api/media/8004' WHERE id = ?", article);
+        jdbc.update("UPDATE sys_user SET avatar_url = '/api/media/8005' WHERE id = ?", userId);
+        insertPost("[\"/api/media/80060\"]", "引用边界测试");
+        insertMedia(8009, "deleted.png", Timestamp.from(base));
+        jdbc.update("UPDATE media_file SET deleted_at = CURRENT_TIMESTAMP WHERE id = 8009");
+        java.util.List<Long> all = java.util.stream.LongStream.rangeClosed(8001, 8008).boxed().toList();
+        for (String type : new String[] { "", "IMAGE", "VIDEO" }) {
+            for (String orphan : new String[] { "", "true", "false" }) {
+                for (String sort : new String[] { "", "created_asc", "unknown" }) {
+                    var expected = all.stream()
+                            .filter(id -> type.isEmpty() || (type.equals("VIDEO") == (id % 2 == 0)))
+                            .filter(id -> orphan.isEmpty() || (Boolean.parseBoolean(orphan) == (id >= 8006)))
+                            .sorted(sort.equals("created_asc") ? java.util.Comparator.naturalOrder()
+                                    : java.util.Comparator.reverseOrder()).toList();
+                    for (int size : new int[] { 2, 3 }) {
+                        for (int page : new int[] { 1, 2, 9 }) {
+                            String response = mockMvc.perform(get("/api/admin/media")
+                                    .param("page", String.valueOf(page)).param("size", String.valueOf(size))
+                                    .param("type", type).param("orphan", orphan).param("sort", sort)
+                                    .header("Authorization", "Bearer " + adminToken()))
+                                    .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                                    .andExpect(jsonPath("$.data.total").value(expected.size()))
+                                    .andReturn().getResponse().getContentAsString();
+                            var items = JsonMapper.builder().build().readTree(response).path("data").path("items");
+                            java.util.List<Long> actual = new java.util.ArrayList<>();
+                            for (var item : items) {
+                                long id = item.path("media").path("id").asLong();
+                                actual.add(id);
+                                assertThat(item.path("orphan").asBoolean()).isEqualTo(id >= 8006);
+                                assertThat(item.path("ownerUsername").asText()).isEqualTo(username);
+                            }
+                            assertThat(actual).containsExactlyElementsOf(expected.stream()
+                                    .skip((long) (page - 1) * size).limit(size).toList());
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(mediaService.orphanCount()).isEqualTo(mediaFileMapper.countAdmin(null, true)).isEqualTo(3);
+    }
+
+    @Test
+    void gcCandidatesUseStrictCutoffAndSameReferencePredicates() {
+        java.time.Instant cutoff = java.time.Instant.parse("2025-01-02T00:00:00Z");
+        for (long id = 8101; id <= 8104; id++)
+            insertMedia(id, "cutoff-" + id + ".png", Timestamp.from(cutoff.minusSeconds(1)));
+        jdbc.update("UPDATE media_file SET created_at = ? WHERE id = 8102", Timestamp.from(cutoff));
+        jdbc.update("UPDATE media_file SET created_at = ? WHERE id = 8103", Timestamp.from(cutoff.plusSeconds(1)));
+        insertPost("[\"/api/media/8104\"]", "引用边界测试");
+        assertThat(mediaFileMapper.selectOrphansBefore(cutoff))
+                .extracting(com.jiyu.media.entity.MediaFileDO::getId).containsExactly(8101L);
     }
 
     private void insertMedia(long id, String storageKey, Timestamp createdAt) {

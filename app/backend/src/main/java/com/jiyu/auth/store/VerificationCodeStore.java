@@ -9,16 +9,6 @@ import java.time.Duration;
 public interface VerificationCodeStore {
     void save(CodePurpose purpose, String email, String code, Duration ttl);
 
-    String find(CodePurpose purpose, String email);
-
-    void delete(CodePurpose purpose, String email);
-
-    int incrementAttempts(CodePurpose purpose, String email, Duration ttl);
-
-    boolean isCoolingDown(CodePurpose purpose, String email);
-
-    void markCoolingDown(CodePurpose purpose, String email, Duration ttl);
-
     VerificationCodeCheck verifyAtomically(CodePurpose purpose, String email, String code, int maxAttempts,
             Duration codeTtl, Duration penaltyTtl);
 

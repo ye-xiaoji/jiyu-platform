@@ -3,8 +3,6 @@ package com.jiyu.order.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jiyu.cart.entity.CartItemDO;
 import com.jiyu.cart.mapper.CartItemMapper;
 import com.jiyu.common.error.BizException;
@@ -28,7 +26,12 @@ import com.jiyu.product.mapper.ProductSkuMapper;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import com.jiyu.product.constants.ProductConstants;
+import org.springframework.transaction.support.TransactionTemplate;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -39,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OrderService {
     private static final int ORDER_NO_RETRY_LIMIT = 5;
     private static final int EXPIRED_ORDER_BATCH_SIZE = 100;
@@ -49,7 +53,7 @@ public class OrderService {
     private final ProductSkuMapper skuMapper;
     private final CartItemMapper cartItemMapper;
     private final OrderNoGenerator orderNoGenerator;
-    private final ObjectMapper objectMapper;
+    private final TransactionTemplate transactionTemplate;
 
     @Value("${jiyu.order.pending-expire-minutes:30}")
     private long pendingExpireMinutes;
@@ -110,9 +114,10 @@ public class OrderService {
     public PageResult<OrderDtos.OrderListView> list(Long userId, PageQuery query) {
         IPage<OrderDO> page = orderMapper.selectPage(new Page<>(query.page(), query.size()),
                 new LambdaQueryWrapper<OrderDO>().eq(OrderDO::getUserId, userId).orderByDesc(OrderDO::getCreatedAt));
+        Map<Long, Integer> counts = itemCounts(page.getRecords());
         List<OrderDtos.OrderListView> items = page
                 .getRecords().stream().map(order -> new OrderDtos.OrderListView(order.getId(), order.getOrderNo(),
-                        order.getStatus(), order.getTotalPriceCents(), itemCount(order.getId()), order.getCreatedAt()))
+                        order.getStatus(), order.getTotalPriceCents(), counts.getOrDefault(order.getId(), 0), order.getCreatedAt()))
                 .toList();
         return new PageResult<>(items, page.getCurrent(), page.getSize(), page.getTotal());
     }
@@ -165,9 +170,10 @@ public class OrderService {
         var wrapper = new LambdaQueryWrapper<OrderDO>().eq(status != null, OrderDO::getStatus, status)
                 .orderByDesc(OrderDO::getCreatedAt);
         IPage<OrderDO> page = orderMapper.selectPage(new Page<>(query.page(), query.size()), wrapper);
+        Map<Long, Integer> counts = itemCounts(page.getRecords());
         List<OrderDtos.AdminOrderListView> items = page.getRecords().stream()
                 .map(order -> new OrderDtos.AdminOrderListView(order.getId(), order.getUserId(), order.getOrderNo(),
-                        order.getStatus(), order.getTotalPriceCents(), itemCount(order.getId()), order.getCreatedAt()))
+                        order.getStatus(), order.getTotalPriceCents(), counts.getOrDefault(order.getId(), 0), order.getCreatedAt()))
                 .toList();
         return new PageResult<>(items, page.getCurrent(), page.getSize(), page.getTotal());
     }
@@ -203,17 +209,22 @@ public class OrderService {
     /**
      * 扫描并取消过期未支付订单。
      *
-     * <p>这是单体单实例定时任务；即使多实例同时扫描，条件迁移也只允许一个实例成功回补库存。
+     * <p>扫描不持有批量长事务；逐单提交，多实例仍由条件更新保证仅回补一次。
      */
     @Scheduled(fixedDelay = 60_000)
-    @Transactional
     public void cancelExpiredOrders() {
         Instant cutoff = Instant.now().minus(pendingExpireMinutes, ChronoUnit.MINUTES);
         List<OrderDO> expiredOrders = orderMapper.selectList(new LambdaQueryWrapper<OrderDO>()
                 .eq(OrderDO::getStatus, OrderStatus.PENDING_PAYMENT).lt(OrderDO::getCreatedAt, cutoff)
                 .orderByAsc(OrderDO::getCreatedAt).last("LIMIT " + EXPIRED_ORDER_BATCH_SIZE));
-        for (OrderDO order : expiredOrders)
-            cancelAndRestore(order.getId());
+        for (OrderDO order : expiredOrders) {
+            try {
+                transactionTemplate.executeWithoutResult(status -> cancelAndRestore(order.getId()));
+            } catch (RuntimeException exception) {
+                // 单笔失败留待重试；原始异常消息和堆栈可能携带联系方式，只记录类型摘要。
+                log.warn("过期订单取消失败，orderId={}，异常类型={}", order.getId(), exception.getClass().getSimpleName());
+            }
+        }
     }
 
     /**
@@ -225,7 +236,7 @@ public class OrderService {
         if (order == null || orderMapper.markCancelled(orderId, order.getUserId()) != 1)
             return false;
         for (OrderItemDO item : items(orderId)) {
-            skuMapper.restoreStock(item.getSkuId(), item.getQuantity());
+            skuMapper.restoreStock(item.getSkuId(), item.getQuantity(), ProductConstants.MAX_STOCK);
         }
         return true;
     }
@@ -260,7 +271,7 @@ public class OrderService {
                 || !SkuStatus.ENABLED.name().equals(sku.getStatus())) {
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         }
-        if (quantity == null || quantity < 1 || quantity > 99 || sku.getStock() < quantity) {
+        if (quantity == null || quantity < 1 || quantity > ProductConstants.MAX_BUY_QTY || sku.getStock() < quantity) {
             throw new BizException(ErrorCode.INSUFFICIENT_STOCK);
         }
     }
@@ -285,7 +296,7 @@ public class OrderService {
     }
 
     private void deductStock(PurchaseLine line) {
-        int affected = skuMapper.deductStock(line.sku().getId(), line.sku().getVersion(), line.quantity());
+        int affected = skuMapper.deductStock(line.sku().getId(), line.quantity());
         if (affected == 1)
             return;
         ProductSkuDO current = skuMapper.selectById(line.sku().getId());
@@ -305,7 +316,7 @@ public class OrderService {
             item.setTitleSnapshot(line.product().getTitle());
             item.setCoverUrlSnapshot(line.product().getCoverUrl());
             item.setSpecLabelSnapshot(line.sku().getSpecLabel());
-            item.setSpecSnapshot(parseSpec(line.sku().getSpec()));
+            item.setSpecSnapshot(line.sku().getSpec());
             item.setPriceCentsSnapshot(line.sku().getPriceCents());
             item.setQuantity(line.quantity());
             orderItemMapper.insertSnapshot(item);
@@ -348,8 +359,11 @@ public class OrderService {
         throw new BizException(ErrorCode.ORDER_STATE_INVALID);
     }
 
-    private int itemCount(Long orderId) {
-        return items(orderId).stream().mapToInt(OrderItemDO::getQuantity).sum();
+    private Map<Long, Integer> itemCounts(List<OrderDO> orders) {
+        if (orders.isEmpty())
+            return Map.of();
+        return orderItemMapper.sumQuantities(orders.stream().map(OrderDO::getId).toList()).stream()
+                .collect(Collectors.toMap(row -> row.orderId(), row -> row.quantity()));
     }
 
     private List<OrderItemDO> items(Long orderId) {
@@ -377,16 +391,6 @@ public class OrderService {
                 lineTotal(item.getPriceCentsSnapshot(), item.getQuantity()));
     }
 
-    private JsonNode parseSpec(String value) {
-        if (value == null || value.isBlank())
-            return objectMapper.createObjectNode();
-        try {
-            JsonNode parsed = objectMapper.readTree(value);
-            return parsed == null ? objectMapper.createObjectNode() : parsed;
-        } catch (Exception exception) {
-            return objectMapper.createObjectNode();
-        }
-    }
 
     private long lineTotal(PurchaseLine line) {
         try {
