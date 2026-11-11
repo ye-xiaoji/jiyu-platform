@@ -5,14 +5,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 
 /**
  * 测试专用刷新令牌存储。
  */
-@Component
-@Profile("test")
 public class InMemoryRefreshTokenStore implements RefreshTokenStore {
     private final Map<String, Entry> values = new ConcurrentHashMap<>();
 

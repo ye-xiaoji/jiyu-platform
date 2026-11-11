@@ -1,5 +1,7 @@
 package com.jiyu.ai;
 
+import com.jiyu.TestStoreConfiguration;
+
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jiyu.ai.service.AiService;
@@ -16,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @SpringBootTest(properties = "spring.ai.openai.api-key=not-configured")
 @ActiveProfiles("test")
-@Import(AiTestConfiguration.class)
+@Import({AiTestConfiguration.class, TestStoreConfiguration.class})
 class AiConfigurationGuardTest {
     @Autowired
     private AiService aiService;

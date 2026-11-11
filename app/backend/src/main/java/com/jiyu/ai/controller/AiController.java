@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import com.jiyu.common.security.CurrentUser;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -31,45 +32,42 @@ public class AiController {
 
     @GetMapping("/status")
     public ApiResponse<AiDtos.StatusView> status(Authentication authentication) {
-        return ApiResponse.success(aiService.status(userId(authentication)));
+        return ApiResponse.success(aiService.status(CurrentUser.requireId(authentication)));
     }
 
     @PostMapping("/sessions")
     public ApiResponse<AiDtos.SessionDetail> create(Authentication authentication,
             @Valid @RequestBody(required = false) AiDtos.CreateSessionRequest request) {
-        return ApiResponse.success(aiService.createSession(userId(authentication), request));
+        return ApiResponse.success(aiService.createSession(CurrentUser.requireId(authentication), request));
     }
 
     @GetMapping("/sessions")
     public ApiResponse<PageResult<AiDtos.SessionSummary>> list(Authentication authentication,
             @Valid @ModelAttribute PageQuery query) {
-        return ApiResponse.success(aiService.listSessions(userId(authentication), query));
+        return ApiResponse.success(aiService.listSessions(CurrentUser.requireId(authentication), query));
     }
 
     @GetMapping("/sessions/{id}")
     public ApiResponse<AiDtos.SessionDetail> detail(Authentication authentication, @PathVariable Long id) {
-        return ApiResponse.success(aiService.detail(userId(authentication), id));
+        return ApiResponse.success(aiService.detail(CurrentUser.requireId(authentication), id));
     }
 
     @PostMapping("/sessions/{id}/messages")
     public ApiResponse<AiDtos.SendMessageView> send(Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody AiDtos.SendMessageRequest request) {
-        return ApiResponse.success(aiService.sendMessage(userId(authentication), id, request.content()));
+        return ApiResponse.success(aiService.sendMessage(CurrentUser.requireId(authentication), id, request.content()));
     }
 
     @PostMapping(value = "/sessions/{id}/messages/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody AiDtos.SendMessageRequest request) {
-        return aiService.streamMessage(userId(authentication), id, request.content());
+        return aiService.streamMessage(CurrentUser.requireId(authentication), id, request.content());
     }
 
     @DeleteMapping("/sessions/{id}")
     public ApiResponse<Void> delete(Authentication authentication, @PathVariable Long id) {
-        aiService.deleteSession(userId(authentication), id);
+        aiService.deleteSession(CurrentUser.requireId(authentication), id);
         return ApiResponse.success(null);
     }
 
-    private Long userId(Authentication authentication) {
-        return Long.valueOf(authentication.getName());
-    }
 }

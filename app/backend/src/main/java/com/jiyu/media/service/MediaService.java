@@ -1,5 +1,7 @@
 package com.jiyu.media.service;
 
+import com.jiyu.media.mapper.MediaReferenceMapper;
+
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
@@ -44,6 +46,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 public class MediaService {
     private final MediaFileMapper mediaFileMapper;
+    private final MediaReferenceMapper mediaReferenceMapper;
     private final MediaStorage mediaStorage;
     private final MediaProperties properties;
     private final PlatformTransactionManager transactionManager;
@@ -142,7 +145,7 @@ public class MediaService {
         if (media == null || (!admin && !userId.equals(media.getOwnerId()))) {
             throw new BizException(ErrorCode.MEDIA_NOT_FOUND);
         }
-        if (mediaFileMapper.countReferences(id) > 0) {
+        if (mediaReferenceMapper.countReferences(id) > 0) {
             throw new BizException(ErrorCode.MEDIA_IN_USE);
         }
         try {
@@ -158,8 +161,12 @@ public class MediaService {
         List<MediaFileDO> page = mediaFileMapper.selectAdminPage((long) (query.page() - 1) * query.size(),
                 query.size(), type, orphan, sort);
         Map<Long, List<MediaDtos.ReferenceView>> references = batchReferences(page);
+        Map<Long, Long> referenceCounts = page.isEmpty() ? Map.of() : mediaReferenceMapper
+                .selectCountsByMediaIds(page.stream().map(MediaFileDO::getId).toList()).stream()
+                .collect(Collectors.toMap(com.jiyu.media.projection.MediaReferenceCountRow::mediaId,
+                        com.jiyu.media.projection.MediaReferenceCountRow::referenceCount));
         Map<Long, String> ownerNames = batchOwnerNames(page);
-        List<MediaDtos.AdminView> items = page.stream().map(media -> adminView(media, references, ownerNames)).toList();
+        List<MediaDtos.AdminView> items = page.stream().map(media -> adminView(media, references, ownerNames, referenceCounts)).toList();
         return new PageResult<>(items, query.page(), query.size(), total);
     }
 
@@ -196,7 +203,7 @@ public class MediaService {
     private Map<Long, List<MediaDtos.ReferenceView>> batchReferences(List<MediaFileDO> media) {
         if (media.isEmpty())
             return Collections.emptyMap();
-        return mediaFileMapper.selectReferencesByMediaIds(media.stream().map(MediaFileDO::getId).toList()).stream()
+        return mediaReferenceMapper.selectReferencesByMediaIds(media.stream().map(MediaFileDO::getId).toList()).stream()
                 .collect(
                         Collectors.groupingBy(MediaReferenceRow::getMediaId,
                                 Collectors.mapping(row -> new MediaDtos.ReferenceView(row.getTargetType(),
@@ -213,11 +220,12 @@ public class MediaService {
     }
 
     private MediaDtos.AdminView adminView(MediaFileDO media, Map<Long, List<MediaDtos.ReferenceView>> referencesByMedia,
-            Map<Long, String> ownerNames) {
+            Map<Long, String> ownerNames, Map<Long, Long> referenceCounts) {
         List<MediaDtos.ReferenceView> references = referencesByMedia.getOrDefault(media.getId(),
                 Collections.emptyList());
+        long referenceCount = referenceCounts.getOrDefault(media.getId(), 0L);
         return new MediaDtos.AdminView(view(media), media.getOwnerId(), ownerNames.get(media.getOwnerId()),
-                references.size(), references.isEmpty(), references.isEmpty() ? "未关联" : "已关联", references);
+                referenceCount, referenceCount == 0, referenceCount == 0 ? "未关联" : "已关联", references);
     }
 
     private String absoluteWebUrl(String relativeUrl) {

@@ -9,6 +9,7 @@ import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.product.enums.ProductStatus;
 import com.jiyu.product.enums.SkuStatus;
 import com.jiyu.product.mapper.CategoryMapper;
@@ -38,8 +39,7 @@ public class AdminProductService {
             Boolean recommended) {
         IPage<ProductAdminPageRow> page = productMapper.selectAdminPageQuery(new Page<>(query.page(), query.size()),
                 categoryId, status == null ? null : status.name(), recommended);
-        return new PageResult<>(page.getRecords().stream().map(this::toListView).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, this::toListView);
     }
 
     @Transactional(readOnly = true)

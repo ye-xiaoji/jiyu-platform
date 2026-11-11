@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import com.jiyu.common.security.CurrentUser;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -44,7 +45,7 @@ public class CommunityController {
             @RequestParam(required = false) Long authorId,
             @RequestParam(defaultValue = "latest") @Pattern(regexp = "latest|hot|recommended", message = "排序参数不正确") String sort,
             Authentication authentication) {
-        return ApiResponse.success(postService.listPosts(query, optionalUserId(authentication), authorId, sort));
+        return ApiResponse.success(postService.listPosts(query, CurrentUser.optionalId(authentication), authorId, sort));
     }
 
     /**
@@ -52,7 +53,7 @@ public class CommunityController {
      */
     @GetMapping("/posts/{id}")
     public ApiResponse<CommunityDtos.PostDetailView> postDetail(@PathVariable Long id, Authentication authentication) {
-        return ApiResponse.success(postService.postDetail(id, optionalUserId(authentication)));
+        return ApiResponse.success(postService.postDetail(id, CurrentUser.optionalId(authentication)));
     }
 
     /**
@@ -61,7 +62,7 @@ public class CommunityController {
     @PostMapping("/posts")
     public ApiResponse<CommunityDtos.PostDetailView> createPost(Authentication authentication,
             @Valid @RequestBody CommunityDtos.CreatePostRequest request) {
-        return ApiResponse.success(postService.createPost(userId(authentication), request));
+        return ApiResponse.success(postService.createPost(CurrentUser.requireId(authentication), request));
     }
 
     /**
@@ -70,7 +71,7 @@ public class CommunityController {
     @PutMapping("/posts/{id}")
     public ApiResponse<CommunityDtos.PostDetailView> updatePost(Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody CommunityDtos.CreatePostRequest request) {
-        return ApiResponse.success(postService.updatePost(userId(authentication), id, request));
+        return ApiResponse.success(postService.updatePost(CurrentUser.requireId(authentication), id, request));
     }
 
     /**
@@ -78,7 +79,7 @@ public class CommunityController {
      */
     @DeleteMapping("/posts/{id}")
     public ApiResponse<Void> deletePost(Authentication authentication, @PathVariable Long id) {
-        postService.deletePost(userId(authentication), id);
+        postService.deletePost(CurrentUser.requireId(authentication), id);
         return ApiResponse.success(null);
     }
 
@@ -88,7 +89,7 @@ public class CommunityController {
     @PatchMapping("/posts/{id}/help-status")
     public ApiResponse<CommunityDtos.PostDetailView> updateHelpStatus(Authentication authentication,
             @PathVariable Long id, @Valid @RequestBody CommunityDtos.UpdateHelpStatusRequest request) {
-        return ApiResponse.success(postService.updateHelpStatus(userId(authentication), id, request.status()));
+        return ApiResponse.success(postService.updateHelpStatus(CurrentUser.requireId(authentication), id, request.status()));
     }
 
     /**
@@ -99,7 +100,7 @@ public class CommunityController {
             @RequestParam(required = false) ArticleCategory category, @RequestParam(required = false) Long authorId,
             Authentication authentication) {
         return ApiResponse
-                .success(articleService.listArticles(query, category, optionalUserId(authentication), authorId));
+                .success(articleService.listArticles(query, category, CurrentUser.optionalId(authentication), authorId));
     }
 
     /**
@@ -108,7 +109,7 @@ public class CommunityController {
     @GetMapping("/articles/{id}")
     public ApiResponse<CommunityDtos.ArticleDetailView> articleDetail(@PathVariable Long id,
             Authentication authentication) {
-        return ApiResponse.success(articleService.articleDetail(id, optionalUserId(authentication)));
+        return ApiResponse.success(articleService.articleDetail(id, CurrentUser.optionalId(authentication)));
     }
 
     /**
@@ -117,7 +118,7 @@ public class CommunityController {
     @PostMapping("/articles")
     public ApiResponse<CommunityDtos.ArticleDetailView> createArticle(Authentication authentication,
             @Valid @RequestBody CommunityDtos.CreateArticleRequest request) {
-        return ApiResponse.success(articleService.createArticle(userId(authentication), request));
+        return ApiResponse.success(articleService.createArticle(CurrentUser.requireId(authentication), request));
     }
 
     /**
@@ -126,7 +127,7 @@ public class CommunityController {
     @PutMapping("/articles/{id}")
     public ApiResponse<CommunityDtos.ArticleDetailView> updateArticle(Authentication authentication,
             @PathVariable Long id, @Valid @RequestBody CommunityDtos.CreateArticleRequest request) {
-        return ApiResponse.success(articleService.updateArticle(userId(authentication), id, request));
+        return ApiResponse.success(articleService.updateArticle(CurrentUser.requireId(authentication), id, request));
     }
 
     /**
@@ -134,7 +135,7 @@ public class CommunityController {
      */
     @DeleteMapping("/articles/{id}")
     public ApiResponse<Void> deleteArticle(Authentication authentication, @PathVariable Long id) {
-        articleService.deleteArticle(userId(authentication), id);
+        articleService.deleteArticle(CurrentUser.requireId(authentication), id);
         return ApiResponse.success(null);
     }
 
@@ -145,7 +146,7 @@ public class CommunityController {
     public ApiResponse<PageResult<CommunityDtos.CommentView>> listComments(@Valid @ModelAttribute PageQuery query,
             @RequestParam CommentTargetType targetType, @RequestParam Long targetId, Authentication authentication) {
         return ApiResponse
-                .success(commentService.listComments(query, targetType, targetId, optionalUserId(authentication)));
+                .success(commentService.listComments(query, targetType, targetId, CurrentUser.optionalId(authentication)));
     }
 
     /**
@@ -154,7 +155,7 @@ public class CommunityController {
     @PostMapping("/comments")
     public ApiResponse<CommunityDtos.CommentView> createComment(Authentication authentication,
             @Valid @RequestBody CommunityDtos.CreateCommentRequest request) {
-        return ApiResponse.success(commentService.createComment(userId(authentication), request));
+        return ApiResponse.success(commentService.createComment(CurrentUser.requireId(authentication), request));
     }
 
     /**
@@ -162,15 +163,9 @@ public class CommunityController {
      */
     @DeleteMapping("/comments/{id}")
     public ApiResponse<Void> deleteComment(Authentication authentication, @PathVariable Long id) {
-        commentService.deleteComment(userId(authentication), id);
+        commentService.deleteComment(CurrentUser.requireId(authentication), id);
         return ApiResponse.success(null);
     }
 
-    private Long userId(Authentication authentication) {
-        return Long.valueOf(authentication.getName());
-    }
 
-    private Long optionalUserId(Authentication authentication) {
-        return authentication == null ? null : userId(authentication);
-    }
 }

@@ -7,14 +7,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 
 /**
  * 测试专用验证码存储。
  */
-@Component
-@Profile("test")
 public class InMemoryVerificationCodeStore implements VerificationCodeStore {
     private final Map<String, Entry> codes = new ConcurrentHashMap<>();
 

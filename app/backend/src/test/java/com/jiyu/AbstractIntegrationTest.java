@@ -12,6 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-@Import(AiTestConfiguration.class)
+@Import({AiTestConfiguration.class, TestStoreConfiguration.class})
 public abstract class AbstractIntegrationTest {
 }

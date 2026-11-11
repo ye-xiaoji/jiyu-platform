@@ -24,6 +24,7 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -124,8 +125,7 @@ public class AiService {
         IPage<AiSessionDO> page = sessionMapper.selectPage(new Page<>(query.page(), query.size()),
                 new LambdaQueryWrapper<AiSessionDO>().eq(AiSessionDO::getUserId, userId)
                         .orderByDesc(AiSessionDO::getUpdatedAt).orderByDesc(AiSessionDO::getId));
-        return new PageResult<>(page.getRecords().stream().map(this::toSummary).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, this::toSummary);
     }
 
     @Transactional(readOnly = true)

@@ -8,6 +8,7 @@ import com.jiyu.order.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import com.jiyu.common.security.CurrentUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,7 +32,7 @@ public class OrderController {
     @PostMapping
     public ApiResponse<OrderDtos.OrderDetailView> create(Authentication authentication,
             @Valid @RequestBody OrderDtos.CreateOrderRequest request) {
-        return ApiResponse.success(orderService.create(userId(authentication), request));
+        return ApiResponse.success(orderService.create(CurrentUser.requireId(authentication), request));
     }
 
     /**
@@ -40,7 +41,7 @@ public class OrderController {
     @GetMapping
     public ApiResponse<PageResult<OrderDtos.OrderListView>> list(Authentication authentication,
             @Valid @ModelAttribute PageQuery query) {
-        return ApiResponse.success(orderService.list(userId(authentication), query));
+        return ApiResponse.success(orderService.list(CurrentUser.requireId(authentication), query));
     }
 
     /**
@@ -48,7 +49,7 @@ public class OrderController {
      */
     @GetMapping("/{id}")
     public ApiResponse<OrderDtos.OrderDetailView> detail(Authentication authentication, @PathVariable Long id) {
-        return ApiResponse.success(orderService.detail(userId(authentication), id));
+        return ApiResponse.success(orderService.detail(CurrentUser.requireId(authentication), id));
     }
 
     /**
@@ -57,7 +58,7 @@ public class OrderController {
     @PostMapping("/{id}/pay")
     public ApiResponse<OrderDtos.OrderDetailView> pay(Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody OrderDtos.PayRequest request) {
-        return ApiResponse.success(orderService.pay(userId(authentication), id, request.mockResult()));
+        return ApiResponse.success(orderService.pay(CurrentUser.requireId(authentication), id, request.mockResult()));
     }
 
     /**
@@ -65,10 +66,7 @@ public class OrderController {
      */
     @PostMapping("/{id}/cancel")
     public ApiResponse<OrderDtos.OrderDetailView> cancel(Authentication authentication, @PathVariable Long id) {
-        return ApiResponse.success(orderService.cancel(userId(authentication), id));
+        return ApiResponse.success(orderService.cancel(CurrentUser.requireId(authentication), id));
     }
 
-    private Long userId(Authentication authentication) {
-        return Long.valueOf(authentication.getName());
-    }
 }

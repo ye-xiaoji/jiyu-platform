@@ -7,6 +7,7 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.community.enums.ContentVisibilityStatus;
 import com.jiyu.community.entity.ArticleDO;
 import com.jiyu.community.mapper.ArticleMapper;
@@ -41,8 +42,7 @@ public class AdminContentService {
                 new LambdaQueryWrapper<PostDO>().eq(status != null, PostDO::getVisibilityStatus, status)
                         .orderByDesc(PostDO::getCreatedAt).orderByDesc(PostDO::getId));
         Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(PostDO::getUserId).toList());
-        return new PageResult<>(page.getRecords().stream().map(post -> toPostView(post, authors.get(post.getUserId()))).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, post -> toPostView(post, authors.get(post.getUserId())));
     }
 
     @Transactional(readOnly = true)
@@ -51,8 +51,7 @@ public class AdminContentService {
                 new LambdaQueryWrapper<ArticleDO>().eq(status != null, ArticleDO::getVisibilityStatus, status)
                         .orderByDesc(ArticleDO::getCreatedAt).orderByDesc(ArticleDO::getId));
         Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(ArticleDO::getUserId).toList());
-        return new PageResult<>(page.getRecords().stream().map(article -> toArticleView(article, authors.get(article.getUserId()))).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, article -> toArticleView(article, authors.get(article.getUserId())));
     }
 
     @Transactional(readOnly = true)
@@ -61,8 +60,7 @@ public class AdminContentService {
                 new LambdaQueryWrapper<CommentDO>().eq(status != null, CommentDO::getVisibilityStatus, status)
                         .orderByDesc(CommentDO::getCreatedAt).orderByDesc(CommentDO::getId));
         Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(CommentDO::getUserId).toList());
-        return new PageResult<>(page.getRecords().stream().map(comment -> toCommentView(comment, authors.get(comment.getUserId()))).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, comment -> toCommentView(comment, authors.get(comment.getUserId())));
     }
 
     @Transactional

@@ -1,5 +1,7 @@
 package com.jiyu.interaction.service;
 
+import com.jiyu.media.service.MediaReferenceService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -9,6 +11,7 @@ import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.community.service.PostService;
 import com.jiyu.community.service.ArticleService;
 import com.jiyu.community.enums.ArticleCategory;
@@ -52,6 +55,7 @@ public class MeService {
     private final InteractionService interactionService;
     private final PostService postService;
     private final ArticleService articleService;
+    private final MediaReferenceService mediaReferenceService;
 
     @Transactional(readOnly = true)
     public MeDtos.ProfileView profile(Long userId) {
@@ -65,6 +69,7 @@ public class MeService {
         userMapper.updateProfile(userId, request.nickname() == null ? user.getNickname() : request.nickname(),
                 request.avatarUrl() == null ? user.getAvatarUrl() : request.avatarUrl(),
                 request.bio() == null ? user.getBio() : request.bio(), techDirection);
+        mediaReferenceService.syncUserAvatar(userId, request.avatarUrl() == null ? user.getAvatarUrl() : request.avatarUrl());
         return toProfile(requireUser(userId));
     }
 
@@ -88,13 +93,9 @@ public class MeService {
     public PageResult<MeDtos.CommentView> comments(Long userId, PageQuery query, String sort) {
         IPage<MeCommentPageRow> page = commentMapper.selectMinePage(new Page<>(query.page(), query.size()), userId,
                 sort);
-        return new PageResult<>(
-                page.getRecords().stream()
-                        .map(row -> new MeDtos.CommentView(row.id(), row.targetType(), row.targetId(),
+        return PageResults.of(page, row -> new MeDtos.CommentView(row.id(), row.targetType(), row.targetId(),
                                 row.targetTitle(), Boolean.TRUE.equals(row.targetExists()), row.visibilityStatus(),
-                                row.content(), row.createdAt()))
-                        .toList(),
-                page.getCurrent(), page.getSize(), page.getTotal());
+                                row.content(), row.createdAt()));
     }
 
     @Transactional(readOnly = true)

@@ -7,6 +7,7 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.intent.enums.PurchaseIntentStatus;
 import com.jiyu.intent.entity.PurchaseIntentDO;
 import com.jiyu.intent.mapper.PurchaseIntentMapper;
@@ -57,8 +58,7 @@ public class PurchaseIntentService {
     public PageResult<PurchaseIntentDtos.UserView> listMine(Long userId, PageQuery query) {
         IPage<PurchaseIntentPageRow> page = purchaseIntentMapper.selectUserPage(new Page<>(query.page(), query.size()),
                 userId);
-        return new PageResult<>(page.getRecords().stream().map(this::toUserView).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, this::toUserView);
     }
 
     /**
@@ -87,8 +87,7 @@ public class PurchaseIntentService {
             com.jiyu.intent.enums.PurchaseIntentType type, Long productId) {
         IPage<PurchaseIntentPageRow> page = purchaseIntentMapper.selectAdminPage(new Page<>(query.page(), query.size()),
                 status, type, productId);
-        return new PageResult<>(page.getRecords().stream().map(this::toAdminView).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, this::toAdminView);
     }
 
     /**

@@ -6,6 +6,7 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.user.enums.UserRole;
 import com.jiyu.user.enums.UserStatus;
 import com.jiyu.user.entity.UserDO;
@@ -34,8 +35,7 @@ public class AdminUserService {
         var page = userMapper.selectAdminPage(
                 new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(query.page(), query.size()), status,
                 normalizedKeyword, sort);
-        return new PageResult<>(page.getRecords().stream().map(this::toView).toList(), page.getCurrent(),
-                page.getSize(), page.getTotal());
+        return PageResults.of(page, this::toView);
     }
 
     @Transactional

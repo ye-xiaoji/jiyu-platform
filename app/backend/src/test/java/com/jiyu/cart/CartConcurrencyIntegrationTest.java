@@ -3,6 +3,7 @@ package com.jiyu.cart;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jiyu.ai.AiTestConfiguration;
+import com.jiyu.TestStoreConfiguration;
 import com.jiyu.cart.service.CartService;
 import com.jiyu.cart.entity.CartItemDO;
 import com.jiyu.cart.mapper.CartItemMapper;
@@ -27,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** 验证同一用户与 SKU 并发加购不会丢数量。 */
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(AiTestConfiguration.class)
+@Import({AiTestConfiguration.class, TestStoreConfiguration.class})
 class CartConcurrencyIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;

@@ -63,6 +63,8 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
     private com.jiyu.media.service.MediaService mediaService;
     @Autowired
     private MediaFileMapper mediaFileMapper;
+    @Autowired
+    private com.jiyu.media.service.MediaReferenceService references;
     private String token;
     private long userId;
     private String username;
@@ -232,6 +234,7 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         Files.createDirectories(media2.getParent());
         Files.write(media2, ONE_PIXEL_PNG);
         jdbc.update("UPDATE post SET images = ?::jsonb WHERE text = ?", "[\"/api/media/2\"]", "引用 26");
+        syncPost(postId);
         assertThat(mediaServiceReferenceCount(2L)).isEqualTo(1);
         assertThat(mediaServiceReferenceCount(26L)).isZero();
     }
@@ -290,10 +293,13 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         jdbc.update("UPDATE post SET visibility_status = 'HIDDEN' WHERE id = ?", imagePost);
         long videoPost = insertPost("[]", "新增视频引用");
         jdbc.update("UPDATE post SET video_url = '/api/media/402' WHERE id = ?", videoPost);
+        syncPost(videoPost);
         long cover = insertArticle("新增封面引用", "body");
         jdbc.update("UPDATE article SET cover_url = '/api/media/403' WHERE id = ?", cover);
+        syncArticle(cover);
         insertArticle("新增正文引用", "![图片](/api/media/404)");
         jdbc.update("UPDATE sys_user SET avatar_url = '/api/media/405' WHERE id = ?", userId);
+        references.syncUserAvatar(userId, "/api/media/405");
         for (long id = 401; id <= 405; id++) {
             assertThat(mediaFileMapper.softDeleteIfOrphan(id)).isZero();
             assertThat(mediaFileMapper.selectActiveById(id)).isNotNull();
@@ -370,9 +376,12 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         // 五种字段均参与引用判断，隐藏内容也构成引用；80060 不得误认作 8006。
         long post = insertPost("[\"/api/media/8001\"]", "分页引用");
         jdbc.update("UPDATE post SET video_url = '/api/media/8002', visibility_status = 'HIDDEN' WHERE id = ?", post);
+        syncPost(post);
         long article = insertArticle("分页引用", "![图片](/api/media/8003)");
         jdbc.update("UPDATE article SET cover_url = '/api/media/8004' WHERE id = ?", article);
         jdbc.update("UPDATE sys_user SET avatar_url = '/api/media/8005' WHERE id = ?", userId);
+        syncArticle(article);
+        references.syncUserAvatar(userId, "/api/media/8005");
         insertPost("[\"/api/media/80060\"]", "引用边界测试");
         insertMedia(8009, "deleted.png", Timestamp.from(base));
         jdbc.update("UPDATE media_file SET deleted_at = CURRENT_TIMESTAMP WHERE id = 8009");
@@ -424,6 +433,91 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
                 .extracting(com.jiyu.media.entity.MediaFileDO::getId).containsExactly(8101L);
     }
 
+    @Test
+    void apiWritesReplaceReferencesAndDeletesClearThem() throws Exception {
+        insertMedia(8006L, "api-old.png", Timestamp.from(java.time.Instant.now()));
+        insertMedia(80060L, "api-new.png", Timestamp.from(java.time.Instant.now()));
+        long post = writeContent("/api/posts", "POST",
+                "{\"type\":\"DEVLOG\",\"text\":\"引用测试\",\"images\":[\"/api/media/8006\",\"/api/media/8006\"]}");
+        assertThat(mediaServiceReferenceCount(8006L)).isEqualTo(1);
+        writeContent("/api/posts/" + post, "PUT",
+                "{\"type\":\"DEVLOG\",\"text\":\"引用测试\",\"images\":[\"/api/media/80060\"]}");
+        assertThat(mediaServiceReferenceCount(8006L)).isZero();
+        assertThat(mediaServiceReferenceCount(80060L)).isEqualTo(1);
+        jdbc.update("UPDATE post SET visibility_status = 'HIDDEN' WHERE id = ?", post);
+        assertThat(mediaFileMapper.countAdmin(null, false)).isEqualTo(1);
+        mockMvc.perform(delete("/api/admin/content/posts/" + post).header("Authorization", "Bearer " + adminToken()))
+                .andExpect(jsonPath("$.code").value("OK"));
+        assertThat(mediaServiceReferenceCount(80060L)).isZero();
+        long article = writeContent("/api/articles", "POST",
+                "{\"category\":\"SOFTWARE\",\"title\":\"引用测试\",\"content\":\"![图](/api/media/8006)\",\"coverUrl\":\"/api/media/8006\"}");
+        assertThat(mediaServiceReferenceCount(8006L)).isEqualTo(1);
+        writeContent("/api/articles/" + article, "PUT",
+                "{\"category\":\"SOFTWARE\",\"title\":\"引用测试\",\"content\":\"/api/media/80060\"}");
+        assertThat(mediaServiceReferenceCount(8006L)).isZero();
+        assertThat(mediaServiceReferenceCount(80060L)).isEqualTo(1);
+        mockMvc.perform(delete("/api/articles/" + article).header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.code").value("OK"));
+        assertThat(mediaServiceReferenceCount(80060L)).isZero();
+        assertThat(mediaFileMapper.countAdmin(null, true)).isEqualTo(2);
+    }
+
+    private long writeContent(String path, String method, String body) throws Exception {
+        var result = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .request(org.springframework.http.HttpMethod.valueOf(method), path)
+                .contentType("application/json").content(body).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                .andReturn().getResponse().getContentAsString();
+        return JsonMapper.builder().build().readTree(result).path("data").path("id").asLong();
+    }
+
+    @Test
+    void migrationBackfillMatchesHistoricalPredicatesIncludingDeletedAndHidden() throws Exception {
+        insertMedia(8201L, "backfill.png", Timestamp.from(java.time.Instant.now()));
+        jdbc.update("UPDATE media_file SET deleted_at = CURRENT_TIMESTAMP WHERE id = 8201");
+        long post = insertPost("[\"/api/media/8201\",\"/api/media/8201\"]", "回填测试");
+        jdbc.update("UPDATE post SET visibility_status = 'HIDDEN' WHERE id = ?", post);
+        long article = insertArticle("回填测试", "/api/media/8201 /api/media/82010");
+        references.clear("POST", post);
+        references.clear("ARTICLE", article);
+        var resource = new org.springframework.core.io.ClassPathResource("db/migration/V27__create_media_reference.sql");
+        String migration = resource.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        jdbc.execute(migration.substring(migration.indexOf("INSERT INTO media_reference")));
+        assertThat(mediaServiceReferenceCount(8201L)).isEqualTo(2);
+        assertThat(mediaServiceReferenceCount(82010L)).isZero();
+        // 重放回填不重复插入；展示只 INNER JOIN 实际存在目标。
+        jdbc.execute(migration.substring(migration.indexOf("INSERT INTO media_reference")));
+        assertThat(mediaServiceReferenceCount(8201L)).isEqualTo(2);
+    }
+
+    @Test
+    void danglingTargetsAreNotDisplayedButRemainProtectedByTable() throws Exception {
+        insertMedia(8301L, "dangling.png", Timestamp.from(java.time.Instant.now()));
+        jdbc.update("INSERT INTO media_reference (media_id,target_type,target_id) VALUES (8301,'POST',-1)");
+        mockMvc.perform(get("/api/admin/media").param("orphan", "false")
+                .header("Authorization", "Bearer " + adminToken()))
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].orphan").value(false))
+                .andExpect(jsonPath("$.data.items[0].referenceCount").value(1))
+                .andExpect(jsonPath("$.data.items[0].references").isEmpty());
+        assertThat(mediaFileMapper.softDeleteIfOrphan(8301L)).isZero();
+    }
+
+    @Test
+    void profileApiMaintainsAvatarReferencesAndNullKeepsExistingAvatar() throws Exception {
+        insertMedia(8401L, "avatar.png", Timestamp.from(java.time.Instant.now()));
+        for (String body : List.of("{\"avatarUrl\":\"/api/media/8401\"}", "{\"bio\":\"简介\"}")) {
+            mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/me/profile")
+                    .contentType("application/json").content(body).header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"));
+            assertThat(mediaServiceReferenceCount(8401L)).isEqualTo(1);
+        }
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/me/profile")
+                .contentType("application/json").content("{\"avatarUrl\":\"\"}").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.code").value("OK"));
+        assertThat(mediaServiceReferenceCount(8401L)).isZero();
+    }
+
     private void insertMedia(long id, String storageKey, Timestamp createdAt) {
         jdbc.update(
                 "INSERT INTO media_file (id, owner_id, media_type, storage_key, original_name, mime_type, size_bytes, width, height, version, created_at, updated_at) OVERRIDING SYSTEM VALUE VALUES (?, ?, 'IMAGE', ?, 'fixture.png', 'image/png', ?, 1, 1, 0, ?, ?)",
@@ -438,21 +532,36 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
     }
 
     private long insertPost(String images, String text) {
-        return jdbc.queryForObject(
+        long id = jdbc.queryForObject(
                 "INSERT INTO post (user_id, type, text, images, version, created_at, updated_at) VALUES (?, 'DEVLOG', ?, ?::jsonb, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id",
                 Long.class, userId, text, images);
+        syncPost(id);
+        return id;
     }
 
     private long insertArticle(String title, String content) {
-        return jdbc.queryForObject(
+        long id = jdbc.queryForObject(
                 "INSERT INTO article (user_id, category, title, summary, content, visibility_status) VALUES (?, 'SOFTWARE', ?, '媒体引用测试', ?, 'VISIBLE') RETURNING id",
                 Long.class, userId, title, content);
+        syncArticle(id);
+        return id;
+    }
+
+    private void syncPost(long id) {
+        var row = jdbc.queryForMap("SELECT images::text AS images, video_url FROM post WHERE id = ?", id);
+        try {
+            references.syncPost(id, JsonMapper.builder().build().readValue((String) row.get("images"),
+                    new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), (String) row.get("video_url"));
+        } catch (Exception ex) { throw new IllegalStateException(ex); }
+    }
+
+    private void syncArticle(long id) {
+        var row = jdbc.queryForMap("SELECT cover_url, content FROM article WHERE id = ?", id);
+        references.syncArticle(id, (String) row.get("cover_url"), (String) row.get("content"));
     }
 
     private long mediaServiceReferenceCount(long id) {
-        return jdbc.queryForObject(
-                "SELECT (SELECT COUNT(*) FROM post p WHERE p.images::text ~ ('/api/media/' || ? || '([^0-9]|$)') OR p.video_url = CONCAT('/api/media/', ?)) + (SELECT COUNT(*) FROM article a WHERE a.cover_url = CONCAT('/api/media/', ?) OR a.content ~ ('/api/media/' || ? || '([^0-9]|$)')) + (SELECT COUNT(*) FROM sys_user u WHERE u.avatar_url = CONCAT('/api/media/', ?))",
-                Long.class, id, id, id, id, id);
+        return jdbc.queryForObject("SELECT COUNT(*) FROM media_reference WHERE media_id = ?", Long.class, id);
     }
 
     private String adminToken() {

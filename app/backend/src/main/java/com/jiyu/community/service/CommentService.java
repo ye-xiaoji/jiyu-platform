@@ -8,6 +8,7 @@ import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.community.enums.CommentTargetType;
 import com.jiyu.community.enums.ContentVisibilityStatus;
 import com.jiyu.community.entity.ArticleDO;
@@ -46,9 +47,7 @@ public class CommentService {
                                 "SELECT id FROM comment WHERE visibility_status = 'HIDDEN'"))
                         .orderByAsc(CommentDO::getCreatedAt).orderByAsc(CommentDO::getId));
         Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(CommentDO::getUserId).toList());
-        return new PageResult<>(
-                page.getRecords().stream().map(comment -> toCommentView(comment, currentUserId, authors.get(comment.getUserId()))).toList(),
-                page.getCurrent(), page.getSize(), page.getTotal());
+        return PageResults.of(page, comment -> toCommentView(comment, currentUserId, authors.get(comment.getUserId())));
     }
 
     /**

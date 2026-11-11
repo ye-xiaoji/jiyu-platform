@@ -8,6 +8,7 @@ import com.jiyu.product.service.ProductQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import com.jiyu.common.security.CurrentUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +30,7 @@ public class ProductController {
     @GetMapping
     public ApiResponse<PageResult<ProductDtos.ProductListView>> page(@Valid @ModelAttribute ProductQuery query,
             Authentication authentication) {
-        return ApiResponse.success(productQueryService.page(query, optionalUserId(authentication)));
+        return ApiResponse.success(productQueryService.page(query, CurrentUser.optionalId(authentication)));
     }
 
     /**
@@ -37,10 +38,7 @@ public class ProductController {
      */
     @GetMapping("/{id}")
     public ApiResponse<ProductDtos.ProductDetailView> detail(@PathVariable Long id, Authentication authentication) {
-        return ApiResponse.success(productQueryService.detail(id, optionalUserId(authentication)));
+        return ApiResponse.success(productQueryService.detail(id, CurrentUser.optionalId(authentication)));
     }
 
-    private Long optionalUserId(Authentication authentication) {
-        return authentication == null ? null : Long.valueOf(authentication.getName());
-    }
 }

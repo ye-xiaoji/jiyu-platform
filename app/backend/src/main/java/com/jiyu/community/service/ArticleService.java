@@ -1,5 +1,7 @@
 package com.jiyu.community.service;
 
+import com.jiyu.media.service.MediaReferenceService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -7,6 +9,7 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.community.enums.ArticleCategory;
 import com.jiyu.community.enums.CommentTargetType;
 import com.jiyu.community.enums.ContentVisibilityStatus;
@@ -31,6 +34,7 @@ public class ArticleService {
     private final CommentMapper commentMapper;
     private final InteractionService interactionService;
     private final ContentAuthorResolver authorResolver;
+    private final MediaReferenceService mediaReferenceService;
 
     /**
      * 分页读取文章，分类为空时读取全部文章。
@@ -47,12 +51,8 @@ public class ArticleService {
         Set<Long> likedIds = interactionService.likedIds(currentUserId, LikeTargetType.ARTICLE, articleIds);
         Set<Long> favoritedIds = interactionService.favoritedIds(currentUserId, FavoriteTargetType.ARTICLE, articleIds);
         Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(ArticleDO::getUserId).toList());
-        return new PageResult<>(
-                page.getRecords().stream()
-                        .map(article -> toArticleView(article, currentUserId, likedIds.contains(article.getId()),
-                                favoritedIds.contains(article.getId()), authors.get(article.getUserId())))
-                        .toList(),
-                page.getCurrent(), page.getSize(), page.getTotal());
+        return PageResults.of(page, article -> toArticleView(article, currentUserId, likedIds.contains(article.getId()),
+                                favoritedIds.contains(article.getId()), authors.get(article.getUserId())));
     }
 
     /**
@@ -80,6 +80,7 @@ public class ArticleService {
         article.setSummary(blankToNull(request.summary()));
         article.setContent(request.content());
         articleMapper.insert(article);
+        mediaReferenceService.syncArticle(article.getId(), article.getCoverUrl(), article.getContent());
         return toArticleDetail(article, userId, false, false);
     }
 
@@ -93,6 +94,7 @@ public class ArticleService {
                 blankToNull(request.summary()), blankToNull(request.coverUrl()), request.content());
         if (affected == 0)
             throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+        mediaReferenceService.syncArticle(id, blankToNull(request.coverUrl()), request.content());
         return articleDetail(id, userId);
     }
 
@@ -117,6 +119,7 @@ public class ArticleService {
             return;
         commentMapper.deleteByTarget(CommentTargetType.ARTICLE, id);
         interactionService.clearArticle(id);
+        mediaReferenceService.clear("ARTICLE", id);
         articleMapper.deleteById(id);
     }
 

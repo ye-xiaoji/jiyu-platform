@@ -83,12 +83,12 @@ class SchemaHardeningIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void flywayVersionIs26() {
+    void flywayVersionIs27() {
         assertThat(jdbc.queryForObject("""
                 SELECT version FROM flyway_schema_history
                 WHERE success AND version IS NOT NULL
                 ORDER BY installed_rank DESC LIMIT 1
-                """, String.class)).isEqualTo("26");
+                """, String.class)).isEqualTo("27");
     }
 
     private void assertIndex(String table, String index, String columns) {

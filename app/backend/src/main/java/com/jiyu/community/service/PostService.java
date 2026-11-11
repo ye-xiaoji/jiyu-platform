@@ -1,5 +1,7 @@
 package com.jiyu.community.service;
 
+import com.jiyu.media.service.MediaReferenceService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,6 +13,7 @@ import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.community.enums.CommentTargetType;
 import com.jiyu.community.enums.ContentVisibilityStatus;
 import com.jiyu.community.enums.HelpStatus;
@@ -38,6 +41,7 @@ public class PostService {
     private final ObjectMapper objectMapper;
     private final InteractionService interactionService;
     private final ContentAuthorResolver authorResolver;
+    private final MediaReferenceService mediaReferenceService;
 
     /**
      * 分页读取动态并按白名单排序；匿名访问时 isOwner 恒为 false。
@@ -50,12 +54,8 @@ public class PostService {
         Set<Long> likedIds = interactionService.likedIds(currentUserId, LikeTargetType.POST, postIds);
         Set<Long> favoritedIds = interactionService.favoritedIds(currentUserId, FavoriteTargetType.POST, postIds);
         Map<Long, CommunityDtos.AuthorView> authors = authorResolver.authors(page.getRecords().stream().map(PostDO::getUserId).toList());
-        return new PageResult<>(
-                page.getRecords().stream()
-                        .map(post -> toPostView(post, currentUserId, likedIds.contains(post.getId()),
-                                favoritedIds.contains(post.getId()), authors.get(post.getUserId())))
-                        .toList(),
-                page.getCurrent(), page.getSize(), page.getTotal());
+        return PageResults.of(page, post -> toPostView(post, currentUserId, likedIds.contains(post.getId()),
+                                favoritedIds.contains(post.getId()), authors.get(post.getUserId())));
     }
 
     /**
@@ -86,6 +86,7 @@ public class PostService {
         post.setImages(writeImages(images));
         post.setVideoUrl(videoUrl);
         postMapper.insertCommunityPost(post);
+        mediaReferenceService.syncPost(post.getId(), images, videoUrl);
         return toPostDetail(post, userId, false, false);
     }
 
@@ -108,6 +109,7 @@ public class PostService {
                         : null);
         if (affected == 0)
             throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
+        mediaReferenceService.syncPost(id, images, videoUrl);
         return postDetail(id, userId);
     }
 
@@ -148,6 +150,7 @@ public class PostService {
             return;
         commentMapper.deleteByTarget(CommentTargetType.POST, id);
         interactionService.clearPost(id);
+        mediaReferenceService.clear("POST", id);
         postMapper.deleteById(id);
     }
 

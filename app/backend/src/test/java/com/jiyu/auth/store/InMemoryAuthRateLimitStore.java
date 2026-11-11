@@ -5,14 +5,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 
 /**
  * 测试环境风控计数器，使用同一键锁保证与 Redis 脚本等价的原子语义。
  */
-@Component
-@Profile("test")
 public class InMemoryAuthRateLimitStore implements AuthRateLimitStore {
     private final Map<String, Counter> counters = new ConcurrentHashMap<>();
 

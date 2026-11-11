@@ -6,6 +6,7 @@ import com.jiyu.intent.service.PurchaseIntentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import com.jiyu.common.security.CurrentUser;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,15 +25,12 @@ public class PurchaseIntentController {
     @PostMapping
     public ApiResponse<PurchaseIntentDtos.UserView> create(Authentication authentication,
             @Valid @RequestBody PurchaseIntentDtos.CreateRequest request) {
-        return ApiResponse.success(purchaseIntentService.create(userId(authentication), request));
+        return ApiResponse.success(purchaseIntentService.create(CurrentUser.requireId(authentication), request));
     }
 
     @PostMapping("/{id}/cancel")
     public ApiResponse<PurchaseIntentDtos.UserView> cancel(Authentication authentication, @PathVariable Long id) {
-        return ApiResponse.success(purchaseIntentService.cancel(userId(authentication), id));
+        return ApiResponse.success(purchaseIntentService.cancel(CurrentUser.requireId(authentication), id));
     }
 
-    private Long userId(Authentication authentication) {
-        return Long.valueOf(authentication.getName());
-    }
 }

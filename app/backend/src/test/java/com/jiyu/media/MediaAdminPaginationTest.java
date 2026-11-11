@@ -19,7 +19,8 @@ class MediaAdminPaginationTest {
     @Test
     void onlyPageRowsAreEnrichedWithoutLoadingAllActiveMedia() {
         MediaFileMapper mapper = mock(MediaFileMapper.class);
-        MediaService service = new MediaService(mapper, mock(MediaStorage.class), new MediaProperties(),
+        var references = mock(com.jiyu.media.mapper.MediaReferenceMapper.class);
+        MediaService service = new MediaService(mapper, references, mock(MediaStorage.class), new MediaProperties(),
                 mock(PlatformTransactionManager.class));
         MediaFileDO row = new MediaFileDO();
         row.setId(42L);
@@ -27,25 +28,27 @@ class MediaAdminPaginationTest {
         row.setMediaType(MediaType.IMAGE);
         when(mapper.countAdmin(MediaType.IMAGE, true)).thenReturn(101L);
         when(mapper.selectAdminPage(4L, 2, MediaType.IMAGE, true, "created_asc")).thenReturn(List.of(row));
-        when(mapper.selectReferencesByMediaIds(List.of(42L))).thenReturn(List.of());
+        when(references.selectReferencesByMediaIds(List.of(42L))).thenReturn(List.of());
         when(mapper.selectOwnerUsernames(List.of(7L))).thenReturn(List.of());
 
         var result = service.listAdmin(new PageQuery(3, 2), MediaType.IMAGE, true, "created_asc");
         assertThat(result.total()).isEqualTo(101);
         assertThat(result.items()).hasSize(1);
         assertThat(result.items().getFirst().orphan()).isTrue();
-        var ordered = inOrder(mapper);
+        var ordered = inOrder(mapper, references);
         ordered.verify(mapper).countAdmin(MediaType.IMAGE, true);
         ordered.verify(mapper).selectAdminPage(4L, 2, MediaType.IMAGE, true, "created_asc");
-        ordered.verify(mapper).selectReferencesByMediaIds(List.of(42L));
+        ordered.verify(references).selectReferencesByMediaIds(List.of(42L));
+        ordered.verify(references).selectCountsByMediaIds(List.of(42L));
         ordered.verify(mapper).selectOwnerUsernames(List.of(7L));
-        verifyNoMoreInteractions(mapper);
+        verifyNoMoreInteractions(mapper, references);
     }
 
     @Test
     void emptyPageDoesNotQueryReferencesOrOwners() {
         MediaFileMapper mapper = mock(MediaFileMapper.class);
-        MediaService service = new MediaService(mapper, mock(MediaStorage.class), new MediaProperties(),
+        var references = mock(com.jiyu.media.mapper.MediaReferenceMapper.class);
+        MediaService service = new MediaService(mapper, references, mock(MediaStorage.class), new MediaProperties(),
                 mock(PlatformTransactionManager.class));
         when(mapper.countAdmin(null, null)).thenReturn(3L);
         when(mapper.selectAdminPage(8L, 2, null, null, null)).thenReturn(List.of());
@@ -54,6 +57,6 @@ class MediaAdminPaginationTest {
         assertThat(result.items()).isEmpty();
         verify(mapper).countAdmin(null, null);
         verify(mapper).selectAdminPage(8L, 2, null, null, null);
-        verifyNoMoreInteractions(mapper);
+        verifyNoMoreInteractions(mapper, references);
     }
 }

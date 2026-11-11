@@ -6,6 +6,7 @@ import com.jiyu.common.web.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import com.jiyu.common.security.CurrentUser;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -29,7 +30,7 @@ public class CartController {
      */
     @GetMapping
     public ApiResponse<CartDtos.CartView> list(Authentication authentication) {
-        return ApiResponse.success(cartService.list(userId(authentication)));
+        return ApiResponse.success(cartService.list(CurrentUser.requireId(authentication)));
     }
 
     /**
@@ -38,7 +39,7 @@ public class CartController {
     @PostMapping("/items")
     public ApiResponse<CartDtos.AddItemView> add(Authentication authentication,
             @Valid @RequestBody CartDtos.AddItemRequest request) {
-        return ApiResponse.success(cartService.add(userId(authentication), request.skuId(), request.quantity()));
+        return ApiResponse.success(cartService.add(CurrentUser.requireId(authentication), request.skuId(), request.quantity()));
     }
 
     /**
@@ -47,7 +48,7 @@ public class CartController {
     @PatchMapping("/items/{id}")
     public ApiResponse<Void> update(Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody CartDtos.UpdateItemRequest request) {
-        cartService.update(userId(authentication), id, request.quantity());
+        cartService.update(CurrentUser.requireId(authentication), id, request.quantity());
         return ApiResponse.success(null);
     }
 
@@ -56,7 +57,7 @@ public class CartController {
      */
     @DeleteMapping("/items/{id}")
     public ApiResponse<Void> remove(Authentication authentication, @PathVariable Long id) {
-        cartService.remove(userId(authentication), id);
+        cartService.remove(CurrentUser.requireId(authentication), id);
         return ApiResponse.success(null);
     }
 
@@ -65,11 +66,8 @@ public class CartController {
      */
     @DeleteMapping
     public ApiResponse<Void> clear(Authentication authentication) {
-        cartService.clear(userId(authentication));
+        cartService.clear(CurrentUser.requireId(authentication));
         return ApiResponse.success(null);
     }
 
-    private Long userId(Authentication authentication) {
-        return Long.valueOf(authentication.getName());
-    }
 }

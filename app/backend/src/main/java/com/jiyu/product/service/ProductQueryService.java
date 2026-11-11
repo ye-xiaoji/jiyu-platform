@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageResults;
 import com.jiyu.interaction.service.InteractionService;
 import com.jiyu.interaction.enums.FavoriteTargetType;
 import com.jiyu.product.constants.ProductConstants;
@@ -45,9 +46,7 @@ public class ProductQueryService {
                 query);
         var productIds = result.getRecords().stream().map(ProductPageRow::id).toList();
         var favoritedIds = interactionService.favoritedIds(currentUserId, FavoriteTargetType.PRODUCT, productIds);
-        return new PageResult<>(
-                result.getRecords().stream().map(row -> toListView(row, favoritedIds.contains(row.id()))).toList(),
-                result.getCurrent(), result.getSize(), result.getTotal());
+        return PageResults.of(result, row -> toListView(row, favoritedIds.contains(row.id())));
     }
 
     /**
