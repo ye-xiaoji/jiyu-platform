@@ -7,11 +7,6 @@ import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
-import com.jiyu.community.enums.ContentVisibilityStatus;
-import com.jiyu.community.entity.ArticleDO;
-import com.jiyu.community.mapper.ArticleMapper;
-import com.jiyu.community.entity.PostDO;
-import com.jiyu.community.mapper.PostMapper;
 import com.jiyu.interaction.enums.FavoriteTargetType;
 import com.jiyu.interaction.enums.LikeTargetType;
 import com.jiyu.interaction.entity.ContentLikeDO;
@@ -19,7 +14,9 @@ import com.jiyu.interaction.mapper.ContentLikeMapper;
 import com.jiyu.interaction.entity.FavoriteDO;
 import com.jiyu.interaction.mapper.FavoriteMapper;
 import com.jiyu.interaction.dto.InteractionDtos;
-import com.jiyu.product.mapper.ProductMapper;
+import com.jiyu.product.service.ProductAvailabilityService;
+import com.jiyu.community.service.PostCounterService;
+import com.jiyu.community.service.ArticleCounterService;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -36,9 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class InteractionService {
     private final ContentLikeMapper contentLikeMapper;
     private final FavoriteMapper favoriteMapper;
-    private final PostMapper postMapper;
-    private final ArticleMapper articleMapper;
-    private final ProductMapper productMapper;
+    private final PostCounterService postCounterService;
+    private final ArticleCounterService articleCounterService;
+    private final ProductAvailabilityService productAvailabilityService;
 
     /**
      * 点赞接口采用状态切换；插入冲突不会重复增加计数，删除命中才会减少计数。
@@ -145,21 +142,17 @@ public class InteractionService {
 
     private void ensureLikeTarget(LikeTargetType targetType, Long targetId) {
         boolean exists = targetType == LikeTargetType.POST
-                ? postMapper.selectOne(new LambdaQueryWrapper<PostDO>().eq(PostDO::getId, targetId)
-                        .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)) != null
-                : articleMapper.selectOne(new LambdaQueryWrapper<ArticleDO>().eq(ArticleDO::getId, targetId)
-                        .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)) != null;
+                ? postCounterService.existsVisible(targetId)
+                : articleCounterService.existsVisible(targetId);
         if (!exists)
             throw new BizException(ErrorCode.CONTENT_NOT_FOUND);
     }
 
     private void ensureFavoriteTarget(FavoriteTargetType targetType, Long targetId) {
         boolean exists = switch (targetType) {
-        case POST -> postMapper.selectOne(new LambdaQueryWrapper<PostDO>().eq(PostDO::getId, targetId)
-                .eq(PostDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)) != null;
-        case ARTICLE -> articleMapper.selectOne(new LambdaQueryWrapper<ArticleDO>().eq(ArticleDO::getId, targetId)
-                .eq(ArticleDO::getVisibilityStatus, ContentVisibilityStatus.VISIBLE)) != null;
-        case PRODUCT -> productMapper.selectById(targetId) != null;
+        case POST -> postCounterService.existsVisible(targetId);
+        case ARTICLE -> articleCounterService.existsVisible(targetId);
+        case PRODUCT -> productAvailabilityService.findProduct(targetId) != null;
         };
         if (!exists) {
             throw new BizException(targetType == FavoriteTargetType.PRODUCT ? ErrorCode.PRODUCT_NOT_FOUND
@@ -169,45 +162,45 @@ public class InteractionService {
 
     private void incrementLikeCount(LikeTargetType targetType, Long targetId) {
         if (targetType == LikeTargetType.POST)
-            postMapper.incrementLikeCount(targetId);
+            postCounterService.incrementLikeCount(targetId);
         else
-            articleMapper.incrementLikeCount(targetId);
+            articleCounterService.incrementLikeCount(targetId);
     }
 
     private void decrementLikeCount(LikeTargetType targetType, Long targetId) {
         if (targetType == LikeTargetType.POST)
-            postMapper.decrementLikeCount(targetId);
+            postCounterService.decrementLikeCount(targetId);
         else
-            articleMapper.decrementLikeCount(targetId);
+            articleCounterService.decrementLikeCount(targetId);
     }
 
     private int likeCount(LikeTargetType targetType, Long targetId) {
         if (targetType == LikeTargetType.POST)
-            return postMapper.selectById(targetId).getLikeCount();
-        return articleMapper.selectById(targetId).getLikeCount();
+            return postCounterService.likeCount(targetId);
+        return articleCounterService.likeCount(targetId);
     }
 
     private void incrementFavoriteCount(FavoriteTargetType targetType, Long targetId) {
         switch (targetType) {
-        case POST -> postMapper.incrementFavoriteCount(targetId);
-        case ARTICLE -> articleMapper.incrementFavoriteCount(targetId);
-        case PRODUCT -> productMapper.incrementFavoriteCount(targetId);
+        case POST -> postCounterService.incrementFavoriteCount(targetId);
+        case ARTICLE -> articleCounterService.incrementFavoriteCount(targetId);
+        case PRODUCT -> productAvailabilityService.incrementFavoriteCount(targetId);
         }
     }
 
     private void decrementFavoriteCount(FavoriteTargetType targetType, Long targetId) {
         switch (targetType) {
-        case POST -> postMapper.decrementFavoriteCount(targetId);
-        case ARTICLE -> articleMapper.decrementFavoriteCount(targetId);
-        case PRODUCT -> productMapper.decrementFavoriteCount(targetId);
+        case POST -> postCounterService.decrementFavoriteCount(targetId);
+        case ARTICLE -> articleCounterService.decrementFavoriteCount(targetId);
+        case PRODUCT -> productAvailabilityService.decrementFavoriteCount(targetId);
         }
     }
 
     private int favoriteCount(FavoriteTargetType targetType, Long targetId) {
         return switch (targetType) {
-        case POST -> postMapper.selectById(targetId).getFavoriteCount();
-        case ARTICLE -> articleMapper.selectById(targetId).getFavoriteCount();
-        case PRODUCT -> productMapper.selectById(targetId).getFavoriteCount();
+        case POST -> postCounterService.favoriteCount(targetId);
+        case ARTICLE -> articleCounterService.favoriteCount(targetId);
+        case PRODUCT -> (int) productAvailabilityService.favoriteCount(targetId);
         };
     }
 }

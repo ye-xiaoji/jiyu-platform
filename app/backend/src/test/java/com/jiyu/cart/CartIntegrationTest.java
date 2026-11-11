@@ -73,6 +73,8 @@ class CartIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.items[0].subtotalCents").value(999500))
                 .andExpect(jsonPath("$.data.totalPriceCents").value(999500))
                 .andExpect(jsonPath("$.data.items[0].stock").doesNotExist());
+        org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                "SELECT stock FROM product_sku WHERE id = ?", Integer.class, availableSkuId)).isEqualTo(5);
         mockMvc.perform(post("/api/cart/items").header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"skuId\":" + availableSkuId + ",\"quantity\":1}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("INSUFFICIENT_STOCK"));

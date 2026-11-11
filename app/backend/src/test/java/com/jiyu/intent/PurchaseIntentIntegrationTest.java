@@ -158,6 +158,25 @@ class PurchaseIntentIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"));
     }
 
+    @Test
+    void missingOrForeignSkuShouldKeepValidationAndNotCreateIntent() throws Exception {
+        mockMvc.perform(post("/api/purchase-intents").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"productId\":" + productId + ",\"skuId\":9223372036854775807,\"type\":\"PURCHASE\",\"message\":\"test\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("SKU_UNAVAILABLE"));
+        long foreignProductId = jdbcTemplate.queryForObject("SELECT product_id FROM product_sku WHERE id = ?", Long.class, skuId);
+        // 将已有 SKU 关联到另一商品，验证归属检查而非仅检查 SKU 存在。
+        long anotherProduct = jdbcTemplate.queryForObject(
+                "INSERT INTO product(title, category_id, cover_url, status) SELECT 'foreign', category_id, cover_url, 'ON_SALE' FROM product WHERE id = ? RETURNING id",
+                Long.class, productId);
+        jdbcTemplate.update("UPDATE product_sku SET product_id = ? WHERE id = ?", anotherProduct, skuId);
+        mockMvc.perform(post("/api/purchase-intents").header("Authorization", "Bearer " + userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"productId\":" + foreignProductId + ",\"skuId\":" + skuId + ",\"type\":\"PURCHASE\",\"message\":\"test\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("SKU_UNAVAILABLE"));
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM purchase_intent WHERE product_id = ?", Long.class, productId)).isZero();
+    }
+
     private int stock() {
         return jdbcTemplate.queryForObject("SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId);
     }

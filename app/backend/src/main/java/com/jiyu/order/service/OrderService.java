@@ -3,8 +3,8 @@ package com.jiyu.order.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.jiyu.cart.entity.CartItemDO;
-import com.jiyu.cart.mapper.CartItemMapper;
+import com.jiyu.cart.service.CartCheckoutService;
+import com.jiyu.cart.service.CartCheckoutService.CartLine;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.common.web.PageQuery;
@@ -17,12 +17,11 @@ import com.jiyu.order.entity.OrderItemDO;
 import com.jiyu.order.mapper.OrderItemMapper;
 import com.jiyu.order.mapper.OrderMapper;
 import com.jiyu.order.dto.OrderDtos;
+import com.jiyu.product.service.ProductAvailabilityService;
+import com.jiyu.product.service.ProductAvailabilityService.SkuSnapshot;
+import com.jiyu.product.service.ProductAvailabilityService.ProductSnapshot;
 import com.jiyu.product.enums.ProductStatus;
 import com.jiyu.product.enums.SkuStatus;
-import com.jiyu.product.entity.ProductDO;
-import com.jiyu.product.mapper.ProductMapper;
-import com.jiyu.product.entity.ProductSkuDO;
-import com.jiyu.product.mapper.ProductSkuMapper;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -49,9 +48,8 @@ public class OrderService {
 
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
-    private final ProductMapper productMapper;
-    private final ProductSkuMapper skuMapper;
-    private final CartItemMapper cartItemMapper;
+    private final ProductAvailabilityService productAvailabilityService;
+    private final CartCheckoutService cartCheckoutService;
     private final OrderNoGenerator orderNoGenerator;
     private final TransactionTemplate transactionTemplate;
 
@@ -71,7 +69,7 @@ public class OrderService {
 
         List<PurchaseLine> lines;
         if (request.source() == OrderSource.CART) {
-            List<CartItemDO> cartItems = cartItemMapper.selectForUpdateByUserId(userId);
+            List<CartLine> cartItems = cartCheckoutService.lockLines(userId);
             replay = findByRequest(userId, request.idempotencyKey());
             if (replay != null)
                 return toDetail(replay);
@@ -144,7 +142,7 @@ public class OrderService {
             throwTransitionFailure(userId, orderId);
         }
         for (OrderItemDO item : items(orderId)) {
-            if (productMapper.incrementSales(item.getProductId(), item.getQuantity()) != 1)
+            if (productAvailabilityService.addSales(item.getProductId(), item.getQuantity()) != 1)
                 throw new BizException(ErrorCode.INTERNAL_ERROR, "商品销量更新失败");
         }
         return toDetail(requireOrder(userId, orderId));
@@ -236,42 +234,42 @@ public class OrderService {
         if (order == null || orderMapper.markCancelled(orderId, order.getUserId()) != 1)
             return false;
         for (OrderItemDO item : items(orderId)) {
-            skuMapper.restoreStock(item.getSkuId(), item.getQuantity(), ProductConstants.MAX_STOCK);
+            productAvailabilityService.restoreStock(item.getSkuId(), item.getQuantity());
         }
         return true;
     }
 
     private PurchaseLine prepareBuyNowLine(OrderDtos.CreateOrderRequest request) {
-        ProductSkuDO sku = skuMapper.selectById(request.skuId());
+        SkuSnapshot sku = productAvailabilityService.findSku(request.skuId());
         if (sku == null)
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
-        ProductDO product = requireProduct(sku.getProductId());
+        ProductSnapshot product = requireProduct(sku.productId());
         ensurePurchasable(product, sku, request.quantity());
         return new PurchaseLine(sku, product, request.quantity());
     }
 
-    private PurchaseLine toPurchaseLine(CartItemDO cartItem) {
-        ProductSkuDO sku = skuMapper.selectById(cartItem.getSkuId());
+    private PurchaseLine toPurchaseLine(CartLine cartItem) {
+        SkuSnapshot sku = productAvailabilityService.findSku(cartItem.skuId());
         if (sku == null)
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
-        ProductDO product = requireProduct(sku.getProductId());
-        ensurePurchasable(product, sku, cartItem.getQuantity());
-        return new PurchaseLine(sku, product, cartItem.getQuantity());
+        ProductSnapshot product = requireProduct(sku.productId());
+        ensurePurchasable(product, sku, cartItem.quantity());
+        return new PurchaseLine(sku, product, cartItem.quantity());
     }
 
-    private ProductDO requireProduct(Long productId) {
-        ProductDO product = productMapper.selectById(productId);
+    private ProductSnapshot requireProduct(Long productId) {
+        ProductSnapshot product = productAvailabilityService.findProduct(productId);
         if (product == null)
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         return product;
     }
 
-    private void ensurePurchasable(ProductDO product, ProductSkuDO sku, Integer quantity) {
-        if (!ProductStatus.ON_SALE.name().equals(product.getStatus())
-                || !SkuStatus.ENABLED.name().equals(sku.getStatus())) {
+    private void ensurePurchasable(ProductSnapshot product, SkuSnapshot sku, Integer quantity) {
+        if (!ProductStatus.ON_SALE.name().equals(product.status())
+                || !SkuStatus.ENABLED.name().equals(sku.status())) {
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         }
-        if (quantity == null || quantity < 1 || quantity > ProductConstants.MAX_BUY_QTY || sku.getStock() < quantity) {
+        if (quantity == null || quantity < 1 || quantity > ProductConstants.MAX_BUY_QTY || sku.stock() < quantity) {
             throw new BizException(ErrorCode.INSUFFICIENT_STOCK);
         }
     }
@@ -289,19 +287,16 @@ public class OrderService {
     }
 
     private void consumeCart(Long userId, List<PurchaseLine> lines) {
-        for (PurchaseLine line : lines) {
-            cartItemMapper.delete(new LambdaQueryWrapper<CartItemDO>().eq(CartItemDO::getUserId, userId)
-                    .eq(CartItemDO::getSkuId, line.sku().getId()));
-        }
+        cartCheckoutService.removeLines(userId, lines.stream().map(line -> line.sku().id()).toList());
     }
 
     private void deductStock(PurchaseLine line) {
-        int affected = skuMapper.deductStock(line.sku().getId(), line.quantity());
+        int affected = productAvailabilityService.deductStock(line.sku().id(), line.quantity());
         if (affected == 1)
             return;
-        ProductSkuDO current = skuMapper.selectById(line.sku().getId());
-        if (current == null || !SkuStatus.ENABLED.name().equals(current.getStatus())
-                || current.getStock() < line.quantity()) {
+        SkuSnapshot current = productAvailabilityService.findSku(line.sku().id());
+        if (current == null || !SkuStatus.ENABLED.name().equals(current.status())
+                || current.stock() < line.quantity()) {
             throw new BizException(ErrorCode.INSUFFICIENT_STOCK);
         }
         throw new BizException(ErrorCode.ORDER_STOCK_CONFLICT);
@@ -311,13 +306,13 @@ public class OrderService {
         for (PurchaseLine line : lines) {
             OrderItemDO item = new OrderItemDO();
             item.setOrderId(orderId);
-            item.setSkuId(line.sku().getId());
-            item.setProductId(line.product().getId());
-            item.setTitleSnapshot(line.product().getTitle());
-            item.setCoverUrlSnapshot(line.product().getCoverUrl());
-            item.setSpecLabelSnapshot(line.sku().getSpecLabel());
-            item.setSpecSnapshot(line.sku().getSpec());
-            item.setPriceCentsSnapshot(line.sku().getPriceCents());
+            item.setSkuId(line.sku().id());
+            item.setProductId(line.product().id());
+            item.setTitleSnapshot(line.product().title());
+            item.setCoverUrlSnapshot(line.product().coverUrl());
+            item.setSpecLabelSnapshot(line.sku().specLabel());
+            item.setSpecSnapshot(line.sku().spec());
+            item.setPriceCentsSnapshot(line.sku().priceCents());
             item.setQuantity(line.quantity());
             orderItemMapper.insertSnapshot(item);
         }
@@ -394,7 +389,7 @@ public class OrderService {
 
     private long lineTotal(PurchaseLine line) {
         try {
-            return Math.multiplyExact(line.sku().getPriceCents(), (long) line.quantity());
+            return Math.multiplyExact(line.sku().priceCents(), (long) line.quantity());
         } catch (ArithmeticException exception) {
             throw new BizException(ErrorCode.ORDER_AMOUNT_INVALID);
         }
@@ -416,6 +411,6 @@ public class OrderService {
         }
     }
 
-    private record PurchaseLine(ProductSkuDO sku, ProductDO product, int quantity) {
+    private record PurchaseLine(SkuSnapshot sku, ProductSnapshot product, int quantity) {
     }
 }

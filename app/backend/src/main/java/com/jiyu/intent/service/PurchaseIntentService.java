@@ -13,10 +13,9 @@ import com.jiyu.intent.entity.PurchaseIntentDO;
 import com.jiyu.intent.mapper.PurchaseIntentMapper;
 import com.jiyu.intent.projection.PurchaseIntentPageRow;
 import com.jiyu.intent.dto.PurchaseIntentDtos;
+import com.jiyu.product.service.ProductAvailabilityService;
 import com.jiyu.product.enums.ProductStatus;
 import com.jiyu.product.enums.SkuStatus;
-import com.jiyu.product.mapper.ProductMapper;
-import com.jiyu.product.mapper.ProductSkuMapper;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,9 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class PurchaseIntentService {
+    private final ProductAvailabilityService productAvailabilityService;
     private final PurchaseIntentMapper purchaseIntentMapper;
-    private final ProductMapper productMapper;
-    private final ProductSkuMapper productSkuMapper;
 
     /**
      * 创建或复用当前用户同商品同类型的待处理意向，唯一索引覆盖并发重复提交。
@@ -111,14 +109,14 @@ public class PurchaseIntentService {
     }
 
     private void ensureProductAndSku(Long productId, Long skuId) {
-        var product = productMapper.selectById(productId);
-        if (product == null || !ProductStatus.ON_SALE.name().equals(product.getStatus())) {
+        var product = productAvailabilityService.findProduct(productId);
+        if (product == null || !ProductStatus.ON_SALE.name().equals(product.status())) {
             throw new BizException(ErrorCode.PRODUCT_NOT_FOUND);
         }
         if (skuId != null) {
-            var sku = productSkuMapper.selectById(skuId);
-            if (sku == null || !productId.equals(sku.getProductId())
-                    || !SkuStatus.ENABLED.name().equals(sku.getStatus())) {
+            var sku = productAvailabilityService.findSku(skuId);
+            if (sku == null || !productId.equals(sku.productId())
+                    || !SkuStatus.ENABLED.name().equals(sku.status())) {
                 throw new BizException(ErrorCode.SKU_UNAVAILABLE);
             }
         }

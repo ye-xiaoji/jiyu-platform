@@ -122,6 +122,60 @@ class MvcArchitectureTest {
         assertTrue(JAVA_ALIASES.contains("int"));
     }
 
+    @Test
+    void firstCrossModuleBoundariesDoNotReferenceForeignMappers() throws IOException {
+        List<String> violations = new ArrayList<>();
+        try (var files = Files.walk(MAIN_JAVA)) {
+            files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
+                String text = read(path);
+                if (violatesFirstModuleBoundary(packageName(text), text))
+                    violations.add(path + ": forbidden cross-module mapper dependency");
+                // MeService 的个人中心聚合留待后续轮次，本轮只保留这一具体类的例外。
+                if (!path.equals(MAIN_JAVA.resolve("com/jiyu/interaction/service/MeService.java"))
+                        && violatesInteractionModuleBoundary(packageName(text), text))
+                    violations.add(path + ": forbidden interaction mapper dependency");
+            });
+        }
+        assertTrue(violations.isEmpty(), String.join("\n", violations));
+    }
+
+    @Test
+    void firstModuleBoundaryExamplesAllowOwnMapperAndRejectForeignFqcn() {
+        assertFalse(violatesFirstModuleBoundary("com.jiyu.cart.service", "import com.jiyu.cart.mapper.CartItemMapper;"));
+        assertTrue(violatesFirstModuleBoundary("com.jiyu.cart.service", "import com.jiyu.product.mapper.ProductMapper;"));
+        assertTrue(violatesFirstModuleBoundary("com.jiyu.order.service", "com.jiyu.cart.mapper.CartItemMapper mapper;"));
+        assertTrue(violatesFirstModuleBoundary("com.jiyu.intent.service", "import static com.jiyu.product.mapper.ProductMapper.member;"));
+        assertTrue(violatesFirstModuleBoundary("com.jiyu.community.service", "import com.jiyu.user.mapper.UserMapper;"));
+        assertFalse(violatesFirstModuleBoundary("com.jiyu.community.service", "import com.jiyu.user.service.UserAccountService;"));
+    }
+
+    @Test
+    void interactionBoundaryAllowsServicesAndOwnMappersButRejectsForeignMappers() {
+        String owner = "com.jiyu.interaction.service";
+        assertFalse(violatesInteractionModuleBoundary(owner, "import com.jiyu.interaction.mapper.FavoriteMapper;"));
+        assertFalse(violatesInteractionModuleBoundary(owner, "import com.jiyu.community.service.PostCounterService;"));
+        assertFalse(violatesInteractionModuleBoundary(owner, "import com.jiyu.product.service.ProductAvailabilityService;"));
+        assertTrue(violatesInteractionModuleBoundary(owner, "import com.jiyu.community.mapper.PostMapper;"));
+        assertTrue(violatesInteractionModuleBoundary(owner, "import static com.jiyu.community.mapper.ArticleMapper.member;"));
+        assertTrue(violatesInteractionModuleBoundary(owner, "com.jiyu.product.mapper.ProductMapper mapper;"));
+        assertFalse(violatesInteractionModuleBoundary("com.jiyu.community.service", "import com.jiyu.community.mapper.PostMapper;"));
+    }
+
+    private static boolean violatesInteractionModuleBoundary(String owner, String text) {
+        return owner.matches("com\\.jiyu\\.interaction\\.service(?:\\..*)?")
+                && Pattern.compile("com\\.jiyu\\.(community|product)\\.mapper\\.").matcher(text).find();
+    }
+
+    private static boolean violatesFirstModuleBoundary(String owner, String text) {
+        // 购物车自身 Mapper 仍允许；本批只禁止指定跨模块引用，含静态 import 和内联 FQCN。
+        if (owner.matches("com\\.jiyu\\.(cart|order|intent)\\.service(?:\\..*)?")) {
+            String foreign = owner.startsWith("com.jiyu.cart.") ? "product" : "product|cart";
+            return Pattern.compile("com\\.jiyu\\.(" + foreign + ")\\.mapper\\.").matcher(text).find();
+        }
+        return owner.matches("com\\.jiyu\\.community\\.service(?:\\..*)?")
+                && Pattern.compile("com\\.jiyu\\.user\\.mapper\\.").matcher(text).find();
+    }
+
     private static boolean violatesOneWayDependency(String packageName, String text) {
         if (packageName.endsWith(".controller") && BUSINESS_MAPPER_REFERENCE.matcher(text).matches()) {
             return true;

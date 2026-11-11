@@ -277,6 +277,17 @@ class CommunityIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("正文过长"));
     }
 
+    @Test
+    void postAuthorFallbackShouldMatchInDetailAndBatchList() throws Exception {
+        long postId = createPost(userToken, "PROJECT", "author fallback");
+        jdbcTemplate.update("UPDATE post SET user_id = ? WHERE id = ?", Long.MAX_VALUE, postId);
+        mockMvc.perform(get("/api/posts/" + postId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.author.username").value("unknown"))
+                .andExpect(jsonPath("$.data.author.nickname").value("未知用户"));
+        mockMvc.perform(get("/api/posts")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[?(@.id == " + postId + ")].author.username").value(org.hamcrest.Matchers.hasItem("unknown")));
+    }
+
     private long insertUser(String username, String email) {
         return jdbcTemplate.queryForObject(
                 "INSERT INTO sys_user(username, email, password_hash, nickname, role, status, email_verified) VALUES (?, ?, 'test', '社区用户', 'USER', 'NORMAL', TRUE) RETURNING id",

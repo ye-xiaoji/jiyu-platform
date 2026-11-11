@@ -9,13 +9,12 @@ import com.jiyu.cart.dto.CartDtos;
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
 import com.jiyu.product.constants.ProductConstants;
+import com.jiyu.product.service.ProductAvailabilityService;
+import com.jiyu.product.service.ProductAvailabilityService.SkuSnapshot;
+import com.jiyu.product.service.ProductAvailabilityService.ProductSnapshot;
 import com.jiyu.product.enums.ProductStatus;
 import com.jiyu.product.enums.SkuStatus;
 import com.jiyu.product.enums.StockLevel;
-import com.jiyu.product.entity.ProductDO;
-import com.jiyu.product.mapper.ProductMapper;
-import com.jiyu.product.entity.ProductSkuDO;
-import com.jiyu.product.mapper.ProductSkuMapper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,9 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class CartService {
+    private final ProductAvailabilityService productAvailabilityService;
     private final CartItemMapper cartItemMapper;
-    private final ProductMapper productMapper;
-    private final ProductSkuMapper skuMapper;
 
     /**
      * 读取当前用户的购物车，失效条目保留并以状态标记。
@@ -49,10 +47,10 @@ public class CartService {
      */
     @Transactional
     public CartDtos.AddItemView add(Long userId, Long skuId, int quantity) {
-        ProductSkuDO sku = requireSku(skuId);
-        ProductDO product = requireProduct(sku.getProductId());
+        SkuSnapshot sku = requireSku(skuId);
+        ProductSnapshot product = requireProduct(sku.productId());
         ensurePurchasable(product, sku);
-        int maxQuantity = Math.min(sku.getStock(), ProductConstants.MAX_BUY_QTY);
+        int maxQuantity = Math.min(sku.stock(), ProductConstants.MAX_BUY_QTY);
         ensureQuantity(quantity, maxQuantity);
         int updated = cartItemMapper.incrementQuantity(userId, skuId, quantity, maxQuantity);
         if (updated == 0) {
@@ -72,10 +70,10 @@ public class CartService {
     @Transactional
     public void update(Long userId, Long itemId, int quantity) {
         CartItemDO item = requireItem(userId, itemId);
-        ProductSkuDO sku = requireSku(item.getSkuId());
-        ProductDO product = requireProduct(sku.getProductId());
+        SkuSnapshot sku = requireSku(item.getSkuId());
+        ProductSnapshot product = requireProduct(sku.productId());
         ensurePurchasable(product, sku);
-        ensureQuantity(quantity, Math.min(sku.getStock(), ProductConstants.MAX_BUY_QTY));
+        ensureQuantity(quantity, Math.min(sku.stock(), ProductConstants.MAX_BUY_QTY));
         item.setQuantity(quantity);
         if (cartItemMapper.updateById(item) != 1)
             throw new BizException(ErrorCode.VERSION_CONFLICT);
@@ -115,23 +113,23 @@ public class CartService {
         return item;
     }
 
-    private ProductSkuDO requireSku(Long skuId) {
-        ProductSkuDO sku = skuMapper.selectById(skuId);
+    private SkuSnapshot requireSku(Long skuId) {
+        SkuSnapshot sku = productAvailabilityService.findSku(skuId);
         if (sku == null)
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         return sku;
     }
 
-    private ProductDO requireProduct(Long productId) {
-        ProductDO product = productMapper.selectById(productId);
+    private ProductSnapshot requireProduct(Long productId) {
+        ProductSnapshot product = productAvailabilityService.findProduct(productId);
         if (product == null)
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         return product;
     }
 
-    private void ensurePurchasable(ProductDO product, ProductSkuDO sku) {
-        if (!ProductStatus.ON_SALE.name().equals(product.getStatus())
-                || !SkuStatus.ENABLED.name().equals(sku.getStatus())) {
+    private void ensurePurchasable(ProductSnapshot product, SkuSnapshot sku) {
+        if (!ProductStatus.ON_SALE.name().equals(product.status())
+                || !SkuStatus.ENABLED.name().equals(sku.status())) {
             throw new BizException(ErrorCode.SKU_UNAVAILABLE);
         }
     }

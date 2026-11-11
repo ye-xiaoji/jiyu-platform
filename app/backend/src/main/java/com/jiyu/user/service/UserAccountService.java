@@ -7,6 +7,8 @@ import com.jiyu.user.enums.UserStatus;
 import com.jiyu.user.entity.UserDO;
 import com.jiyu.user.mapper.UserMapper;
 import java.util.Locale;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -76,6 +78,11 @@ public class UserAccountService {
 
     public UserDO findById(Long id) {
         return userMapper.selectById(id);
+    }
+
+    /** 批量读取用户资料；空集合不发 SQL。 */
+    public List<UserDO> findByIds(Collection<Long> ids) {
+        return ids.isEmpty() ? List.of() : userMapper.selectBatchIds(ids);
     }
 
     public UserDO findByEmail(String email) {

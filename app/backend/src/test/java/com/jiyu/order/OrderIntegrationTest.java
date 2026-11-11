@@ -77,6 +77,9 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.totalPriceCents").value(399800))
                 .andExpect(jsonPath("$.data.items[0].spec").isMap())
                 .andExpect(jsonPath("$.data.items[0].spec.label").value("order"))
+                .andExpect(jsonPath("$.data.items[0].coverUrl").value("https://example.com/order.png"))
+                .andExpect(jsonPath("$.data.items[0].specLabel").value("标准版"))
+                .andExpect(jsonPath("$.data.items[0].priceCents").value(199900))
                 .andExpect(jsonPath("$.data.items[0].title").value("订单测试商品-" + productSuffix())).andReturn()
                 .getResponse().getContentAsString();
         long orderId = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree(response).path("data")
@@ -329,6 +332,63 @@ class OrderIntegrationTest extends AbstractIntegrationTest {
             tx.executeWithoutResult(status -> {
                 jdbcTemplate.update("DELETE FROM order_item WHERE order_id IN (?, ?, ?)", first, second, third);
                 jdbcTemplate.update("DELETE FROM orders WHERE id IN (?, ?, ?)", first, second, third);
+                jdbcTemplate.update("DELETE FROM product_sku WHERE product_id = ?", productId);
+                Long category = jdbcTemplate.queryForObject("SELECT category_id FROM product WHERE id = ?", Long.class, productId);
+                jdbcTemplate.update("DELETE FROM product WHERE id = ?", productId);
+                jdbcTemplate.update("DELETE FROM product_category WHERE id = ?", category);
+                jdbcTemplate.update("DELETE FROM sys_user WHERE id = ? OR username = ?", userId, "order-other-" + suffix);
+            });
+        }
+    }
+
+    @Test
+    void concurrentCartReplayAndPayCancelShouldConsumeAndRestoreAtMostOnce() throws Exception {
+        jdbcTemplate.update("INSERT INTO cart_item(user_id, sku_id, quantity) VALUES (?, ?, 2)", userId, skuId);
+        var request = new com.jiyu.order.dto.OrderDtos.CreateOrderRequest(
+                com.jiyu.order.enums.OrderSource.CART, null, null, "race-cart-12345678", "test", "order@example.com", null);
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var start = new java.util.concurrent.CountDownLatch(1);
+            var first = executor.submit(() -> { start.await(); return orderService.create(userId, request).id(); });
+            var second = executor.submit(() -> { start.await(); return orderService.create(userId, request).id(); });
+            start.countDown();
+            long orderId = first.get(20, java.util.concurrent.TimeUnit.SECONDS);
+            org.assertj.core.api.Assertions.assertThat(second.get(20, java.util.concurrent.TimeUnit.SECONDS)).isEqualTo(orderId);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId)).isEqualTo(8);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM cart_item WHERE user_id = ?", Integer.class, userId)).isZero();
+            var race = new java.util.concurrent.CountDownLatch(1);
+            var pay = executor.submit(() -> {
+                race.await();
+                try { orderService.pay(userId, orderId, com.jiyu.order.enums.MockPaymentResult.SUCCESS); return true; }
+                catch (com.jiyu.common.error.BizException exception) {
+                    org.assertj.core.api.Assertions.assertThat(exception.getErrorCode()).isEqualTo(com.jiyu.common.error.ErrorCode.ORDER_STATE_INVALID);
+                    return false;
+                }
+            });
+            var cancel = executor.submit(() -> {
+                race.await();
+                try { orderService.cancel(userId, orderId); return true; }
+                catch (com.jiyu.common.error.BizException exception) {
+                    org.assertj.core.api.Assertions.assertThat(exception.getErrorCode()).isEqualTo(com.jiyu.common.error.ErrorCode.ORDER_STATE_INVALID);
+                    return false;
+                }
+            });
+            race.countDown();
+            boolean paid = pay.get(20, java.util.concurrent.TimeUnit.SECONDS);
+            org.assertj.core.api.Assertions.assertThat(cancel.get(20, java.util.concurrent.TimeUnit.SECONDS)).isEqualTo(!paid);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT stock FROM product_sku WHERE id = ?", Integer.class, skuId)).isEqualTo(paid ? 8 : 10);
+            org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                    "SELECT sales FROM product WHERE id = ?", Integer.class, productId)).isEqualTo(paid ? 2 : 0);
+        } finally {
+            tx.executeWithoutResult(status -> {
+                jdbcTemplate.update("DELETE FROM order_item WHERE order_id IN (SELECT id FROM orders WHERE user_id = ?)", userId);
+                jdbcTemplate.update("DELETE FROM orders WHERE user_id = ?", userId);
+                jdbcTemplate.update("DELETE FROM cart_item WHERE user_id = ?", userId);
                 jdbcTemplate.update("DELETE FROM product_sku WHERE product_id = ?", productId);
                 Long category = jdbcTemplate.queryForObject("SELECT category_id FROM product WHERE id = ?", Long.class, productId);
                 jdbcTemplate.update("DELETE FROM product WHERE id = ?", productId);
