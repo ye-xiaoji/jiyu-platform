@@ -6,6 +6,7 @@ package com.jiyu.common.error;
  * <p>业务错误码由对应业务模块按需扩充，不在公共枚举中一次性穷举；默认文案可直接展示给用户，保持口语化。
  */
 public enum ErrorCode {
+    EMAIL_SEND_FAILED("验证码发送失败，请稍后重试"),
     INTERNAL_ERROR("系统内部错误"),
     VALIDATION_ERROR("参数校验失败"),
     // —— 账号与认证 ——
