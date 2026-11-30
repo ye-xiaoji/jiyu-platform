@@ -1,6 +1,7 @@
 package com.jiyu.media.storage;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 
 /**
@@ -9,12 +10,14 @@ import java.nio.file.Path;
 public interface MediaStorage {
     Path createTemp() throws IOException;
 
-    void save(Path temp, String storageKey) throws IOException;
+    void save(Path temp, String storageKey, String contentType) throws IOException;
 
 
     void delete(String storageKey) throws IOException;
 
     boolean exists(String storageKey);
 
-    Path resolve(String storageKey) throws IOException;
+    InputStream open(String storageKey, long offset, long length) throws IOException;
+
+    long size(String storageKey) throws IOException;
 }

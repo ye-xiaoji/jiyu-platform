@@ -5,11 +5,8 @@ import com.jiyu.common.web.ApiResponse;
 import com.jiyu.media.service.MediaService;
 import com.jiyu.media.entity.MediaFileDO;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -43,8 +40,7 @@ public class MediaController {
     public ResponseEntity<Resource> read(@PathVariable Long id,
             @RequestHeader(value = "Range", required = false) String range) throws IOException {
         MediaFileDO media = mediaService.getActive(id);
-        Path path = mediaService.readPath(id);
-        long length = Files.size(path);
+        long length = mediaService.size(id);
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.CONTENT_TYPE, media.getMimeType());
         headers.set(HttpHeaders.CONTENT_LENGTH, String.valueOf(length));
@@ -62,13 +58,10 @@ public class MediaController {
             long end = requested.end();
             headers.set(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + length);
             headers.set(HttpHeaders.CONTENT_LENGTH, String.valueOf(end - start + 1));
-            InputStream stream = Files.newInputStream(path);
-            stream.skipNBytes(start);
             return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).headers(headers)
-                    .body(new org.springframework.core.io.InputStreamResource(
-                            new BoundedInputStream(stream, end - start + 1)));
+                    .body(new InputStreamResource(mediaService.open(id, start, end - start + 1)));
         }
-        return ResponseEntity.ok().headers(headers).body(new FileSystemResource(path));
+        return ResponseEntity.ok().headers(headers).body(new InputStreamResource(mediaService.open(id, 0, length)));
     }
 
     private ByteRange parseRange(String header, long length) {
@@ -106,35 +99,4 @@ public class MediaController {
         return ApiResponse.success(null);
     }
 
-    private static final class BoundedInputStream extends InputStream {
-        private final InputStream delegate;
-        private long remaining;
-
-        private BoundedInputStream(InputStream delegate, long remaining) {
-            this.delegate = delegate;
-            this.remaining = remaining;
-        }
-
-        public int read() throws IOException {
-            if (remaining <= 0)
-                return -1;
-            int value = delegate.read();
-            if (value >= 0)
-                remaining--;
-            return value;
-        }
-
-        public int read(byte[] bytes, int offset, int length) throws IOException {
-            if (remaining <= 0)
-                return -1;
-            int count = delegate.read(bytes, offset, (int) Math.min(length, remaining));
-            if (count > 0)
-                remaining -= count;
-            return count;
-        }
-
-        public void close() throws IOException {
-            delegate.close();
-        }
-    }
 }

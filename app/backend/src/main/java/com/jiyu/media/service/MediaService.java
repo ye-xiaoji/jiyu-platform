@@ -100,7 +100,7 @@ public class MediaService {
             YearMonth month = YearMonth.now();
             storageKey = String.format("%04d/%02d/%s.%s", month.getYear(), month.getMonthValue(), UUID.randomUUID(),
                     extension);
-            mediaStorage.save(temp, storageKey);
+            mediaStorage.save(temp, storageKey, mime);
             temp = null;
             MediaFileDO media = new MediaFileDO();
             media.setOwnerId(ownerId);
@@ -130,13 +130,14 @@ public class MediaService {
         return media;
     }
 
-    public Path readPath(Long id) {
+    public long size(Long id) throws IOException {
         MediaFileDO media = getActive(id);
-        try {
-            return mediaStorage.resolve(media.getStorageKey());
-        } catch (IOException ex) {
-            throw new BizException(ErrorCode.MEDIA_NOT_FOUND);
-        }
+        return mediaStorage.size(media.getStorageKey());
+    }
+
+    public InputStream open(Long id, long offset, long length) throws IOException {
+        MediaFileDO media = getActive(id);
+        return mediaStorage.open(media.getStorageKey(), offset, length);
     }
 
     @Transactional

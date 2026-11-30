@@ -72,6 +72,12 @@ jiyu:
       # 初始密码留空则跳过管理员初始化
       initial-password: ${ADMIN_INITIAL_PASSWORD:}
   media:
+    storage: ${JIYU_MEDIA_STORAGE:local}
+    s3-endpoint: ${JIYU_MEDIA_S3_ENDPOINT:}
+    s3-bucket: ${JIYU_MEDIA_S3_BUCKET:}
+    s3-access-key: ${JIYU_MEDIA_S3_ACCESS_KEY:}
+    s3-secret-key: ${JIYU_MEDIA_S3_SECRET_KEY:}
+    s3-region: ${JIYU_MEDIA_S3_REGION:us-east-1}
     root: ${JIYU_MEDIA_ROOT:var/media}
     # 引用页里写回前端的基址（动态/文章里的媒体 URL 拼接用）
     web-base-url: ${JIYU_WEB_BASE_URL:http://localhost:5173}
