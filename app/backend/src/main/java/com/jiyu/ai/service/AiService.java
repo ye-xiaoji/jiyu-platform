@@ -81,6 +81,7 @@ public class AiService {
             "更便宜", "还有哪些");
 
     private final ChatModel chatModel;
+    private final PythonAiClient pythonClient;
     private final AiProperties properties;
     private final AiQuotaStore quotaStore;
     private final ObjectMapper objectMapper;
@@ -137,6 +138,7 @@ public class AiService {
     }
 
     public AiDtos.SendMessageView sendMessage(Long userId, Long sessionId, String content) {
+        if (pythonEngine()) return sendPython(userId, sessionId, content);
         TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
         // 校验和用户消息在调用模型前提交；失败日志再单独提交，保留原有失败可追溯语义。
         PreparedCall prepared = transactionTemplate.execute(transaction -> prepareCall(userId, sessionId, content));
@@ -182,6 +184,7 @@ public class AiService {
 
     @Transactional(noRollbackFor = BizException.class)
     public SseEmitter streamMessage(Long userId, Long sessionId, String content) {
+        if (pythonEngine()) return streamPython(userId, sessionId, content);
         SseEmitter emitter = new SseEmitter(properties.getReadTimeout().toMillis() + 5000);
         PreparedCall prepared;
         try {
@@ -215,6 +218,144 @@ public class AiService {
         state.subscription().set(subscription);
         if (state.terminal().get())
             subscription.dispose();
+        return emitter;
+    }
+
+
+    /** Python 调用只复用校验、历史和配额准备，不构建 Java 检索或 Prompt。 */
+    private ExternalCall prepareExternalCall(Long userId, Long sessionId, String content) {
+        if (!isConfigured()) throw new BizException(ErrorCode.AI_NOT_CONFIGURED);
+        AiSessionDO session = requireOwnedSession(userId, sessionId);
+        if (content == null || content.isBlank()) throw new BizException(ErrorCode.VALIDATION_ERROR);
+        if (content.length() > properties.getMessageMaxLength()) throw new BizException(ErrorCode.AI_MESSAGE_TOO_LONG);
+        List<AiMessageDO> history = loadMessages(sessionId);
+        if (history.size() >= properties.getSessionMessageMax()) throw new BizException(ErrorCode.AI_SESSION_MESSAGE_LIMIT);
+        LocalDate day = today();
+        if (quotaStore.current(userId, day) >= properties.getDailyQuota()) throw new BizException(ErrorCode.AI_QUOTA_EXCEEDED);
+        AiMessageDO user = newMessage(sessionId, AiMessageRole.USER, content, 0, 0, List.of(), false);
+        messageMapper.insertMessage(user);
+        if (history.isEmpty()) sessionMapper.updateTitle(sessionId, titleOf(content));
+        quotaStore.increment(userId, day, quotaTtl());
+        var messages = history.subList(Math.max(0, history.size() - MAX_HISTORY_MESSAGES), history.size()).stream()
+                .map(item -> new PythonAiClient.History(item.getRole() == AiMessageRole.USER ? "user" : "assistant", item.getContent())).toList();
+        return new ExternalCall(user, new PythonAiClient.Request(userId, sessionId, content,
+                session.getContextProductId(), messages, java.util.UUID.randomUUID().toString()));
+    }
+
+    private AiDtos.SendMessageView sendPython(Long userId, Long sessionId, String content) {
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        ExternalCall call = tx.execute(status -> prepareExternalCall(userId, sessionId, content));
+        long started = System.nanoTime();
+        PythonAiClient.Result result;
+        try {
+            result = pythonClient.chat(call.request());
+        } catch (Exception failure) {
+            tx.executeWithoutResult(status -> recordCall(userId, sessionId, AiCallStatus.FAILED,
+                    "AI_UNAVAILABLE", TokenUsage.ZERO, elapsedMillis(started)));
+            log.info("Python AI user={} session={} trace={} status=FAILED latencyMs={}",
+                    userId, sessionId, call.request().trace_id(), elapsedMillis(started));
+            throw new BizException(ErrorCode.AI_UNAVAILABLE);
+        }
+        TokenUsage tokens = new TokenUsage(result.promptTokens(), result.completionTokens(), 0);
+        AiMessageDO assistant = newMessage(sessionId, AiMessageRole.ASSISTANT, result.content(),
+                tokens.promptTokens(), tokens.completionTokens(), result.sources(), false);
+        tx.executeWithoutResult(status -> {
+            messageMapper.insertMessage(assistant);
+            sessionMapper.touch(sessionId);
+            recordCall(userId, sessionId, AiCallStatus.SUCCESS, null, tokens, elapsedMillis(started));
+        });
+        log.info("Python AI user={} session={} trace={} status=SUCCESS latencyMs={} promptTokens={} completionTokens={}",
+                userId, sessionId, call.request().trace_id(), elapsedMillis(started), tokens.promptTokens(), tokens.completionTokens());
+        return new AiDtos.SendMessageView(sessionId, toMessage(call.userMessage()), toMessage(assistant));
+    }
+
+    private record ExternalCall(AiMessageDO userMessage, PythonAiClient.Request request) {}
+
+    /** 所有终态共用一个互斥区，避免取消、超时与 done 重复落库。 */
+    private final class ExternalStream implements PythonAiClient.Handler {
+        private final ExternalCall call;
+        private final SseEmitter emitter;
+        private final long started = System.nanoTime();
+        private final StringBuilder answer = new StringBuilder();
+        private boolean terminal;
+        private PythonAiClient.StreamHandle handle;
+        private ExternalStream(ExternalCall call, SseEmitter emitter) { this.call = call; this.emitter = emitter; }
+        synchronized void attach(PythonAiClient.StreamHandle value) {
+            handle = value;
+            if (terminal) value.cancel();
+        }
+        @Override public synchronized void delta(String text) {
+            if (terminal) return;
+            answer.append(text);
+            try { emitter.send(SseEmitter.event().name("delta").data(new AiDtos.StreamDelta(text))); }
+            catch (Exception failure) { fail(false); }
+        }
+        @Override public synchronized void done(PythonAiClient.Result result) {
+            if (terminal) return;
+            if (answer.toString().isBlank()) { fail(true); return; }
+            try {
+                AiMessageDO assistant = newMessage(call.request().session_id(), AiMessageRole.ASSISTANT,
+                        answer.toString(), result.promptTokens(), result.completionTokens(), result.sources(), false);
+                persist(assistant, result, AiCallStatus.SUCCESS);
+                terminal = true;
+                try { emitter.send(SseEmitter.event().name("done").data(new AiDtos.StreamDone(assistant.getId(),
+                        result.sources(), result.promptTokens(), result.completionTokens()))); }
+                catch (Exception ignored) { /* 消息已提交，发送失败不再重复保存。 */ }
+                emitter.complete();
+            } catch (Exception failure) { fail(true); }
+        }
+        @Override public synchronized void error(String code, String message) { fail(true); }
+        synchronized void fail(boolean notify) {
+            if (terminal) return;
+            terminal = true;
+            if (handle != null) handle.cancel();
+            var result = new PythonAiClient.Result(null, List.of(), 0, 0);
+            AiMessageDO partial = answer.isEmpty() ? null : newMessage(call.request().session_id(), AiMessageRole.ASSISTANT,
+                    answer.toString(), 0, 0, List.of(), true);
+            try { persist(partial, result, AiCallStatus.FAILED); }
+            finally {
+                if (notify) sendStreamError(emitter, "AI_UNAVAILABLE", "AI 服务暂时不可用");
+                emitter.complete();
+            }
+        }
+        private void persist(AiMessageDO message, PythonAiClient.Result result, AiCallStatus status) {
+            new TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
+                if (message != null) { messageMapper.insertMessage(message); sessionMapper.touch(call.request().session_id()); }
+                recordCall(call.request().user_id(), call.request().session_id(), status,
+                        status == AiCallStatus.SUCCESS ? null : "AI_UNAVAILABLE",
+                        new TokenUsage(result.promptTokens(), result.completionTokens(), 0), elapsedMillis(started));
+            });
+            log.info("Python AI user={} session={} trace={} status={} latencyMs={} promptTokens={} completionTokens={}",
+                    call.request().user_id(), call.request().session_id(), call.request().trace_id(), status,
+                    elapsedMillis(started), result.promptTokens(), result.completionTokens());
+        }
+    }
+
+    private SseEmitter streamPython(Long userId, Long sessionId, String content) {
+        SseEmitter emitter = new SseEmitter(properties.getReadTimeout().toMillis() + 5000);
+        ExternalCall call;
+        try { call = prepareExternalCall(userId, sessionId, content); }
+        catch (BizException failure) {
+            CompletableFuture.runAsync(() -> {
+                sendStreamError(emitter, failure.getErrorCode().name(), failure.getMessage()); emitter.complete();
+            });
+            return emitter;
+        }
+        ExternalStream state = new ExternalStream(call, emitter);
+        emitter.onTimeout(() -> state.fail(true));
+        emitter.onError(error -> state.fail(false));
+        emitter.onCompletion(() -> state.fail(false));
+        Runnable start = () -> {
+            try { state.attach(pythonClient.stream(call.request(), state)); }
+            catch (Exception failure) { state.fail(true); }
+        };
+        // 用户消息先提交，避免异步回调先于会话或用户消息提交。
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() { Thread.startVirtualThread(start); }
+                    });
+        } else start.run();
         return emitter;
     }
 
@@ -505,7 +646,15 @@ public class AiService {
         return String.format(java.util.Locale.ROOT, "%d.%02d", cents / 100, cents % 100);
     }
 
+    private boolean pythonEngine() {
+        if (!"java".equals(properties.getEngine()) && !"python".equals(properties.getEngine()))
+            throw new BizException(ErrorCode.AI_UNAVAILABLE);
+        return "python".equals(properties.getEngine());
+    }
+
     private boolean isConfigured() {
+        if (pythonEngine()) return properties.getPythonBaseUrl() != null && !properties.getPythonBaseUrl().isBlank()
+                && properties.getPythonInternalSecret() != null && !properties.getPythonInternalSecret().isBlank();
         String apiKey = configuredApiKey;
         return apiKey != null && !apiKey.isBlank() && !"not-configured".equals(apiKey);
     }

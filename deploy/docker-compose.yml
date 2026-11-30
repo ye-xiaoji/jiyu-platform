@@ -51,6 +51,9 @@ services:
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+      JIYU_AI_ENGINE: ${JIYU_AI_ENGINE:-java}
+      JIYU_AI_PYTHON_BASE_URL: http://ai:8000
+      JIYU_AI_PYTHON_INTERNAL_SECRET: ${INTERNAL_HMAC_SECRET}
       JIYU_MEDIA_ROOT: var/media
       JIYU_WEB_BASE_URL: ${JIYU_WEB_BASE_URL:-http://localhost:8080}
       JIYU_MEDIA_STORAGE: s3
@@ -71,6 +74,8 @@ services:
         fi
         exec java -jar app.jar
     depends_on:
+      ai:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       redis:

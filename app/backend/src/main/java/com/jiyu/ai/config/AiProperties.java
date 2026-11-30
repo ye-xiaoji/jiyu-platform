@@ -12,6 +12,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Setter
 @ConfigurationProperties(prefix = "jiyu.ai")
 public class AiProperties {
+    private String engine = "java";
+    private String pythonBaseUrl = "http://localhost:8000";
+    private String pythonInternalSecret = "";
+    private Duration pythonConnectTimeout = Duration.ofSeconds(3);
+    private Duration pythonReadTimeout = Duration.ofSeconds(70);
     private String provider = "mimo";
     private String model = "mimo-v2.5";
     private int dailyQuota = 20;

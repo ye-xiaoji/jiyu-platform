@@ -37,6 +37,11 @@ mybatis-plus:
 
 jiyu:
   ai:
+    engine: ${JIYU_AI_ENGINE:java}
+    python-base-url: ${JIYU_AI_PYTHON_BASE_URL:http://localhost:8000}
+    python-internal-secret: ${JIYU_AI_PYTHON_INTERNAL_SECRET:}
+    python-connect-timeout: ${JIYU_AI_PYTHON_CONNECT_TIMEOUT:3s}
+    python-read-timeout: ${JIYU_AI_PYTHON_READ_TIMEOUT:70s}
     provider: mimo
     model: mimo-v2.5
     # 每用户每日调用上限；Redis 计数，跨天自动释放
