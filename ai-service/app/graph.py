@@ -22,6 +22,11 @@ SUPPORT_HINTS = (
     "说明书", "手册", "升级失败", "连不上", "没反应",
 )
 
+CREATOR_HINTS = (
+    "帮我写", "写一条", "写个", "草稿", "文案", "润色", "改写", "扩写", "续写",
+    "生成标题", "生成摘要", "发一条动态", "发文章",
+)
+
 
 class AgentState(TypedDict):
     user_id: int | str
@@ -42,7 +47,7 @@ class AgentState(TypedDict):
 
 
 class AgentResult(ChatResponse):
-    workflow: Literal["buyer", "support", "fallback"]
+    workflow: Literal["buyer", "support", "creator", "fallback"]
     intent: str
     toolCalls: list[dict]
 
@@ -58,13 +63,15 @@ def initial_state(request: ChatRequest | AgentRequest) -> AgentState:
 
 
 async def route(state: AgentState) -> dict:
-    """写意图优先进入导购；技术求助优先检索文章，其他导购规则沿用原规划器。"""
+    """业务写动作优先导购，明确写作动作优先创作，其余沿用导购与故障路由。"""
     message = state["message"]
     intent = _intent(message)
     proposal = _write_proposal(message, state["context_product_id"])
     workflow = state["workflow"]
     if _contains_any(message, WRITE_KEYWORDS):
         workflow = "buyer"
+    elif _contains_any(message, CREATOR_HINTS):
+        workflow = "creator"
     elif workflow == "auto":
         if _contains_any(message, SUPPORT_HINTS + ORDER_HINTS):
             workflow = "support"
@@ -72,7 +79,10 @@ async def route(state: AgentState) -> dict:
             workflow = "buyer"
         else:
             workflow = "fallback"
-    if workflow == "support":
+    if workflow == "creator":
+        intent = "community_creation"
+        proposal = None
+    elif workflow == "support":
         intent = "technical_support"
     elif workflow == "buyer" and intent == "fallback":
         intent = "product_lookup"
@@ -85,6 +95,9 @@ def create_graph(engine: Engine, tools: JavaTools, settings: Settings):
 
     async def support(state: AgentState) -> dict:
         return {"reference": "", "sources": []}
+
+    async def creator(state: AgentState) -> dict:
+        return {"reference": "", "sources": [], "proposed_action": None}
 
     async def fallback(state: AgentState) -> dict:
         return {"reference": "", "sources": [], "tool_calls": []}
@@ -106,7 +119,8 @@ def create_graph(engine: Engine, tools: JavaTools, settings: Settings):
             user_id=state["user_id"], session_id=state["session_id"], trace_id=state["trace_id"],
             message=state["message"], context_product_id=state["context_product_id"], history=state["history"],
         )
-        system = build(state["reference"], state["workflow"] == "buyer" and state["context_product_id"] is not None)
+        system = build(state["reference"], state["workflow"] == "buyer" and state["context_product_id"] is not None,
+                       workflow=state["workflow"])
         writer = get_stream_writer()
         parts: list[str] = []
         usage = Usage()
@@ -123,14 +137,15 @@ def create_graph(engine: Engine, tools: JavaTools, settings: Settings):
                 "prompt_tokens": usage.prompt_tokens, "completion_tokens": usage.completion_tokens}
 
     graph = StateGraph(AgentState)
-    for name, node in (("route", route), ("buyer", buyer), ("support", support),
+    for name, node in (("route", route), ("buyer", buyer), ("support", support), ("creator", creator),
                        ("fallback", fallback), ("retrieve", retrieve), ("respond", respond)):
         graph.add_node(name, node)
     graph.add_edge(START, "route")
     graph.add_conditional_edges("route", lambda state: state["workflow"],
-                                {"buyer": "buyer", "support": "support", "fallback": "fallback"})
+                                {"buyer": "buyer", "support": "support", "creator": "creator", "fallback": "fallback"})
     graph.add_edge("buyer", "retrieve")
     graph.add_edge("support", "retrieve")
+    graph.add_edge("creator", "retrieve")
     graph.add_edge("fallback", "respond")
     graph.add_edge("retrieve", "respond")
     graph.add_edge("respond", END)

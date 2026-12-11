@@ -21,6 +21,7 @@ PRODUCT_HINTS = (
     "参数", "规格", "对比", "比较", "便宜", "库存", "现货", "有货", "交期",
 )
 DOCUMENT_HINTS = ("文章", "教程", "文档", "原理", "方案")
+CREATOR_REFERENCE_HINTS = ("参考文章", "参考教程")
 ARTICLE_HINTS = DOCUMENT_HINTS + ("怎么", "如何", "报错", "故障")
 CART_HINTS = ("购物车", "已有", "适配", "配件")
 ORDER_HINTS = ("订单", "发货", "物流", "快递", "退款", "退货", "售后", "保修进度")
@@ -88,7 +89,7 @@ async def collect(
         context_product = None
 
     # 有主题商品时，只有出现"比较/推荐"类关键词才补充其它商品候选。
-    search_products = workflow != "support" and (workflow == "buyer" or _contains_any(message, PRODUCT_HINTS)) and (
+    search_products = workflow not in ("support", "creator") and (workflow == "buyer" or _contains_any(message, PRODUCT_HINTS)) and (
         context_product is None or _contains_any(message, COMPARISON_HINTS)
     )
     if search_products and budget.available:
@@ -100,10 +101,13 @@ async def collect(
         except (ToolError, KeyError, TypeError, ValueError):
             products.clear()
 
-    # 导购仅在显式询问文档时检索文章；故障流程始终检索资料。
-    search_articles = workflow == "support" or _contains_any(
-        message, DOCUMENT_HINTS if workflow == "buyer" else ARTICLE_HINTS
-    )
+    # 创作仅在明确要求参考文章或教程时检索，避免把写文章本身当作查询。
+    if workflow == "creator":
+        search_articles = _contains_any(message, CREATOR_REFERENCE_HINTS)
+    else:
+        search_articles = workflow == "support" or _contains_any(
+            message, DOCUMENT_HINTS if workflow == "buyer" else ARTICLE_HINTS
+        )
     if search_articles and budget.available:
         budget.spend()
         try:
@@ -112,7 +116,7 @@ async def collect(
         except (ToolError, KeyError, TypeError, ValueError):
             articles = []
 
-    if workflow != "support" and _contains_any(message, CART_HINTS) and budget.available:
+    if workflow not in ("support", "creator") and _contains_any(message, CART_HINTS) and budget.available:
         budget.spend()
         try:
             cart = await tools.cart_summary(user_id, trace_id)
