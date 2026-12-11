@@ -42,7 +42,9 @@ public class PythonAiClient {
     public record History(String role, String content) {}
     public record Request(Long user_id, Long session_id, String message, Long context_product_id,
             List<History> history, String trace_id) {}
-    public record Result(String content, List<AiDtos.SourceView> sources, int promptTokens, int completionTokens) {}
+    /** model 与 promptVersion 只用于落库与对账；旧版 Python 未返回时为空。 */
+    public record Result(String content, List<AiDtos.SourceView> sources, int promptTokens, int completionTokens,
+            String model, String promptVersion) {}
     public interface Handler {
         void delta(String text);
         void done(Result result);
@@ -174,7 +176,16 @@ public class PythonAiClient {
             sources.add(new AiDtos.SourceView(source.get("type").asText(), source.get("id").asLong(), source.get("title").asText()));
         }
         return new Result(json.path("content").asText(null), List.copyOf(sources),
-                json.get("promptTokens").asInt(), json.get("completionTokens").asInt());
+                json.get("promptTokens").asInt(), json.get("completionTokens").asInt(),
+                optionalText(json, "model", 64), optionalText(json, "promptVersion", 32));
+    }
+
+    /** 新增字段按可选处理：旧版 Python 不返回时留空，且截断到列宽避免写库失败。 */
+    private String optionalText(JsonNode json, String field, int maxLength) {
+        JsonNode value = json.path(field);
+        if (!value.isTextual() || value.asText().isBlank()) return null;
+        String text = value.asText();
+        return text.length() <= maxLength ? text : text.substring(0, maxLength);
     }
 
     private BizException unavailable() { return new BizException(ErrorCode.AI_UNAVAILABLE); }

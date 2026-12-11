@@ -20,6 +20,10 @@ public class CategoryController {
 
     /**
      * 返回启用分类。
+     * <p>
+     * 只查询启用状态的分类，供商城导航与列表筛选复用；匿名可访问。
+     *
+     * @return 启用分类列表。
      */
     @GetMapping
     public ApiResponse<List<ProductDtos.CategoryView>> list() {

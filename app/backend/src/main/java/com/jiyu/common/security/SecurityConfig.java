@@ -3,8 +3,10 @@ package com.jiyu.common.security;
 import jakarta.servlet.DispatcherType;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,7 +29,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  */
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, InternalAuthProperties.class})
 public class SecurityConfig {
     /**
      * BCrypt 强度 10：单次校验约 100ms 量级，在登录低频场景下安全与耗时平衡。
@@ -60,10 +62,24 @@ public class SecurityConfig {
                                         "/api/posts", "/api/posts/*", "/api/articles", "/api/articles/*", "/api/comments",
                                         "/api/media/*")
                                 .permitAll()
+                                // 内部工具接口：由 InternalToolAuthFilter 做 HMAC 校验，不依赖用户 JWT。
+                                .requestMatchers("/internal/v1/tools/**").permitAll()
                                 // CORS 预检请求不携带 Authorization，必须放行才能完成协商。
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll().anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    /**
+     * 内部工具鉴权过滤器独立注册在安全链之前：它只处理 /internal 前缀，不依赖用户 JWT，
+     * 也不能用自定义的 {@link JwtAuthenticationFilter} 作为链内锚点（自定义过滤器没有注册顺序）。
+     */
+    @Bean
+    FilterRegistrationBean<InternalToolAuthFilter> internalToolFilterRegistration(InternalToolAuthFilter filter) {
+        FilterRegistrationBean<InternalToolAuthFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.addUrlPatterns("/internal/v1/tools/*");
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
     }
 
     /**

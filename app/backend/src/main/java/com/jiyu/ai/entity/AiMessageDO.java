@@ -31,6 +31,9 @@ public class AiMessageDO {
 
     private Boolean incomplete;
 
+    /** 生成该助手回答时使用的提示词版本；用户消息为空。 */
+    private String promptVersion;
+
     @TableField(fill = FieldFill.INSERT)
     private Instant createdAt;
 }

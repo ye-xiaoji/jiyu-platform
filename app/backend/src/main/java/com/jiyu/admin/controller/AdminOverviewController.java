@@ -19,6 +19,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminOverviewController {
     private final AdminOverviewService adminOverviewService;
 
+    /**
+     * 查询管理端概览。
+     * <p>
+     * 一次请求返回用户、商品、订单、购买意愿、社区内容与 AI 调用六组概况数字，避免前端并发拉取
+     * 多个接口导致口径不一致。AI 部分只统计调用元数据，不包含任何聊天正文。
+     *
+     * @return 概览数据，各分组均为计数。
+     */
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AdminOverviewDtos.Overview> getOverview() {

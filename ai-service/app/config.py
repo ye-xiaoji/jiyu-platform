@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     model_name: str = ""
     request_timeout_seconds: float = Field(default=60, gt=0)
     max_tokens: int = Field(default=2048, gt=0)
+    # Java 内部只读工具；未配置时检索降级为空（回答不带参考资料）。
+    java_internal_base_url: str = ""
+    java_internal_secret: SecretStr = SecretStr("")
+    tool_timeout_seconds: float = Field(default=3, gt=0)
+    max_tool_calls: int = Field(default=3, ge=0)
 
     @field_validator("internal_hmac_secret")
     @classmethod
@@ -31,4 +36,12 @@ class Settings(BaseSettings):
             self.model_base_url.strip()
             and self.model_api_key.get_secret_value().strip()
             and self.model_name.strip()
+        )
+
+    @property
+    def tools_configured(self) -> bool:
+        return bool(
+            self.java_internal_base_url.strip()
+            and self.java_internal_secret.get_secret_value().strip()
+            and self.max_tool_calls > 0
         )

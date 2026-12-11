@@ -28,6 +28,12 @@ public class AdminOrderController {
 
     /**
      * 查询全量订单，可按订单状态筛选。
+     * <p>
+     * 与用户端不同，这里返回下单用户 ID 以便定位；状态筛选只作用于本次查询，不影响用户侧订单列表。
+     *
+     * @param query  分页参数。
+     * @param status 可选订单状态筛选。
+     * @return 订单分页，金额单位为分。
      */
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -38,6 +44,11 @@ public class AdminOrderController {
 
     /**
      * 查询任意用户订单详情。
+     * <p>
+     * 管理端可跨用户读取并额外返回下单用户 ID；明细仍是下单时的商品快照，不随改价变化。
+     *
+     * @param id 订单 ID。
+     * @return 订单详情与商品快照。
      */
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
@@ -47,6 +58,11 @@ public class AdminOrderController {
 
     /**
      * 将已支付订单推进为已发货。
+     * <p>
+     * 状态机仅允许 PAID → SHIPPED；其他状态返回 ORDER_STATE_INVALID，不做静默跳过。
+     *
+     * @param id 订单 ID。
+     * @return 更新后的订单详情。
      */
     @PostMapping("/{id}/ship")
     @PreAuthorize("hasRole('ADMIN')")
@@ -56,6 +72,11 @@ public class AdminOrderController {
 
     /**
      * 将已发货订单推进为已完成。
+     * <p>
+     * 状态机仅允许 SHIPPED → COMPLETED；其他状态返回 ORDER_STATE_INVALID。
+     *
+     * @param id 订单 ID。
+     * @return 更新后的订单详情。
      */
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasRole('ADMIN')")

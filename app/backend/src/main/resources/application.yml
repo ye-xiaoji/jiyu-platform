@@ -36,6 +36,9 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 jiyu:
+  # 内部服务互调密钥：入站校验（/internal/**）与出站调用共用同一环境变量注入，两个方向分开绑定
+  internal:
+    secret: ${JIYU_AI_PYTHON_INTERNAL_SECRET:}
   ai:
     engine: ${JIYU_AI_ENGINE:java}
     python-base-url: ${JIYU_AI_PYTHON_BASE_URL:http://localhost:8000}

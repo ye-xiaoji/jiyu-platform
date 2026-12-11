@@ -22,10 +22,10 @@ class Usage:
 
 
 class Engine:
-    async def complete(self, request: ChatRequest) -> ChatResponse:
+    async def complete(self, request: ChatRequest, system: str | None = None) -> ChatResponse:
         parts = []
         usage = Usage()
-        async with aclosing(self.stream(request)) as events:
+        async with aclosing(self.stream(request, system)) as events:
             async for event in events:
                 if isinstance(event, Delta):
                     parts.append(event.text)
@@ -36,13 +36,17 @@ class Engine:
             completionTokens=usage.completion_tokens,
         )
 
-    async def stream(self, request: ChatRequest) -> AsyncIterator[Delta | Usage]:
+    async def stream(
+        self, request: ChatRequest, system: str | None = None
+    ) -> AsyncIterator[Delta | Usage]:
         raise NotImplementedError
         yield  # 异步生成器协议，实际实现由子类提供。
 
 
 class EchoEngine(Engine):
-    async def stream(self, request: ChatRequest) -> AsyncIterator[Delta | Usage]:
+    async def stream(
+        self, request: ChatRequest, system: str | None = None
+    ) -> AsyncIterator[Delta | Usage]:
         for offset in range(0, len(request.message), 12):
             yield Delta(request.message[offset:offset + 12])
         yield Usage()
@@ -53,12 +57,17 @@ class OpenAICompatibleEngine(Engine):
         self.settings = settings
         self.client = client
 
-    async def stream(self, request: ChatRequest) -> AsyncIterator[Delta | Usage]:
+    async def stream(
+        self, request: ChatRequest, system: str | None = None
+    ) -> AsyncIterator[Delta | Usage]:
         if not self.settings.model_configured:
             raise DomainError("AI_NOT_CONFIGURED", "Model is not configured")
-        messages = [item.model_dump() for item in request.history]
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.extend(item.model_dump() for item in request.history)
         messages.append({"role": "user", "content": request.message})
-        # P0 不做检索，也不将用户 ID、trace 或商品 ID 发给上游。
+        # 只发送服务端召回的参考资料，不把用户 ID、trace 或商品 ID 发给上游。
         payload = {
             "model": self.settings.model_name, "messages": messages,
             "max_tokens": self.settings.max_tokens, "stream": True,

@@ -89,12 +89,14 @@ def test_echo_complete_and_stream(caplog):
     with TestClient(create_app(settings())) as client, caplog.at_level("INFO", logger="ai_service"):
         response = post(client)
         assert response.status_code == 200
-        assert response.json() == {"content": CHAT["message"], "sources": [], "promptTokens": 0, "completionTokens": 0}
+        assert response.json() == {"content": CHAT["message"], "sources": [], "promptTokens": 0,
+                                   "completionTokens": 0, "model": "echo", "promptVersion": "p1-1", "proposedAction": None}
         stream = events(post(client, "/internal/v1/chat/stream"))
         assert len(stream) > 2
         assert all(name == "delta" for name, _ in stream[:-1])
         assert "".join(data["text"] for _, data in stream[:-1]) == CHAT["message"]
-        assert stream[-1] == ("done", {"sources": [], "promptTokens": 0, "completionTokens": 0})
+        assert stream[-1] == ("done", {"sources": [], "promptTokens": 0, "completionTokens": 0,
+                                       "model": "echo", "promptVersion": "p1-1", "proposedAction": None})
     assert CHAT["message"] not in caplog.text
     assert SECRET not in caplog.text
 
@@ -119,10 +121,12 @@ def test_openai_mock_sse_usage():
     with TestClient(create_app(model_settings(), httpx.MockTransport(handler))) as client:
         assert client.get("/ready").json()["modelConfigured"] is True
         response = post(client)
-        assert response.json() == {"content": "你好世界", "sources": [], "promptTokens": 7, "completionTokens": 4}
+        assert response.json() == {"content": "你好世界", "sources": [], "promptTokens": 7,
+                                   "completionTokens": 4, "model": "mock", "promptVersion": "p1-1", "proposedAction": None}
         stream = events(post(client, "/internal/v1/chat/stream"))
         assert [name for name, _ in stream] == ["delta", "delta", "done"]
-        assert stream[-1][1] == {"sources": [], "promptTokens": 7, "completionTokens": 4}
+        assert stream[-1][1] == {"sources": [], "promptTokens": 7, "completionTokens": 4,
+                                 "model": "mock", "promptVersion": "p1-1", "proposedAction": None}
 
 
 @pytest.mark.parametrize("kind", ["http", "invalid_json", "truncated", "timeout", "invalid_choices", "invalid_delta"])
@@ -158,7 +162,7 @@ def test_openai_unconfigured_does_not_echo():
 
 def test_stream_unexpected_failure_is_redacted():
     class BrokenEngine:
-        async def stream(self, request):
+        async def stream(self, request, system=None):
             raise RuntimeError("private prompt and credentials")
             yield
     application = create_app(settings())
@@ -173,3 +177,76 @@ def test_validation_does_not_echo_body():
         response = post(client, data={"private": "do not expose"})
         assert response.status_code == 422
         assert response.json() == {"code": "INVALID_REQUEST", "message": "Invalid request"}
+
+
+def test_buyer_agent_plans_read_only_tools_and_no_facts():
+    body_data = {
+        "user_id": "42", "session_id": "s1", "message": "预算 5000 元，推荐适合家庭的机器人",
+        "workflow": "buyer", "context_product_id": "17",
+    }
+    def no_facts(request):
+        assert request.url.host == "java.invalid"
+        return httpx.Response(200, json={"code": "OK", "data": {"items": []}})
+
+    config = settings(java_internal_base_url="https://java.invalid",
+                      java_internal_secret="test-tools-only")
+    with TestClient(create_app(config, httpx.MockTransport(no_facts))) as client:
+        response = post(client, "/internal/v1/agent/run", body_data)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["workflow"] == "buyer"
+    assert data["content"] == body_data["message"]
+    assert data["promptTokens"] == data["completionTokens"] == 0
+    assert [call["name"] for call in data["toolCalls"]] == ["products.detail", "products.search"]
+    assert all(call["kind"] == "read" for call in data["toolCalls"])
+    assert data["sources"] == []
+
+
+def test_buyer_agent_proposes_writes_without_executing_them():
+    body_data = {"user_id": "42", "session_id": "s1", "message": "把这款加入购物车"}
+    with TestClient(create_app(settings())) as client:
+        response = post(client, "/internal/v1/agent/run", body_data)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["proposedAction"] == {
+        "type": "add_to_cart", "status": "requires_confirmation", "payload": {}
+    }
+    assert data["workflow"] == "buyer"
+    assert data["toolCalls"] == []
+    assert data["content"] == body_data["message"]
+
+
+def test_buyer_agent_keeps_purchase_intent_as_a_confirmation_proposal():
+    body_data = {"user_id": "42", "session_id": "s1", "message": "提交购买意向"}
+    with TestClient(create_app(settings())) as client:
+        response = post(client, "/internal/v1/agent/run", body_data)
+    assert response.status_code == 200
+    assert response.json()["proposedAction"]["type"] == "create_purchase_intent"
+
+
+def test_agent_fallback_does_not_call_tools():
+    body_data = {"user_id": "42", "session_id": "s1", "message": "你好"}
+    with TestClient(create_app(settings())) as client:
+        response = post(client, "/internal/v1/agent/run", body_data)
+    assert response.status_code == 200
+    assert response.json() == {
+        "workflow": "fallback", "intent": "fallback",
+        "content": "你好", "toolCalls": [], "sources": [],
+        "proposedAction": None, "promptTokens": 0, "completionTokens": 0,
+        "model": "echo", "promptVersion": "p1-1",
+    }
+
+
+def test_agent_auth_is_required():
+    body = json.dumps({"user_id": "42", "session_id": "s1", "message": "推荐机器人"}).encode()
+    with TestClient(create_app(settings())) as client:
+        response = client.post("/internal/v1/agent/run", content=body, headers={"Content-Type": "application/json"})
+    assert response.status_code == 401
+
+
+def test_agent_rejects_body_user_mismatch():
+    body = json.dumps({"user_id": "43", "session_id": "s1", "message": "推荐机器人"}).encode()
+    with TestClient(create_app(settings())) as client:
+        response = client.post("/internal/v1/agent/run", content=body,
+                               headers=signed(body, "/internal/v1/agent/run"))
+    assert response.status_code == 401

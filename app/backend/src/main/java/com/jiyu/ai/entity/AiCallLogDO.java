@@ -22,6 +22,10 @@ public class AiCallLogDO {
     private Long sessionId;
     private String provider;
     private String model;
+    /** 实际引擎：java 为进程内 Spring AI，python 为外部 AI 服务。 */
+    private String engine;
+    /** 贯穿 Java、Python 与模型的追踪 ID；进程内引擎为空。 */
+    private String traceId;
     private AiCallStatus status;
     private String errorCode;
     private Integer promptTokens;

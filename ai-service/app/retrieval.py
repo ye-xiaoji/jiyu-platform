@@ -1,0 +1,197 @@
+"""服务端固定召回：由本服务决定查什么，Java 只执行只读工具。
+
+事实边界：商品、价格、库存、文章内容只能来自工具返回；工具失败或未配置时降级为
+"无参考资料"回答，不得编造，也不得让整轮请求失败。
+"""
+
+import re
+from dataclasses import dataclass
+
+from app.prompt import (
+    MAX_ARTICLE_SOURCE_LENGTH,
+    MAX_PRODUCT_SOURCE_LENGTH,
+    MAX_REFERENCE_LENGTH,
+    REFERENCE_FOOTER,
+    REFERENCE_HEADER,
+)
+from app.tools import JavaTools, ToolBudget, ToolError
+
+PRODUCT_HINTS = (
+    "商品", "产品", "sku", "SKU", "型号", "价格", "多少钱", "预算", "推荐", "选购", "选型",
+    "参数", "规格", "对比", "比较", "便宜", "库存", "现货", "有货", "交期",
+)
+DOCUMENT_HINTS = ("文章", "教程", "文档", "原理", "方案")
+ARTICLE_HINTS = DOCUMENT_HINTS + ("怎么", "如何", "报错", "故障")
+CART_HINTS = ("购物车", "已有", "适配", "配件")
+COMPARISON_HINTS = ("比较", "对比", "推荐", "其它", "其他", "别的", "类似", "更便宜", "还有哪些")
+
+
+@dataclass(frozen=True)
+class Retrieval:
+    sources: list
+    reference: str
+
+
+EMPTY = Retrieval([], "")
+
+
+def collect_sources(injected: list, answer: str) -> list:
+    """只保留标题实际出现在回答中的候选；一个都没命中时回退为注入集合（与 Java 同规则）。"""
+    normalized_answer = re.sub(r"\s+", "", answer or "")
+    cited = [
+        source
+        for source in injected
+        if re.sub(r"\s+", "", source.get("title", "")) and
+        re.sub(r"\s+", "", source.get("title", "")) in normalized_answer
+    ]
+    return cited if cited or not injected else list(injected)
+
+
+async def collect(
+    tools: JavaTools,
+    user_id: str,
+    trace_id: str,
+    message: str,
+    context_product_id: int | str | None,
+    max_calls: int,
+    workflow: str | None = None,
+) -> Retrieval:
+    if not tools.configured or max_calls <= 0:
+        return EMPTY
+
+    budget = ToolBudget(max_calls)
+    products: dict[int, dict] = {}
+    articles: list[dict] = []
+    cart: dict | None = None
+    context_product: dict | None = None
+
+    if context_product_id is not None and budget.available:
+        budget.spend()
+        try:
+            context_product = await tools.product_detail(user_id, trace_id, context_product_id)
+        except ToolError:
+            context_product = None
+    # 主题商品同样进入候选集合：与进程内引擎一致，既生成"本次对话主题"说明，也作为可引用来源。
+    if isinstance(context_product, dict) and "id" in context_product:
+        products[_id(context_product)] = context_product
+    else:
+        context_product = None
+
+    # 有主题商品时，只有出现"比较/推荐"类关键词才补充其它商品候选。
+    search_products = workflow != "support" and (workflow == "buyer" or _contains_any(message, PRODUCT_HINTS)) and (
+        context_product is None or _contains_any(message, COMPARISON_HINTS)
+    )
+    if search_products and budget.available:
+        budget.spend()
+        try:
+            result = await tools.search_products(user_id, trace_id, message)
+            for item in _items(result):
+                products.setdefault(_id(item), item)
+        except (ToolError, KeyError, TypeError, ValueError):
+            products.clear()
+
+    # 导购仅在显式询问文档时检索文章；故障流程始终检索资料。
+    search_articles = workflow == "support" or _contains_any(
+        message, DOCUMENT_HINTS if workflow == "buyer" else ARTICLE_HINTS
+    )
+    if search_articles and budget.available:
+        budget.spend()
+        try:
+            result = await tools.search_articles(user_id, trace_id, message)
+            articles = _items(result)
+        except (ToolError, KeyError, TypeError, ValueError):
+            articles = []
+
+    if workflow != "support" and _contains_any(message, CART_HINTS) and budget.available:
+        budget.spend()
+        try:
+            cart = await tools.cart_summary(user_id, trace_id)
+        except ToolError:
+            cart = None
+
+    lines: list[str] = []
+    sources: list[dict] = []
+    if context_product is not None:
+        lines.append(
+            f"【本次对话主题】商品：{context_product.get('title', '')}"
+            f"（id={_id(context_product)}）。用户提到“这个商品/它/该产品”时默认指该商品。"
+        )
+    for product in products.values():
+        sources.append({"type": "PRODUCT", "id": _id(product), "title": product.get("title", "")})
+        lines.append(_product_line(product))
+    for article in articles:
+        sources.append({"type": "ARTICLE", "id": _id(article), "title": article.get("title", "")})
+        lines.append(_article_line(article))
+    if cart and _items(cart):
+        lines.append(_cart_line(cart))
+
+    if not lines:
+        return EMPTY
+    reference = REFERENCE_HEADER + "\n".join(lines) + "\n" + REFERENCE_FOOTER
+    return Retrieval(sources, reference[:MAX_REFERENCE_LENGTH])
+
+
+def _product_line(product: dict) -> str:
+    parts = [
+        f"id={_id(product)}",
+        f"标题={product.get('title', '')}",
+        f"品牌={_text(product.get('brand'))}",
+        f"分类={_text(product.get('categoryName'))}",
+        f"最低价={_price(product.get('priceMinCents') if product.get('priceMinCents') is not None else product.get('minEnabledSkuPriceCents'))}元",
+    ]
+    if product.get("minEnabledSkuPriceCents") is not None:
+        parts.append(f"最低启用SKU价={_price(product.get('minEnabledSkuPriceCents'))}元")
+    if product.get("stockLevel") is not None:
+        parts.append(f"库存档位={product.get('stockLevel')}")
+    if product.get("recommended") is not None:
+        parts.append("是否推荐=" + ("是" if product.get("recommended") else "否"))
+    return _clip("商品：" + "，".join(parts), MAX_PRODUCT_SOURCE_LENGTH)
+
+
+def _article_line(article: dict) -> str:
+    parts = [
+        f"id={_id(article)}",
+        f"标题={article.get('title', '')}",
+        f"摘要={_text(article.get('summary'))}",
+    ]
+    if article.get("excerpt"):
+        parts.append(f"正文节选={article.get('excerpt')}")
+    return _clip("文章：" + "，".join(parts), MAX_ARTICLE_SOURCE_LENGTH)
+
+
+def _cart_line(cart: dict) -> str:
+    items = []
+    for item in _items(cart):
+        items.append(
+            f"商品id={item.get('productId')}，数量={item.get('quantity')}，状态={item.get('state')}"
+        )
+    return _clip("购物车：" + "；".join(items), MAX_PRODUCT_SOURCE_LENGTH)
+
+
+def _items(payload: object) -> list[dict]:
+    if isinstance(payload, dict) and isinstance(payload.get("items"), list):
+        return [item for item in payload["items"] if isinstance(item, dict)]
+    return []
+
+
+def _id(item: dict) -> int:
+    return int(item["id"])
+
+
+def _text(value: object) -> str:
+    return str(value) if value not in (None, "") else "未知"
+
+
+def _price(cents: object) -> str:
+    if cents is None:
+        return "未知"
+    value = int(cents)
+    return f"{value // 100}.{value % 100:02d}"
+
+
+def _clip(value: str, limit: int) -> str:
+    return value if len(value) <= limit else value[:limit]
+
+
+def _contains_any(message: str, keywords: tuple[str, ...]) -> bool:
+    return any(keyword in message for keyword in keywords)

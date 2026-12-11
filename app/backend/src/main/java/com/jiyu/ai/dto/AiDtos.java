@@ -43,7 +43,9 @@ public final class AiDtos {
     public record StreamDelta(String text) {
     }
 
-    public record StreamDone(Long messageId, List<SourceView> sources, int promptTokens, int completionTokens) {
+    /** model 与 promptVersion 为可选扩展字段，前端可忽略；用于对账实际使用的模型与提示词版本。 */
+    public record StreamDone(Long messageId, List<SourceView> sources, int promptTokens, int completionTokens,
+            String model, String promptVersion) {
     }
 
     public record StreamError(String code, String message) {

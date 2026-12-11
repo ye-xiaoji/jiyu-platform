@@ -31,11 +31,33 @@ import org.springframework.web.multipart.MultipartFile;
 public class MediaController {
     private final MediaService mediaService;
 
+    /**
+     * 上传媒体文件。
+     * <p>
+     * 只接受 jpg/jpeg/png/gif/webp 与 mp4/webm；按类型限制大小（图片 5MB、视频 50MB），并读取文件头
+     * 魔数确认内容与扩展名一致，图片额外校验尺寸与像素上限。元数据落库失败时会补偿删除已写入存储
+     * 的对象，避免留下无记录的孤儿文件。
+     *
+     * @param authentication 当前登录身份，作为媒体 ownerId。
+     * @param file           multipart 字段，字段名必须为 file。
+     * @return 媒体视图，url 为 /api/media/{id}。
+     */
     @PostMapping(consumes = "multipart/form-data")
     public ApiResponse<MediaDtos.View> upload(Authentication authentication, @RequestPart("file") MultipartFile file) {
         return ApiResponse.success(mediaService.upload(Long.valueOf(authentication.getName()), file));
     }
 
+    /**
+     * 公开读取媒体内容。
+     * <p>
+     * 匿名可读，统一返回 nosniff 与 1 小时公共缓存。只有视频支持 Range：合法区间返回 206 与
+     * Content-Range，非法或多段区间返回 416 并在 Content-Range 中标出总长度；图片带 Range 也
+     * 返回全量 200。元数据存在但存储对象缺失时按 MEDIA_NOT_FOUND 处理，不会返回半截内容。
+     *
+     * @param id    媒体 ID。
+     * @param range 可选 Range 请求头，仅对视频生效。
+     * @return 二进制流与缓存、区间相关响应头。
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Resource> read(@PathVariable Long id,
             @RequestHeader(value = "Range", required = false) String range) throws IOException {
@@ -92,6 +114,16 @@ public class MediaController {
     private record ByteRange(long start, long end) {
     }
 
+    /**
+     * 删除媒体。
+     * <p>
+     * 本人可删自己的媒体，管理员可删任意媒体；仍被动态、文章或用户头像引用时返回 MEDIA_IN_USE。
+     * 先删除存储对象再软删元数据，存储删除失败返回 MEDIA_STORAGE_FAILED 且不修改元数据。
+     *
+     * @param authentication 当前登录身份，ROLE_ADMIN 额外放行他人媒体。
+     * @param id             媒体 ID。
+     * @return 统一响应信封，成功时 data 为 null。
+     */
     @DeleteMapping("/{id}")
     public ApiResponse<Void> delete(Authentication authentication, @PathVariable Long id) {
         boolean admin = authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));

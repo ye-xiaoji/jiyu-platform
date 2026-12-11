@@ -70,7 +70,6 @@ import reactor.core.publisher.Flux;
 public class AiService {
     private static final String SYSTEM_PROMPT = "你是机域的技术助手。请使用清晰、准确的中文回答；不要生成 SQL，不要要求或复述个人隐私信息。";
     private static final Pattern HTTP_STATUS = Pattern.compile("\\b([45]\\d\\d)\\b");
-    private static final Pattern QUERY_SEGMENT_SEPARATOR = Pattern.compile("[\\p{Punct}\\p{IsPunctuation}\\s]+");
     private static final int MAX_HISTORY_MESSAGES = 20;
     private static final int MAX_PRODUCT_SOURCES = 5;
     private static final int MAX_ARTICLE_SOURCES = 3;
@@ -251,7 +250,7 @@ public class AiService {
             result = pythonClient.chat(call.request());
         } catch (Exception failure) {
             tx.executeWithoutResult(status -> recordCall(userId, sessionId, AiCallStatus.FAILED,
-                    "AI_UNAVAILABLE", TokenUsage.ZERO, elapsedMillis(started)));
+                    "AI_UNAVAILABLE", TokenUsage.ZERO, elapsedMillis(started), call.request().trace_id(), null));
             log.info("Python AI user={} session={} trace={} status=FAILED latencyMs={}",
                     userId, sessionId, call.request().trace_id(), elapsedMillis(started));
             throw new BizException(ErrorCode.AI_UNAVAILABLE);
@@ -259,10 +258,12 @@ public class AiService {
         TokenUsage tokens = new TokenUsage(result.promptTokens(), result.completionTokens(), 0);
         AiMessageDO assistant = newMessage(sessionId, AiMessageRole.ASSISTANT, result.content(),
                 tokens.promptTokens(), tokens.completionTokens(), result.sources(), false);
+        assistant.setPromptVersion(result.promptVersion());
         tx.executeWithoutResult(status -> {
             messageMapper.insertMessage(assistant);
             sessionMapper.touch(sessionId);
-            recordCall(userId, sessionId, AiCallStatus.SUCCESS, null, tokens, elapsedMillis(started));
+            recordCall(userId, sessionId, AiCallStatus.SUCCESS, null, tokens, elapsedMillis(started),
+                    call.request().trace_id(), result.model());
         });
         log.info("Python AI user={} session={} trace={} status=SUCCESS latencyMs={} promptTokens={} completionTokens={}",
                 userId, sessionId, call.request().trace_id(), elapsedMillis(started), tokens.promptTokens(), tokens.completionTokens());
@@ -296,10 +297,12 @@ public class AiService {
             try {
                 AiMessageDO assistant = newMessage(call.request().session_id(), AiMessageRole.ASSISTANT,
                         answer.toString(), result.promptTokens(), result.completionTokens(), result.sources(), false);
+                assistant.setPromptVersion(result.promptVersion());
                 persist(assistant, result, AiCallStatus.SUCCESS);
                 terminal = true;
                 try { emitter.send(SseEmitter.event().name("done").data(new AiDtos.StreamDone(assistant.getId(),
-                        result.sources(), result.promptTokens(), result.completionTokens()))); }
+                        result.sources(), result.promptTokens(), result.completionTokens(), result.model(),
+                        result.promptVersion()))); }
                 catch (Exception ignored) { /* 消息已提交，发送失败不再重复保存。 */ }
                 emitter.complete();
             } catch (Exception failure) { fail(true); }
@@ -309,7 +312,7 @@ public class AiService {
             if (terminal) return;
             terminal = true;
             if (handle != null) handle.cancel();
-            var result = new PythonAiClient.Result(null, List.of(), 0, 0);
+            var result = new PythonAiClient.Result(null, List.of(), 0, 0, null, null);
             AiMessageDO partial = answer.isEmpty() ? null : newMessage(call.request().session_id(), AiMessageRole.ASSISTANT,
                     answer.toString(), 0, 0, List.of(), true);
             try { persist(partial, result, AiCallStatus.FAILED); }
@@ -323,7 +326,8 @@ public class AiService {
                 if (message != null) { messageMapper.insertMessage(message); sessionMapper.touch(call.request().session_id()); }
                 recordCall(call.request().user_id(), call.request().session_id(), status,
                         status == AiCallStatus.SUCCESS ? null : "AI_UNAVAILABLE",
-                        new TokenUsage(result.promptTokens(), result.completionTokens(), 0), elapsedMillis(started));
+                        new TokenUsage(result.promptTokens(), result.completionTokens(), 0), elapsedMillis(started),
+                        call.request().trace_id(), result.model());
             });
             log.info("Python AI user={} session={} trace={} status={} latencyMs={} promptTokens={} completionTokens={}",
                     call.request().user_id(), call.request().session_id(), call.request().trace_id(), status,
@@ -448,7 +452,7 @@ public class AiService {
         });
         try {
             emitter.send(SseEmitter.event().name("done").data(new AiDtos.StreamDone(assistant.getId(), sources,
-                    tokens.promptTokens(), tokens.completionTokens())));
+                    tokens.promptTokens(), tokens.completionTokens(), null, null)));
         } catch (Exception ignored) {
             // 客户端断开时，消息和调用日志已经在事务中落库。
         }
@@ -574,30 +578,11 @@ public class AiService {
     }
 
     private String articleExcerpt(String content, List<String> keywords) {
-        String normalized = normalizeWhitespace(content);
-        if (normalized.isBlank())
-            return "未提供";
-        int hit = -1;
-        for (String keyword : keywords) {
-            int index = normalized.indexOf(keyword);
-            if (index >= 0 && (hit < 0 || index < hit))
-                hit = index;
-        }
-        if (hit < 0)
-            return shorten(normalized, 300);
-        int start = Math.max(0, hit - 150);
-        int end = Math.min(normalized.length(), start + 300);
-        if (end - start < 300)
-            start = Math.max(0, end - 300);
-        return normalized.substring(start, end);
+        return AiSearchTerms.excerpt(content, keywords);
     }
 
     private boolean contains(String value, String keyword) {
         return value != null && keyword != null && value.contains(keyword);
-    }
-
-    private String normalizeWhitespace(String value) {
-        return value == null ? "" : value.replaceAll("\\s+", " ").trim();
     }
 
     private List<AiDtos.SourceView> filterSources(List<AiDtos.SourceView> injectedSources, String answer) {
@@ -613,17 +598,7 @@ public class AiService {
     }
 
     private List<String> queryKeywords(String content) {
-        LinkedHashMap<String, Boolean> keywords = new LinkedHashMap<>();
-        for (String segment : QUERY_SEGMENT_SEPARATOR.split(content)) {
-            if (segment.length() < 2)
-                continue;
-            for (int index = 0; index < segment.length() - 1 && keywords.size() < 32; index++) {
-                keywords.putIfAbsent(segment.substring(index, index + 2), Boolean.TRUE);
-            }
-            if (keywords.size() >= 32)
-                break;
-        }
-        return List.copyOf(keywords.keySet());
+        return AiSearchTerms.keywords(content);
     }
 
     private void appendReference(StringBuilder reference, String kind, String value, int limit) {
@@ -661,11 +636,25 @@ public class AiService {
 
     private void recordCall(Long userId, Long sessionId, AiCallStatus status, String errorCode, TokenUsage tokens,
             long latency) {
+        recordCall(userId, sessionId, status, errorCode, tokens, latency, null, null);
+    }
+
+    /**
+     * 写入调用日志；traceId 与 model 由外部引擎回传，缺失时回退到配置值。
+     *
+     * <p>引擎区分写入日志，便于区分"进程内 Spring AI"与"外部 Python 服务"两条链路的用量与失败。
+     */
+    private void recordCall(Long userId, Long sessionId, AiCallStatus status, String errorCode, TokenUsage tokens,
+            long latency, String traceId, String model) {
+        String effectiveModel = model == null || model.isBlank() ? properties.getModel() : model;
+        String engine = pythonEngine() ? "python" : "java";
         AiCallLogDO logEntry = new AiCallLogDO();
         logEntry.setUserId(userId);
         logEntry.setSessionId(sessionId);
         logEntry.setProvider(properties.getProvider());
-        logEntry.setModel(properties.getModel());
+        logEntry.setModel(effectiveModel);
+        logEntry.setEngine(engine);
+        logEntry.setTraceId(traceId);
         logEntry.setStatus(status);
         logEntry.setErrorCode(errorCode);
         logEntry.setPromptTokens(tokens.promptTokens());
@@ -675,14 +664,14 @@ public class AiService {
         callLogMapper.insert(logEntry);
         if (errorCode == null) {
             log.info(
-                    "AI call provider={} model={} status={} promptTokens={} completionTokens={} reasoningTokens={} latencyMs={}",
-                    properties.getProvider(), properties.getModel(), status, tokens.promptTokens(),
+                    "AI call engine={} provider={} model={} trace={} status={} promptTokens={} completionTokens={} reasoningTokens={} latencyMs={}",
+                    engine, properties.getProvider(), effectiveModel, traceId, status, tokens.promptTokens(),
                     tokens.completionTokens(), tokens.reasoningTokens(), latency);
         } else {
             log.warn(
-                    "AI call provider={} model={} status={} errorCode={} promptTokens={} completionTokens={} reasoningTokens={} latencyMs={}",
-                    properties.getProvider(), properties.getModel(), status, errorCode, tokens.promptTokens(),
-                    tokens.completionTokens(), tokens.reasoningTokens(), latency);
+                    "AI call engine={} provider={} model={} trace={} status={} errorCode={} promptTokens={} completionTokens={} reasoningTokens={} latencyMs={}",
+                    engine, properties.getProvider(), effectiveModel, traceId, status, errorCode,
+                    tokens.promptTokens(), tokens.completionTokens(), tokens.reasoningTokens(), latency);
         }
     }
 

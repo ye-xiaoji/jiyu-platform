@@ -49,10 +49,12 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
                 calls.incrementAndGet();
                 String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
                 boolean stream = exchange.getRequestURI().getPath().endsWith("/stream");
-                String body = "{\"content\":\"answer\",\"sources\":[],\"promptTokens\":2,\"completionTokens\":3}";
+                String body = "{\"content\":\"answer\",\"sources\":[],\"promptTokens\":2,\"completionTokens\":3,"
+                        + "\"model\":\"mock-model\",\"promptVersion\":\"p1-1\"}";
                 if (stream) body = "event: delta\ndata: {\"text\":\"answer\"}\n\n"
                         + (request.contains("fail") ? "event: error\ndata: {\"code\":\"AI_UNAVAILABLE\",\"message\":\"failed\"}\n\n"
-                        : "event: done\ndata: {\"sources\":[],\"promptTokens\":2,\"completionTokens\":3}\n\n");
+                        : "event: done\ndata: {\"sources\":[],\"promptTokens\":2,\"completionTokens\":3,"
+                                + "\"model\":\"mock-model\",\"promptVersion\":\"p1-1\"}\n\n");
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", stream ? "text/event-stream" : "application/json");
                 exchange.sendResponseHeaders(request.contains("sync-fail") ? 503 : 200, bytes.length);
@@ -118,6 +120,18 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
         assertThat(calls.get()).isZero();
         assertThat(service.detail(user, session).messages()).isEmpty();
     }
+    @Test void callAuditRecordsEngineTraceModelAndPromptVersion() {
+        service.sendMessage(user, session, "hello");
+        java.util.Map<String, Object> log = jdbc.queryForMap(
+                "SELECT engine, trace_id, model FROM ai_call_log WHERE session_id = ? AND status = 'SUCCESS'", session);
+        assertThat(log.get("engine")).isEqualTo("python");
+        assertThat((String) log.get("trace_id")).isNotBlank();
+        assertThat(log.get("model")).isEqualTo("mock-model");
+        assertThat(jdbc.queryForObject(
+                "SELECT prompt_version FROM ai_message WHERE session_id = ? AND role = 'ASSISTANT'", String.class,
+                session)).isEqualTo("p1-1");
+    }
+
     private String stream(String content) throws Exception {
         var result = mvc.perform(post("/api/ai/sessions/" + session + "/messages/stream")
                 .header("Authorization", "Bearer " + jwt.createAccessToken(user, "USER"))

@@ -28,6 +28,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminPurchaseIntentController {
     private final PurchaseIntentService purchaseIntentService;
 
+    /**
+     * 管理端分页查询购买意愿。
+     * <p>
+     * 可按状态、类型与商品筛选；返回关联用户信息与联系方式供跟进使用，不提供删除动作。
+     *
+     * @param query     分页参数。
+     * @param status    可选状态筛选。
+     * @param type      可选意向类型筛选。
+     * @param productId 可选商品筛选。
+     * @return 意向分页。
+     */
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PageResult<PurchaseIntentDtos.AdminView>> list(@Valid @ModelAttribute PageQuery query,
@@ -36,6 +47,16 @@ public class AdminPurchaseIntentController {
         return ApiResponse.success(purchaseIntentService.adminList(query, status, type, productId));
     }
 
+    /**
+     * 推进购买意愿状态。
+     * <p>
+     * 只允许状态机正向推进：PENDING → CONTACTED → CLOSED；重复设置当前状态按幂等处理，
+     * 逆向或跨级推进返回 PURCHASE_INTENT_STATE_INVALID。
+     *
+     * @param id      意向 ID。
+     * @param request 目标状态。
+     * @return 更新后的意向。
+     */
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PurchaseIntentDtos.AdminView> updateStatus(@PathVariable Long id,

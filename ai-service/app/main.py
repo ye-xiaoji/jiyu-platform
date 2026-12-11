@@ -11,10 +11,12 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException
 
 from app.config import Settings
-from app.engines import Delta, Usage, create_engine
+from app.graph import AgentResult, run_agent, stream_agent
+from app.engines import Usage, create_engine
 from app.errors import DomainError, InternalAuthError
-from app.schemas import ChatRequest, ChatResponse
+from app.schemas import AgentRequest, ChatRequest, ChatResponse
 from app.security import InternalContext, internal_auth
+from app.tools import JavaTools
 
 logger = logging.getLogger("ai_service")
 
@@ -29,6 +31,7 @@ def create_app(settings: Settings | None = None, transport=None) -> FastAPI:
         # 在启动阶段验证必填密钥；导入模块本身不读取环境或调用外部服务。
         app.state.settings = settings or Settings()
         async with httpx.AsyncClient(transport=transport) as client:
+            app.state.client = client
             app.state.engine = create_engine(app.state.settings, client)
             yield
 
@@ -74,41 +77,55 @@ def create_app(settings: Settings | None = None, transport=None) -> FastAPI:
         config = app.state.settings
         return {"status": "ready", "engine": config.engine, "modelConfigured": config.model_configured}
 
-    @app.post("/internal/v1/chat", response_model=ChatResponse)
-    async def chat(body: ChatRequest, context: InternalContext = Depends(internal_auth)):
+    def authenticated_body(body: ChatRequest | AgentRequest, context: InternalContext):
+        # 用户必须与 HMAC 上下文一致；工具追踪统一使用经过鉴权的请求头。
+        if str(body.user_id) != context.user_id:
+            raise InternalAuthError()
+        return body.model_copy(update={"trace_id": context.trace_id})
+
+    async def execute(body: ChatRequest | AgentRequest, context: InternalContext):
         started, usage, status = time.monotonic(), Usage(), "error"
         try:
-            result = await app.state.engine.complete(body)
+            result = await run_agent(
+                authenticated_body(body, context), app.state.engine,
+                JavaTools(app.state.settings, app.state.client), app.state.settings,
+            )
             usage, status = Usage(result.promptTokens, result.completionTokens), "ok"
             return result
         finally:
             audit(context, started, usage, status)
 
+    @app.post("/internal/v1/chat", response_model=ChatResponse)
+    async def chat(body: ChatRequest, context: InternalContext = Depends(internal_auth)):
+        return await execute(body, context)
+
     @app.post("/internal/v1/chat/stream")
     async def stream(body: ChatRequest, context: InternalContext = Depends(internal_auth)):
+        body = authenticated_body(body, context)
+
         async def generate():
             started, usage, status = time.monotonic(), Usage(), "error"
             try:
-                async with aclosing(app.state.engine.stream(body)) as events:
-                    async for event in events:
-                        if isinstance(event, Delta):
-                            yield sse("delta", {"text": event.text})
-                        else:
-                            usage = event
-                yield sse("done", {"sources": [], "promptTokens": usage.prompt_tokens,
-                                   "completionTokens": usage.completion_tokens})
-                status = "ok"
+                async with aclosing(stream_agent(
+                    body, app.state.engine, JavaTools(app.state.settings, app.state.client),
+                    app.state.settings,
+                )) as events:
+                    async for name, data in events:
+                        if name == "done":
+                            usage = Usage(data["promptTokens"], data["completionTokens"])
+                            status = "ok"
+                        yield sse(name, data)
             except asyncio.CancelledError:
                 status = "cancelled"
                 raise
-            except DomainError as error:
-                yield sse("error", {"code": "AI_UNAVAILABLE", "message": error.message})
-            except Exception:
-                yield sse("error", {"code": "AI_UNAVAILABLE", "message": "AI service unavailable"})
             finally:
                 audit(context, started, usage, status)
 
         return StreamingResponse(generate(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+    @app.post("/internal/v1/agent/run", response_model=AgentResult)
+    async def agent_run(body: AgentRequest, context: InternalContext = Depends(internal_auth)):
+        return await execute(body, context)
 
     return app
 
