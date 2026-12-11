@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AiProposalCard from "./AiProposalCard.vue";
 import { computed, nextTick, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useAiStore } from "../stores/ai";
@@ -282,6 +283,11 @@ async function removeCurrent() {
                       >正在组织回答…</span
                     ><span v-if="message.incomplete" class="ai-incomplete">（未完成）</span>
                   </p>
+                  <AiProposalCard
+                    v-if="message.role === 'ASSISTANT' && message.proposedAction"
+                    :key="message.id"
+                    :proposed-action="message.proposedAction"
+                  />
                   <div v-if="message.sources.length" class="ai-sources">
                     <span>参考来源</span>
                     <RouterLink

@@ -83,19 +83,19 @@ class SchemaHardeningIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void flywayVersionIs28() {
+    void flywayVersionIs29() {
         assertThat(jdbc.queryForObject("""
                 SELECT version FROM flyway_schema_history
                 WHERE success AND version IS NOT NULL
                 ORDER BY installed_rank DESC LIMIT 1
-                """, String.class)).isEqualTo("28");
+                """, String.class)).isEqualTo("29");
         // V28：调用可追溯字段与追踪索引。
         assertThat(jdbc.queryForList(
                 "SELECT column_name FROM information_schema.columns WHERE table_name = 'ai_call_log'", String.class))
                 .contains("trace_id", "engine");
         assertThat(jdbc.queryForList(
                 "SELECT column_name FROM information_schema.columns WHERE table_name = 'ai_message'", String.class))
-                .contains("prompt_version");
+                .contains("prompt_version", "proposed_action");
         assertIndex("ai_call_log", "idx_ai_call_log_trace_id", "(trace_id)");
     }
 

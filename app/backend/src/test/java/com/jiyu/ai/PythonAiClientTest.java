@@ -30,7 +30,9 @@ class PythonAiClientTest {
     private AiProperties properties;
     private final ObjectMapper mapper = new ObjectMapper();
     private final AtomicReference<Throwable> serverFailure = new AtomicReference<>();
-    private static final String RESULT = "{\"content\":\"answer\",\"sources\":[{\"type\":\"PRODUCT\",\"id\":7,\"title\":\"robot\"}],\"promptTokens\":2,\"completionTokens\":3}";
+    private static final String PROPOSAL = "{\"type\":\"create_purchase_intent\",\"status\":\"requires_confirmation\","
+            + "\"payload\":{\"productId\":7,\"message\":\"buy robot\"}}";
+    private static final String RESULT = "{\"content\":\"answer\",\"sources\":[{\"type\":\"PRODUCT\",\"id\":7,\"title\":\"robot\"}],\"promptTokens\":2,\"completionTokens\":3,\"proposedAction\":" + PROPOSAL + "}";
 
     @BeforeEach void start() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -77,6 +79,9 @@ class PythonAiClientTest {
         assertThat(result.content()).isEqualTo("answer");
         assertThat(result.sources().getFirst().id()).isEqualTo(7);
         assertThat(result.promptTokens()).isEqualTo(2);
+        assertThat(result.proposedAction().path("type").asText()).isEqualTo("create_purchase_intent");
+        assertThat(result.proposedAction().path("payload").path("productId").asInt()).isEqualTo(7);
+        assertThat(result.proposedAction().path("payload").path("message").asText()).isEqualTo("buy robot");
     }
     @Test void parsesDeltaDoneAndError() throws Exception {
         respond(200, "event: delta\ndata: {\"text\":\"a\"}\n\nevent: done\ndata: " + RESULT + "\n\n");
@@ -85,6 +90,7 @@ class PythonAiClientTest {
         assertThat(probe.finished.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(probe.text.toString()).isEqualTo("a");
         assertThat(probe.result.get().completionTokens()).isEqualTo(3);
+        assertThat(probe.result.get().proposedAction()).isEqualTo(mapper.readTree(PROPOSAL));
         server.removeContext("/internal/v1/chat");
         respond(200, "event: error\ndata: {\"code\":\"AI_UNAVAILABLE\",\"message\":\"failed\"}\n\n");
         Probe error = new Probe(); client.stream(request(), error);
@@ -122,6 +128,25 @@ class PythonAiClientTest {
         assertThat(timeout.finished.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(closed.await(5, TimeUnit.SECONDS)).isTrue();
     }
+
+    @Test void optionalMalformedProposalsDoNotBreakAnswers() {
+        String[] proposals = {"null", "[]", "{}", "{\"type\":\"unknown\",\"status\":\"requires_confirmation\",\"payload\":{}}",
+                "{\"type\":\"add_to_cart\",\"status\":\"executed\",\"payload\":{}}",
+                "{\"type\":\"add_to_cart\",\"status\":\"requires_confirmation\",\"payload\":[]}",
+                "{\"type\":\"add_to_cart\",\"status\":\"requires_confirmation\",\"payload\":{\"productId\":\"7\"}}",
+                "{\"type\":\"add_to_cart\",\"status\":\"requires_confirmation\",\"payload\":{\"message\":7}}"};
+        for (String proposal : proposals) {
+            respond(200, RESULT.replace(PROPOSAL, proposal));
+            var result = client.chat(request());
+            assertThat(result.proposedAction()).isNull();
+            assertThat(result.content()).isEqualTo("answer");
+            assertThat(result.promptTokens()).isEqualTo(2);
+            server.removeContext("/internal/v1/chat");
+        }
+        respond(200, RESULT.replace(",\"proposedAction\":" + PROPOSAL, ""));
+        assertThat(client.chat(request()).proposedAction()).isNull();
+    }
+
     private void respond(int status, String body) {
         server.createContext("/internal/v1/chat", exchange -> {
             exchange.getRequestBody().readAllBytes();

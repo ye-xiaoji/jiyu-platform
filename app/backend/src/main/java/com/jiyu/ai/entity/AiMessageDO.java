@@ -29,6 +29,9 @@ public class AiMessageDO {
     @TableField(typeHandler = JacksonTypeHandler.class)
     private JsonNode sources;
 
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private JsonNode proposedAction;
+
     private Boolean incomplete;
 
     /** 生成该助手回答时使用的提示词版本；用户消息为空。 */

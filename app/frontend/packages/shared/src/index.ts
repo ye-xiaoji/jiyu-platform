@@ -568,7 +568,13 @@ export type AiSourceView = {
   id: number;
   title: string;
 };
+export type AiProposedAction = {
+  type: "add_to_cart" | "create_order" | "create_purchase_intent";
+  status: "requires_confirmation";
+  payload: { productId?: number; message?: string };
+};
 export type AiMessageView = {
+  proposedAction?: AiProposedAction | null;
   id: number;
   role: AiMessageRole;
   content: string;

@@ -44,7 +44,7 @@ public class PythonAiClient {
             List<History> history, String trace_id) {}
     /** model 与 promptVersion 只用于落库与对账；旧版 Python 未返回时为空。 */
     public record Result(String content, List<AiDtos.SourceView> sources, int promptTokens, int completionTokens,
-            String model, String promptVersion) {}
+            String model, String promptVersion, JsonNode proposedAction) {}
     public interface Handler {
         void delta(String text);
         void done(Result result);
@@ -177,7 +177,8 @@ public class PythonAiClient {
         }
         return new Result(json.path("content").asText(null), List.copyOf(sources),
                 json.get("promptTokens").asInt(), json.get("completionTokens").asInt(),
-                optionalText(json, "model", 64), optionalText(json, "promptVersion", 32));
+                optionalText(json, "model", 64), optionalText(json, "promptVersion", 32),
+                AiDtos.ProposedActionView.fromJson(json.get("proposedAction")) == null ? null : json.get("proposedAction"));
     }
 
     /** 新增字段按可选处理：旧版 Python 不返回时留空，且截断到列宽避免写库失败。 */

@@ -209,7 +209,7 @@ def test_buyer_agent_proposes_writes_without_executing_them():
     assert response.status_code == 200
     data = response.json()
     assert data["proposedAction"] == {
-        "type": "add_to_cart", "status": "requires_confirmation", "payload": {}
+        "type": "add_to_cart", "status": "requires_confirmation", "payload": {"message": body_data["message"]}
     }
     assert data["workflow"] == "buyer"
     assert data["toolCalls"] == []
@@ -250,3 +250,35 @@ def test_agent_rejects_body_user_mismatch():
         response = client.post("/internal/v1/agent/run", content=body,
                                headers=signed(body, "/internal/v1/agent/run"))
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("product_id", [None, 7, "7"])
+def test_proposal_payload_context_and_message_limit(product_id):
+    from app.agent import _write_proposal, build_agent_plan
+    from app.schemas import AgentRequest
+    message = "提交购买意向" + "测" * 600
+    proposal = _write_proposal(message, product_id)
+    assert proposal.payload["message"] == message[:500]
+    assert proposal.type == "create_purchase_intent"
+    assert proposal.status == "requires_confirmation"
+    if product_id is None:
+        assert "productId" not in proposal.payload
+    else:
+        assert proposal.payload["productId"] == 7
+        assert isinstance(proposal.payload["productId"], int)
+    plan = build_agent_plan(AgentRequest(user_id=42, session_id=1, message=message,
+                                       context_product_id=product_id))
+    assert plan.proposedAction == proposal
+
+
+@pytest.mark.parametrize("product_id", [None, 7])
+def test_agent_endpoint_proposal_payload(product_id):
+    body = {"user_id": "42", "session_id": "s1", "message": "提交购买意向",
+            "context_product_id": product_id}
+    with TestClient(create_app(settings())) as client:
+        response = post(client, "/internal/v1/agent/run", body)
+    assert response.status_code == 200
+    payload = response.json()["proposedAction"]["payload"]
+    assert payload["message"] == body["message"]
+    assert payload == ({"message": body["message"]} if product_id is None
+                       else {"message": body["message"], "productId": product_id})

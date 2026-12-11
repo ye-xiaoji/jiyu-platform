@@ -115,7 +115,7 @@ def test_writes_only_produce_confirmation_proposals(message, action):
     result = asyncio.run(run_agent(request(message), FakeEngine(), tools, settings()))
     assert result.workflow == "buyer"
     assert result.proposedAction.model_dump() == {
-        "type": action, "status": "requires_confirmation", "payload": {},
+        "type": action, "status": "requires_confirmation", "payload": {"message": message},
     }
     assert tools.calls
     assert all(call[0] in {"products.search", "cart.summary"} for call in tools.calls)

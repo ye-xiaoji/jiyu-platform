@@ -37,7 +37,7 @@ def _intent(message: str) -> str:
     return "fallback"
 
 
-def _write_proposal(message: str) -> ProposedAction | None:
+def _write_proposal(message: str, context_product_id: int | str | None) -> ProposedAction | None:
     if not _contains_any(message, WRITE_KEYWORDS):
         return None
     if _contains_any(message, ("创建意向", "提交意向", "购买意向")):
@@ -48,7 +48,10 @@ def _write_proposal(message: str) -> ProposedAction | None:
         action = "create_order"
     else:  # 仅由 WRITE_KEYWORDS 触发，保持安全的兜底提案。
         action = "create_purchase_intent"
-    return ProposedAction(type=action, status="requires_confirmation", payload={})
+    payload = {"message": message[:500]}
+    if context_product_id is not None:
+        payload["productId"] = int(context_product_id)
+    return ProposedAction(type=action, status="requires_confirmation", payload=payload)
 
 
 def build_agent_plan(request: AgentRequest) -> AgentResponse:
@@ -81,7 +84,7 @@ def build_agent_plan(request: AgentRequest) -> AgentResponse:
             content="需要读取商品目录和相关只读信息后再回答。",
             toolCalls=calls[:3],
             sources=[],
-            proposedAction=_write_proposal(request.message),
+            proposedAction=_write_proposal(request.message, request.context_product_id),
         )
 
     return AgentResponse(

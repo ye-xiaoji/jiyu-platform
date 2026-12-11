@@ -259,6 +259,7 @@ public class AiService {
         AiMessageDO assistant = newMessage(sessionId, AiMessageRole.ASSISTANT, result.content(),
                 tokens.promptTokens(), tokens.completionTokens(), result.sources(), false);
         assistant.setPromptVersion(result.promptVersion());
+        assistant.setProposedAction(result.proposedAction());
         tx.executeWithoutResult(status -> {
             messageMapper.insertMessage(assistant);
             sessionMapper.touch(sessionId);
@@ -298,11 +299,12 @@ public class AiService {
                 AiMessageDO assistant = newMessage(call.request().session_id(), AiMessageRole.ASSISTANT,
                         answer.toString(), result.promptTokens(), result.completionTokens(), result.sources(), false);
                 assistant.setPromptVersion(result.promptVersion());
+                assistant.setProposedAction(result.proposedAction());
                 persist(assistant, result, AiCallStatus.SUCCESS);
                 terminal = true;
                 try { emitter.send(SseEmitter.event().name("done").data(new AiDtos.StreamDone(assistant.getId(),
                         result.sources(), result.promptTokens(), result.completionTokens(), result.model(),
-                        result.promptVersion()))); }
+                        result.promptVersion(), AiDtos.ProposedActionView.fromJson(result.proposedAction())))); }
                 catch (Exception ignored) { /* 消息已提交，发送失败不再重复保存。 */ }
                 emitter.complete();
             } catch (Exception failure) { fail(true); }
@@ -312,7 +314,7 @@ public class AiService {
             if (terminal) return;
             terminal = true;
             if (handle != null) handle.cancel();
-            var result = new PythonAiClient.Result(null, List.of(), 0, 0, null, null);
+            var result = new PythonAiClient.Result(null, List.of(), 0, 0, null, null, null);
             AiMessageDO partial = answer.isEmpty() ? null : newMessage(call.request().session_id(), AiMessageRole.ASSISTANT,
                     answer.toString(), 0, 0, List.of(), true);
             try { persist(partial, result, AiCallStatus.FAILED); }
@@ -452,7 +454,7 @@ public class AiService {
         });
         try {
             emitter.send(SseEmitter.event().name("done").data(new AiDtos.StreamDone(assistant.getId(), sources,
-                    tokens.promptTokens(), tokens.completionTokens(), null, null)));
+                    tokens.promptTokens(), tokens.completionTokens(), null, null, null)));
         } catch (Exception ignored) {
             // 客户端断开时，消息和调用日志已经在事务中落库。
         }
@@ -739,7 +741,8 @@ public class AiService {
     private AiDtos.MessageView toMessage(AiMessageDO message) {
         return new AiDtos.MessageView(message.getId(), message.getRole(), message.getContent(),
                 value(message.getPromptTokens()), value(message.getCompletionTokens()), message.getCreatedAt(),
-                sources(message.getSources()), Boolean.TRUE.equals(message.getIncomplete()));
+                sources(message.getSources()), Boolean.TRUE.equals(message.getIncomplete()),
+                AiDtos.ProposedActionView.fromJson(message.getProposedAction()));
     }
 
     private List<AiDtos.SourceView> sources(JsonNode value) {

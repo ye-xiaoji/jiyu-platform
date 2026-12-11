@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AiProposalCard from "../../components/AiProposalCard.vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useAiStore } from "../../stores/ai";
@@ -396,6 +397,11 @@ onBeforeUnmount(() => mobileQuery.removeEventListener("change", onViewportChange
                 </div>
                 <div class="message-content" v-html="renderMarkdown(message.content)" />
                 <span v-if="message.incomplete" class="incomplete">未完成回答</span>
+                <AiProposalCard
+                  v-if="message.role === 'ASSISTANT' && message.proposedAction"
+                  :key="message.id"
+                  :proposed-action="message.proposedAction"
+                />
                 <div v-if="message.sources.length" class="source-list">
                   <span>参考来源</span
                   ><RouterLink

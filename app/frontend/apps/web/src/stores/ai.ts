@@ -155,6 +155,7 @@ export const useAiStore = defineStore("web-ai", () => {
           text?: string;
           messageId?: number;
           sources?: AiMessageView["sources"];
+          proposedAction?: AiMessageView["proposedAction"];
           promptTokens?: number;
           completionTokens?: number;
           code?: string;
@@ -164,6 +165,7 @@ export const useAiStore = defineStore("web-ai", () => {
         if (event === "done") {
           streamed.id = payload.messageId ?? streamed.id;
           streamed.sources = payload.sources ?? [];
+          streamed.proposedAction = payload.proposedAction ?? null;
           streamed.promptTokens = payload.promptTokens ?? 0;
           streamed.completionTokens = payload.completionTokens ?? 0;
           finished = true;

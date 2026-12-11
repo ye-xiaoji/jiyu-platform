@@ -61,7 +61,7 @@ async def route(state: AgentState) -> dict:
     """写意图优先进入导购；技术求助优先检索文章，其他导购规则沿用原规划器。"""
     message = state["message"]
     intent = _intent(message)
-    proposal = _write_proposal(message)
+    proposal = _write_proposal(message, state["context_product_id"])
     workflow = state["workflow"]
     if _contains_any(message, WRITE_KEYWORDS):
         workflow = "buyer"

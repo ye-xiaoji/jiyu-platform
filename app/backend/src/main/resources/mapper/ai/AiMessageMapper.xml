@@ -12,12 +12,14 @@
     <result property="completionTokens" column="completion_tokens"/>
     <result property="sources" column="sources"
         typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    <result property="proposedAction" column="proposed_action"
+        typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
     <result property="incomplete" column="incomplete"/>
     <result property="createdAt" column="created_at"/>
   </resultMap>
 
   <select id="selectBySessionId" resultMap="aiMessageResultMap">
-    SELECT id, session_id, role, content, prompt_tokens, completion_tokens, sources, incomplete, created_at
+    SELECT id, session_id, role, content, prompt_tokens, completion_tokens, sources, proposed_action, incomplete, created_at
     FROM ai_message
     WHERE session_id = #{sessionId}
     ORDER BY created_at ASC, id ASC

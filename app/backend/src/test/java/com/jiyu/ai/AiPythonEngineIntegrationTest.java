@@ -35,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 @AutoConfigureMockMvc
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
+    private static final String PROPOSAL = "{\"type\":\"create_purchase_intent\",\"status\":\"requires_confirmation\","
+            + "\"payload\":{\"productId\":7,\"message\":\"buy robot\"}}";
     private static final AtomicInteger calls = new AtomicInteger();
     private static final HttpServer SERVER = startServer();
     @DynamicPropertySource static void properties(DynamicPropertyRegistry registry) {
@@ -50,11 +52,12 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
                 String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
                 boolean stream = exchange.getRequestURI().getPath().endsWith("/stream");
                 String body = "{\"content\":\"answer\",\"sources\":[],\"promptTokens\":2,\"completionTokens\":3,"
-                        + "\"model\":\"mock-model\",\"promptVersion\":\"p1-1\"}";
+                        + "\"model\":\"mock-model\",\"promptVersion\":\"p1-1\",\"proposedAction\":" + PROPOSAL + "}";
                 if (stream) body = "event: delta\ndata: {\"text\":\"answer\"}\n\n"
                         + (request.contains("fail") ? "event: error\ndata: {\"code\":\"AI_UNAVAILABLE\",\"message\":\"failed\"}\n\n"
                         : "event: done\ndata: {\"sources\":[],\"promptTokens\":2,\"completionTokens\":3,"
-                                + "\"model\":\"mock-model\",\"promptVersion\":\"p1-1\"}\n\n");
+                                + "\"model\":\"mock-model\",\"promptVersion\":\"p1-1\",\"proposedAction\":" + PROPOSAL + "}\n\n");
+                if (request.contains("no-proposal")) body = body.replace(",\"proposedAction\":" + PROPOSAL, "");
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", stream ? "text/event-stream" : "application/json");
                 exchange.sendResponseHeaders(request.contains("sync-fail") ? 503 : 200, bytes.length);
@@ -89,6 +92,11 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
         var result = service.sendMessage(user, session, "hello");
         assertThat(result.assistantMessage().content()).isEqualTo("answer");
         assertThat(result.assistantMessage().promptTokens()).isEqualTo(2);
+        assertProposal(result.assistantMessage());
+        assertThat(result.userMessage().proposedAction()).isNull();
+        assertProposal(service.detail(user, session).messages().getLast());
+        assertThat(jdbc.queryForObject("SELECT proposed_action->>'type' FROM ai_message WHERE id = ?",
+                String.class, result.assistantMessage().id())).isEqualTo("create_purchase_intent");
         assertThat(service.detail(user, session).messages()).hasSize(2);
         assertThat(jdbc.queryForObject("SELECT title FROM ai_session WHERE id = ?", String.class, session)).isEqualTo("hello");
         assertThatThrownBy(() -> service.sendMessage(user, session, "sync-fail")).isInstanceOf(BizException.class);
@@ -102,6 +110,12 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
         assertThat(body).contains("event:delta", "event:done", "messageId", "promptTokens").doesNotContain("event:cancel");
         assertThat(service.detail(user, session).messages()).hasSize(2);
         assertThat(service.detail(user, session).messages().getLast().incomplete()).isFalse();
+        assertProposal(service.detail(user, session).messages().getLast());
+        assertThat(body).contains("\"proposedAction\":", "\"productId\":7", "\"message\":\"buy robot\"");
+        var detail = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/ai/sessions/" + session).header("Authorization", "Bearer " + jwt.createAccessToken(user, "USER")))
+                .andReturn();
+        assertThat(detail.getResponse().getContentAsString()).contains("\"proposedAction\":", "create_purchase_intent");
         assertThat(jdbc.queryForObject("SELECT status FROM ai_call_log WHERE session_id = ?", String.class, session)).isEqualTo("SUCCESS");
     }
     @Test void streamErrorSavesPartialExactlyOnce() throws Exception {
@@ -109,6 +123,7 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
         assertThat(body).contains("event:delta", "event:error").doesNotContain("event:done", "event:cancel");
         assertThat(service.detail(user, session).messages()).hasSize(2);
         assertThat(service.detail(user, session).messages().getLast().incomplete()).isTrue();
+        assertThat(service.detail(user, session).messages().getLast().proposedAction()).isNull();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_call_log WHERE session_id = ? AND status = 'FAILED'", Integer.class, session)).isEqualTo(1);
     }
     @Test void invalidOwnershipContentAndQuotaNeverCallPythonOrInsertMessages() {
@@ -130,6 +145,22 @@ class AiPythonEngineIntegrationTest extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT prompt_version FROM ai_message WHERE session_id = ? AND role = 'ASSISTANT'", String.class,
                 session)).isEqualTo("p1-1");
+    }
+
+
+    private void assertProposal(AiDtos.MessageView message) {
+        assertThat(message.proposedAction().type()).isEqualTo("create_purchase_intent");
+        assertThat(message.proposedAction().status()).isEqualTo("requires_confirmation");
+        assertThat(message.proposedAction().payload().path("productId").asInt()).isEqualTo(7);
+        assertThat(message.proposedAction().payload().path("message").asText()).isEqualTo("buy robot");
+    }
+
+    @Test void legacyResponsesHaveNoProposal() throws Exception {
+        var sync = service.sendMessage(user, session, "no-proposal");
+        assertThat(sync.assistantMessage().proposedAction()).isNull();
+        assertThat(service.detail(user, session).messages().getLast().proposedAction()).isNull();
+        assertThat(stream("no-proposal")).contains("\"proposedAction\":null");
+        assertThat(service.detail(user, session).messages().getLast().proposedAction()).isNull();
     }
 
     private String stream(String content) throws Exception {
