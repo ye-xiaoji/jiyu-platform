@@ -86,6 +86,10 @@ class JavaTools:
         return await self._call("GET", "/internal/v1/tools/orders/recent", user_id, trace_id, None,
                                 "orders.recent", params={"limit": limit})
 
+    async def admin_overview(self, user_id: str, trace_id: str) -> dict:
+        return await self._call("GET", "/internal/v1/tools/admin/overview", user_id, trace_id, None,
+                                "admin.overview")
+
     async def _call(
         self,
         method: str,
@@ -179,6 +183,10 @@ class RecentOrdersInput(BaseModel):
     limit: int = Field(default=3, ge=1, le=5)
 
 
+class AdminOverviewInput(BaseModel):
+    pass
+
+
 class ReadOnlyTools:
     """将单轮身份绑定到只读 Tool，参数中不开放用户或签名字段。"""
 
@@ -201,7 +209,14 @@ class ReadOnlyTools:
         async def orders_recent(limit: int = 3) -> dict:
             return await java.recent_orders(user_id, trace_id, limit)
 
+        async def admin_overview() -> dict:
+            return await java.admin_overview(user_id, trace_id)
+
         self.tools = {
+            "admin.overview": StructuredTool.from_function(
+                coroutine=admin_overview, name="admin.overview", description="只读查询管理端概览计数。",
+                args_schema=AdminOverviewInput,
+            ),
             "orders.recent": StructuredTool.from_function(
                 coroutine=orders_recent, name="orders.recent", description="只读查询当前用户最近订单。",
                 args_schema=RecentOrdersInput,
@@ -246,3 +261,6 @@ class ReadOnlyTools:
 
     async def recent_orders(self, user_id: str, trace_id: str, limit: int = 3) -> dict:
         return await self._invoke("orders.recent", {"limit": limit})
+
+    async def admin_overview(self, user_id: str, trace_id: str) -> dict:
+        return await self._invoke("admin.overview", {})

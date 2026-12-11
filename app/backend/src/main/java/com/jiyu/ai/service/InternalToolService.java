@@ -1,6 +1,12 @@
 package com.jiyu.ai.service;
 
 import com.jiyu.ai.dto.InternalToolDtos;
+import com.jiyu.admin.dto.AdminOverviewDtos;
+import com.jiyu.admin.service.AdminOverviewService;
+import com.jiyu.common.error.BizException;
+import com.jiyu.common.error.ErrorCode;
+import com.jiyu.user.enums.UserRole;
+import com.jiyu.user.service.UserAccountService;
 import com.jiyu.ai.mapper.AiKnowledgeMapper;
 import com.jiyu.ai.projection.ArticleSearchRow;
 import com.jiyu.cart.dto.CartDtos;
@@ -37,6 +43,17 @@ public class InternalToolService {
     private final CartService cartService;
     private final OrderService orderService;
     private final AiKnowledgeMapper knowledgeMapper;
+    private final UserAccountService userAccountService;
+    private final AdminOverviewService adminOverviewService;
+
+    /** 管理端只读计数仅向当前仍具有管理员角色的用户开放，不返回个人信息或聊天正文。 */
+    public AdminOverviewDtos.Overview adminOverview(Long userId) {
+        var user = userAccountService.findById(userId);
+        if (user == null || user.getRole() != UserRole.ADMIN) {
+            throw new BizException(ErrorCode.FORBIDDEN);
+        }
+        return adminOverviewService.getOverview();
+    }
 
     /** 按关键词、分类与价格区间召回上架商品候选；条数上限 5。 */
     public InternalToolDtos.ProductSearchResult searchProducts(InternalToolDtos.ProductSearchRequest request) {

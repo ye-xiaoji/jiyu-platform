@@ -32,6 +32,7 @@ class InternalToolIntegrationTest extends AbstractIntegrationTest {
     private static final String PRODUCTS_SEARCH = "/internal/v1/tools/products/search";
     private static final String CART = "/internal/v1/tools/cart";
     private static final String ORDERS_RECENT = "/internal/v1/tools/orders/recent";
+    private static final String ADMIN_OVERVIEW = "/internal/v1/tools/admin/overview";
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -144,6 +145,44 @@ class InternalToolIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.items[0].totalPriceCents").value(1234))
                 .andExpect(jsonPath("$.data.items[0].contactName").doesNotExist())
                 .andExpect(jsonPath("$.data.items[0].contactEmail").doesNotExist());
+    }
+
+    @Test
+    void adminOverviewReturnsOnlyOverviewGroups() throws Exception {
+        jdbc.update("UPDATE sys_user SET role = 'ADMIN' WHERE id = ?", userId);
+        mvc.perform(signed(get(ADMIN_OVERVIEW), "GET", ADMIN_OVERVIEW, new byte[0]))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.users.total").isNumber())
+                .andExpect(jsonPath("$.data.orders.total").isNumber())
+                .andExpect(jsonPath("$.data.products.onSale").isNumber())
+                .andExpect(jsonPath("$.data.purchaseIntents.total").isNumber())
+                .andExpect(jsonPath("$.data.content.postTotal").isNumber())
+                .andExpect(jsonPath("$.data.ai.callTotal").isNumber());
+    }
+
+    @Test
+    void userCannotReadAdminOverview() throws Exception {
+        mvc.perform(signed(get(ADMIN_OVERVIEW), "GET", ADMIN_OVERVIEW, new byte[0]))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void missingUserCannotReadAdminOverview() throws Exception {
+        jdbc.update("DELETE FROM sys_user WHERE id = ?", userId);
+        mvc.perform(signed(get(ADMIN_OVERVIEW), "GET", ADMIN_OVERVIEW, new byte[0]))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void unsignedAdminOverviewIsRejected() throws Exception {
+        mvc.perform(get(ADMIN_OVERVIEW))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INTERNAL_AUTH_FAILED"));
     }
 
     private static String otherOrderNo() {

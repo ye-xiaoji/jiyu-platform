@@ -1,6 +1,7 @@
 package com.jiyu.ai.controller;
 
 import com.jiyu.ai.dto.InternalToolDtos;
+import com.jiyu.admin.dto.AdminOverviewDtos;
 import com.jiyu.ai.service.InternalToolService;
 import com.jiyu.common.web.ApiResponse;
 import jakarta.validation.Valid;
@@ -22,6 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class InternalToolController {
     private final InternalToolService internalToolService;
+
+    /** 用户只取经过内部签名校验的请求头，角色权限由服务层实时核对。 */
+    @GetMapping("/admin/overview")
+    public ApiResponse<AdminOverviewDtos.Overview> adminOverview(@RequestHeader("X-User-Id") Long userId) {
+        return ApiResponse.success(internalToolService.adminOverview(userId));
+    }
 
     /**
      * 商品候选检索。

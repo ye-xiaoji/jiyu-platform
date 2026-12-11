@@ -38,20 +38,20 @@ class AgentRequest(BaseModel):
     user_id: int | str
     session_id: int | str
     message: str = Field(min_length=1, max_length=2000)
-    workflow: Literal["auto", "buyer", "support", "creator", "fallback"] = "auto"
+    workflow: Literal["auto", "buyer", "support", "creator", "admin", "fallback"] = "auto"
     context_product_id: int | str | None = None
     history: list[HistoryMessage] = Field(default_factory=list)
     trace_id: str | None = None
 
 
 class AgentToolCall(BaseModel):
-    name: Literal["products.search", "products.detail", "cart.summary", "articles.search"]
+    name: Literal["products.search", "products.detail", "cart.summary", "articles.search", "admin.overview"]
     kind: Literal["read"]
     arguments: dict
 
 
 class AgentResponse(BaseModel):
-    workflow: Literal["buyer", "creator", "fallback"]
+    workflow: Literal["buyer", "creator", "admin", "fallback"]
     intent: str
     status: Literal["awaiting_tool_results", "unsupported"]
     content: str

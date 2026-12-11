@@ -62,6 +62,15 @@ async def collect(
         return EMPTY
 
     budget = ToolBudget(max_calls)
+    if workflow == "admin":
+        budget.spend()
+        try:
+            lines = _admin_lines(await tools.admin_overview(user_id, trace_id))
+        except (ToolError, KeyError, TypeError, ValueError):
+            return EMPTY
+        if not lines:
+            return EMPTY
+        return Retrieval([], REFERENCE_HEADER + "【管理端概览】\n" + "\n".join(lines) + "\n" + REFERENCE_FOOTER)
     products: dict[int, dict] = {}
     articles: list[dict] = []
     cart: dict | None = None
@@ -145,6 +154,32 @@ async def collect(
         return EMPTY
     reference = REFERENCE_HEADER + "\n".join(lines) + "\n" + REFERENCE_FOOTER
     return Retrieval(sources, reference[:MAX_REFERENCE_LENGTH])
+
+
+def _admin_lines(overview: dict) -> list[str]:
+    """仅选取约定计数字段；意外返回的正文、身份字段与非数字值均不进入提示词。"""
+    groups = (
+        ("users", "用户", (("total", "总数"), ("normal", "正常"), ("disabled", "禁用"), ("unverified", "未验证"))),
+        ("orders", "订单", (("total", "总数"), ("pendingPayment", "待支付"), ("paid", "已支付"),
+                              ("shipped", "已发货"), ("completed", "已完成"), ("cancelled", "已取消"),
+                              ("pendingProcessing", "待处理"))),
+        ("products", "商品", (("onSale", "在售"), ("offShelf", "下架"), ("recommended", "推荐"), ("skuTotal", "SKU总数"))),
+        ("purchaseIntents", "购买意向", (("total", "总数"), ("pending", "待处理"), ("contacted", "已联系"),
+                                       ("closed", "已关闭"), ("canceled", "已取消"))),
+        ("content", "内容", (("postTotal", "动态总数"), ("postVisible", "可见动态"), ("postHidden", "隐藏动态"),
+                              ("articleTotal", "文章总数"), ("articleVisible", "可见文章"), ("articleHidden", "隐藏文章"),
+                              ("commentTotal", "评论总数"), ("commentVisible", "可见评论"), ("commentHidden", "隐藏评论"))),
+        ("ai", "AI", (("callToday", "今日调用"), ("callTotal", "累计调用"), ("sessionTotal", "会话总数"),
+                       ("failedTotal", "失败总数"))),
+    )
+    lines = []
+    for key, label, fields in groups:
+        values = overview.get(key, {})
+        parts = [f"{title}={values[field]}" for field, title in fields
+                 if type(values.get(field)) is int and values[field] >= 0]
+        if parts:
+            lines.append(label + "：" + "，".join(parts))
+    return lines
 
 
 def _product_line(product: dict) -> str:

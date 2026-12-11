@@ -312,6 +312,7 @@ def test_graph_has_expected_edges_and_no_checkpointer():
         ("__start__", "route"), ("route", "buyer"), ("route", "support"),
         ("route", "fallback"), ("buyer", "retrieve"), ("support", "retrieve"),
         ("route", "creator"), ("creator", "retrieve"),
+        ("route", "admin"), ("admin", "retrieve"),
         ("fallback", "respond"), ("retrieve", "respond"), ("respond", "__end__"),
     }
 

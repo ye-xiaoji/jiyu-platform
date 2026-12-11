@@ -27,6 +27,10 @@ CREATOR_HINTS = (
     "生成标题", "生成摘要", "发一条动态", "发文章",
 )
 
+ADMIN_HINTS = (
+    "管理端", "后台数据", "运营数据", "订单量", "销售额", "待处理订单", "用户总数", "库存预警", "内容审核数据",
+)
+
 
 class AgentState(TypedDict):
     user_id: int | str
@@ -47,7 +51,7 @@ class AgentState(TypedDict):
 
 
 class AgentResult(ChatResponse):
-    workflow: Literal["buyer", "support", "creator", "fallback"]
+    workflow: Literal["buyer", "support", "creator", "admin", "fallback"]
     intent: str
     toolCalls: list[dict]
 
@@ -63,12 +67,17 @@ def initial_state(request: ChatRequest | AgentRequest) -> AgentState:
 
 
 async def route(state: AgentState) -> dict:
-    """业务写动作优先导购，明确写作动作优先创作，其余沿用导购与故障路由。"""
+    """强管理意图进入只读概览，其余沿用写动作、创作、导购与故障路由。"""
     message = state["message"]
     intent = _intent(message)
     proposal = _write_proposal(message, state["context_product_id"])
     workflow = state["workflow"]
-    if _contains_any(message, WRITE_KEYWORDS):
+    # 显式工作流也必须具有强管理意图，避免普通商品或故障问题误入概览。
+    if workflow == "admin":
+        workflow = "auto"
+    if _contains_any(message, ADMIN_HINTS):
+        workflow = "admin"
+    elif _contains_any(message, WRITE_KEYWORDS):
         workflow = "buyer"
     elif _contains_any(message, CREATOR_HINTS):
         workflow = "creator"
@@ -79,7 +88,10 @@ async def route(state: AgentState) -> dict:
             workflow = "buyer"
         else:
             workflow = "fallback"
-    if workflow == "creator":
+    if workflow == "admin":
+        intent = "admin_overview"
+        proposal = None
+    elif workflow == "creator":
         intent = "community_creation"
         proposal = None
     elif workflow == "support":
@@ -97,6 +109,9 @@ def create_graph(engine: Engine, tools: JavaTools, settings: Settings):
         return {"reference": "", "sources": []}
 
     async def creator(state: AgentState) -> dict:
+        return {"reference": "", "sources": [], "proposed_action": None}
+
+    async def admin(state: AgentState) -> dict:
         return {"reference": "", "sources": [], "proposed_action": None}
 
     async def fallback(state: AgentState) -> dict:
@@ -137,15 +152,16 @@ def create_graph(engine: Engine, tools: JavaTools, settings: Settings):
                 "prompt_tokens": usage.prompt_tokens, "completion_tokens": usage.completion_tokens}
 
     graph = StateGraph(AgentState)
-    for name, node in (("route", route), ("buyer", buyer), ("support", support), ("creator", creator),
+    for name, node in (("route", route), ("buyer", buyer), ("support", support), ("creator", creator), ("admin", admin),
                        ("fallback", fallback), ("retrieve", retrieve), ("respond", respond)):
         graph.add_node(name, node)
     graph.add_edge(START, "route")
     graph.add_conditional_edges("route", lambda state: state["workflow"],
-                                {"buyer": "buyer", "support": "support", "creator": "creator", "fallback": "fallback"})
+                                {"buyer": "buyer", "support": "support", "creator": "creator", "admin": "admin", "fallback": "fallback"})
     graph.add_edge("buyer", "retrieve")
     graph.add_edge("support", "retrieve")
     graph.add_edge("creator", "retrieve")
+    graph.add_edge("admin", "retrieve")
     graph.add_edge("fallback", "respond")
     graph.add_edge("retrieve", "respond")
     graph.add_edge("respond", END)
