@@ -31,6 +31,7 @@ class InternalToolIntegrationTest extends AbstractIntegrationTest {
     private static final String SECRET = "internal-tool-test-secret";
     private static final String PRODUCTS_SEARCH = "/internal/v1/tools/products/search";
     private static final String CART = "/internal/v1/tools/cart";
+    private static final String ORDERS_RECENT = "/internal/v1/tools/orders/recent";
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -119,6 +120,34 @@ class InternalToolIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("OK"))
                 .andExpect(jsonPath("$.data.items").isArray());
+    }
+
+    @Test
+    void recentOrdersUseSignedUserOnlyAndHideContactPii() throws Exception {
+        String ownOrderNo = "JY" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        String otherName = "other-" + UUID.randomUUID().toString().substring(0, 10);
+        long otherUserId = jdbc.queryForObject(
+                "INSERT INTO sys_user(username,email,password_hash,nickname,role,status,email_verified) "
+                        + "VALUES (?, ?, 'unused-test-hash', 'other', 'USER', 'NORMAL', TRUE) RETURNING id",
+                Long.class, otherName, otherName + "@example.com");
+        jdbc.update("INSERT INTO orders(user_id, order_no, status, total_price_cents, contact_name, contact_email) "
+                + "VALUES (?, ?, 'PAID', 1234, 'own-name', 'own@example.com')", userId, ownOrderNo);
+        jdbc.update("INSERT INTO orders(user_id, order_no, status, total_price_cents, contact_name, contact_email) "
+                        + "VALUES (?, ?, 'SHIPPED', 9999, 'other-name', 'other@example.com')",
+                otherUserId, otherOrderNo());
+        mvc.perform(signed(get(ORDERS_RECENT).param("limit", "5"), "GET", ORDERS_RECENT, new byte[0]))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].orderNo").value(ownOrderNo))
+                .andExpect(jsonPath("$.data.items[0].status").value("PAID"))
+                .andExpect(jsonPath("$.data.items[0].totalPriceCents").value(1234))
+                .andExpect(jsonPath("$.data.items[0].contactName").doesNotExist())
+                .andExpect(jsonPath("$.data.items[0].contactEmail").doesNotExist());
+    }
+
+    private static String otherOrderNo() {
+        return "JY" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
     }
 
     private MockHttpServletRequestBuilder signed(MockHttpServletRequestBuilder builder, String method, String path,

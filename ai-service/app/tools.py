@@ -82,6 +82,10 @@ class JavaTools:
         return await self._call("GET", "/internal/v1/tools/cart", user_id, trace_id, None,
                                 "cart.summary")
 
+    async def recent_orders(self, user_id: str, trace_id: str, limit: int = 3) -> dict:
+        return await self._call("GET", "/internal/v1/tools/orders/recent", user_id, trace_id, None,
+                                "orders.recent", params={"limit": limit})
+
     async def _call(
         self,
         method: str,
@@ -90,11 +94,13 @@ class JavaTools:
         trace_id: str,
         payload: dict | None,
         tool: str,
+        params: dict | None = None,
     ) -> dict:
         body = b""
         if payload is not None:
             body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
         timestamp = str(int(time.time()))
+        # canonical 只包含 path；query 通过 params 发送，与 Java getRequestURI() 一致。
         signature = self._signature(timestamp, method, path, body)
         headers = {
             "Content-Type": "application/json",
@@ -111,6 +117,7 @@ class JavaTools:
                 base + path,
                 content=body or None,
                 headers=headers,
+                params=params,
                 timeout=self._settings.tool_timeout_seconds,
             )
             if response.status_code // 100 != 2:
@@ -168,6 +175,10 @@ class CartSummaryInput(BaseModel):
     pass
 
 
+class RecentOrdersInput(BaseModel):
+    limit: int = Field(default=3, ge=1, le=5)
+
+
 class ReadOnlyTools:
     """将单轮身份绑定到只读 Tool，参数中不开放用户或签名字段。"""
 
@@ -187,7 +198,14 @@ class ReadOnlyTools:
         async def cart_summary() -> dict:
             return await java.cart_summary(user_id, trace_id)
 
+        async def orders_recent(limit: int = 3) -> dict:
+            return await java.recent_orders(user_id, trace_id, limit)
+
         self.tools = {
+            "orders.recent": StructuredTool.from_function(
+                coroutine=orders_recent, name="orders.recent", description="只读查询当前用户最近订单。",
+                args_schema=RecentOrdersInput,
+            ),
             "products.search": StructuredTool.from_function(
                 coroutine=products_search, name="products.search", description="只读搜索在售商品。",
                 args_schema=ProductSearchInput,
@@ -225,3 +243,6 @@ class ReadOnlyTools:
 
     async def cart_summary(self, user_id: str, trace_id: str) -> dict:
         return await self._invoke("cart.summary", {})
+
+    async def recent_orders(self, user_id: str, trace_id: str, limit: int = 3) -> dict:
+        return await self._invoke("orders.recent", {"limit": limit})

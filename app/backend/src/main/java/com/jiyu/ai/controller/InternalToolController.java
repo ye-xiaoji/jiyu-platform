@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -75,5 +76,12 @@ public class InternalToolController {
     @GetMapping("/cart")
     public ApiResponse<InternalToolDtos.CartSummary> cart(@RequestHeader("X-User-Id") Long userId) {
         return ApiResponse.success(internalToolService.cartSummary(userId));
+    }
+
+    /** 最近订单只读取已校验的 X-User-Id，响应不包含联系人、邮箱或备注。 */
+    @GetMapping("/orders/recent")
+    public ApiResponse<InternalToolDtos.OrderSummaryResult> recentOrders(
+            @RequestHeader("X-User-Id") Long userId, @RequestParam(required = false) Integer limit) {
+        return ApiResponse.success(internalToolService.recentOrders(userId, limit));
     }
 }

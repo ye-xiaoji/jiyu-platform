@@ -12,7 +12,7 @@ from app.config import Settings
 from app.engines import Delta, Engine, Usage
 from app.errors import DomainError
 from app.prompt import PROMPT_VERSION, build
-from app.retrieval import DOCUMENT_HINTS, CART_HINTS, EMPTY, collect, collect_sources
+from app.retrieval import DOCUMENT_HINTS, CART_HINTS, ORDER_HINTS, EMPTY, collect, collect_sources
 from app.schemas import AgentRequest, ChatRequest, ChatResponse, HistoryMessage, ProposedAction
 from app.tools import JavaTools, ReadOnlyTools
 
@@ -66,7 +66,7 @@ async def route(state: AgentState) -> dict:
     if _contains_any(message, WRITE_KEYWORDS):
         workflow = "buyer"
     elif workflow == "auto":
-        if _contains_any(message, SUPPORT_HINTS):
+        if _contains_any(message, SUPPORT_HINTS + ORDER_HINTS):
             workflow = "support"
         elif intent != "fallback" or state["context_product_id"] is not None or _contains_any(message, CART_HINTS + DOCUMENT_HINTS):
             workflow = "buyer"

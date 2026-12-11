@@ -23,6 +23,7 @@ PRODUCT_HINTS = (
 DOCUMENT_HINTS = ("文章", "教程", "文档", "原理", "方案")
 ARTICLE_HINTS = DOCUMENT_HINTS + ("怎么", "如何", "报错", "故障")
 CART_HINTS = ("购物车", "已有", "适配", "配件")
+ORDER_HINTS = ("订单", "发货", "物流", "快递", "退款", "退货", "售后", "保修进度")
 COMPARISON_HINTS = ("比较", "对比", "推荐", "其它", "其他", "别的", "类似", "更便宜", "还有哪些")
 
 
@@ -63,7 +64,16 @@ async def collect(
     products: dict[int, dict] = {}
     articles: list[dict] = []
     cart: dict | None = None
+    orders: list[dict] = []
     context_product: dict | None = None
+
+    # 订单问题优先读取当前用户订单；每轮仅调用一次，失败仍继续检索其他资料。
+    if workflow == "support" and _contains_any(message, ORDER_HINTS) and budget.available:
+        budget.spend()
+        try:
+            orders = _items(await tools.recent_orders(user_id, trace_id))
+        except (ToolError, KeyError, TypeError, ValueError):
+            orders = []
 
     if context_product_id is not None and budget.available:
         budget.spend()
@@ -111,6 +121,8 @@ async def collect(
 
     lines: list[str] = []
     sources: list[dict] = []
+    for order in orders:
+        lines.append(_order_line(order))
     if context_product is not None:
         lines.append(
             f"【本次对话主题】商品：{context_product.get('title', '')}"
@@ -157,6 +169,12 @@ def _article_line(article: dict) -> str:
     if article.get("excerpt"):
         parts.append(f"正文节选={article.get('excerpt')}")
     return _clip("文章：" + "，".join(parts), MAX_ARTICLE_SOURCE_LENGTH)
+
+
+def _order_line(order: dict) -> str:
+    return (f"最近订单：单号={_text(order.get('orderNo'))}，状态={_text(order.get('status'))}，"
+            f"金额={_price(order.get('totalPriceCents'))}元，时间={_text(order.get('createdAt'))}，"
+            f"条目数={_text(order.get('itemCount'))}。工具未提供物流轨迹或保修进度，不得推断。")
 
 
 def _cart_line(cart: dict) -> str:

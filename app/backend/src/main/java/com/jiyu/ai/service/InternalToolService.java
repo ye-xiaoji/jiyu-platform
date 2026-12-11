@@ -6,6 +6,8 @@ import com.jiyu.ai.projection.ArticleSearchRow;
 import com.jiyu.cart.dto.CartDtos;
 import com.jiyu.cart.service.CartService;
 import com.jiyu.common.web.PageResult;
+import com.jiyu.common.web.PageQuery;
+import com.jiyu.order.service.OrderService;
 import com.jiyu.product.dto.AdminProductDtos;
 import com.jiyu.product.dto.ProductDtos;
 import com.jiyu.product.dto.ProductQuery;
@@ -33,6 +35,7 @@ public class InternalToolService {
     private final ProductQueryService productQueryService;
     private final AdminProductService adminProductService;
     private final CartService cartService;
+    private final OrderService orderService;
     private final AiKnowledgeMapper knowledgeMapper;
 
     /** 按关键词、分类与价格区间召回上架商品候选；条数上限 5。 */
@@ -94,6 +97,16 @@ public class InternalToolService {
                         item.quantity(), item.state().name()))
                 .toList();
         return new InternalToolDtos.CartSummary(items, items.size());
+    }
+
+    /** 读取当前用户最近订单，默认三条、最多五条，沿用订单列表排序。 */
+    public InternalToolDtos.OrderSummaryResult recentOrders(Long userId, Integer limit) {
+        int size = limit == null || limit < 1 ? 3 : Math.min(limit, 5);
+        var page = orderService.list(userId, new PageQuery(1, size));
+        return new InternalToolDtos.OrderSummaryResult(page.items().stream()
+                .map(item -> new InternalToolDtos.OrderSummary(item.id(), item.orderNo(), item.status(),
+                        item.totalPriceCents(), item.itemCount(), item.createdAt()))
+                .toList());
     }
 
     private String excerptIfBodyHit(ArticleSearchRow row, List<String> keywords) {

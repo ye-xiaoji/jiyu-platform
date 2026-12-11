@@ -17,6 +17,8 @@ from test_service import events, post, settings
 
 PRODUCT = {"id": 7, "title": "陪护机器人", "priceMinCents": 89900}
 ARTICLE = {"id": 2, "title": "启动排查指南", "summary": "先检查电源"}
+ORDER = {"id": 3, "orderNo": "JY-ORDER-3", "status": "PAID", "totalPriceCents": 123400,
+         "itemCount": 1, "createdAt": "2026-12-11T08:00:00Z"}
 
 
 class FakeJavaTools:
@@ -47,6 +49,10 @@ class FakeJavaTools:
         self.record("cart.summary", user, trace)
         return {"items": [{"productId": 7, "quantity": 1, "state": "AVAILABLE"}]}
 
+    async def recent_orders(self, user, trace, limit=3):
+        self.record("orders.recent", user, trace, limit=limit)
+        return {"items": [ORDER]}
+
 
 class FakeEngine(Engine):
     def __init__(self, parts=("推荐", "陪护机器人")):
@@ -71,6 +77,7 @@ def request(message="推荐商品和购物车配件", **kwargs):
     ("推荐陪护机器人", "buyer"), ("陪护机器人选型", "buyer"),
     ("机器人无法启动怎么排查", "support"),
     ("怎么学习", "fallback"), ("如何学习", "fallback"),
+    ("我的订单发货了吗", "support"), ("退款怎么处理", "support"),
 ])
 def test_rule_routing(message, workflow):
     result = asyncio.run(route(initial_state(request(message))))
@@ -149,6 +156,26 @@ def test_support_without_context_only_searches_articles():
     result = asyncio.run(run_agent(request("推荐故障排查和购物车配件教程"), FakeEngine(), tools, settings()))
     assert result.workflow == "support"
     assert [call[0] for call in tools.calls] == ["articles.search"]
+
+
+def test_support_order_question_reads_recent_orders_and_keeps_them_out_of_sources():
+    tools, engine = FakeJavaTools(), FakeEngine(("启动排查指南", "订单已支付"))
+    result = asyncio.run(run_agent(request("我的订单发货了吗"), engine,
+                                  tools, settings(max_tool_calls=3)))
+    assert result.workflow == "support"
+    assert [call[0] for call in tools.calls] == ["orders.recent", "articles.search"]
+    assert all(call[1:3] == ("42", "trace-1") for call in tools.calls)
+    assert "JY-ORDER-3" in engine.requests[0][1]
+    assert "PAID" in engine.requests[0][1]
+    assert all(source["type"] != "ORDER" for source in result.sources)
+
+
+def test_support_order_tool_failure_degrades_without_leaking_details():
+    tools, engine = FakeJavaTools(fail=True), FakeEngine(("未查到订单",))
+    result = asyncio.run(run_agent(request("我的订单发货了吗"), engine, tools, settings()))
+    assert result.sources == []
+    assert "private tool details" not in engine.requests[0][1]
+    assert "【数据库参考资料】" not in engine.requests[0][1]
 
 
 @pytest.mark.parametrize(("budget", "expected_calls"), [
