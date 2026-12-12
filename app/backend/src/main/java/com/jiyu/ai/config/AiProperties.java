@@ -18,7 +18,7 @@ public class AiProperties {
     private Duration pythonConnectTimeout = Duration.ofSeconds(3);
     private Duration pythonReadTimeout = Duration.ofSeconds(70);
     private String provider = "mimo";
-    private String model = "mimo-v2.5";
+    private String model = "mimo-v2.6-flash";
     private int dailyQuota = 20;
     private int messageMaxLength = 2000;
     private int sessionMessageMax = 50;

@@ -24,7 +24,7 @@ spring:
       api-key: ${MIMO_KEY:not-configured}
       chat:
         options:
-          model: mimo-v2.5
+          model: mimo-v2.6-flash
           # 低温度：助手定位是"依据检索资料回答"，不鼓励发散
           temperature: 0.2
           max-tokens: 2048
@@ -46,7 +46,7 @@ jiyu:
     python-connect-timeout: ${JIYU_AI_PYTHON_CONNECT_TIMEOUT:3s}
     python-read-timeout: ${JIYU_AI_PYTHON_READ_TIMEOUT:70s}
     provider: mimo
-    model: mimo-v2.5
+    model: mimo-v2.6-flash
     # 每用户每日调用上限；Redis 计数，跨天自动释放
     daily-quota: 20
     # 单条消息与上下文消息数上限：同时受 DB 列宽与单次 token 成本约束

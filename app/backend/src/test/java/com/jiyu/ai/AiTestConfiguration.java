@@ -124,7 +124,7 @@ public class AiTestConfiguration {
         private ChatResponse response(String content, String finishReason, boolean missingUsage) {
             Generation generation = new Generation(new AssistantMessage(content),
                     ChatGenerationMetadata.builder().finishReason(finishReason).build());
-            ChatResponseMetadata.Builder metadata = ChatResponseMetadata.builder().model("mimo-v2.5");
+            ChatResponseMetadata.Builder metadata = ChatResponseMetadata.builder().model("mimo-v2.6-flash");
             if (!missingUsage) {
                 metadata.usage(new Usage() {
                     public Integer getPromptTokens() {
