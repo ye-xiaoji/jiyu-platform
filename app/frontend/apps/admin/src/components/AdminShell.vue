@@ -13,6 +13,7 @@ const orderActive = computed(() => route.path.startsWith("/orders"));
 const contentActive = computed(() => route.path.startsWith("/content"));
 const productActive = computed(() => route.path.startsWith("/products"));
 const intentActive = computed(() => route.path.startsWith("/purchase-intents"));
+const ticketActive = computed(() => route.path.startsWith("/service-tickets"));
 const userActive = computed(() => route.path.startsWith("/users"));
 const aiActive = computed(() => route.path.startsWith("/ai"));
 const mediaActive = computed(() => route.path.startsWith("/media"));
@@ -79,6 +80,14 @@ async function signOut() {
           @click="closeNav"
         >
           购买意愿
+        </RouterLink>
+        <RouterLink
+          class="nav-item"
+          :class="{ active: ticketActive }"
+          to="/service-tickets"
+          @click="closeNav"
+        >
+          售后工单
         </RouterLink>
         <p class="sidebar-label">内容与系统</p>
         <RouterLink

@@ -11,6 +11,7 @@ public final class AdminAiDtos {
     }
 
     public record Stats(long callTotal, long sessionTotal, long successTotal, long failedTotal, long averageLatencyMs,
+            long p95LatencyMs,
             long promptTokens, long completionTokens, long reasoningTokens, List<ErrorCount> errorCounts,
             List<TrendPoint> trend) {
     }

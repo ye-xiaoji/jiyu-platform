@@ -20,6 +20,19 @@ services:
       MODEL_BASE_URL: ${MODEL_BASE_URL:-}
       MODEL_API_KEY: ${MODEL_API_KEY:-}
       MODEL_NAME: ${MODEL_NAME:-}
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${DB_NAME:?set DB_NAME}
+      PGUSER: ${DB_USERNAME:?set DB_USERNAME}
+      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+      FASTEMBED_CACHE_PATH: /app/models/fastembed
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+    volumes:
+      - ai_models:/app/models
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   frontend:
     <<: *service
@@ -167,3 +180,4 @@ volumes:
   redis_data:
   minio_data:
   media_data:
+  ai_models:

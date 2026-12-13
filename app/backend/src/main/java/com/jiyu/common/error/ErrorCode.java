@@ -55,6 +55,7 @@ public enum ErrorCode {
     AI_MESSAGE_TOO_LONG("消息过长，请控制在 2000 个字符以内"),
     AI_SESSION_MESSAGE_LIMIT("该会话消息数已达上限，请新建会话"),
     AI_SESSION_NOT_FOUND("AI 会话不存在"),
+    SERVICE_TICKET_NOT_FOUND("售后工单不存在"),
     // —— 媒体 ——
     MEDIA_TYPE_NOT_ALLOWED("媒体类型不被允许"),
     MEDIA_EMPTY_FILE("媒体文件不能为空"),

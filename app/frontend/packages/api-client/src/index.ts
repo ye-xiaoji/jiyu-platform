@@ -49,6 +49,8 @@ import type {
   PurchaseIntentStatus,
   PurchaseIntentType,
   PurchaseIntentView,
+  ServiceTicketStatus,
+  ServiceTicketView,
   AdminPurchaseIntentView,
   SkuStatus,
   PostCreateRequest,
@@ -661,6 +663,26 @@ export function createPurchaseIntent(payload: CreatePurchaseIntentRequest) {
     .then(responseData);
 }
 
+export type CreateServiceTicketRequest = {
+  productId: number;
+  summary: string;
+  symptom?: string;
+  errorCode?: string;
+  sources?: unknown[];
+};
+
+export function createServiceTicket(payload: CreateServiceTicketRequest) {
+  return http
+    .post<ApiResponse<{ id: number; status: string }>>("/service-tickets", payload)
+    .then(responseData);
+}
+
+export function getMyServiceTickets() {
+  return http
+    .get<ApiResponse<ServiceTicketView[]>>("/service-tickets")
+    .then(responseData);
+}
+
 export function getMyPurchaseIntents(page = 1, size = 12) {
   return http
     .get<ApiResponse<PageResult<PurchaseIntentView>>>("/me/purchase-intents", {
@@ -672,6 +694,23 @@ export function getMyPurchaseIntents(page = 1, size = 12) {
 export function cancelPurchaseIntent(id: number) {
   return http
     .post<ApiResponse<PurchaseIntentView>>(`/purchase-intents/${id}/cancel`)
+    .then(responseData);
+}
+
+export function getAdminServiceTickets(status?: ServiceTicketStatus) {
+  return http
+    .get<ApiResponse<ServiceTicketView[]>>("/admin/service-tickets", {
+      params: status ? { status } : {},
+    })
+    .then(responseData);
+}
+
+export function updateAdminServiceTicket(
+  id: number,
+  payload: { status: ServiceTicketStatus; adminNote?: string },
+) {
+  return http
+    .patch<ApiResponse<ServiceTicketView>>(`/admin/service-tickets/${id}`, payload)
     .then(responseData);
 }
 

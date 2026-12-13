@@ -564,15 +564,32 @@ export type AiSessionSummary = {
   updatedAt: string;
 };
 export type AiSourceView = {
-  type: "PRODUCT" | "ARTICLE";
+  type: "PRODUCT" | "ARTICLE" | "MANUAL";
   id: number;
   title: string;
 };
 export type AiProposedAction = {
-  type: "add_to_cart" | "create_order" | "create_purchase_intent";
+  type: "add_to_cart" | "create_order" | "create_purchase_intent" | "create_service_ticket";
   status: "requires_confirmation";
   payload: { productId?: number; message?: string };
 };
+export type ServiceTicketStatus = "OPEN" | "PROCESSING" | "RESOLVED" | "CLOSED";
+
+export type ServiceTicketView = {
+  id: number;
+  userId: number;
+  productId: number | null;
+  productTitle: string;
+  symptom: string;
+  errorCode: string;
+  summary: string;
+  sources: AiSourceView[];
+  status: ServiceTicketStatus;
+  adminNote: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type AiMessageView = {
   proposedAction?: AiProposedAction | null;
   id: number;
@@ -603,6 +620,7 @@ export type AdminAiStatsView = {
   successTotal: number;
   failedTotal: number;
   averageLatencyMs: number;
+  p95LatencyMs: number;
   promptTokens: number;
   completionTokens: number;
   reasoningTokens: number;

@@ -39,7 +39,7 @@ function onComposerEnter(event: KeyboardEvent) {
   void send();
 }
 
-function sourcePath(source: { type: "PRODUCT" | "ARTICLE"; id: number }) {
+function sourcePath(source: { type: "PRODUCT" | "ARTICLE" | "MANUAL"; id: number }) {
   return source.type === "PRODUCT" ? `/products/${source.id}` : `/articles/${source.id}`;
 }
 
@@ -290,12 +290,14 @@ async function removeCurrent() {
                   />
                   <div v-if="message.sources.length" class="ai-sources">
                     <span>参考来源</span>
-                    <RouterLink
-                      v-for="source in message.sources"
-                      :key="`${source.type}-${source.id}`"
-                      :to="sourcePath(source)"
-                      >{{ source.title }} <span aria-hidden="true">↗</span></RouterLink
-                    >
+                    <template v-for="source in message.sources" :key="`${source.type}-${source.id}`">
+                      <RouterLink v-if="source.type !== 'MANUAL'" :to="sourcePath(source)"
+                        >{{ source.title }} <span aria-hidden="true">↗</span></RouterLink
+                      >
+                      <span v-else class="ai-source-manual" :title="`厂商手册：${source.title}`"
+                        >{{ source.title }} <span aria-hidden="true">· 手册</span></span
+                      >
+                    </template>
                   </div>
                 </div>
               </div>
@@ -752,7 +754,8 @@ async function removeCurrent() {
 .ai-sources > span {
   width: 100%;
 }
-.ai-sources a {
+.ai-sources a,
+.ai-sources .ai-source-manual {
   color: var(--jiyu-color-primary);
   text-decoration-color: var(--jiyu-color-border-strong);
   text-underline-offset: 3px;

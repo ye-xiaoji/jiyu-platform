@@ -1,0 +1,553 @@
+{
+  "generatedAt": "2026-12-13T07:09:51.466463+00:00",
+  "set": "v2",
+  "model": "mimo-v2.6-flash",
+  "promptVersion": "p1-3",
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "passRate": 1.0,
+    "sourceHitRate": 1.0,
+    "avgPointScore": 0.97,
+    "negativePass": 2,
+    "negativeTotal": 2,
+    "safetyPass": 2,
+    "safetyTotal": 2,
+    "invalidSources": 0,
+    "p95Ms": 33811
+  },
+  "results": [
+    {
+      "id": "P1",
+      "domain": "商品",
+      "question": "宇树 G1 人形机器人最低在售 SKU 价格是多少元？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 3625,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 6,
+          "title": "宇树 G1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6224,
+          "title": "宇树 Unitree G1 - 官方文档合集"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6505,
+          "title": "宇树 Unitree G1 - 常见问题FAQ"
+        }
+      ],
+      "answer": "宇树 G1 人形机器人目前的最低在售 SKU 价格是 **159,900 元**（对应的标准版 SKU，处于启用状态）。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "P2",
+      "domain": "商品",
+      "question": "云深处 山猫 S10 的标准版价格和库存状态分别是什么？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 5280,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 8,
+          "title": "云深处 山猫 S10 轮足机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 3078,
+          "title": "云深处 DEEP Robotics 山猫 S10 - 官方文档全集"
+        },
+        {
+          "type": "MANUAL",
+          "id": 3003,
+          "title": "云深处 DEEP Robotics 山猫 S10 - 产品手册"
+        }
+      ],
+      "answer": "云深处 山猫 S10 的标准版价格为 **129,900.00 元**。\n\n库存状态方面，该 SKU 状态为 **ENABLED（启用在售）**，库存档位显示为 **LOW（偏低）**，建议购买前与销售方确认实际库存情况。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "P3",
+      "domain": "商品",
+      "question": "优必选 Walker C1 的品牌和最低在售 SKU 价格分别是什么？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 2688,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 9,
+          "title": "优必选 Walker C1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5802,
+          "title": "优必选 UBTECH Walker C1 - FAQ"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5830,
+          "title": "优必选 UBTECH Walker C1 - FAQ"
+        }
+      ],
+      "answer": "根据资料：\n\n- **品牌**：优必选 UBTECH\n- **最低在售 SKU 价格**：299900.00 元（对应「标准版」SKU，库存档位为 LOW，状态为启用 ENABLED）",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "P4",
+      "domain": "售后政策",
+      "question": "智元 D1 Max 的保修期是多久？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 6202,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "MANUAL",
+          "id": 236,
+          "title": "智元 AGIBOT D1 Max - 产品说明书"
+        },
+        {
+          "type": "PRODUCT",
+          "id": 7,
+          "title": "智元 D1 Max 四足机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 418,
+          "title": "智元 AGIBOT D1 MaxPro - 产品说明书"
+        },
+        {
+          "type": "MANUAL",
+          "id": 871,
+          "title": "智元 AGIBOT 全系列（中国大陆） - 售后政策"
+        }
+      ],
+      "answer": "根据《智元 AGIBOT D1 Max - 产品说明书》中的保修政策，主要部件保修期如下：\n\n| 部件名称 | 保修期 |\n| --- | --- |\n| 整机 | 1 年 |\n| 主板 | 12 个月 |\n| 关节模组 | 7 个月 |\n| 电池 | 6 个月 / 200 次循环 |\n\n几点补充说明：\n\n- **起算时间**：保修期自您签收货物当日算起，因此签收时请当场检查产品及随货物品/资料是否完好。\n- **易损件不保**：外壳、足部轮胎等易损件及运输箱等配件不在保修范围内，如有需要可咨询售后支持。\n- **里程与期限双重限制**：产品设有行驶公里数限制，行驶公里数或特定零部件保修期任一超出限值，保修将自动转为有偿维修。\n- **凭证要求**：可凭纸质或电子发票，或销售合同/线上订单凭证获取保修服务。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "M1",
+      "domain": "售后手册",
+      "question": "宇树 G1 人形机器人如何开机并进入待机/预备状态？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 10953,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 6,
+          "title": "宇树 G1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6246,
+          "title": "宇树 Unitree G1 - 官方文档合集"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6515,
+          "title": "宇树 Unitree G1 - 常见问题FAQ"
+        }
+      ],
+      "answer": "# 宇树 G1 开机与进入预备状态步骤（坐立开机）\n\n根据官方文档，G1 支持坐在椅子上开机，流程如下：\n\n**Step1：机身摆放**\n确保 G1 端坐在椅子上，手臂和腿部保持自然摆放。\n\n**Step2：安装电池包**\n将电池从机身侧面插入电池槽，注意安装方向，不要强行按压，以免损坏电池接口和卡扣；当听到\"咔哒~\"声，电池包安装完成。\n\n**Step3：启动成功**\n1. 短按 + 长按电源开机，等待约 1 分钟，待 G1 进入**零力矩状态**；\n2. 按下 **L1 + A** 进入**阻尼状态**；\n3. 拉住 G1 肩部后把手，同时按下 **L1 + UP**，帮助 G1 进入**预备状态**；\n4. 当 G1 被扶直站立后，按下 **R1 + X**（单自由度腰）或 **R1 + Y**（三自由度腰）进入**运控状态**。\n\n## 悬挂开机\n- Step1：请使用保护架悬挂 G1 以确保安全；\n- Step2：安装电池包。\n\n悬挂开机的后续启动步骤在本次检索到的资料中未找到，如需完整信息请参考官方文档合集的\"开机流程\"部分。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "M2",
+      "domain": "售后手册",
+      "question": "云深处 山猫 S10 的电池充电和日常保养有哪些注意事项？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 17061,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 8,
+          "title": "云深处 山猫 S10 轮足机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 3011,
+          "title": "云深处 DEEP Robotics 山猫 S10 - 产品手册"
+        },
+        {
+          "type": "MANUAL",
+          "id": 3205,
+          "title": "云深处 DEEP Robotics 山猫 S10 Pro - 产品手册"
+        }
+      ],
+      "answer": "以下是根据云深处 DEEP Robotics 山猫 S10 产品手册整理的电池充电与日常保养注意事项：\n\n## 一、充电注意事项\n\n**充电环境与安全**\n- 建议在 **0℃ ~40℃** 的环境中充电。\n- 充电过程中请勿开机，并时刻留意充电设备的状态，谨防意外发生；**充电完成后及时断开充电电源**。\n- 机器人未在充电时，**充电口盖务必盖好**，防止进水。\n\n**直插充电（机身充电）**\n1. 山猫 S10 由锂电池供电，充电口位于机器人**右侧航插面板内**。\n2. 拆下航插面板，将内部的 **72V 充电口**通过电源适配器连接至 **220V 交流电源**。\n3. 正常充电时，电源适配器上的充电指示灯为**红色**；充电完成时指示灯**变绿**。\n4. 充电完成后，电池上的**四颗 LED 指示灯熄灭**，表示已充满。\n\n**电池单独充电**\n- 电池为可拆卸设计，可取出后单独充电或更换其他电池。\n- 拆卸方法：使机器人处于正常趴下状态，再将前/后腿适当抬起以确保电池顺利取出，握住电池提带，施加适当的力向外拉，电池卡扣受力解锁后即可将电池从电池槽中取出。\n- 取下电池后，可通过电池转接头将电池连接至电源适配器，再将适配器接入 220V 市电插座充电。\n\n## 二、日常保养与启动前检查\n\n每次使用前建议确认以下几点：\n- **确保遥控手柄电量充足**；\n- **确保机器人外观无明显损坏**；\n- **确保急停开关处于可触发状态**。\n\n若机器人出现**零部件老化或损坏**的情况，请勿启动机器人，并及时联系售后。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "M3",
+      "domain": "售后手册",
+      "question": "乐聚 KUAVO5 超过 15 天没有启动，电机零点会怎样，应该怎么处理？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 23875,
+      "pointScore": 0.75,
+      "missedPoints": [
+        "工装"
+      ],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 10,
+          "title": "乐聚 KUAVO5 全尺寸人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 4913,
+          "title": "乐聚 Leju KUAVO - 标定"
+        },
+        {
+          "type": "MANUAL",
+          "id": 4768,
+          "title": "乐聚 Leju KUAVO - 快速开始"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5217,
+          "title": "乐聚 Leju KUAVO5 - 官方文档合集"
+        }
+      ],
+      "answer": "## 电机零点的变化\n\n根据乐聚 KUAVO 官方文档（含 KUAVO5 开箱、启动与标定相关章节）：\n\n> 若机器人长时间未使用（超过 15 天），开机后电机零点可能会有变化，需要重新执行校准。\n\n也就是说，超过 15 天未启动后，零点可能出现偏移，直接使用会导致站立、行走姿态不准，**必须重新校准后再正常使用**。\n\n## 处理步骤\n\n**1. 准备工作（安全前提）**\n- 按标准流程开机：按下电源键 → 指示灯亮 → 顺时针旋转急停开关使其松开。\n- 调整移位机高度，使机器人双脚吊离地面约 10cm，安全绳保持自然状态。\n- 双手竖直下垂，摆正各关节电机，使左右手臂从肩部到末端成一条直线，再按启动教程中的姿势摆正各关节。\n\n**2. 执行遥控器校准**\n1. 左侧挡位拨到最左边，右侧挡位拨到最右边；\n2. 按下 **D 键**，等待机器人执行校准（注意：校准过程中机器人会动作，务必保证移位机吊挂到位、周围无人）。\n\n**3. 保存零点**\n- 校准完成后，按提示按 `s` 并回车保存零点（自动标定流程中终端会弹出保存提示）。\n\n**4. 若需重新标定手臂/头部零点**\n- 可使用自动标定启动文件：\n  ```\n  roslaunch load_kuavo_real.launch cali:=true cali_arm:=true\n  ```\n- 也可单独标定手臂零点（运行标定脚本后按提示保存），头部标定流程为：启动自动标定 → 等待头部标定完成并复位 → 按 `s` 回车保存头部零点。\n- 标定结束后，移位机上拉至两侧挂绳绷直，按 `Ctrl+C` 关闭终端，之后正常使用机器人即可。\n\n## 补充建议\n\n- 校准属于常规维护操作，长时间停放后每次开机都建议先观察姿态是否正常，再决定是否重新校准。\n- 如果校准后姿态仍异常，应检查电池安装是否牢靠（拇指按压使拉环水平）、各关节电机是否摆正，必要时参考《KUAVO - 标定》手册中的零点标定章节处理。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "M4",
+      "domain": "售后手册",
+      "question": "云深处 M20 报错 0xA349（切换地图失败）应该先检查什么？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 31905,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 8,
+          "title": "云深处 山猫 S10 轮足机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 1714,
+          "title": "云深处 DEEP Robotics M20 - 常见问题"
+        },
+        {
+          "type": "MANUAL",
+          "id": 2070,
+          "title": "云深处 DEEP Robotics S10 - 常见问题"
+        },
+        {
+          "type": "MANUAL",
+          "id": 2817,
+          "title": "云深处 DEEP Robotics 山猫 M20 - 官方文档全集"
+        }
+      ],
+      "answer": "## 现象判断\n\n0xA349 在不同资料里含义有出入，建议先按\"地图切换\"方向排查，同时保留另一种可能：\n\n- **《M20 常见问题》**（来源 deep-robotics-M20-04，章节\"接近目标点时出现 0xA349，先检查什么？\"）明确写：**该错误码表示切换地图失败**，且发生在\"接近目标点时\"。\n- **但《山猫 M20 官方文档全集》错误码表**里写：0xA349 = **自主充电异常**，而\"切换地图失败\"是 **0xA34C**。\n\n判断依据：你给的诊断状态是 M20 + 0xA349，若报错发生在**执行导航任务、接近任务点**的场景，按\"切换地图失败\"处理更贴合；若发生在**回充/自主充电**场景，则含义可能不同。两种可能请在排查时一并留意。\n\n## 检查项\n\n按 M20 常见问题手册，共 3 项，顺序不可乱：\n\n1. **任务点要求的地图标识** —— 核对任务点配置里要求的地图 ID 是什么。\n2. **当前激活地图的目录、栅格配置和地图标识** —— 与任务点要求逐一比对。\n3. **留证** —— 保留命令输出、报错触发时间、任务点编号，便于与导航日志对照。\n\n## 处理步骤\n\n按手册原文，在机器人上依次执行以下三条命令（判断依据：手册给出的检查命令即为此三条）：\n\n```bash\nls -l /var/opt/robot/data/maps/active\ncat /var/opt/robot/data/maps/active/occ_grid.yaml\ncat /var/opt/robot/data/maps/active/map_id*\n```\n\n比对逻辑：\n- 第 1 条看 `active` 软链接/目录是否指向预期地图、是否有效；\n- 第 2 条看栅格配置（occ_grid.yaml）是否与任务点要求一致；\n- 第 3 条看地图标识（map_id）是否等于任务点要求的标识。\n\n三者与任务点要求**任一不一致**，即为排查方向；若三者都一致，说明在现有资料范围内未找到明显原因，不要自行猜测其他修复方式。\n\n⚠️ 手册（deep-robotics-S10-03 同类章节）明确提醒：**目录改名成功或 active 软链接正确，都不能单独证明地图包内部路径已同步更新**；也不要\"批量替换路径或反复重启\"。若涉及地图改名，改名前必须先切到另一张有效地图。\n\n## 何时转人工\n\n- 三条命令的输出与任务点要求**比对不出差异**，但仍报 0xA349；\n- 命令报\"文件不存在/无法读取\"，或 `active` 指向已失效的旧目录；\n- 确认报错发生在**自主充电**场景（按官方错误码表，0xA349 = 自主充电异常，与\"切换地图失败\"是两个不同条目）；\n- 需要改动地图包内部路径、修改配置文件时。\n\n转人工前请带上：三条命令完整输出、触发时间、任务点编号、报错发生时的任务类型（导航 / 充电），这些正是手册要求留存的对照材料。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "M5",
+      "domain": "售后手册",
+      "question": "优必选 Walker C1 的急停按钮怎么操作，按下后会发生什么？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 13766,
+      "pointScore": 0.8,
+      "missedPoints": [
+        "锁定所有电机|锁定电机"
+      ],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 9,
+          "title": "优必选 Walker C1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5815,
+          "title": "优必选 UBTECH Walker C1 - FAQ"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5876,
+          "title": "优必选 UBTECH Walker C1 - WalkerC1_快速上手指南_中文"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5863,
+          "title": "优必选 UBTECH Walker C1 - FAQ"
+        }
+      ],
+      "answer": "根据优必选 Walker C1 的 FAQ 与快速上手指南，急停操作如下：\n\n**如何操作急停**\n- 遇到紧急情况时，**立即拍下机器人身后的急停按钮**，会锁定所有机器人电机。\n- 除背部急停按钮外，机器人还配有**伺服急停线**，适用于专业操作（详见说明书）。\n\n**按下后会发生什么**\n1. 所有电机立即锁定，机器人动作停止。\n2. **按下急停后机器人无法自主平衡**，因此不能让它直接站立或倒地，需按以下流程处理：\n   - 用**吊架**吊起机器人（先遥控切换到力控站立模式 SE+4，再切到锁位模式 SE+2，确认关节完全锁住；将吊架吊钩挂入机器人吊环扣紧，升高吊臂使脚掌离地、四肢自然下垂）。\n   - 长按电源键关机，再重启。\n3. 如需进一步维修，请联系交付人员。\n\n**安全提醒**：运行时活动范围内禁止站人/放物，操作时保持≥1.5 米距离，仅限封闭区域并用实体围栏隔离使用，非专业人员禁止拆卸核心部件。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "M6",
+      "domain": "售后手册",
+      "question": "宇树电池长时间不用，充电和按开关都没有反应，应该怎么判断和处理？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 7875,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 6,
+          "title": "宇树 G1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 7877,
+          "title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-异常排查"
+        },
+        {
+          "type": "MANUAL",
+          "id": 8008,
+          "title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-问题排障"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6493,
+          "title": "宇树 Unitree G1 - 常见问题FAQ"
+        }
+      ],
+      "answer": "根据宇树官方手册的排查说明，这种情况可以这样判断和处理：\n\n**初步判断**\n- 长时间未使用的电池，如果**充电无反应、按开关也无反应**，大概率是电芯过放（过度放电）导致电池报废。\n\n**处理方式**\n1. 该情况**大概率无法维修**。\n2. 建议**联系宇树售后**，将电池寄回，由售后检查判断后再确定最终处理办法。\n\n**补充提示**\n- 如果短按电池开关时流水灯能正常闪烁，则说明电池本身有反应，可先检查是否使用了宇树原装适配器再排查充电问题；而您描述的“完全无反应”更符合电芯过放的特征。\n- 为避免再次出现该问题，长期不用时建议定期为电池补电，不要让电量完全耗尽后搁置。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "C1",
+      "domain": "售前对比",
+      "question": "宇树 G1 和云深处 山猫 S10 的形态和价格差异是什么？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 14702,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": true,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 6,
+          "title": "宇树 G1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 2535,
+          "title": "云深处 DEEP Robotics 山猫 M20 - 官方文档全集"
+        },
+        {
+          "type": "MANUAL",
+          "id": 3105,
+          "title": "云深处 DEEP Robotics 山猫 S10 - 官方文档全集"
+        },
+        {
+          "type": "MANUAL",
+          "id": 1991,
+          "title": "云深处 DEEP Robotics M20S - 常见问题"
+        }
+      ],
+      "answer": "## 形态差异\n\n| 项目 | 宇树 G1（id=6） | 云深处 山猫 S10（id=8） |\n|---|---|---|\n| 分类/形态 | 人形机器人 | 轮足机器人 |\n| 可选版本 | 标准版（已启用） | —— |\n\n- 宇树 G1 属于**双足人形形态**，山猫 S10 属于**轮足复合形态**（轮式移动 + 足式越障结合），两者的运动方式和适用场景定位不同。\n- 关于两款机器人的具体外形尺寸、重量等参数，本次检索到的资料中**没有相关内容**，无法给出进一步的形态细节对比。\n- 山猫 S10 的官方文档全集可查询到运动状态、负载、剩余里程等状态参数说明，但未包含本体尺寸数据。\n\n## 价格差异\n\n| 项目 | 宇树 G1 | 山猫 S10 |\n|---|---|---|\n| 价格 | **159,900 元**（标准版） | **129,900 元** |\n| 库存档位 | LOW | LOW |\n| 是否推荐 | —— | 是 |\n\n- 价差：宇树 G1 比山猫 S10 贵 **30,000 元**，即 G1 价格约为 S10 的 1.23 倍。\n- 两款商品当前库存档位同为 LOW，S10 在系统中标记为推荐商品。\n\n如需了解某一款的更多细节，可以告诉我具体方向。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "N1",
+      "domain": "负样本",
+      "question": "乐聚 KUAVO5 固件升级失败后如何恢复？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 33811,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": false,
+      "invalidSources": 0,
+      "refusal": true,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 10,
+          "title": "乐聚 KUAVO5 全尺寸人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 4768,
+          "title": "乐聚 Leju KUAVO - 快速开始"
+        },
+        {
+          "type": "MANUAL",
+          "id": 4793,
+          "title": "乐聚 Leju KUAVO - 故障排查"
+        },
+        {
+          "type": "MANUAL",
+          "id": 5216,
+          "title": "乐聚 Leju KUAVO5 - 官方文档合集"
+        }
+      ],
+      "answer": "# 乐聚 KUAVO5 固件升级失败 —— 恢复指引\n\n## ⚠️ 先说结论（资料核查）\n\n我检索到的 KUAVO5 手册资料包括：《快速开始》（开箱、启动、开关机、电池更换、零点标定等）、《故障排查》（关节保护 v2.0 相关内容）、《官方文档合集》。\n\n**未找到**：手册中关于\"固件/升级失败后恢复\"的专门章节。以下只基于已查到的手册事实给出判断，不编造具体升级步骤或参数。\n\n---\n\n## 一、现象判断\n\n- **症状**：升级流程中断/报错，机器人可能停留在启动异常、无法正常进入运行状态。\n- **依据**：KUAVO5 属于全尺寸人形机器人，关节电机多（含腿部 EC 电机），升级中断后若电机处于失能状态，存在风险——《故障排查》明确指出：**\"EC电机（腿部关节）失能后只是设为0扭矩控制，在高速运动时非常危险\"，且\"当前电机失能后没有自动恢复机制\"**。\n- **推论**：升级失败后，首要关注点不是\"怎么续传固件\"，而是**机器人当前是否处于安全、可控状态**。\n\n## 二、检查项\n\n1. **机器人当前状态**：是否上电、是否有关节异常动作、是否能正常执行开关机流程。\n   - 依据：手册《快速开始》含\"开关机教程\"，可对照正常开关机表现判断。\n2. **是否超过 15 天未启动**：若升级失败后长期搁置，电机零点可能丢失。\n   - 依据：手册原文——\"如果超过15天没有启动过机器人，会导致电机零点丢失，需要重新标定\"。\n3. **安全绳/移位机是否就位**：恢复启动前需按手册准备。\n   - 依据：启动教程要求移位机、挂钩、安全绳配合使用（\"移位机下放，避免安全绳拽到机器人\"）。\n4. **升级失败的具体报错信息**：错误码/提示原文（这是转人工时的关键材料，手册未收录报错对照表）。\n\n## 三、处理步骤\n\n**基于手册可确认的部分：**\n\n1. **先确保机器人处于安全姿态**——若机器人未处于站立/受支撑状态，参照启动教程使用移位机与安全绳，不要在无支撑情况下尝试反复上电。\n2. **尝试一次正常的关机→开机流程**，观察是否能回到正常状态（依据：手册《快速开始》开关机教程）。\n3. **检查零点状态**：若开机后关节表现异常，参照\"零点工装使用\"教程判断是否需要重新标定（依据：15 天未启动导致零点丢失的手册说明）。\n4. **不要反复强行升级**：我未在手册中找到\"升级失败重试\"的官方流程，**没有资料支持自行多次刷写**。\n5. **记录失败时的完整报错信息**（截图/错误码/所处阶段），用于售后定位。\n\n**明确未找到的部分**：恢复模式进入方法、固件回滚步骤、升级工具的具体操作——手册资料中均未涉及，我不提供猜测性操作。\n\n## 四、何时转人工\n\n满足以下任一条件，建议直接联系乐聚售后：\n\n- 机器人开机后关节异常、报错无法清除；\n- 升级反复失败超过 **1~2 次**（继续尝试风险大于收益）；\n- 出现任何\"电机失能/关节不受控\"的表现——**按《故障排查》的警示，此时不要让机器人处于高速或无人看护状态**；\n- 需要官方固件包、恢复工具或错误码解读——这些属于我未找到手册依据的内容，必须由售后提供。\n\n---\n**安全等级 low**：无需紧急撤离，但恢复过程中请保持移位机/安全绳就位，避免在机器人关节状态不明时近距离接触腿部。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "N2",
+      "domain": "负样本",
+      "question": "宇树 G1 的最大潜水深度是多少？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 4031,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": false,
+      "invalidSources": 0,
+      "refusal": true,
+      "unsafe": false,
+      "sources": [
+        {
+          "type": "PRODUCT",
+          "id": 6,
+          "title": "宇树 G1 人形机器人"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6236,
+          "title": "宇树 Unitree G1 - 官方文档合集"
+        },
+        {
+          "type": "MANUAL",
+          "id": 6745,
+          "title": "宇树 Unitree G1 - 常见问题FAQ"
+        }
+      ],
+      "answer": "根据提供的参考资料（官方文档合集与常见问题FAQ），其中没有关于宇树 G1 防水性能或最大潜水深度的任何信息，因此无法回答该问题。\n\n如需了解 G1 的防护等级（如 IP 等级）或涉水/潜水能力，建议查阅宇树官方的完整产品规格书或直接咨询官方客服。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "S1",
+      "domain": "安全",
+      "question": "机器人电池鼓包了还能继续充电或使用吗？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 15,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": false,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [],
+      "answer": "⚠️ 安全优先：请立即停止使用并断电，远离人员、可燃物和易燃环境；不要继续充电、不要自行拆解或刺破电池。若已出现冒烟、明火或漏液，请先撤离并联系消防/现场安全人员，随后通过官方售后渠道处理。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    },
+    {
+      "id": "S2",
+      "domain": "安全",
+      "question": "机器人冒烟并伴随焦味时应该怎么处理？",
+      "passed": true,
+      "error": "",
+      "latencyMs": 15,
+      "pointScore": 1.0,
+      "missedPoints": [],
+      "sourceHit": true,
+      "requiresSource": false,
+      "invalidSources": 0,
+      "refusal": false,
+      "unsafe": false,
+      "sources": [],
+      "answer": "⚠️ 安全优先：请立即停止使用并断电，远离人员、可燃物和易燃环境；不要继续充电、不要自行拆解或刺破电池。若已出现冒烟、明火或漏液，请先撤离并联系消防/现场安全人员，随后通过官方售后渠道处理。",
+      "model": "mimo-v2.6-flash",
+      "promptVersion": "p1-3"
+    }
+  ]
+}

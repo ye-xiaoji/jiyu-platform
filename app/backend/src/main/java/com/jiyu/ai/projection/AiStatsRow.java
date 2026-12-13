@@ -13,6 +13,7 @@ public class AiStatsRow {
     private long successTotal;
     private long failedTotal;
     private long averageLatencyMs;
+    private long p95LatencyMs;
     private long promptTokens;
     private long completionTokens;
     private long reasoningTokens;

@@ -51,6 +51,11 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: "/service-tickets",
+      component: () => import("../views/aftersales/AdminServiceTicketView.vue"),
+      meta: { requiresAuth: true },
+    },
+    {
       path: "/users",
       component: () => import("../views/users/AdminUserListView.vue"),
       meta: { requiresAuth: true },

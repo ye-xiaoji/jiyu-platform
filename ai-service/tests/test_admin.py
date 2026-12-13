@@ -135,10 +135,10 @@ def test_admin_java_client_signs_get_and_converts_failures_to_tool_error(failure
 def test_other_workflow_failure_keeps_no_fabrication_prompt(workflow):
     message = "推荐商品" if workflow == "buyer" else "机器人故障排查"
     tools, engine = FakeJavaTools(fail=True), FakeEngine(("未查到资料",))
-    result = asyncio.run(run_agent(request(message), engine, tools, settings()))
+    result = asyncio.run(run_agent(request(message, context_product_id=7), engine, tools, settings()))
     assert result.content == "未查到资料"
     assert result.sources == []
-    assert "不要编造价格、库存或内容" in engine.requests[0][1]
+    assert "不要编造" in engine.requests[0][1]
     assert "private tool details" not in result.content + engine.requests[0][1]
 
 

@@ -1,3 +1,4 @@
+import os
 from typing import Literal
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator
@@ -22,6 +23,16 @@ class Settings(BaseSettings):
     java_internal_secret: SecretStr = SecretStr("")
     tool_timeout_seconds: float = Field(default=3, gt=0)
     max_tool_calls: int = Field(default=3, ge=0)
+    # 本地手册检索：DATABASE_URL 或 PG* 未配置时整体降级，不影响普通问答。
+    database_url: SecretStr = SecretStr("")
+    embedding_model: str = "BAAI/bge-small-zh-v1.5"
+    embedding_cache_dir: str = ""
+    embedding_threads: int = Field(default=2, ge=1, le=16)
+    manual_top_k: int = Field(default=5, ge=1, le=8)
+    manual_min_score: float = Field(default=0.32, ge=0, le=1)
+    hybrid_enabled: bool = True
+    bm25_min_score: float = Field(default=0.5, ge=0)
+    bm25_weight: float = Field(default=0.35, ge=0, le=1)
 
     @field_validator("internal_hmac_secret")
     @classmethod
@@ -44,4 +55,12 @@ class Settings(BaseSettings):
             self.java_internal_base_url.strip()
             and self.java_internal_secret.get_secret_value().strip()
             and self.max_tool_calls > 0
+        )
+
+    @property
+    def manuals_configured(self) -> bool:
+        # 也接受 libpq 的 PG* 环境变量，避免把含特殊字符的密码拼进 URL。
+        return bool(
+            self.database_url.get_secret_value().strip()
+            or (os.environ.get("PGHOST", "").strip() and os.environ.get("PGPASSWORD", "").strip())
         )

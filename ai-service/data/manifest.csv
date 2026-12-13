@@ -1,0 +1,165 @@
+﻿品牌,型号,品类,文档类型,相对路径,大小(MB),页数,可提取字符数,语料等级,文本文件,来源URL,是否官方
+宇树 Unitree,B2,四足机器人,官方文档合集,manuals/unitree/Unitree_B2_四足机器人_官方文档.pdf,0.6,14,6604,B,,,
+宇树 Unitree,G1,人形机器人,官方文档合集,manuals/unitree/Unitree_G1_人形机器人_官方文档.pdf,1.1,29,18002,B,,,
+宇树 Unitree,Go2,四足机器人,官方文档合集,manuals/unitree/Unitree_Go2_四足机器人_官方文档.pdf,0.8,22,10172,B,,,
+宇树 Unitree,H1,人形机器人,官方文档合集,manuals/unitree/Unitree_H1_人形机器人_官方文档.pdf,0.8,23,11691,B,,,
+宇树 Unitree,H2,人形机器人,官方文档合集,manuals/unitree/Unitree_H2_人形机器人_官方文档.pdf,0.5,12,4299,B,,,
+宇树 Unitree,R1,人形机器人,官方文档合集,manuals/unitree/Unitree_R1_人形机器人_官方文档.pdf,0.9,24,9048,B,,,
+云深处 DEEP Robotics,山猫 S10,轮足机器人,产品手册,manuals/deep-robotics/云深处_山猫S10_产品手册.pdf,7.7,34,11661,A,,,
+云深处 DEEP Robotics,山猫 S10 Pro,轮足机器人,产品手册,manuals/deep-robotics/云深处_山猫S10Pro_产品手册.pdf,6.8,37,12818,A,,,
+云深处 DEEP Robotics,山猫 S10 充电桩,充电桩,产品手册,manuals/deep-robotics/云深处_山猫S10充电桩_产品手册.pdf,2.0,12,3426,A,,,
+云深处 DEEP Robotics,DR02,人形机器人,官方文档全集,manuals/deep-robotics/云深处_DR02人形_官方文档全集.pdf,13.9,122,47867,B,,,
+云深处 DEEP Robotics,山猫 M20,轮足机器人,官方文档全集,manuals/deep-robotics/云深处_山猫M20_官方文档全集.pdf,48.0,364,169551,B,,,
+云深处 DEEP Robotics,山猫 S10,轮足机器人,官方文档全集,manuals/deep-robotics/云深处_山猫S10_官方文档全集.pdf,16.7,98,43361,B,,,
+云深处 DEEP Robotics,智巡系统,机器人管理平台,官方文档全集,manuals/deep-robotics/云深处_智巡系统_官方文档全集.pdf,5.6,178,84309,B,,,
+云深处 DEEP Robotics,绝影 Lite3,四足机器人,官方文档全集,manuals/deep-robotics/云深处_绝影Lite3_官方文档全集.pdf,20.0,229,111661,B,,,
+云深处 DEEP Robotics,绝影 X30,四足机器人,官方文档全集,manuals/deep-robotics/云深处_绝影X30_官方文档全集.pdf,13.1,186,84989,B,,,
+云深处 DEEP Robotics,DR02,人形机器人,产品手册,manuals/deep-robotics/云深处_DR02_产品手册.pdf,7.0,2,826,A,,,
+云深处 DEEP Robotics,山猫 M20S,轮足机器人,产品手册,manuals/deep-robotics/云深处_山猫M20S_产品手册.pdf,7.5,2,775,A,,,
+云深处 DEEP Robotics,绝影 Lite3,四足机器人,产品手册,manuals/deep-robotics/云深处_绝影Lite3_产品手册.pdf,5.8,2,957,A,,,
+云深处 DEEP Robotics,绝影 X30,四足机器人,产品手册,manuals/deep-robotics/云深处_绝影X30_产品手册.pdf,6.5,2,528,A,,,
+智元 AGIBOT,D1 Edu,四足机器人,产品说明书,manuals/agibot/d1/D1Edu_产品说明书.pdf,6.5,79,40308,A,,,
+智元 AGIBOT,D1 Max,四足机器人,产品规格书,manuals/agibot/d1/D1Max_产品规格书.pdf,1.0,2,3428,A,,,
+智元 AGIBOT,D1 Max,四足机器人,产品说明书,manuals/agibot/d1/D1Max_产品说明书.pdf,4.8,85,72103,A,,,
+智元 AGIBOT,D1 MaxPro,四足机器人,产品说明书,manuals/agibot/d1/D1MaxPro_产品说明书.pdf,5.8,30,7404,A,,,
+智元 AGIBOT,D1 Pro,四足机器人,产品说明书,manuals/agibot/d1/D1Pro_产品说明书.pdf,5.9,79,38454,A,,,
+智元 AGIBOT,D1 Pro/Edu,四足机器人,产品规格书,manuals/agibot/d1/D1ProEdu_产品规格书.pdf,0.4,2,2655,A,,,
+智元 AGIBOT,D1 Ultra,四足机器人,产品规格书,manuals/agibot/d1/D1Ultra_产品规格书.pdf,0.4,2,2593,A,,,
+智元 AGIBOT,D1 Ultra,四足机器人,产品说明书,manuals/agibot/d1/D1Ultra_产品说明书.pdf,5.0,58,33110,A,,,
+智元 AGIBOT,D1 Ultra-W,四足机器人,产品说明书,manuals/agibot/d1/D1UltraW_产品说明书.pdf,7.6,58,33313,A,,,
+智元 AGIBOT,PowerFlow R,关节执行器,产品手册,manuals/agibot/accessory/智元_PowerFlowR_产品手册.pdf,1.5,12,4861,A,,,
+智元 AGIBOT,灵犀 X2,人形机器人,使用指南,manuals/agibot/x2/智元_灵犀X2EDU_使用指南.pdf,0.9,29,21941,A,,,
+智元 AGIBOT,灵犀 X2,人形机器人,使用指南,manuals/agibot/x2/智元_灵犀X2旗舰焕新版_使用指南.pdf,0.9,31,24237,A,,,
+智元 AGIBOT,灵犀 X2,人形机器人,使用指南,manuals/agibot/x2/智元_灵犀X2旗舰版_使用指南.pdf,0.9,30,23322,A,,,
+智元 AGIBOT,灵犀 X2,人形机器人,使用指南,manuals/agibot/x2/智元_灵犀X2青春焕新版_使用指南.pdf,1.1,40,31056,A,,,
+智元 AGIBOT,灵犀 X2,人形机器人,使用指南,manuals/agibot/x2/智元_灵犀X2青春版_使用指南.pdf,0.9,31,23551,A,,,
+智元 AGIBOT,精灵 G2,轮式人形机器人,用户手册,manuals/agibot/g2/智元_精灵G2_用户手册.pdf,18.8,77,19313,A,,,
+智元 AGIBOT,远征 A3,人形机器人,用户手册,manuals/agibot/a3/智元_远征A3Ultra_用户手册V3.3.pdf,1.1,32,23141,A,,,
+智元 AGIBOT,远征 A3,人形机器人,用户手册,manuals/agibot/a3/智元_远征A3_用户手册V3.3.pdf,1.1,28,19589,A,,,
+智元 AGIBOT,远征 A3,人形机器人,用户手册,manuals/agibot/a3/智元_远征A3_用户手册_站内.pdf,25.3,21,4224,A,,,
+智元 AGIBOT,D1 Edu,四足机器人,产品装箱清单,manuals/agibot/d1/D1Edu_产品装箱清单.pdf,0.2,2,640,A,,,
+智元 AGIBOT,D1 Max,四足机器人,产品宣传单页,manuals/agibot/d1/D1Max_产品宣传单页.pdf,3.0,2,643,A,,,
+智元 AGIBOT,D1 Max,四足机器人,产品装箱清单,manuals/agibot/d1/D1Max_产品装箱清单.pdf,0.4,2,870,A,,,
+智元 AGIBOT,D1 MaxPro,四足机器人,产品装箱清单,manuals/agibot/d1/D1MaxPro_产品装箱清单.pdf,0.2,2,528,A,,,
+智元 AGIBOT,D1 MaxPro,四足机器人,产品规格书,manuals/agibot/d1/D1MaxPro_产品规格书.pdf,0.2,1,977,A,,,
+智元 AGIBOT,D1 MaxPro,四足机器人,充电桩装箱清单,manuals/agibot/d1/D1MaxPro_充电桩装箱清单.pdf,0.3,2,839,A,,,
+智元 AGIBOT,D1 Pro,四足机器人,产品装箱清单,manuals/agibot/d1/D1Pro_产品装箱清单.pdf,0.2,2,640,A,,,
+智元 AGIBOT,D1 Pro/Edu,四足机器人,产品宣传单页,manuals/agibot/d1/D1ProEdu_产品宣传单页.pdf,2.1,2,795,A,,,
+智元 AGIBOT,D1 Ultra,四足机器人,产品宣传单页,manuals/agibot/d1/D1Ultra_产品宣传单页.pdf,1.9,2,730,A,,,
+智元 AGIBOT,D1 Ultra,四足机器人,产品装箱清单,manuals/agibot/d1/D1Ultra_产品装箱清单.pdf,0.2,2,775,A,,,
+智元 AGIBOT,D1 Ultra-W,四足机器人,产品宣传单页,manuals/agibot/d1/D1UltraW_产品宣传单页.pdf,2.8,2,818,A,,,
+智元 AGIBOT,D1 Ultra-W,四足机器人,产品装箱清单,manuals/agibot/d1/D1UltraW_产品装箱清单.pdf,0.3,1,271,A,extracted/D1UltraW_产品装箱清单.md,,
+智元 AGIBOT,D1 Ultra-W,四足机器人,产品规格书,manuals/agibot/d1/D1UltraW_产品规格书.pdf,0.4,1,695,A,,,
+智元 AGIBOT,远征 A3,人形机器人,使用指南,manuals/agibot/a3/智元_远征A3_快速使用指南.pdf,0.2,2,476,A,,,
+优必选 UBTECH,Cruzr,商用人形机器人,Cruzr_使用手册_简体,manuals/ubtech/优必选_Cruzr_使用手册_简体.pdf,83.3,30,15480,A,,,
+优必选 UBTECH,Walker C1,人形机器人,FAQ,manuals/ubtech/优必选_WalkerC1_FAQ_中文.pdf,0.6,14,7160,A,,,
+优必选 UBTECH,Walker C1,人形机器人,FAQ,manuals/ubtech/优必选_WalkerC1_FAQ_英文.pdf,0.2,20,17731,A,,,
+优必选 UBTECH,Alpha Ebot,教育人形机器人,AlphaEbot_说明书,manuals/ubtech/优必选_AlphaEbot_说明书.pdf,32.0,1,3511,A,extracted/优必选_AlphaEbot_说明书.ocr.md,,
+优必选 UBTECH,Cruzr,商用人形机器人,拆箱流程,manuals/ubtech/优必选_Cruzr_拆箱流程.pdf,2.7,1,850,B,extracted/优必选_Cruzr_拆箱流程.ocr.md,,
+优必选 UBTECH,Walker C1,人形机器人,WalkerC1_快速上手指南_中文,manuals/ubtech/优必选_WalkerC1_快速上手指南_中文.pdf,9.8,1,1035,B,extracted/优必选_WalkerC1_快速上手指南_中文.ocr.md,,
+优必选 UBTECH,Walker C1,人形机器人,WalkerC1_快速上手指南_英文,manuals/ubtech/优必选_WalkerC1_快速上手指南_英文.pdf,11.0,1,3410,A,extracted/优必选_WalkerC1_快速上手指南_英文.ocr.md,,
+优必选 UBTECH,悟空,消费级人形机器人,悟空_使用说明书,manuals/ubtech/优必选_悟空_使用说明书.pdf,5.5,1,3125,A,extracted/优必选_悟空_使用说明书.ocr.md,,
+乐聚 Leju,Aelos,小型双足教育机器人,官方文档合集,manuals/leju/乐聚_Aelos_官方文档合集.pdf,6.5,203,177403,B,,,
+乐聚 Leju,KUAVO5,全尺寸人形机器人,官方文档合集,manuals/leju/乐聚_KUAVO5_官方文档合集.pdf,5.9,193,112157,B,,,
+乐聚 Leju,Roban2,中尺寸双足人形,官方文档合集,manuals/leju/乐聚_Roban2_官方文档合集.pdf,5.7,196,128391,B,,,
+智元 AGIBOT,AIMA Agent SDK (Java),人形机器人,故障排查,manuals/agibot/agibot_AgentSDKJava_常见问题排查_zh_v1.4.0.md,0.01,,4402,A,manuals/agibot/agibot_AgentSDKJava_常见问题排查_zh_v1.4.0.md,https://open.agibot.com/docs/linksoul/agentsdk_docs/java/v140/zh/faq,是
+智元 AGIBOT,AIMA Agent SDK (Java),人形机器人,错误码,manuals/agibot/agibot_AgentSDKJava_错误处理_zh_v1.4.0.md,0.00,,1977,A,manuals/agibot/agibot_AgentSDKJava_错误处理_zh_v1.4.0.md,https://open.agibot.com/docs/linksoul/agentsdk_docs/java/v140/zh/guide/error_handling,是
+智元 AGIBOT,AIMA Agent SDK (Python),人形机器人,故障排查,manuals/agibot/agibot_AgentSDKPython_常见问题排查_zh_v1.5.0.md,0.01,,5267,A,manuals/agibot/agibot_AgentSDKPython_常见问题排查_zh_v1.5.0.md,https://open.agibot.com/docs/linksoul/agentsdk_docs/python/v150/zh/faq,是
+智元 AGIBOT,全系列（中国大陆）,通用/跨型号,售后政策,manuals/agibot/agibot_全系列_售后政策_国内_zh_2026-12-12.md,0.01,,4569,A,manuals/agibot/agibot_全系列_售后政策_国内_zh_2026-12-12.md,https://zhiyuan-robot.com/filepage/254.html,是
+智元 AGIBOT,远征 A3,人形机器人,售后政策,manuals/agibot/agibot_远征A3_售后服务政策_zh_2026-12-12.md,0.00,,1000,B,manuals/agibot/agibot_远征A3_售后服务政策_zh_2026-12-12.md,https://www.agibot.com.cn/filepage/337.html,是
+云深处 DEEP Robotics,Lite3,四足/轮足机器人,常见问题,manuals/deep-robotics/deep-robotics_Lite3_常见问题_常用QA_zh_2026-12-12.md,0.02,,8757,A,manuals/deep-robotics/deep-robotics_Lite3_常见问题_常用QA_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676045?lang=zh-CN,是
+云深处 DEEP Robotics,M20S,四足/轮足机器人,常见问题,manuals/deep-robotics/deep-robotics_M20S_常见问题_常用QA_zh_2026-12-12.md,0.05,,23065,A,manuals/deep-robotics/deep-robotics_M20S_常见问题_常用QA_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676027?lang=zh-CN,是
+云深处 DEEP Robotics,M20S,四足/轮足机器人,日志与诊断,manuals/deep-robotics/deep-robotics_M20S_日志与诊断_M20S日志获取手册_zh_2026-12-12.md,0.00,,1725,A,manuals/deep-robotics/deep-robotics_M20S_日志与诊断_M20S日志获取手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676057?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,APP与遥控,manuals/deep-robotics/deep-robotics_M20_APP与遥控_M20手柄对频方式_zh_2026-12-12.md,0.00,,831,B,manuals/deep-robotics/deep-robotics_M20_APP与遥控_M20手柄对频方式_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675925?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,固件升级,manuals/deep-robotics/deep-robotics_M20_固件升级_双电池固件OTA升级操作说明_zh_2026-12-12.md,0.00,,1718,A,manuals/deep-robotics/deep-robotics_M20_固件升级_双电池固件OTA升级操作说明_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675837?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,固件升级,manuals/deep-robotics/deep-robotics_M20_固件升级_机器人版本获取手册_zh_2026-12-12.md,0.00,,837,B,manuals/deep-robotics/deep-robotics_M20_固件升级_机器人版本获取手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676032?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,常见问题,manuals/deep-robotics/deep-robotics_M20_常见问题_M20Pro常用QA_zh_2026-12-12.md,0.06,,30962,A,manuals/deep-robotics/deep-robotics_M20_常见问题_M20Pro常用QA_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676044?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_M20_故障排查_Pro辅助模式故障复盘与链路手册_zh_2026-12-12.md,0.01,,6159,A,manuals/deep-robotics/deep-robotics_M20_故障排查_Pro辅助模式故障复盘与链路手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675846?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_M20_故障排查_充电日志解读与停止充电案例_zh_2026-12-12.md,0.01,,5250,A,manuals/deep-robotics/deep-robotics_M20_故障排查_充电日志解读与停止充电案例_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675836?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_M20_故障排查_本地RTSP视频流无法拉取排查_zh_2026-12-12.md,0.01,,2943,A,manuals/deep-robotics/deep-robotics_M20_故障排查_本地RTSP视频流无法拉取排查_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675821?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,日志与诊断,manuals/deep-robotics/deep-robotics_M20_日志与诊断_M20日志获取手册_zh_2026-12-12.md,0.01,,3059,A,manuals/deep-robotics/deep-robotics_M20_日志与诊断_M20日志获取手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676042?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,维修手册,manuals/deep-robotics/deep-robotics_M20_维修手册_M20维修手册_zh_2026-12-12.md,0.04,,17494,A,manuals/deep-robotics/deep-robotics_M20_维修手册_M20维修手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675952?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,维护保养,manuals/deep-robotics/deep-robotics_M20_维护保养_M20维护与保养手册_zh_2026-12-12.md,0.02,,7758,A,manuals/deep-robotics/deep-robotics_M20_维护保养_M20维护与保养手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676048?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,错误码,manuals/deep-robotics/deep-robotics_M20_错误码_0xA349切换地图失败_zh_2026-12-12.md,0.00,,508,B,manuals/deep-robotics/deep-robotics_M20_错误码_0xA349切换地图失败_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675832?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,错误码,manuals/deep-robotics/deep-robotics_M20_错误码_0xA41A累积点云IMU未更新_zh_2026-12-12.md,0.00,,2118,A,manuals/deep-robotics/deep-robotics_M20_错误码_0xA41A累积点云IMU未更新_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675831?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,错误码,manuals/deep-robotics/deep-robotics_M20_错误码_ErrorCode触发条件与返回_zh_2026-12-12.md,0.02,,8021,A,manuals/deep-robotics/deep-robotics_M20_错误码_ErrorCode触发条件与返回_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675840?lang=zh-CN,是
+云深处 DEEP Robotics,M20,四足/轮足机器人,错误码,manuals/deep-robotics/deep-robotics_M20_错误码_错误码与异常处理_zh_2026-12-12.md,0.01,,6337,A,manuals/deep-robotics/deep-robotics_M20_错误码_错误码与异常处理_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675878?lang=zh-CN,是
+云深处 DEEP Robotics,S10,四足/轮足机器人,APP与遥控,manuals/deep-robotics/deep-robotics_S10_APP与遥控_山猫S10App下载安卓版_zh_2026-12-12.md,0.00,,609,B,manuals/deep-robotics/deep-robotics_S10_APP与遥控_山猫S10App下载安卓版_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676034?lang=zh-CN,是
+云深处 DEEP Robotics,S10,四足/轮足机器人,充电与电池,manuals/deep-robotics/deep-robotics_S10_充电与电池_S10充电桩自主充电手册_zh_2026-12-12.md,0.01,,3511,A,manuals/deep-robotics/deep-robotics_S10_充电与电池_S10充电桩自主充电手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676054?lang=zh-CN,是
+云深处 DEEP Robotics,S10,四足/轮足机器人,常见问题,manuals/deep-robotics/deep-robotics_S10_常见问题_常用QA_zh_2026-12-12.md,0.05,,25571,A,manuals/deep-robotics/deep-robotics_S10_常见问题_常用QA_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676043?lang=zh-CN,是
+云深处 DEEP Robotics,S10,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_S10_故障排查_关闭TLS通信加密操作说明_zh_2026-12-12.md,0.00,,2879,A,manuals/deep-robotics/deep-robotics_S10_故障排查_关闭TLS通信加密操作说明_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676039?lang=zh-CN,是
+云深处 DEEP Robotics,S10,四足/轮足机器人,日志与诊断,manuals/deep-robotics/deep-robotics_S10_日志与诊断_S10日志获取手册_zh_2026-12-12.md,0.00,,1726,A,manuals/deep-robotics/deep-robotics_S10_日志与诊断_S10日志获取手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676058?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,APP与遥控,manuals/deep-robotics/deep-robotics_X30_APP与遥控_云卓H16手柄App安装与更新_zh_2026-12-12.md,0.00,,1869,A,manuals/deep-robotics/deep-robotics_X30_APP与遥控_云卓H16手柄App安装与更新_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675753?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,APP与遥控,manuals/deep-robotics/deep-robotics_X30_APP与遥控_云卓H16手柄对频操作说明_zh_2026-12-12.md,0.00,,1564,A,manuals/deep-robotics/deep-robotics_X30_APP与遥控_云卓H16手柄对频操作说明_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675752?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,充电与电池,manuals/deep-robotics/deep-robotics_X30_充电与电池_自主充电手册_zh_2026-12-12.md,0.01,,3597,A,manuals/deep-robotics/deep-robotics_X30_充电与电池_自主充电手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675922?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,固件升级,manuals/deep-robotics/deep-robotics_X30_固件升级_版本整包更新手册_zh_2026-12-12.md,0.01,,2544,A,manuals/deep-robotics/deep-robotics_X30_固件升级_版本整包更新手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675767?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,常见问题,manuals/deep-robotics/deep-robotics_X30_常见问题_常用QA_zh_2026-12-12.md,0.04,,17992,A,manuals/deep-robotics/deep-robotics_X30_常见问题_常用QA_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259676049?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_X30_故障排查_Vmap地形图异常日志速查_zh_2026-12-12.md,0.00,,885,B,manuals/deep-robotics/deep-robotics_X30_故障排查_Vmap地形图异常日志速查_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675815?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_X30_故障排查_本体相机RTSP拉流与无画面排查_zh_2026-12-12.md,0.00,,2022,A,manuals/deep-robotics/deep-robotics_X30_故障排查_本体相机RTSP拉流与无画面排查_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675765?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_X30_故障排查_磁盘占用与挂载异常排查_zh_2026-12-12.md,0.00,,1124,B,manuals/deep-robotics/deep-robotics_X30_故障排查_磁盘占用与挂载异常排查_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675774?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_X30_故障排查_网络连通性与IP冲突排查_zh_2026-12-12.md,0.00,,1558,A,manuals/deep-robotics/deep-robotics_X30_故障排查_网络连通性与IP冲突排查_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675784?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,故障排查,manuals/deep-robotics/deep-robotics_X30_故障排查_自主充电异常排查_zh_2026-12-12.md,0.00,,1092,B,manuals/deep-robotics/deep-robotics_X30_故障排查_自主充电异常排查_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675801?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,维修手册,manuals/deep-robotics/deep-robotics_X30_维修手册_X30维修手册_zh_2026-12-12.md,0.03,,11566,A,manuals/deep-robotics/deep-robotics_X30_维修手册_X30维修手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675920?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,维护保养,manuals/deep-robotics/deep-robotics_X30_维护保养_X30维护与保养手册_zh_2026-12-12.md,0.01,,5716,A,manuals/deep-robotics/deep-robotics_X30_维护保养_X30维护与保养手册_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675921?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,规格参数,manuals/deep-robotics/deep-robotics_X30_规格参数_硬件参数记录_zh_2026-12-12.md,0.00,,520,B,manuals/deep-robotics/deep-robotics_X30_规格参数_硬件参数记录_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675814?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,配件与操作,manuals/deep-robotics/deep-robotics_X30_配件与操作_手柄一键对频助手使用说明_zh_2026-12-12.md,0.00,,1434,A,manuals/deep-robotics/deep-robotics_X30_配件与操作_手柄一键对频助手使用说明_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675771?lang=zh-CN,是
+云深处 DEEP Robotics,X30,四足/轮足机器人,错误码,manuals/deep-robotics/deep-robotics_X30_错误码_planner日志与状态码说明_zh_2026-12-12.md,0.01,,4888,A,manuals/deep-robotics/deep-robotics_X30_错误码_planner日志与状态码说明_zh_2026-12-12.md,https://support.deeprobotics.cn/docs/api/pages/259675810?lang=zh-CN,是
+云深处 DEEP Robotics,全系列（中国大陆）,通用/跨型号,售后政策,manuals/deep-robotics/deep-robotics_全系列_售后政策与条款_zh_2026-12-12.md,0.00,,1467,A,manuals/deep-robotics/deep-robotics_全系列_售后政策与条款_zh_2026-12-12.md,https://www.deeprobotics.cn/help/policy.html,是
+云深处 DEEP Robotics,全系列,通用/跨型号,资料索引,manuals/deep-robotics/deep-robotics_全系列_资料下载索引_zh_2026-12-12.md,0.00,,3591,A,manuals/deep-robotics/deep-robotics_全系列_资料下载索引_zh_2026-12-12.md,https://www.deeprobotics.cn/help/resourceList.html,是
+乐聚 Leju,KUAVO,人形机器人,固件与软件升级,manuals/leju/leju_KUAVO_固件与软件升级_版本号说明_zh_2026-12-12.md,0.01,,3044,A,manuals/leju/leju_KUAVO_固件与软件升级_版本号说明_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/robot_version%E7%89%88%E6%9C%AC%E5%8F%B7%E8%AF%B4%E6%98%8E/,是
+乐聚 Leju,KUAVO,人形机器人,快速开始,manuals/leju/leju_KUAVO_快速开始_快速开始_zh_2026-12-12.md,0.01,,2934,A,manuals/leju/leju_KUAVO_快速开始_快速开始_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/2%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B/,是
+乐聚 Leju,KUAVO,人形机器人,故障排查,manuals/leju/leju_KUAVO_故障排查_关节保护简介_zh_2026-12-12.md,0.02,,7563,A,manuals/leju/leju_KUAVO_故障排查_关节保护简介_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/7%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%85%B3%E8%8A%82%E4%BF%9D%E6%8A%A4%E7%AE%80%E4%BB%8B/,是
+乐聚 Leju,KUAVO,人形机器人,故障排查,manuals/leju/leju_KUAVO_故障排查_故障排查_zh_2026-12-12.md,0.01,,11144,A,manuals/leju/leju_KUAVO_故障排查_故障排查_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/7%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/,是
+乐聚 Leju,KUAVO,人形机器人,故障排查,manuals/leju/leju_KUAVO_故障排查_机器人常见问题处理_zh_2026-12-12.md,0.02,,6506,A,manuals/leju/leju_KUAVO_故障排查_机器人常见问题处理_zh_2026-12-12.md,https://gym.lejurobot.com/manual/docs/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88/%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86,是
+乐聚 Leju,KUAVO,人形机器人,故障排查,manuals/leju/leju_KUAVO_故障排查_硬件测试工具_zh_2026-12-12.md,0.01,,3918,A,manuals/leju/leju_KUAVO_故障排查_硬件测试工具_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/6%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7/%E7%A1%AC%E4%BB%B6%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7/,是
+乐聚 Leju,KUAVO,人形机器人,日志与诊断,manuals/leju/leju_KUAVO_日志与诊断_日志工具_zh_2026-12-12.md,0.01,,4620,A,manuals/leju/leju_KUAVO_日志与诊断_日志工具_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/6%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7/%E6%97%A5%E5%BF%97%E5%B7%A5%E5%85%B7/,是
+乐聚 Leju,KUAVO,人形机器人,标定,manuals/leju/leju_KUAVO_标定_启动前准备_zh_2026-12-12.md,0.00,,1589,A,manuals/leju/leju_KUAVO_标定_启动前准备_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/3%E8%B0%83%E8%AF%95%E6%95%99%E7%A8%8B/%E5%90%AF%E5%8A%A8%E5%89%8D%E5%87%86%E5%A4%87/,是
+乐聚 Leju,KUAVO,人形机器人,标定,manuals/leju/leju_KUAVO_标定_机器人关节标定_zh_2026-12-12.md,0.01,,8180,A,manuals/leju/leju_KUAVO_标定_机器人关节标定_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/3%E8%B0%83%E8%AF%95%E6%95%99%E7%A8%8B/%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%85%B3%E8%8A%82%E6%A0%87%E5%AE%9A/,是
+乐聚 Leju,KUAVO,人形机器人,固件与软件升级,manuals/leju/leju_KUAVO_版本发布_2026.10发版记录_zh_2026-12-12.md,0.00,,1176,B,manuals/leju/leju_KUAVO_版本发布_2026.10发版记录_zh_2026-12-12.md,https://www.lejugym.com/manual/docs/%E7%89%88%E6%9C%AC%E5%8F%91%E7%89%88%E8%AE%B0%E5%BD%95/2026.10%E5%8F%91%E7%89%88%E8%AE%B0%E5%BD%95,是
+乐聚 Leju,KUAVO,人形机器人,固件与软件升级,manuals/leju/leju_KUAVO_版本发布_2026.11发版记录_zh_2026-12-12.md,0.01,,2249,A,manuals/leju/leju_KUAVO_版本发布_2026.11发版记录_zh_2026-12-12.md,https://www.lejugym.com/manual/docs/%E7%89%88%E6%9C%AC%E5%8F%91%E7%89%88%E8%AE%B0%E5%BD%95/2026.11%E5%8F%91%E7%89%88%E8%AE%B0%E5%BD%95,是
+乐聚 Leju,KUAVO,人形机器人,固件与软件升级,manuals/leju/leju_KUAVO_版本发布_2026.12发版记录_zh_2026-12-12.md,0.00,,674,B,manuals/leju/leju_KUAVO_版本发布_2026.12发版记录_zh_2026-12-12.md,https://www.lejugym.com/manual/docs/%E7%89%88%E6%9C%AC%E5%8F%91%E7%89%88%E8%AE%B0%E5%BD%95/2026.12%E5%8F%91%E7%89%88%E8%AE%B0%E5%BD%95,是
+乐聚 Leju,KUAVO,人形机器人,运维工具,manuals/leju/leju_KUAVO_运维工具_热点工具_zh_2026-12-12.md,0.00,,2019,A,manuals/leju/leju_KUAVO_运维工具_热点工具_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/6%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7/%E7%83%AD%E7%82%B9%E5%B7%A5%E5%85%B7/,是
+乐聚 Leju,KUAVO,人形机器人,运维工具,manuals/leju/leju_KUAVO_运维工具_远程桌面工具_zh_2026-12-12.md,0.00,,837,B,manuals/leju/leju_KUAVO_运维工具_远程桌面工具_zh_2026-12-12.md,https://kuavo.lejurobot.com/manual/basic_usage/kuavo-ros-control/docs/6%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7/%E8%BF%9C%E7%A8%8B%E6%A1%8C%E9%9D%A2%E5%B7%A5%E5%85%B7/,是
+乐聚 Leju,Roban 2,人形机器人,标定,manuals/leju/leju_Roban2_标定_机器人关节标定_zh_2026-12-12.md,0.00,,989,B,manuals/leju/leju_Roban2_标定_机器人关节标定_zh_2026-12-12.md,https://roban.lejugym.com/roban2_manual/3%E8%B0%83%E8%AF%95%E6%95%99%E7%A8%8B/%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%85%B3%E8%8A%82%E6%A0%87%E5%AE%9A,是
+优必选 UBTECH,商用机器人（通用）,通用/跨型号,售后政策,manuals/ubtech/ubtech_商用机器人_售后政策_zh_2026-12-12.md,0.00,,1642,A,manuals/ubtech/ubtech_商用机器人_售后政策_zh_2026-12-12.md,https://www.commercial.ubtrobot.com/zh_cn/after-sales-policy.html,是
+优必选 UBTECH,天工系列,人形机器人,售后政策,manuals/ubtech/ubtech_天工系列_售后政策_zh_2026-12-12.md,0.01,,4522,A,manuals/ubtech/ubtech_天工系列_售后政策_zh_2026-12-12.md,https://www.ubtrobot.com/cn/support/afterSalesPolicies,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,保修卡,manuals/ubtech/ubtech_天工行者_保修卡_zh_V2.0.7.x.md,0.00,,441,B,manuals/ubtech/ubtech_天工行者_保修卡_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/15,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,售后与保修,manuals/ubtech/ubtech_天工行者_售后与保修_zh_V2.0.7.x.md,0.00,,917,B,manuals/ubtech/ubtech_天工行者_售后与保修_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/14,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,安全与合规,manuals/ubtech/ubtech_天工行者_安全与合规_zh_V2.0.7.x.md,0.01,,4018,A,manuals/ubtech/ubtech_天工行者_安全与合规_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/16,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,故障排查,manuals/ubtech/ubtech_天工行者_故障排查_zh_V2.0.7.x.md,0.00,,616,B,manuals/ubtech/ubtech_天工行者_故障排查_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/13,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,安全与合规,manuals/ubtech/ubtech_天工行者_注意事项_zh_V2.0.7.x.md,0.00,,1202,A,manuals/ubtech/ubtech_天工行者_注意事项_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/3,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,维护保养,manuals/ubtech/ubtech_天工行者_维护保养_zh_V2.0.7.x.md,0.00,,956,B,manuals/ubtech/ubtech_天工行者_维护保养_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/12,是
+宇树 Unitree,A1,通用/跨型号,常见问题FAQ,manuals/unitree/unitree_A1_常见问题FAQ_zh_2026-12-12.md,0.01,,5929,A,manuals/unitree/unitree_A1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,A2,人形机器人,常见问题FAQ,manuals/unitree/unitree_A2_常见问题FAQ_zh_2026-12-12.md,0.02,,12216,A,manuals/unitree/unitree_A2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,Aliengo,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_Aliengo_常见问题FAQ_zh_2026-12-12.md,0.02,,11183,A,manuals/unitree/unitree_Aliengo_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,As2,通用/跨型号,常见问题FAQ,manuals/unitree/unitree_As2_常见问题FAQ_zh_2026-12-12.md,0.01,,8594,A,manuals/unitree/unitree_As2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,B1,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_B1_常见问题FAQ_zh_2026-12-12.md,0.00,,2229,A,manuals/unitree/unitree_B1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,B2/B2-W,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_B2B2-W_常见问题FAQ_zh_2026-12-12.md,0.02,,13089,A,manuals/unitree/unitree_B2B2-W_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,D1,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_D1_常见问题FAQ_zh_2026-12-12.md,0.00,,1518,A,manuals/unitree/unitree_D1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,G1,人形机器人,常见问题FAQ,manuals/unitree/unitree_G1_常见问题FAQ_zh_2026-12-12.md,0.21,,119261,A,manuals/unitree/unitree_G1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,Go1,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_Go1_常见问题FAQ_zh_2026-12-12.md,0.08,,45634,A,manuals/unitree/unitree_Go1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,Go2-W,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_Go2-W_常见问题FAQ_zh_2026-12-12.md,0.00,,2717,A,manuals/unitree/unitree_Go2-W_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,Go2,四足/轮足机器人,常见问题FAQ,manuals/unitree/unitree_Go2_常见问题FAQ_zh_2026-12-12.md,0.05,,29160,A,manuals/unitree/unitree_Go2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,H1/H1-2,人形机器人,常见问题FAQ,manuals/unitree/unitree_H1H1-2_常见问题FAQ_zh_2026-12-12.md,0.01,,8151,A,manuals/unitree/unitree_H1H1-2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,H1,人形机器人,常见问题FAQ,manuals/unitree/unitree_H1_常见问题FAQ_zh_2026-12-12.md,0.00,,807,B,manuals/unitree/unitree_H1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,H2,人形机器人,常见问题FAQ,manuals/unitree/unitree_H2_常见问题FAQ_zh_2026-12-12.md,0.01,,8205,A,manuals/unitree/unitree_H2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,R1-7A,人形机器人,常见问题FAQ,manuals/unitree/unitree_R1-7A_常见问题FAQ_zh_2026-12-12.md,0.01,,3537,A,manuals/unitree/unitree_R1-7A_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,R1,人形机器人,常见问题FAQ,manuals/unitree/unitree_R1_常见问题FAQ_zh_2026-12-12.md,0.01,,9113,A,manuals/unitree/unitree_R1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,开发FAQ-ROS2,manuals/unitree/unitree_UnitreeROS2_常见问题FAQ_zh_2026-12-12.md,0.01,,4753,A,manuals/unitree/unitree_UnitreeROS2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,开发FAQ-SDK2,manuals/unitree/unitree_UnitreeSDK2_常见问题FAQ_zh_2026-12-12.md,0.01,,3149,A,manuals/unitree/unitree_UnitreeSDK2_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,开发FAQ-SLAM,manuals/unitree/unitree_UnitreeSLAM_常见问题FAQ_zh_2026-12-12.md,0.05,,29753,A,manuals/unitree/unitree_UnitreeSLAM_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,Z1,通用/跨型号,常见问题FAQ,manuals/unitree/unitree_Z1_常见问题FAQ_zh_2026-12-12.md,0.01,,5837,A,manuals/unitree/unitree_Z1_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-产品序列号,manuals/unitree/unitree_产品序列号_常见问题FAQ_zh_2026-12-12.md,0.01,,10639,A,manuals/unitree/unitree_产品序列号_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列,通用/跨型号,售后政策,manuals/unitree/unitree_全系列_售后政策与条款_en_2026-12-12.md,0.01,,4387,A,manuals/unitree/unitree_全系列_售后政策与条款_en_2026-12-12.md,https://www.unitree.com/terms,是
+宇树 Unitree,全系列,通用/跨型号,售后政策,manuals/unitree/unitree_全系列_售后政策与条款_zh_2026-12-12.md,0.00,,1535,A,manuals/unitree/unitree_全系列_售后政策与条款_zh_2026-12-12.md,https://www.unitree.com/cn/terms,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-基础知识,manuals/unitree/unitree_基础知识_常见问题FAQ_zh_2026-12-12.md,0.03,,15569,A,manuals/unitree/unitree_基础知识_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-客户需求,manuals/unitree/unitree_客户需求_常见问题FAQ_zh_2026-12-12.md,0.01,,4484,A,manuals/unitree/unitree_客户需求_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-开源项目,manuals/unitree/unitree_开源项目_常见问题FAQ_zh_2026-12-12.md,0.06,,28902,A,manuals/unitree/unitree_开源项目_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-异常排查,manuals/unitree/unitree_异常排查_常见问题FAQ_zh_2026-12-12.md,0.02,,12116,A,manuals/unitree/unitree_异常排查_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-支付交易,manuals/unitree/unitree_支付交易_常见问题FAQ_zh_2026-12-12.md,0.00,,533,B,manuals/unitree/unitree_支付交易_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-激活与绑定,manuals/unitree/unitree_激活与绑定_常见问题FAQ_zh_2026-12-12.md,0.00,,1847,A,manuals/unitree/unitree_激活与绑定_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-组件类,manuals/unitree/unitree_组件类_常见问题FAQ_zh_2026-12-12.md,0.01,,8573,A,manuals/unitree/unitree_组件类_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-维修服务（国内）,manuals/unitree/unitree_维修服务（国内）_常见问题FAQ_zh_2026-12-12.md,0.01,,4301,A,manuals/unitree/unitree_维修服务（国内）_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-购买,manuals/unitree/unitree_购买_常见问题FAQ_zh_2026-12-12.md,0.00,,1036,B,manuals/unitree/unitree_购买_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+宇树 Unitree,全系列（通用）,通用/跨型号,常见问题FAQ-问题排障,manuals/unitree/unitree_问题排障_常见问题FAQ_zh_2026-12-12.md,0.03,,13537,A,manuals/unitree/unitree_问题排障_常见问题FAQ_zh_2026-12-12.md,https://serviceconsole.unitree.com/index.html#/help,是
+优必选 UBTECH,天工行者 Walker TienKung,人形机器人,装箱清单,manuals/ubtech/ubtech_天工行者_装箱清单_zh_V2.0.7.x.md,0.00,,384,B,manuals/ubtech/ubtech_天工行者_装箱清单_zh_V2.0.7.x.md,https://docs.ubtrobot.com/walker-tienkung/docs/user-guide/4,是

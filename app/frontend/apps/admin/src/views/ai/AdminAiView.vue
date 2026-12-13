@@ -75,8 +75,8 @@ onMounted(() => void load());
           <small>按调用结果统计</small>
         </article>
         <article>
-          <span>平均耗时</span>
-          <strong>{{ stats.averageLatencyMs }} ms</strong>
+          <span>平均 / P95 耗时</span>
+          <strong>{{ stats.averageLatencyMs }} / {{ stats.p95LatencyMs }} ms</strong>
           <small>服务端元数据统计</small>
         </article>
       </section>

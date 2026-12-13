@@ -18,7 +18,7 @@ class ChatRequest(BaseModel):
 
 
 class ProposedAction(BaseModel):
-    type: Literal["add_to_cart", "create_order", "create_purchase_intent"]
+    type: Literal["add_to_cart", "create_order", "create_purchase_intent", "create_service_ticket"]
     status: Literal["requires_confirmation"]
     payload: dict
 
@@ -45,7 +45,10 @@ class AgentRequest(BaseModel):
 
 
 class AgentToolCall(BaseModel):
-    name: Literal["products.search", "products.detail", "cart.summary", "articles.search", "admin.overview"]
+    name: Literal[
+        "products.search", "products.detail", "cart.summary", "articles.search",
+        "admin.overview", "manuals.search",
+    ]
     kind: Literal["read"]
     arguments: dict
 

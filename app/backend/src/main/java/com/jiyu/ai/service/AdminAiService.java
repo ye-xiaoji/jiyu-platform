@@ -25,7 +25,8 @@ public class AdminAiService {
     public AdminAiDtos.Stats stats() {
         AiStatsRow row = callLogMapper.selectStats();
         return new AdminAiDtos.Stats(row.getCallTotal(), sessionMapper.selectCount(null), row.getSuccessTotal(),
-                row.getFailedTotal(), row.getAverageLatencyMs(), row.getPromptTokens(), row.getCompletionTokens(),
+                row.getFailedTotal(), row.getAverageLatencyMs(), row.getP95LatencyMs(), row.getPromptTokens(),
+                row.getCompletionTokens(),
                 row.getReasoningTokens(), callLogMapper.selectErrorCounts().stream().map(this::toErrorCount).toList(),
                 callLogMapper.selectTrend(Instant.now().minus(6, ChronoUnit.DAYS)).stream().map(this::toTrendPoint)
                         .toList());

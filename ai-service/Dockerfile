@@ -4,7 +4,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.6 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev && useradd --create-home --uid 10001 appuser
+RUN uv sync --frozen --no-dev && useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/models && chown -R appuser:appuser /app/models
 COPY app ./app
 USER appuser
 ENV PATH="/app/.venv/bin:$PATH"

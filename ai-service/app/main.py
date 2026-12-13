@@ -14,6 +14,7 @@ from app.config import Settings
 from app.graph import AgentResult, run_agent, stream_agent
 from app.engines import Usage, create_engine
 from app.errors import DomainError, InternalAuthError
+from app.manuals import ManualIndex
 from app.schemas import AgentRequest, ChatRequest, ChatResponse
 from app.security import InternalContext, internal_auth
 from app.tools import JavaTools
@@ -30,10 +31,16 @@ def create_app(settings: Settings | None = None, transport=None) -> FastAPI:
     async def lifespan(app: FastAPI):
         # 在启动阶段验证必填密钥；导入模块本身不读取环境或调用外部服务。
         app.state.settings = settings or Settings()
+        app.state.manuals = ManualIndex(app.state.settings)
+        # 预热放到后台：模型首次下载或数据库不可用时不阻塞健康检查；失败只降级手册检索。
+        app.state.manual_warmup = asyncio.create_task(asyncio.to_thread(app.state.manuals.warmup))
         async with httpx.AsyncClient(transport=transport) as client:
             app.state.client = client
             app.state.engine = create_engine(app.state.settings, client)
-            yield
+            try:
+                yield
+            finally:
+                app.state.manuals.close()
 
     app = FastAPI(lifespan=lifespan)
 
@@ -75,7 +82,11 @@ def create_app(settings: Settings | None = None, transport=None) -> FastAPI:
     @app.get("/ready")
     async def ready():
         config = app.state.settings
-        return {"status": "ready", "engine": config.engine, "modelConfigured": config.model_configured}
+        return {
+            "status": "ready", "engine": config.engine, "modelConfigured": config.model_configured,
+            "manualsConfigured": app.state.manuals.configured,
+            "manualsLoaded": app.state.manuals.loaded,
+        }
 
     def authenticated_body(body: ChatRequest | AgentRequest, context: InternalContext):
         # 用户必须与 HMAC 上下文一致；工具追踪统一使用经过鉴权的请求头。
@@ -88,7 +99,7 @@ def create_app(settings: Settings | None = None, transport=None) -> FastAPI:
         try:
             result = await run_agent(
                 authenticated_body(body, context), app.state.engine,
-                JavaTools(app.state.settings, app.state.client), app.state.settings,
+                JavaTools(app.state.settings, app.state.client, app.state.manuals), app.state.settings,
             )
             usage, status = Usage(result.promptTokens, result.completionTokens), "ok"
             return result
@@ -107,7 +118,7 @@ def create_app(settings: Settings | None = None, transport=None) -> FastAPI:
             started, usage, status = time.monotonic(), Usage(), "error"
             try:
                 async with aclosing(stream_agent(
-                    body, app.state.engine, JavaTools(app.state.settings, app.state.client),
+                    body, app.state.engine, JavaTools(app.state.settings, app.state.client, app.state.manuals),
                     app.state.settings,
                 )) as events:
                     async for name, data in events:

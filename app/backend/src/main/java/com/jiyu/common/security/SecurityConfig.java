@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -40,6 +41,16 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Order(0)
+    SecurityFilterChain actuatorSecurityFilterChain(HttpSecurity http) throws Exception {
+        // Actuator 使用独立安全链，避免被业务链的 anyRequest().authenticated() 二次拦截。
+        return http.securityMatcher("/actuator/health", "/actuator/health/**", "/actuator/info")
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .build();
+    }
+
+    @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter,
             RestAuthenticationEntryPoint entryPoint, RestAccessDeniedHandler deniedHandler) throws Exception {
         http.csrf(csrf -> csrf.disable()).cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -54,8 +65,8 @@ public class SecurityConfig {
                                 // 认证流程本身与 API 文档：登录之前没有令牌可用。
                                 .requestMatchers("/api/health", "/api/auth/register", "/api/auth/send-verification-code",
                                         "/api/auth/verify-email", "/api/auth/login", "/api/auth/refresh",
-                                        "/api/auth/password-reset/**", "/swagger-ui.html", "/swagger-ui/**",
-                                        "/v3/api-docs/**")
+                                        "/api/auth/password-reset/**",
+                                        "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                                 .permitAll()
                                 // 公开商城与社区读接口：匿名可浏览，写操作与个人数据仍要求登录（下方 anyRequest）。
                                 .requestMatchers(HttpMethod.GET, "/api/categories", "/api/products", "/api/products/*",

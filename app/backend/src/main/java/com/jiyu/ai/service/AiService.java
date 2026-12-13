@@ -516,9 +516,9 @@ public class AiService {
                 ? " 本次对话有明确的主题商品：商品问题默认只回答该主题商品；除非用户明确提出比较或推荐，不得主动列举其它商品及其价格。技术文章问题仍根据文章参考资料回答。"
                 : "";
         if (reference.isBlank()) {
-            return SYSTEM_PROMPT + contextRule + " 如果没有提供数据库参考资料，请如实说明未找到相关商品或文章，不要编造价格、库存或内容。";
+            return SYSTEM_PROMPT + contextRule + " 如果没有提供数据库参考资料，请如实说明未找到相关商品、文章或手册资料，不要编造价格、库存或内容。";
         }
-        return SYSTEM_PROMPT + contextRule + " 如果参考资料没有相关事实，请如实说明未找到；回答中的商品、文章、价格和在售状态只能来自参考资料。" + "\n\n" + reference;
+        return SYSTEM_PROMPT + contextRule + " 如果参考资料没有相关事实，请如实说明未找到；回答中的商品、文章、手册事实、价格和在售状态只能来自参考资料。" + "\n\n" + reference;
     }
 
     private RetrievalResult retrieve(Long contextProductId, String content) {
@@ -589,10 +589,17 @@ public class AiService {
 
     private List<AiDtos.SourceView> filterSources(List<AiDtos.SourceView> injectedSources, String answer) {
         String normalizedAnswer = removeWhitespace(answer);
-        List<AiDtos.SourceView> citedSources = injectedSources.stream()
+        List<AiDtos.SourceView> citedSources = new java.util.ArrayList<>(injectedSources.stream()
                 .filter(source -> !removeWhitespace(source.title()).isBlank())
-                .filter(source -> normalizedAnswer.contains(removeWhitespace(source.title()))).toList();
-        return citedSources.isEmpty() && !injectedSources.isEmpty() ? List.copyOf(injectedSources) : citedSources;
+                .filter(source -> normalizedAnswer.contains(removeWhitespace(source.title()))).toList());
+        // 手册来源标题是整份文档名，回答通常引用切块里的章节名；精确匹配会误删已使用的厂商资料。
+        injectedSources.stream()
+                .filter(source -> "MANUAL".equals(source.type()) && !citedSources.contains(source))
+                .forEach(citedSources::add);
+        // 同一份文档的多个切块只保留一条来源，避免前端重复展示。
+        java.util.Map<String, AiDtos.SourceView> unique = new java.util.LinkedHashMap<>();
+        citedSources.forEach(source -> unique.putIfAbsent(source.type() + "\u0000" + source.title(), source));
+        return unique.isEmpty() && !injectedSources.isEmpty() ? List.copyOf(injectedSources) : List.copyOf(unique.values());
     }
 
     private String removeWhitespace(String value) {

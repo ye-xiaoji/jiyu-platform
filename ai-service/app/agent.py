@@ -21,7 +21,9 @@ BUYER_INTENTS = (
     BuyerIntent("product_comparison", ("对比", "比较", "区别", "哪个好", "哪款")),
 )
 
-WRITE_KEYWORDS = ("加购", "加入购物车", "写入购物车", "写购物车", "下单", "购买", "创建意向", "提交意向", "购买意向")
+WRITE_KEYWORDS = ("加购", "加入购物车", "写入购物车", "写购物车", "下单", "购买", "创建意向", "提交意向", "购买意向",
+                  "报修", "工单", "售后工单", "维修工单")
+TICKET_KEYWORDS = ("报修", "工单", "售后工单", "维修工单")
 
 
 def _contains_any(message: str, keywords: tuple[str, ...]) -> bool:
@@ -40,7 +42,9 @@ def _intent(message: str) -> str:
 def _write_proposal(message: str, context_product_id: int | str | None) -> ProposedAction | None:
     if not _contains_any(message, WRITE_KEYWORDS):
         return None
-    if _contains_any(message, ("创建意向", "提交意向", "购买意向")):
+    if _contains_any(message, TICKET_KEYWORDS):
+        action = "create_service_ticket"
+    elif _contains_any(message, ("创建意向", "提交意向", "购买意向")):
         action = "create_purchase_intent"
     elif _contains_any(message, ("加购", "加入购物车", "写入购物车", "写购物车")):
         action = "add_to_cart"

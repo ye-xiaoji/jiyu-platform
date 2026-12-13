@@ -15,6 +15,7 @@ from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field, ValidationError
 
 from app.config import Settings
+from app.manuals import ManualIndex
 
 logger = logging.getLogger("ai_service")
 
@@ -40,13 +41,44 @@ class ToolBudget:
 
 
 class JavaTools:
-    def __init__(self, settings: Settings, client: httpx.AsyncClient) -> None:
+    def __init__(
+        self, settings: Settings, client: httpx.AsyncClient, manuals: ManualIndex | None = None
+    ) -> None:
         self._settings = settings
         self._client = client
+        self.manuals = manuals
 
     @property
     def configured(self) -> bool:
         return self._settings.tools_configured
+
+    @property
+    def manuals_configured(self) -> bool:
+        return bool(self.manuals and self.manuals.configured)
+
+    async def search_manuals(
+        self, user_id: str, trace_id: str, query: str, limit: int = 5
+    ) -> dict:
+        if self.manuals is None:
+            return {"items": []}
+        started = time.monotonic()
+        try:
+            hits = await self.manuals.search(query, limit=limit)
+            payload = {"items": [
+                {
+                    "id": hit.id, "chunkId": hit.chunk_id, "sourceId": hit.source_id,
+                    "sourceTitle": hit.source_title, "vendor": hit.vendor, "model": hit.model,
+                    "docType": hit.doc_type, "section": hit.section, "text": hit.text,
+                    "parentId": hit.parent_id, "parentText": hit.parent_text,
+                    "sourceUrl": hit.source_url, "score": round(hit.score, 4),
+                }
+                for hit in hits
+            ]}
+            self._audit("manuals.search", "ok", started, payload)
+            return payload
+        except Exception:
+            self._audit("manuals.search", "failed", started, None)
+            return {"items": []}
 
     async def search_products(
         self, user_id: str, trace_id: str, query: str, limit: int = 5
@@ -187,11 +219,18 @@ class AdminOverviewInput(BaseModel):
     pass
 
 
+class ManualSearchInput(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    limit: int = Field(default=5, ge=1, le=8)
+
+
 class ReadOnlyTools:
     """将单轮身份绑定到只读 Tool，参数中不开放用户或签名字段。"""
 
     def __init__(self, java: JavaTools, user_id: str, trace_id: str):
+        self._java = java
         self.configured = java.configured
+        self.manuals_configured = getattr(java, "manuals_configured", False)
         self.calls: list[dict] = []
 
         async def products_search(query: str, limit: int = 5) -> dict:
@@ -211,6 +250,9 @@ class ReadOnlyTools:
 
         async def admin_overview() -> dict:
             return await java.admin_overview(user_id, trace_id)
+
+        async def manuals_search(query: str, limit: int = 5) -> dict:
+            return await java.search_manuals(user_id, trace_id, query, limit)
 
         self.tools = {
             "admin.overview": StructuredTool.from_function(
@@ -237,7 +279,16 @@ class ReadOnlyTools:
                 coroutine=cart_summary, name="cart.summary", description="只读查询当前用户购物车。",
                 args_schema=CartSummaryInput,
             ),
+            "manuals.search": StructuredTool.from_function(
+                coroutine=manuals_search, name="manuals.search",
+                description="只读检索厂商手册与故障资料，返回段落、章节和来源。",
+                args_schema=ManualSearchInput,
+            ),
         }
+
+    def models_in_text(self, text: str) -> list[str]:
+        manuals = getattr(self._java, "manuals", None)
+        return manuals.detect_models(text) if manuals is not None else []
 
     async def _invoke(self, name: str, arguments: dict) -> dict:
         self.calls.append({"name": name, "kind": "read", "arguments": arguments})
@@ -264,3 +315,6 @@ class ReadOnlyTools:
 
     async def admin_overview(self, user_id: str, trace_id: str) -> dict:
         return await self._invoke("admin.overview", {})
+
+    async def search_manuals(self, user_id: str, trace_id: str, query: str, limit: int = 5) -> dict:
+        return await self._invoke("manuals.search", {"query": query, "limit": limit})

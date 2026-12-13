@@ -36,7 +36,8 @@ public final class AiDtos {
         public static ProposedActionView fromJson(JsonNode value) {
             if (value == null || !value.isObject()
                     || !value.path("type").isTextual()
-                    || !List.of("add_to_cart", "create_order", "create_purchase_intent").contains(value.path("type").asText())
+                    || !List.of("add_to_cart", "create_order", "create_purchase_intent", "create_service_ticket")
+                    .contains(value.path("type").asText())
                     || !"requires_confirmation".equals(value.path("status").asText())
                     || !value.path("payload").isObject()) return null;
             JsonNode payload = value.get("payload");

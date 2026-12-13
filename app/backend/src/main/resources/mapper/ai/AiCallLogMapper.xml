@@ -6,6 +6,7 @@
     <result property="successTotal" column="success_total"/>
     <result property="failedTotal" column="failed_total"/>
     <result property="averageLatencyMs" column="average_latency_ms"/>
+    <result property="p95LatencyMs" column="p95_latency_ms"/>
     <result property="promptTokens" column="prompt_tokens"/>
     <result property="completionTokens" column="completion_tokens"/>
     <result property="reasoningTokens" column="reasoning_tokens"/>
@@ -28,6 +29,7 @@
            COUNT(*) FILTER (WHERE status = 'SUCCESS') AS success_total,
            COUNT(*) FILTER (WHERE status = 'FAILED') AS failed_total,
            COALESCE(AVG(latency_ms), 0)::bigint AS average_latency_ms,
+           COALESCE(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms), 0)::bigint AS p95_latency_ms,
            COALESCE(SUM(prompt_tokens), 0) AS prompt_tokens,
            COALESCE(SUM(completion_tokens), 0) AS completion_tokens,
            COALESCE(SUM(reasoning_tokens), 0) AS reasoning_tokens

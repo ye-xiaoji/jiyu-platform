@@ -7,7 +7,7 @@ import { useAiStore } from "../stores/ai";
 const ai = useAiStore();
 const actionId = ref<number | null>(null);
 
-function sourcePath(source: { type: "PRODUCT" | "ARTICLE"; id: number }) {
+function sourcePath(source: { type: "PRODUCT" | "ARTICLE" | "MANUAL"; id: number }) {
   return source.type === "PRODUCT" ? `/products/${source.id}` : `/articles/${source.id}`;
 }
 
@@ -92,13 +92,15 @@ onMounted(() => void load());
           <div>
             <p>{{ message.content }}<span v-if="message.incomplete">（未完成）</span></p>
             <div v-if="message.sources.length" class="ai-sources">
-              <span>引用：</span
-              ><RouterLink
-                v-for="source in message.sources"
-                :key="`${source.type}-${source.id}`"
-                :to="sourcePath(source)"
-                >{{ source.title }}</RouterLink
-              >
+              <span>引用：</span>
+              <template v-for="source in message.sources" :key="`${source.type}-${source.id}`">
+                <RouterLink v-if="source.type !== 'MANUAL'" :to="sourcePath(source)">{{
+                  source.title
+                }}</RouterLink>
+                <span v-else class="ai-source-manual" :title="`厂商手册：${source.title}`"
+                  >{{ source.title }} · 手册</span
+                >
+              </template>
             </div>
           </div>
         </div>
@@ -213,8 +215,10 @@ onMounted(() => void load());
   color: var(--jiyu-color-muted);
   font-size: var(--jiyu-font-label);
 }
-.ai-sources a {
+.ai-sources a,
+.ai-sources .ai-source-manual {
   color: var(--jiyu-color-primary);
+  overflow-wrap: anywhere;
 }
 @media (max-width: 760px) {
   .ai-sessions {

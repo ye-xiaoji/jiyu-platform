@@ -38,12 +38,21 @@ import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../../components/SiteHeader.vue";
 import ToggleActions from "../../components/ToggleActions.vue";
 import MyAiSessions from "../../components/MyAiSessions.vue";
+import MyServiceTickets from "../../components/MyServiceTickets.vue";
 import { useAuthStore } from "../../stores/auth";
 import { useResendCountdown } from "../../composables/useResendCountdown";
 import { safeMediaUrl } from "../../utils/media";
 
-type MeTab = "posts" | "articles" | "favorites" | "intents" | "comments" | "ai";
-const validTabs = new Set<MeTab>(["posts", "articles", "favorites", "intents", "comments", "ai"]);
+type MeTab = "posts" | "articles" | "favorites" | "intents" | "comments" | "ai" | "tickets";
+const validTabs = new Set<MeTab>([
+  "posts",
+  "articles",
+  "favorites",
+  "intents",
+  "comments",
+  "ai",
+  "tickets",
+]);
 
 const router = useRouter();
 const route = useRoute();
@@ -104,6 +113,7 @@ const tabs: Array<{ key: MeTab; label: string }> = [
   { key: "intents", label: "我的购买意愿" },
   { key: "comments", label: "我的评论" },
   { key: "ai", label: "我的 AI 会话" },
+  { key: "tickets", label: "我的售后工单" },
 ];
 const favoriteTypes: Array<{ value: FavoriteTargetType; label: string }> = [
   { value: "PRODUCT", label: "商品" },
@@ -261,7 +271,7 @@ async function withdrawIntent(intent: PurchaseIntentView) {
 function selectTab(next: MeTab) {
   if (tab.value === next) return;
   tab.value = next;
-  if (next === "ai") return;
+  if (next === "ai" || next === "tickets") return;
   void loadContent(1);
 }
 
@@ -618,6 +628,7 @@ onMounted(() => {
         </div>
 
         <MyAiSessions v-if="tab === 'ai'" />
+        <MyServiceTickets v-else-if="tab === 'tickets'" />
 
         <div
           v-else

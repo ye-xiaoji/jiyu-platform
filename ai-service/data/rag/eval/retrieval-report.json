@@ -1,0 +1,1136 @@
+{
+  "questions": 31,
+  "negativeQuestions": 1,
+  "hit@1": 0.8065,
+  "hit@3": 0.9677,
+  "hit@5": 1.0,
+  "mrr": 0.8828,
+  "failures": [],
+  "details": [
+    {
+      "id": "q001",
+      "question": "宇树 G1 人形机器人如何开机和进入待机？",
+      "expected": [
+        "unitree-G1-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "unitree-G1-01",
+          "source_title": "宇树 Unitree G1 - 官方文档合集",
+          "section": "",
+          "score": 0.7546
+        },
+        {
+          "source_id": "unitree-G1-01",
+          "source_title": "宇树 Unitree G1 - 官方文档合集",
+          "section": "",
+          "score": 0.7265
+        },
+        {
+          "source_id": "unitree-G1-02",
+          "source_title": "宇树 Unitree G1 - 常见问题FAQ",
+          "section": "操作步骤 > 上传示教动作",
+          "score": 0.7008
+        },
+        {
+          "source_id": "unitree-G1-02",
+          "source_title": "宇树 Unitree G1 - 常见问题FAQ",
+          "section": "操作步骤 > 连接机器人",
+          "score": 0.6916
+        }
+      ]
+    },
+    {
+      "id": "q002",
+      "question": "宇树 Go2 四足机器人电池如何充电，充满大概多久？",
+      "expected": [
+        "unitree-Go2-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "unitree-Go2-01",
+          "source_title": "宇树 Unitree Go2 - 官方文档合集",
+          "section": "",
+          "score": 0.686
+        },
+        {
+          "source_id": "unitree-Go2-01",
+          "source_title": "宇树 Unitree Go2 - 官方文档合集",
+          "section": "",
+          "score": 0.6732
+        },
+        {
+          "source_id": "unitree-全系列（通用）-08",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-异常排查",
+          "section": "常见充电故障 > 3.其他",
+          "score": 0.6482
+        },
+        {
+          "source_id": "unitree-Go2-02",
+          "source_title": "宇树 Unitree Go2 - 常见问题FAQ",
+          "section": "使用方法 > 5. 下滑找到雷达开关关闭即可。 > 如何安装电池",
+          "score": 0.6451
+        },
+        {
+          "source_id": "unitree-全系列（通用）-14",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-问题排障",
+          "section": "B1软件升级方法 > Go2 > 电池在充电或者放入Go2后，出现红白灯交替闪烁",
+          "score": 0.6345
+        }
+      ]
+    },
+    {
+      "id": "q003",
+      "question": "云深处山猫 S10 的载重和续航参数是多少？",
+      "expected": [
+        "deep-robotics-山猫-S10-01"
+      ],
+      "rank": 5,
+      "returned": [
+        {
+          "source_id": "deep-robotics-S10-03",
+          "source_title": "云深处 DEEP Robotics S10 - 常见问题",
+          "section": "48. 山猫 S10 标准版整机参数是多少？和 S10 Pro 的传感器配置有什么区别？",
+          "score": 0.7399
+        },
+        {
+          "source_id": "deep-robotics-山猫-S10-02",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 - 官方文档全集",
+          "section": "",
+          "score": 0.7321
+        },
+        {
+          "source_id": "deep-robotics-山猫-S10-02",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 - 官方文档全集",
+          "section": "",
+          "score": 0.7299
+        },
+        {
+          "source_id": "deep-robotics-S10-03",
+          "source_title": "云深处 DEEP Robotics S10 - 常见问题",
+          "section": "48. 山猫 S10 标准版整机参数是多少？和 S10 Pro 的传感器配置有什么区别？",
+          "score": 0.7272
+        },
+        {
+          "source_id": "deep-robotics-山猫-S10-01",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 - 产品手册",
+          "section": "",
+          "score": 0.7186
+        }
+      ]
+    },
+    {
+      "id": "q004",
+      "question": "山猫 S10 充电桩怎么安装和使用？",
+      "expected": [
+        "deep-robotics-山猫-S10-充电桩-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "deep-robotics-山猫-S10-充电桩-01",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 充电桩 - 产品手册",
+          "section": "",
+          "score": 0.7964
+        },
+        {
+          "source_id": "deep-robotics-山猫-S10-充电桩-01",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 充电桩 - 产品手册",
+          "section": "",
+          "score": 0.7802
+        },
+        {
+          "source_id": "deep-robotics-S10-02",
+          "source_title": "云深处 DEEP Robotics S10 - 充电与电池",
+          "section": "4. 保修与送修 > 保修政策",
+          "score": 0.7157
+        },
+        {
+          "source_id": "deep-robotics-山猫-S10-01",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 - 产品手册",
+          "section": "",
+          "score": 0.715
+        },
+        {
+          "source_id": "deep-robotics-山猫-S10-01",
+          "source_title": "云深处 DEEP Robotics 山猫 S10 - 产品手册",
+          "section": "",
+          "score": 0.708
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "question": "绝影 X30 出现通信异常时应该怎么排查？",
+      "expected": [
+        "deep-robotics-绝影-X30-01"
+      ],
+      "rank": 3,
+      "returned": [
+        {
+          "source_id": "unitree-全系列（通用）-08",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-异常排查",
+          "section": "信息反馈标准模板",
+          "score": 0.666
+        },
+        {
+          "source_id": "deep-robotics-X30-07",
+          "source_title": "云深处 DEEP Robotics X30 - 故障排查",
+          "section": "相机无画面的检查步骤",
+          "score": 0.6478
+        },
+        {
+          "source_id": "deep-robotics-绝影-X30-01",
+          "source_title": "云深处 DEEP Robotics 绝影 X30 - 官方文档全集",
+          "section": "",
+          "score": 0.6471
+        },
+        {
+          "source_id": "deep-robotics-绝影-X30-01",
+          "source_title": "云深处 DEEP Robotics 绝影 X30 - 官方文档全集",
+          "section": "==================== Step 4: 停止运动 ====================",
+          "score": 0.6454
+        },
+        {
+          "source_id": "unitree-全系列（通用）-08",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-异常排查",
+          "section": "异常信息收集 > **上传日志（必须有）**",
+          "score": 0.6446
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "question": "智元 D1 Max 的电池规格、充电方式和续航是什么？",
+      "expected": [
+        "agibot-D1-Max-01"
+      ],
+      "rank": 2,
+      "returned": [
+        {
+          "source_id": "agibot-D1-MaxPro-03",
+          "source_title": "智元 AGIBOT D1 MaxPro - 产品规格书",
+          "section": "",
+          "score": 0.7706
+        },
+        {
+          "source_id": "agibot-D1-Max-01",
+          "source_title": "智元 AGIBOT D1 Max - 产品规格书",
+          "section": "",
+          "score": 0.7688
+        },
+        {
+          "source_id": "agibot-D1-MaxPro-01",
+          "source_title": "智元 AGIBOT D1 MaxPro - 产品说明书",
+          "section": "",
+          "score": 0.7688
+        },
+        {
+          "source_id": "agibot-D1-Max-02",
+          "source_title": "智元 AGIBOT D1 Max - 产品说明书",
+          "section": "",
+          "score": 0.7641
+        },
+        {
+          "source_id": "agibot-D1-Max-02",
+          "source_title": "智元 AGIBOT D1 Max - 产品说明书",
+          "section": "",
+          "score": 0.7554
+        }
+      ]
+    },
+    {
+      "id": "q007",
+      "question": "智元灵犀 X2 第一次开机需要做哪些准备？",
+      "expected": [
+        "agibot-灵犀-X2-01"
+      ],
+      "rank": 2,
+      "returned": [
+        {
+          "source_id": "agibot-灵犀-X2-03",
+          "source_title": "智元 AGIBOT 灵犀 X2 - 使用指南",
+          "section": "",
+          "score": 0.7145
+        },
+        {
+          "source_id": "agibot-灵犀-X2-01",
+          "source_title": "智元 AGIBOT 灵犀 X2 - 使用指南",
+          "section": "",
+          "score": 0.712
+        },
+        {
+          "source_id": "agibot-灵犀-X2-05",
+          "source_title": "智元 AGIBOT 灵犀 X2 - 使用指南",
+          "section": "",
+          "score": 0.7074
+        },
+        {
+          "source_id": "agibot-灵犀-X2-01",
+          "source_title": "智元 AGIBOT 灵犀 X2 - 使用指南",
+          "section": "",
+          "score": 0.7054
+        },
+        {
+          "source_id": "agibot-灵犀-X2-04",
+          "source_title": "智元 AGIBOT 灵犀 X2 - 使用指南",
+          "section": "",
+          "score": 0.7011
+        }
+      ]
+    },
+    {
+      "id": "q008",
+      "question": "智元远征 A3 的遥控器怎么配对和操作？",
+      "expected": [
+        "agibot-远征-A3-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "agibot-远征-A3-01",
+          "source_title": "智元 AGIBOT 远征 A3 - 用户手册",
+          "section": "",
+          "score": 0.7865
+        },
+        {
+          "source_id": "agibot-远征-A3-01",
+          "source_title": "智元 AGIBOT 远征 A3 - 用户手册",
+          "section": "",
+          "score": 0.7821
+        },
+        {
+          "source_id": "agibot-远征-A3-02",
+          "source_title": "智元 AGIBOT 远征 A3 - 用户手册",
+          "section": "",
+          "score": 0.7702
+        },
+        {
+          "source_id": "agibot-远征-A3-02",
+          "source_title": "智元 AGIBOT 远征 A3 - 用户手册",
+          "section": "",
+          "score": 0.7634
+        }
+      ]
+    },
+    {
+      "id": "q009",
+      "question": "智元 PowerFlow R 执行器的额定电压和负载参数是多少？",
+      "expected": [
+        "agibot-PowerFlow-R-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "agibot-PowerFlow-R-01",
+          "source_title": "智元 AGIBOT PowerFlow R - 产品手册",
+          "section": "",
+          "score": 0.7086
+        },
+        {
+          "source_id": "agibot-PowerFlow-R-01",
+          "source_title": "智元 AGIBOT PowerFlow R - 产品手册",
+          "section": "",
+          "score": 0.6951
+        }
+      ]
+    },
+    {
+      "id": "q010",
+      "question": "优必选 Walker C1 的急停按钮在哪里，按下后会发生什么？",
+      "expected": [
+        "ubtech-Walker-C1-01",
+        "ubtech-Walker-C1-03"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-Walker-C1-01",
+          "source_title": "优必选 UBTECH Walker C1 - FAQ",
+          "section": "",
+          "score": 0.603
+        },
+        {
+          "source_id": "ubtech-Walker-C1-02",
+          "source_title": "优必选 UBTECH Walker C1 - FAQ",
+          "section": "",
+          "score": 0.5601
+        },
+        {
+          "source_id": "ubtech-Walker-C1-02",
+          "source_title": "优必选 UBTECH Walker C1 - FAQ",
+          "section": "",
+          "score": 0.552
+        },
+        {
+          "source_id": "ubtech-Walker-C1-04",
+          "source_title": "优必选 UBTECH Walker C1 - WalkerC1_快速上手指南_英文",
+          "section": "UBTECH Walker C1 Quick Start Guide (English)",
+          "score": 0.5374
+        },
+        {
+          "source_id": "ubtech-Walker-C1-04",
+          "source_title": "优必选 UBTECH Walker C1 - WalkerC1_快速上手指南_英文",
+          "section": "UBTECH Walker C1 Quick Start Guide (English)",
+          "score": 0.533
+        }
+      ]
+    },
+    {
+      "id": "q011",
+      "question": "Walker C1 如何安全出箱和自主站起？",
+      "expected": [
+        "ubtech-Walker-C1-03"
+      ],
+      "rank": 2,
+      "returned": [
+        {
+          "source_id": "ubtech-Walker-C1-01",
+          "source_title": "优必选 UBTECH Walker C1 - FAQ",
+          "section": "",
+          "score": 0.5604
+        },
+        {
+          "source_id": "ubtech-Walker-C1-03",
+          "source_title": "优必选 UBTECH Walker C1 - WalkerC1_快速上手指南_中文",
+          "section": "优必选 Walker C1 快速上手指南（中文）",
+          "score": 0.5486
+        },
+        {
+          "source_id": "ubtech-Walker-C1-03",
+          "source_title": "优必选 UBTECH Walker C1 - WalkerC1_快速上手指南_中文",
+          "section": "优必选 Walker C1 快速上手指南（中文）",
+          "score": 0.5236
+        },
+        {
+          "source_id": "ubtech-Walker-C1-01",
+          "source_title": "优必选 UBTECH Walker C1 - FAQ",
+          "section": "",
+          "score": 0.5029
+        },
+        {
+          "source_id": "ubtech-Walker-C1-02",
+          "source_title": "优必选 UBTECH Walker C1 - FAQ",
+          "section": "",
+          "score": 0.4971
+        }
+      ]
+    },
+    {
+      "id": "q012",
+      "question": "优必选 Cruzr 的拆箱流程有哪几步？",
+      "expected": [
+        "ubtech-Cruzr-02"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-Cruzr-02",
+          "source_title": "优必选 UBTECH Cruzr - 拆箱流程",
+          "section": "优必选 Cruzr 拆包装流程图",
+          "score": 0.8294
+        },
+        {
+          "source_id": "ubtech-Cruzr-02",
+          "source_title": "优必选 UBTECH Cruzr - 拆箱流程",
+          "section": "优必选 Cruzr 拆包装流程图",
+          "score": 0.8055
+        },
+        {
+          "source_id": "ubtech-Cruzr-01",
+          "source_title": "优必选 UBTECH Cruzr - Cruzr_使用手册_简体",
+          "section": "",
+          "score": 0.6353
+        },
+        {
+          "source_id": "ubtech-Cruzr-01",
+          "source_title": "优必选 UBTECH Cruzr - Cruzr_使用手册_简体",
+          "section": "",
+          "score": 0.6096
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "question": "优必选悟空机器人怎么开机和充电？",
+      "expected": [
+        "ubtech-悟空-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-悟空-01",
+          "source_title": "优必选 UBTECH 悟空 - 悟空_使用说明书",
+          "section": "P2",
+          "score": 0.6953
+        },
+        {
+          "source_id": "ubtech-悟空-01",
+          "source_title": "优必选 UBTECH 悟空 - 悟空_使用说明书",
+          "section": "P12",
+          "score": 0.6938
+        }
+      ]
+    },
+    {
+      "id": "q014",
+      "question": "Alpha Ebot 第一次使用怎么启动和连接 App？",
+      "expected": [
+        "ubtech-Alpha-Ebot-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-Alpha-Ebot-01",
+          "source_title": "优必选 UBTECH Alpha Ebot - AlphaEbot_说明书",
+          "section": "P10",
+          "score": 0.6657
+        },
+        {
+          "source_id": "ubtech-Alpha-Ebot-01",
+          "source_title": "优必选 UBTECH Alpha Ebot - AlphaEbot_说明书",
+          "section": "P7",
+          "score": 0.5934
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "question": "乐聚 Aelos 适合做什么教育场景，支持哪些编程方式？",
+      "expected": [
+        "leju-Aelos-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "leju-Aelos-01",
+          "source_title": "乐聚 Leju Aelos - 官方文档合集",
+          "section": "",
+          "score": 0.6877
+        },
+        {
+          "source_id": "leju-Aelos-01",
+          "source_title": "乐聚 Leju Aelos - 官方文档合集",
+          "section": "status / start lejuros / stop lejuros / restart lejuros",
+          "score": 0.6775
+        }
+      ]
+    },
+    {
+      "id": "q017",
+      "question": "Roban2 的日常维护和校准周期是怎样的？",
+      "expected": [
+        "leju-Roban2-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "leju-Roban2-01",
+          "source_title": "乐聚 Leju Roban2 - 官方文档合集",
+          "section": "若编译失败，则执行 rm -rf devel build ，然后重新开始",
+          "score": 0.4764
+        },
+        {
+          "source_id": "leju-Roban2-01",
+          "source_title": "乐聚 Leju Roban2 - 官方文档合集",
+          "section": "若编译失败，则执行 rm -rf devel build ，然后重新开始",
+          "score": 0.4751
+        }
+      ]
+    },
+    {
+      "id": "q018",
+      "question": "宇树 H1 使用和搬运时有哪些安全注意事项？",
+      "expected": [
+        "unitree-H1-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "unitree-H1-01",
+          "source_title": "宇树 Unitree H1 - 官方文档合集",
+          "section": "",
+          "score": 0.612
+        },
+        {
+          "source_id": "unitree-H1-02",
+          "source_title": "宇树 Unitree H1 - 常见问题FAQ",
+          "section": "宇树 H1 常见问题与故障排查",
+          "score": 0.5975
+        },
+        {
+          "source_id": "unitree-H1-H1-2-01",
+          "source_title": "宇树 Unitree H1/H1-2 - 常见问题FAQ",
+          "section": "宇树 H1/H1-2 常见问题与故障排查",
+          "score": 0.5919
+        },
+        {
+          "source_id": "unitree-H1-H1-2-01",
+          "source_title": "宇树 Unitree H1/H1-2 - 常见问题FAQ",
+          "section": "模型、图纸 > H1各个电机的减速比是多少？ > Unitree是否提供H1控制的Pid参数？",
+          "score": 0.5786
+        },
+        {
+          "source_id": "unitree-H1-01",
+          "source_title": "宇树 Unitree H1 - 官方文档合集",
+          "section": "",
+          "score": 0.5763
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "question": "云深处 DR02 人形机器人如何做日常保养？",
+      "expected": [
+        "deep-robotics-DR02-01"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "deep-robotics-DR02-01",
+          "source_title": "云深处 DEEP Robotics DR02 - 官方文档全集",
+          "section": "",
+          "score": 0.6759
+        },
+        {
+          "source_id": "deep-robotics-DR02-02",
+          "source_title": "云深处 DEEP Robotics DR02 - 产品手册",
+          "section": "",
+          "score": 0.6668
+        },
+        {
+          "source_id": "deep-robotics-DR02-01",
+          "source_title": "云深处 DEEP Robotics DR02 - 官方文档全集",
+          "section": "",
+          "score": 0.6608
+        },
+        {
+          "source_id": "deep-robotics-全系列-01",
+          "source_title": "云深处 DEEP Robotics 全系列 - 资料索引",
+          "section": "人形机器人",
+          "score": 0.6511
+        },
+        {
+          "source_id": "deep-robotics-全系列-01",
+          "source_title": "云深处 DEEP Robotics 全系列 - 资料索引",
+          "section": "[联系我们](https://www.deeprobotics.cn/contact_us.html) > DR02",
+          "score": 0.6434
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "question": "智元 D1 Edu 包装箱里包含哪些配件？",
+      "expected": [
+        "agibot-D1-Edu-02"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "agibot-D1-Edu-02",
+          "source_title": "智元 AGIBOT D1 Edu - 产品装箱清单",
+          "section": "",
+          "score": 0.7634
+        },
+        {
+          "source_id": "agibot-D1-Edu-02",
+          "source_title": "智元 AGIBOT D1 Edu - 产品装箱清单",
+          "section": "",
+          "score": 0.7356
+        },
+        {
+          "source_id": "agibot-D1-Edu-01",
+          "source_title": "智元 AGIBOT D1 Edu - 产品说明书",
+          "section": "",
+          "score": 0.6665
+        },
+        {
+          "source_id": "agibot-D1-Edu-01",
+          "source_title": "智元 AGIBOT D1 Edu - 产品说明书",
+          "section": "",
+          "score": 0.6639
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "question": "宇树 Go2 提示“机器人版本过低，请先升级”该怎么处理？",
+      "expected": [
+        "unitree-Go2-02"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "unitree-Go2-02",
+          "source_title": "宇树 Unitree Go2 - 常见问题FAQ",
+          "section": "解决方案 > 管理OTA升级服务",
+          "score": 0.7183
+        },
+        {
+          "source_id": "unitree-全系列（通用）-14",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-问题排障",
+          "section": "B1软件升级方法 > Go2 > APP连上机器狗以后，提示版本过低，如何解决？",
+          "score": 0.7151
+        },
+        {
+          "source_id": "unitree-全系列（通用）-14",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-问题排障",
+          "section": "B1软件升级方法",
+          "score": 0.7052
+        },
+        {
+          "source_id": "unitree-全系列（通用）-07",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-开源项目",
+          "section": "--img-server-ip为PC2和XR设备连接同一个WiFi的IP",
+          "score": 0.7023
+        },
+        {
+          "source_id": "unitree-全系列（通用）-05",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-基础知识",
+          "section": "宇树 基础知识 常见问题与故障排查 > NoMachine > 新版NoMachine使用报错",
+          "score": 0.6942
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "question": "宇树 G1 遥控器上各个指示灯分别是什么含义？",
+      "expected": [
+        "unitree-G1-02"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "unitree-G1-02",
+          "source_title": "宇树 Unitree G1 - 常见问题FAQ",
+          "section": "操作步骤 > 检查遥控器状态",
+          "score": 0.7019
+        },
+        {
+          "source_id": "unitree-G1-02",
+          "source_title": "宇树 Unitree G1 - 常见问题FAQ",
+          "section": "操作步骤 > 操作方法 > 连接遥控器",
+          "score": 0.6779
+        },
+        {
+          "source_id": "unitree-G1-01",
+          "source_title": "宇树 Unitree G1 - 官方文档合集",
+          "section": "",
+          "score": 0.6407
+        },
+        {
+          "source_id": "unitree-G1-01",
+          "source_title": "宇树 Unitree G1 - 官方文档合集",
+          "section": "",
+          "score": 0.6341
+        }
+      ]
+    },
+    {
+      "id": "q023",
+      "question": "宇树机器狗长时间不用，电池应该怎么存放和保养？",
+      "expected": [
+        "unitree-全系列（通用）-14"
+      ],
+      "rank": 3,
+      "returned": [
+        {
+          "source_id": "unitree-Aliengo-01",
+          "source_title": "宇树 Unitree Aliengo - 常见问题FAQ",
+          "section": "AlienGo 操作指南 > 开机/关机",
+          "score": 0.7379
+        },
+        {
+          "source_id": "unitree-全系列（通用）-13",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-购买",
+          "section": "宇树 购买 常见问题与故障排查 > 配件 > 电池如何购买？",
+          "score": 0.6965
+        },
+        {
+          "source_id": "unitree-全系列（通用）-14",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-问题排障",
+          "section": "B1软件升级方法 > Go2 > 电池卡在电池仓内拔不出来怎么办？",
+          "score": 0.6801
+        },
+        {
+          "source_id": "unitree-Go2-02",
+          "source_title": "宇树 Unitree Go2 - 常见问题FAQ",
+          "section": "⚠️ 安全警告 > **执行前必须确认：**",
+          "score": 0.6696
+        },
+        {
+          "source_id": "unitree-Go2-02",
+          "source_title": "宇树 Unitree Go2 - 常见问题FAQ",
+          "section": "⚠️ 安全警告 > **风险说明：**",
+          "score": 0.6688
+        }
+      ]
+    },
+    {
+      "id": "q024",
+      "question": "宇树产品超出保修期还能维修吗？哪些情况不在免费保修范围内？",
+      "expected": [
+        "unitree-全系列-02"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "unitree-全系列-02",
+          "source_title": "宇树 Unitree 全系列 - 售后政策",
+          "section": "",
+          "score": 0.7897
+        },
+        {
+          "source_id": "unitree-全系列（通用）-12",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-维修服务（国内）",
+          "section": "宇树 维修服务（国内） 常见问题与故障排查 > 售后处理 > 什么情况下不提供免费维修服务",
+          "score": 0.7748
+        },
+        {
+          "source_id": "unitree-全系列（通用）-12",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-维修服务（国内）",
+          "section": "宇树 维修服务（国内） 常见问题与故障排查 > 3. 在工单信息填写页面请详细填写您的“产品类型”、“问题描述”、“设备编号”等信息。选择“提交工单”，工单就即可成功创建。 > 需要多长时间完成维修",
+          "score": 0.7621
+        },
+        {
+          "source_id": "unitree-全系列-02",
+          "source_title": "宇树 Unitree 全系列 - 售后政策",
+          "section": "",
+          "score": 0.714
+        },
+        {
+          "source_id": "unitree-全系列（通用）-13",
+          "source_title": "宇树 Unitree 全系列（通用） - 常见问题FAQ-购买",
+          "section": "宇树 购买 常见问题与故障排查 > 配件 > 保护箱如何购买？",
+          "score": 0.6859
+        }
+      ]
+    },
+    {
+      "id": "q025",
+      "question": "云深处山猫 M20 报错 0xA349（切换地图失败）该如何排查？",
+      "expected": [
+        "deep-robotics-M20-04",
+        "deep-robotics-M20-11"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "deep-robotics-M20-04",
+          "source_title": "云深处 DEEP Robotics M20 - 常见问题",
+          "section": "接近目标点时出现 0xA349，先检查什么？",
+          "score": 1.0773
+        },
+        {
+          "source_id": "deep-robotics-山猫-M20-01",
+          "source_title": "云深处 DEEP Robotics 山猫 M20 - 官方文档全集",
+          "section": "应用（更新 active 软链接 + 重启 localization）",
+          "score": 1.031
+        },
+        {
+          "source_id": "deep-robotics-山猫-M20-01",
+          "source_title": "云深处 DEEP Robotics 山猫 M20 - 官方文档全集",
+          "section": "",
+          "score": 1.0254
+        },
+        {
+          "source_id": "deep-robotics-M20-13",
+          "source_title": "云深处 DEEP Robotics M20 - 错误码",
+          "section": "3. 逐错误码说明 > 3.4 目标、取消、参数与切图服务调用",
+          "score": 0.9231
+        },
+        {
+          "source_id": "deep-robotics-M20-14",
+          "source_title": "云深处 DEEP Robotics M20 - 错误码",
+          "section": "**2.3 导航错误码表**",
+          "score": 0.8523
+        }
+      ]
+    },
+    {
+      "id": "q026",
+      "question": "云深处 M20 出故障后怎么导出日志给技术支持？",
+      "expected": [
+        "deep-robotics-M20-08"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "deep-robotics-M20-08",
+          "source_title": "云深处 DEEP Robotics M20 - 日志与诊断",
+          "section": "五、获取 103 主机日志 > 2. system 目录下的 CSV 日志：运动和硬件相关问题需要",
+          "score": 0.7689
+        },
+        {
+          "source_id": "deep-robotics-M20S-02",
+          "source_title": "云深处 DEEP Robotics M20S - 日志与诊断",
+          "section": "六、获取 106 导航主机日志",
+          "score": 0.7677
+        },
+        {
+          "source_id": "deep-robotics-M20S-02",
+          "source_title": "云深处 DEEP Robotics M20S - 日志与诊断",
+          "section": "五、获取 103 运动主机日志",
+          "score": 0.7636
+        },
+        {
+          "source_id": "deep-robotics-M20S-01",
+          "source_title": "云深处 DEEP Robotics M20S - 常见问题",
+          "section": "5. M20S 导航日志在哪里？怎样找到故障当天的日志？",
+          "score": 0.7582
+        },
+        {
+          "source_id": "deep-robotics-M20-06",
+          "source_title": "云深处 DEEP Robotics M20 - 故障排查",
+          "section": "1. 总体阅读思路",
+          "score": 0.7513
+        }
+      ]
+    },
+    {
+      "id": "q027",
+      "question": "云深处绝影 X30 的维护保养周期和必做项目有哪些？",
+      "expected": [
+        "deep-robotics-X30-12"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "deep-robotics-X30-12",
+          "source_title": "云深处 DEEP Robotics X30 - 维护保养",
+          "section": "1 简介",
+          "score": 0.8216
+        },
+        {
+          "source_id": "deep-robotics-X30-12",
+          "source_title": "云深处 DEEP Robotics X30 - 维护保养",
+          "section": "4 运输储存",
+          "score": 0.7732
+        },
+        {
+          "source_id": "deep-robotics-X30-11",
+          "source_title": "云深处 DEEP Robotics X30 - 维修手册",
+          "section": "1 概述 > 1.2 手册概述",
+          "score": 0.7446
+        },
+        {
+          "source_id": "deep-robotics-X30-11",
+          "source_title": "云深处 DEEP Robotics X30 - 维修手册",
+          "section": "获取帮助",
+          "score": 0.7109
+        },
+        {
+          "source_id": "deep-robotics-绝影-X30-01",
+          "source_title": "云深处 DEEP Robotics 绝影 X30 - 官方文档全集",
+          "section": "UDP状态上报配置",
+          "score": 0.6753
+        }
+      ]
+    },
+    {
+      "id": "q028",
+      "question": "优必选天工行者开机无响应、无法进入待机，怎么排查？",
+      "expected": [
+        "ubtech-天工行者-Walker-TienKung-04"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-04",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 故障排查",
+          "section": "12. 故障排除",
+          "score": 0.7301
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-04",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 故障排查",
+          "section": "",
+          "score": 0.7117
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-06",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 维护保养",
+          "section": "日常检查[​](#日常检查 \"日常检查的直接链接\")",
+          "score": 0.7053
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-06",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 维护保养",
+          "section": "存储建议[​](#存储建议 \"存储建议的直接链接\")",
+          "score": 0.6976
+        },
+        {
+          "source_id": "ubtech-天工系列-01",
+          "source_title": "优必选 UBTECH 天工系列 - 售后政策",
+          "section": "优必选天工机器人 > 一、产品范围 > 2)现场维修服务",
+          "score": 0.6972
+        }
+      ]
+    },
+    {
+      "id": "q029",
+      "question": "优必选天工行者的保修期限、保修范围和不保修情形是什么？",
+      "expected": [
+        "ubtech-天工行者-Walker-TienKung-02"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-02",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 售后与保修",
+          "section": "非保修条款[​](#非保修条款 \"非保修条款的直接链接\")",
+          "score": 0.8222
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-02",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 售后与保修",
+          "section": "保修政策[​](#保修政策 \"保修政策的直接链接\")",
+          "score": 0.7915
+        },
+        {
+          "source_id": "ubtech-天工系列-01",
+          "source_title": "优必选 UBTECH 天工系列 - 售后政策",
+          "section": "优必选天工机器人 > 一、产品范围 > 三、质保期",
+          "score": 0.7811
+        },
+        {
+          "source_id": "ubtech-天工系列-01",
+          "source_title": "优必选 UBTECH 天工系列 - 售后政策",
+          "section": "优必选天工机器人 > 一、产品范围 > 四、质保凭证",
+          "score": 0.7666
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-01",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 保修卡",
+          "section": "14. 保修卡",
+          "score": 0.7421
+        }
+      ]
+    },
+    {
+      "id": "q030",
+      "question": "优必选天工行者日常需要做哪些维护与管理？",
+      "expected": [
+        "ubtech-天工行者-Walker-TienKung-06"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-06",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 维护保养",
+          "section": "日常检查[​](#日常检查 \"日常检查的直接链接\")",
+          "score": 0.7446
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-03",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 安全与合规",
+          "section": "四、用户注意义务与使用责任[​](#四用户注意义务与使用责任 \"四、用户注意义务与使用责任的直接链接\") > （三）数据使用与保护[​](#三数据使用与保护 \"（三）数据使用与保护的直接链接\")",
+          "score": 0.7375
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-03",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 安全与合规",
+          "section": "五、部署者监测和部署责任[​](#五部署者监测和部署责任 \"五、部署者监测和部署责任的直接链接\") > （一）部署合规性[​](#一部署合规性 \"（一）部署合规性的直接链接\")",
+          "score": 0.7312
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-05",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 安全与合规",
+          "section": "使用条件[​](#使用条件 \"使用条件的直接链接\")",
+          "score": 0.7278
+        },
+        {
+          "source_id": "ubtech-天工行者-Walker-TienKung-06",
+          "source_title": "优必选 UBTECH 天工行者 Walker TienKung - 维护保养",
+          "section": "存储建议[​](#存储建议 \"存储建议的直接链接\")",
+          "score": 0.7254
+        }
+      ]
+    },
+    {
+      "id": "q031",
+      "question": "乐聚 KUAVO 出现关节保护报警应该怎么处理？",
+      "expected": [
+        "leju-KUAVO-03"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "leju-KUAVO-03",
+          "source_title": "乐聚 Leju KUAVO - 故障排查",
+          "section": "关节保护v2.0 > 七 功能优化 > 4. 可靠性提升",
+          "score": 0.7345
+        },
+        {
+          "source_id": "leju-KUAVO-03",
+          "source_title": "乐聚 Leju KUAVO - 故障排查",
+          "section": "关节保护v2.0 > 七 功能优化 > 2. 安全性增强",
+          "score": 0.7265
+        },
+        {
+          "source_id": "leju-KUAVO-09",
+          "source_title": "乐聚 Leju KUAVO - 标定",
+          "section": "机器人关节标定",
+          "score": 0.6531
+        },
+        {
+          "source_id": "leju-KUAVO5-01",
+          "source_title": "乐聚 Leju KUAVO5 - 官方文档合集",
+          "section": "",
+          "score": 0.6412
+        },
+        {
+          "source_id": "leju-KUAVO5-01",
+          "source_title": "乐聚 Leju KUAVO5 - 官方文档合集",
+          "section": "",
+          "score": 0.6401
+        }
+      ]
+    },
+    {
+      "id": "q032",
+      "question": "乐聚 KUAVO 怎么查看当前软件版本，升级记录去哪里看？",
+      "expected": [
+        "leju-KUAVO-01",
+        "leju-KUAVO-10",
+        "leju-KUAVO-11",
+        "leju-KUAVO-12"
+      ],
+      "rank": 1,
+      "returned": [
+        {
+          "source_id": "leju-KUAVO-10",
+          "source_title": "乐聚 Leju KUAVO - 固件与软件升级",
+          "section": "2026.10发版记录",
+          "score": 0.7172
+        },
+        {
+          "source_id": "leju-KUAVO-11",
+          "source_title": "乐聚 Leju KUAVO - 固件与软件升级",
+          "section": "2026.11发版记录",
+          "score": 0.7154
+        },
+        {
+          "source_id": "leju-KUAVO-12",
+          "source_title": "乐聚 Leju KUAVO - 固件与软件升级",
+          "section": "2026.12发版记录",
+          "score": 0.7134
+        },
+        {
+          "source_id": "leju-KUAVO-07",
+          "source_title": "乐聚 Leju KUAVO - 日志与诊断",
+          "section": "日志说明 > bag可视化 > PlotJuggler",
+          "score": 0.7017
+        },
+        {
+          "source_id": "leju-KUAVO-05",
+          "source_title": "乐聚 Leju KUAVO - 故障排查",
+          "section": "2. 进入数据存储目录",
+          "score": 0.6886
+        }
+      ]
+    }
+  ]
+}

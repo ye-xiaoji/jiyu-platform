@@ -54,7 +54,8 @@ def test_health_and_ready():
         assert client.get("/health").json() == {"status": "ok"}
         response = client.get("/ready")
         assert response.status_code == 200
-        assert response.json() == {"status": "ready", "engine": "echo", "modelConfigured": False}
+        assert response.json() == {"status": "ready", "engine": "echo", "modelConfigured": False,
+                                   "manualsConfigured": False, "manualsLoaded": False}
 
 
 @pytest.mark.parametrize("failure", ["missing", "wrong", "expired", "future", "malformed", "body", "path", "method", "user", "trace"])
@@ -90,13 +91,13 @@ def test_echo_complete_and_stream(caplog):
         response = post(client)
         assert response.status_code == 200
         assert response.json() == {"content": CHAT["message"], "sources": [], "promptTokens": 0,
-                                   "completionTokens": 0, "model": "echo", "promptVersion": "p1-1", "proposedAction": None}
+                                   "completionTokens": 0, "model": "echo", "promptVersion": "p1-3", "proposedAction": None}
         stream = events(post(client, "/internal/v1/chat/stream"))
         assert len(stream) > 2
         assert all(name == "delta" for name, _ in stream[:-1])
         assert "".join(data["text"] for _, data in stream[:-1]) == CHAT["message"]
         assert stream[-1] == ("done", {"sources": [], "promptTokens": 0, "completionTokens": 0,
-                                       "model": "echo", "promptVersion": "p1-1", "proposedAction": None})
+                                       "model": "echo", "promptVersion": "p1-3", "proposedAction": None})
     assert CHAT["message"] not in caplog.text
     assert SECRET not in caplog.text
 
@@ -122,11 +123,11 @@ def test_openai_mock_sse_usage():
         assert client.get("/ready").json()["modelConfigured"] is True
         response = post(client)
         assert response.json() == {"content": "你好世界", "sources": [], "promptTokens": 7,
-                                   "completionTokens": 4, "model": "mock", "promptVersion": "p1-1", "proposedAction": None}
+                                   "completionTokens": 4, "model": "mock", "promptVersion": "p1-3", "proposedAction": None}
         stream = events(post(client, "/internal/v1/chat/stream"))
         assert [name for name, _ in stream] == ["delta", "delta", "done"]
         assert stream[-1][1] == {"sources": [], "promptTokens": 7, "completionTokens": 4,
-                                 "model": "mock", "promptVersion": "p1-1", "proposedAction": None}
+                                 "model": "mock", "promptVersion": "p1-3", "proposedAction": None}
 
 
 @pytest.mark.parametrize("kind", ["http", "invalid_json", "truncated", "timeout", "invalid_choices", "invalid_delta"])
@@ -233,7 +234,7 @@ def test_agent_fallback_does_not_call_tools():
         "workflow": "fallback", "intent": "fallback",
         "content": "你好", "toolCalls": [], "sources": [],
         "proposedAction": None, "promptTokens": 0, "completionTokens": 0,
-        "model": "echo", "promptVersion": "p1-1",
+        "model": "echo", "promptVersion": "p1-3",
     }
 
 

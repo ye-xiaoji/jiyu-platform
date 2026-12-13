@@ -149,7 +149,7 @@ async function sendText(content = input.value) {
   }
 }
 
-function sourcePath(source: { type: "PRODUCT" | "ARTICLE"; id: number }) {
+function sourcePath(source: { type: "PRODUCT" | "ARTICLE" | "MANUAL"; id: number }) {
   return source.type === "PRODUCT" ? `/products/${source.id}` : `/articles/${source.id}`;
 }
 
@@ -403,17 +403,21 @@ onBeforeUnmount(() => mobileQuery.removeEventListener("change", onViewportChange
                   :proposed-action="message.proposedAction"
                 />
                 <div v-if="message.sources.length" class="source-list">
-                  <span>参考来源</span
-                  ><RouterLink
-                    v-for="source in message.sources"
-                    :key="`${source.type}-${source.id}`"
-                    :to="sourcePath(source)"
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M14 3H5v18h14V8l-5-5ZM14 3v5h5M8 12h8M8 16h6" /></svg
-                    >{{ source.title
-                    }}<svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6 18 18 6M6 6h12v12" /></svg
-                  ></RouterLink>
+                  <span>参考来源</span>
+                  <template v-for="source in message.sources" :key="`${source.type}-${source.id}`">
+                    <RouterLink v-if="source.type !== 'MANUAL'" :to="sourcePath(source)"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 3H5v18h14V8l-5-5ZM14 3v5h5M8 12h8M8 16h6" /></svg
+                      >{{ source.title
+                      }}<svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 18 18 6M6 6h12v12" /></svg
+                    ></RouterLink>
+                    <span v-else class="source-manual" :title="`厂商手册：${source.title}`"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 3H5v18h14V8l-5-5ZM14 3v5h5M8 12h8M8 16h6" /></svg
+                      >{{ source.title }} · 手册</span
+                    >
+                  </template>
                 </div>
               </div>
             </article>
@@ -1184,7 +1188,8 @@ button:disabled {
   width: 100%;
   color: var(--jiyu-color-muted);
 }
-.source-list a {
+.source-list a,
+.source-list .source-manual {
   display: inline-flex;
   align-items: center;
   gap: 6px;

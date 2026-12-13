@@ -23,9 +23,24 @@ PRODUCT_HINTS = (
 DOCUMENT_HINTS = ("文章", "教程", "文档", "原理", "方案")
 CREATOR_REFERENCE_HINTS = ("参考文章", "参考教程")
 ARTICLE_HINTS = DOCUMENT_HINTS + ("怎么", "如何", "报错", "故障")
+SUPPORT_HINTS = (
+    "故障", "报错", "无法启动", "不能启动", "异常", "排查", "维修", "售后", "保修",
+    "说明书", "手册", "升级失败", "连不上", "没反应",
+)
+MANUAL_HINTS = (
+    "开机", "关机", "启动", "待机", "使用", "操作", "充电", "电池", "连接", "配网",
+    "调试", "校准", "标定", "安装", "维护", "保养", "参数", "规格",
+)
+STRONG_SYMPTOM_HINTS = (
+    "开不了机", "不开机", "无法开机", "没反应", "无法启动", "不能启动", "报错",
+    "错误码", "冒烟", "焦味", "鼓包", "漏液", "过热", "发烫", "异响", "连不上",
+)
 CART_HINTS = ("购物车", "已有", "适配", "配件")
 ORDER_HINTS = ("订单", "发货", "物流", "快递", "退款", "退货", "售后", "保修进度")
-COMPARISON_HINTS = ("比较", "对比", "推荐", "其它", "其他", "别的", "类似", "更便宜", "还有哪些")
+COMPARISON_HINTS = (
+    "比较", "对比", "差异", "区别", "哪个", "怎么选", "选哪个", "推荐",
+    "其它", "其他", "别的", "类似", "更便宜", "还有哪些",
+)
 
 
 @dataclass(frozen=True)
@@ -37,8 +52,12 @@ class Retrieval:
 EMPTY = Retrieval([], "")
 
 
-def collect_sources(injected: list, answer: str) -> list:
-    """只保留标题实际出现在回答中的候选；一个都没命中时回退为注入集合（与 Java 同规则）。"""
+def collect_sources(injected: list, answer: str, context_product_id: int | str | None = None) -> list:
+    """只保留标题实际出现在回答中的候选；一个都没命中时回退为注入集合（与 Java 同规则）。
+
+    手册来源保留全部命中：模型通常引用切块里的章节名，而来源标题是整份文档名，
+    精确匹配会误删已使用的厂商资料。
+    """
     normalized_answer = re.sub(r"\s+", "", answer or "")
     cited = [
         source
@@ -46,6 +65,13 @@ def collect_sources(injected: list, answer: str) -> list:
         if re.sub(r"\s+", "", source.get("title", "")) and
         re.sub(r"\s+", "", source.get("title", "")) in normalized_answer
     ]
+    for source in injected:
+        is_context = (
+            context_product_id is not None and source.get("type") == "PRODUCT"
+            and str(source.get("id")) == str(context_product_id)
+        )
+        if (source.get("type") == "MANUAL" or is_context) and source not in cited:
+            cited.append(source)
     return cited if cited or not injected else list(injected)
 
 
@@ -58,7 +84,8 @@ async def collect(
     max_calls: int,
     workflow: str | None = None,
 ) -> Retrieval:
-    if not tools.configured or max_calls <= 0:
+    manuals_configured = getattr(tools, "manuals_configured", False)
+    if not manuals_configured and (not tools.configured or max_calls <= 0):
         return EMPTY
 
     budget = ToolBudget(max_calls)
@@ -73,6 +100,7 @@ async def collect(
         return Retrieval([], REFERENCE_HEADER + "【管理端概览】\n" + "\n".join(lines) + "\n" + REFERENCE_FOOTER)
     products: dict[int, dict] = {}
     articles: list[dict] = []
+    manuals: list[dict] = []
     cart: dict | None = None
     orders: list[dict] = []
     context_product: dict | None = None
@@ -102,19 +130,60 @@ async def collect(
         context_product is None or _contains_any(message, COMPARISON_HINTS)
     )
     if search_products and budget.available:
-        budget.spend()
+        # 对比类问题按识别出的型号分别查商品，避免长问句被商品搜索当成“所有关键词都要命中”。
+        queries = [message]
+        if _contains_any(message, COMPARISON_HINTS) and hasattr(tools, "models_in_text"):
+            models = tools.models_in_text(message)
+            if models:
+                queries = models[:2]
+        for query in queries:
+            if not budget.available:
+                break
+            budget.spend()
+            try:
+                result = await tools.search_products(user_id, trace_id, query)
+                for item in _items(result):
+                    products.setdefault(_id(item), item)
+            except (ToolError, KeyError, TypeError, ValueError):
+                products.clear()
+                break
+
+    # 手册检索是本地向量查询，不占 Java 工具预算；售后优先，导购/创作按意图触发。
+    manual_query = (
+        f"{context_product.get('title', '')} {message}" if context_product is not None else message
+    )
+    # 电池保养问题常同时需要“温度/充电口盖/充满断开”这几个手册要点，做一次确定性查询扩展。
+    if "电池" in message and _contains_any(message, ("充电", "保养", "存放")):
+        manual_query += " 0℃ 40℃ 充电口盖 充电完成后断开"
+    order_only = _contains_any(message, ("订单", "发货", "物流", "快递")) and not _contains_any(
+        message, SUPPORT_HINTS
+    )
+    document_query = _contains_any(message, ("推荐", "教程", "文档", "文章")) and not _contains_any(
+        message, STRONG_SYMPTOM_HINTS
+    )
+    search_manuals = not document_query and (
+        (workflow == "support" and not order_only) or (
+            workflow == "buyer" and (
+                context_product is not None
+                or _contains_any(message, PRODUCT_HINTS + DOCUMENT_HINTS + SUPPORT_HINTS + MANUAL_HINTS)
+            )
+        ) or (workflow == "creator" and _contains_any(message, CREATOR_REFERENCE_HINTS))
+    )
+    use_parent_context = _contains_any(message, ("电池", "充电", "保养", "存放", "维护"))
+    if search_manuals and manuals_configured:
         try:
-            result = await tools.search_products(user_id, trace_id, message)
-            for item in _items(result):
-                products.setdefault(_id(item), item)
+            result = await tools.search_manuals(
+                user_id, trace_id, manual_query, limit=4,
+            )
+            manuals = _items(result)
         except (ToolError, KeyError, TypeError, ValueError):
-            products.clear()
+            manuals = []
 
     # 创作仅在明确要求参考文章或教程时检索，避免把写文章本身当作查询。
     if workflow == "creator":
         search_articles = _contains_any(message, CREATOR_REFERENCE_HINTS)
     else:
-        search_articles = workflow == "support" or _contains_any(
+        search_articles = (workflow == "support" and not order_only and not use_parent_context) or _contains_any(
             message, DOCUMENT_HINTS if workflow == "buyer" else ARTICLE_HINTS
         )
     if search_articles and budget.available:
@@ -144,6 +213,23 @@ async def collect(
     for product in products.values():
         sources.append({"type": "PRODUCT", "id": _id(product), "title": product.get("title", "")})
         lines.append(_product_line(product))
+    if use_parent_context:
+        battery_terms = ("0℃", "40℃", "充电口盖", "断开", "充电完成")
+        manuals.sort(key=lambda item: -sum(
+            term in str(item.get("parentText") or item.get("text") or "") for term in battery_terms
+        ))
+    if use_parent_context:
+        lines.append(_battery_key_points(manuals))
+    seen_manual_sources: set[str] = set()
+    for manual in manuals:
+        if not isinstance(manual.get("id"), int) or not manual.get("sourceTitle"):
+            continue
+        source_id = str(manual.get("sourceId") or manual["id"])
+        if source_id in seen_manual_sources:
+            continue
+        seen_manual_sources.add(source_id)
+        sources.append({"type": "MANUAL", "id": manual["id"], "title": manual["sourceTitle"]})
+        lines.append(_manual_line(manual))
     for article in articles:
         sources.append({"type": "ARTICLE", "id": _id(article), "title": article.get("title", "")})
         lines.append(_article_line(article))
@@ -196,7 +282,48 @@ def _product_line(product: dict) -> str:
         parts.append(f"库存档位={product.get('stockLevel')}")
     if product.get("recommended") is not None:
         parts.append("是否推荐=" + ("是" if product.get("recommended") else "否"))
-    return _clip("商品：" + "，".join(parts), MAX_PRODUCT_SOURCE_LENGTH)
+    skus = product.get("skus")
+    if isinstance(skus, list) and skus:
+        details = []
+        for sku in skus[:3]:
+            if not isinstance(sku, dict):
+                continue
+            details.append(
+                f"{_text(sku.get('specLabel'))} 价格={_price(sku.get('priceCents'))}元 "
+                f"库存档位={_text(sku.get('stockLevel'))} 状态={_text(sku.get('status'))}"
+            )
+        if details:
+            parts.append("SKU=" + "；".join(details))
+    return _clip("商品：" + "，".join(parts), 420)
+
+
+def _battery_key_points(manuals: list[dict]) -> str:
+    """把电池类手册中命中的关键短句单独列出，避免模型被长上下文淹没。"""
+    terms = ("0℃", "40℃", "充电口盖", "充电完成后", "断开")
+    points: list[str] = []
+    for manual in manuals:
+        text = str(manual.get("parentText") or manual.get("text") or "")
+        for sentence in re.split(r"[。\n]", text):
+            sentence = sentence.strip(" •-")
+            if not sentence or len(sentence) < 6:
+                continue
+            if any(term in sentence for term in terms) and sentence not in points:
+                points.append(f"{sentence}（{_text(manual.get('sourceTitle'))}）")
+    return _clip("手册关键要点：" + "；".join(points), 600) if points else ""
+
+
+def _manual_line(manual: dict, use_parent: bool = False) -> str:
+    section = str(manual.get("section") or "").strip() or "正文"
+    child = str(manual.get("text") or "")
+    parent = str(manual.get("parentText") or "")
+    body = child
+    if use_parent and parent and parent != child:
+        body = child + "\n章节上下文：" + parent
+    return _clip(
+        f"手册：来源ID={_text(manual.get('sourceId'))}，标题={_text(manual.get('sourceTitle'))}，"
+        f"章节={section}，类型={_text(manual.get('docType'))}。{body}",
+        800 if use_parent else 760,
+    )
 
 
 def _article_line(article: dict) -> str:

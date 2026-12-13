@@ -2,3 +2,12 @@
 __pycache__/
 .pytest_cache/
 .env
+# 本地 embedding 模型与从原始手册生成的语料层不入库；脚本与元数据仍提交。
+models/
+data/manuals/
+data/extracted/
+data/rag/documents/
+data/rag/chunks/
+
+# 抓取任务临时状态
+data/tools/_jobs/

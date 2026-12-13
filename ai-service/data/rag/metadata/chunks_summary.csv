@@ -1,0 +1,165 @@
+﻿source_id,vendor,model,doc_type,chunks,chars,path
+agibot-AIMA-Agent-SDK-(Java)-01,智元 AGIBOT,AIMA Agent SDK (Java),故障排查,17,4322,rag/chunks/agibot/AIMA-Agent-SDK-(Java)/agibot-AIMA-Agent-SDK-(Java)-01.jsonl
+agibot-AIMA-Agent-SDK-(Java)-02,智元 AGIBOT,AIMA Agent SDK (Java),错误码,7,2058,rag/chunks/agibot/AIMA-Agent-SDK-(Java)/agibot-AIMA-Agent-SDK-(Java)-02.jsonl
+agibot-AIMA-Agent-SDK-(Python)-01,智元 AGIBOT,AIMA Agent SDK (Python),故障排查,18,4924,rag/chunks/agibot/AIMA-Agent-SDK-(Python)/agibot-AIMA-Agent-SDK-(Python)-01.jsonl
+agibot-D1-Edu-01,智元 AGIBOT,D1 Edu,产品说明书,127,61162,rag/chunks/agibot/D1-Edu/agibot-D1-Edu-01.jsonl
+agibot-D1-Edu-02,智元 AGIBOT,D1 Edu,产品装箱清单,5,2232,rag/chunks/agibot/D1-Edu/agibot-D1-Edu-02.jsonl
+agibot-D1-Max-01,智元 AGIBOT,D1 Max,产品规格书,15,6865,rag/chunks/agibot/D1-Max/agibot-D1-Max-01.jsonl
+agibot-D1-Max-02,智元 AGIBOT,D1 Max,产品说明书,220,106000,rag/chunks/agibot/D1-Max/agibot-D1-Max-02.jsonl
+agibot-D1-Max-03,智元 AGIBOT,D1 Max,产品宣传单页,3,1199,rag/chunks/agibot/D1-Max/agibot-D1-Max-03.jsonl
+agibot-D1-Max-04,智元 AGIBOT,D1 Max,产品装箱清单,5,2353,rag/chunks/agibot/D1-Max/agibot-D1-Max-04.jsonl
+agibot-D1-MaxPro-01,智元 AGIBOT,D1 MaxPro,产品说明书,27,13465,rag/chunks/agibot/D1-MaxPro/agibot-D1-MaxPro-01.jsonl
+agibot-D1-MaxPro-02,智元 AGIBOT,D1 MaxPro,产品装箱清单,4,1599,rag/chunks/agibot/D1-MaxPro/agibot-D1-MaxPro-02.jsonl
+agibot-D1-MaxPro-03,智元 AGIBOT,D1 MaxPro,产品规格书,5,2145,rag/chunks/agibot/D1-MaxPro/agibot-D1-MaxPro-03.jsonl
+agibot-D1-MaxPro-04,智元 AGIBOT,D1 MaxPro,充电桩装箱清单,4,1824,rag/chunks/agibot/D1-MaxPro/agibot-D1-MaxPro-04.jsonl
+agibot-D1-Pro-01,智元 AGIBOT,D1 Pro,产品说明书,118,57355,rag/chunks/agibot/D1-Pro/agibot-D1-Pro-01.jsonl
+agibot-D1-Pro-02,智元 AGIBOT,D1 Pro,产品装箱清单,5,2176,rag/chunks/agibot/D1-Pro/agibot-D1-Pro-02.jsonl
+agibot-D1-Pro-Edu-01,智元 AGIBOT,D1 Pro/Edu,产品规格书,12,5566,rag/chunks/agibot/D1-Pro-Edu/agibot-D1-Pro-Edu-01.jsonl
+agibot-D1-Pro-Edu-02,智元 AGIBOT,D1 Pro/Edu,产品宣传单页,3,1187,rag/chunks/agibot/D1-Pro-Edu/agibot-D1-Pro-Edu-02.jsonl
+agibot-D1-Ultra-01,智元 AGIBOT,D1 Ultra,产品规格书,13,6062,rag/chunks/agibot/D1-Ultra/agibot-D1-Ultra-01.jsonl
+agibot-D1-Ultra-02,智元 AGIBOT,D1 Ultra,产品说明书,113,53711,rag/chunks/agibot/D1-Ultra/agibot-D1-Ultra-02.jsonl
+agibot-D1-Ultra-03,智元 AGIBOT,D1 Ultra,产品宣传单页,3,1102,rag/chunks/agibot/D1-Ultra/agibot-D1-Ultra-03.jsonl
+agibot-D1-Ultra-04,智元 AGIBOT,D1 Ultra,产品装箱清单,6,2568,rag/chunks/agibot/D1-Ultra/agibot-D1-Ultra-04.jsonl
+agibot-D1-Ultra-W-01,智元 AGIBOT,D1 Ultra-W,产品说明书,111,52964,rag/chunks/agibot/D1-Ultra-W/agibot-D1-Ultra-W-01.jsonl
+agibot-D1-Ultra-W-02,智元 AGIBOT,D1 Ultra-W,产品宣传单页,3,1252,rag/chunks/agibot/D1-Ultra-W/agibot-D1-Ultra-W-02.jsonl
+agibot-D1-Ultra-W-03,智元 AGIBOT,D1 Ultra-W,产品装箱清单,3,499,rag/chunks/agibot/D1-Ultra-W/agibot-D1-Ultra-W-03.jsonl
+agibot-D1-Ultra-W-04,智元 AGIBOT,D1 Ultra-W,产品规格书,4,1906,rag/chunks/agibot/D1-Ultra-W/agibot-D1-Ultra-W-04.jsonl
+agibot-PowerFlow-R-01,智元 AGIBOT,PowerFlow R,产品手册,18,8580,rag/chunks/agibot/PowerFlow-R/agibot-PowerFlow-R-01.jsonl
+agibot-全系列（中国大陆）-01,智元 AGIBOT,全系列（中国大陆）,售后政策,13,5618,rag/chunks/agibot/全系列（中国大陆）/agibot-全系列（中国大陆）-01.jsonl
+agibot-灵犀-X2-01,智元 AGIBOT,灵犀 X2,使用指南,67,33133,rag/chunks/agibot/灵犀-X2/agibot-灵犀-X2-01.jsonl
+agibot-灵犀-X2-02,智元 AGIBOT,灵犀 X2,使用指南,66,32982,rag/chunks/agibot/灵犀-X2/agibot-灵犀-X2-02.jsonl
+agibot-灵犀-X2-03,智元 AGIBOT,灵犀 X2,使用指南,63,31609,rag/chunks/agibot/灵犀-X2/agibot-灵犀-X2-03.jsonl
+agibot-灵犀-X2-04,智元 AGIBOT,灵犀 X2,使用指南,88,43688,rag/chunks/agibot/灵犀-X2/agibot-灵犀-X2-04.jsonl
+agibot-灵犀-X2-05,智元 AGIBOT,灵犀 X2,使用指南,65,32421,rag/chunks/agibot/灵犀-X2/agibot-灵犀-X2-05.jsonl
+agibot-精灵-G2-01,智元 AGIBOT,精灵 G2,用户手册,56,27806,rag/chunks/agibot/精灵-G2/agibot-精灵-G2-01.jsonl
+agibot-远征-A3-01,智元 AGIBOT,远征 A3,用户手册,66,32887,rag/chunks/agibot/远征-A3/agibot-远征-A3-01.jsonl
+agibot-远征-A3-02,智元 AGIBOT,远征 A3,用户手册,57,28369,rag/chunks/agibot/远征-A3/agibot-远征-A3-02.jsonl
+agibot-远征-A3-03,智元 AGIBOT,远征 A3,用户手册,12,5650,rag/chunks/agibot/远征-A3/agibot-远征-A3-03.jsonl
+agibot-远征-A3-04,智元 AGIBOT,远征 A3,使用指南,2,627,rag/chunks/agibot/远征-A3/agibot-远征-A3-04.jsonl
+agibot-远征-A3-05,智元 AGIBOT,远征 A3,售后政策,2,960,rag/chunks/agibot/远征-A3/agibot-远征-A3-05.jsonl
+deep-robotics-DR02-01,云深处 DEEP Robotics,DR02,官方文档全集,178,86627,rag/chunks/deep-robotics/DR02/deep-robotics-DR02-01.jsonl
+deep-robotics-DR02-02,云深处 DEEP Robotics,DR02,产品手册,6,2828,rag/chunks/deep-robotics/DR02/deep-robotics-DR02-02.jsonl
+deep-robotics-Lite3-01,云深处 DEEP Robotics,Lite3,常见问题,25,9181,rag/chunks/deep-robotics/Lite3/deep-robotics-Lite3-01.jsonl
+deep-robotics-M20-01,云深处 DEEP Robotics,M20,APP与遥控,4,665,rag/chunks/deep-robotics/M20/deep-robotics-M20-01.jsonl
+deep-robotics-M20-02,云深处 DEEP Robotics,M20,固件升级,8,1441,rag/chunks/deep-robotics/M20/deep-robotics-M20-02.jsonl
+deep-robotics-M20-03,云深处 DEEP Robotics,M20,固件升级,4,607,rag/chunks/deep-robotics/M20/deep-robotics-M20-03.jsonl
+deep-robotics-M20-04,云深处 DEEP Robotics,M20,常见问题,98,32363,rag/chunks/deep-robotics/M20/deep-robotics-M20-04.jsonl
+deep-robotics-M20-05,云深处 DEEP Robotics,M20,故障排查,26,6662,rag/chunks/deep-robotics/M20/deep-robotics-M20-05.jsonl
+deep-robotics-M20-06,云深处 DEEP Robotics,M20,故障排查,18,5965,rag/chunks/deep-robotics/M20/deep-robotics-M20-06.jsonl
+deep-robotics-M20-07,云深处 DEEP Robotics,M20,故障排查,12,2951,rag/chunks/deep-robotics/M20/deep-robotics-M20-07.jsonl
+deep-robotics-M20-08,云深处 DEEP Robotics,M20,日志与诊断,12,3144,rag/chunks/deep-robotics/M20/deep-robotics-M20-08.jsonl
+deep-robotics-M20-09,云深处 DEEP Robotics,M20,维修手册,59,20100,rag/chunks/deep-robotics/M20/deep-robotics-M20-09.jsonl
+deep-robotics-M20-10,云深处 DEEP Robotics,M20,维护保养,29,8781,rag/chunks/deep-robotics/M20/deep-robotics-M20-10.jsonl
+deep-robotics-M20-11,云深处 DEEP Robotics,M20,错误码,1,235,rag/chunks/deep-robotics/M20/deep-robotics-M20-11.jsonl
+deep-robotics-M20-12,云深处 DEEP Robotics,M20,错误码,8,2074,rag/chunks/deep-robotics/M20/deep-robotics-M20-12.jsonl
+deep-robotics-M20-13,云深处 DEEP Robotics,M20,错误码,24,11138,rag/chunks/deep-robotics/M20/deep-robotics-M20-13.jsonl
+deep-robotics-M20-14,云深处 DEEP Robotics,M20,错误码,22,8964,rag/chunks/deep-robotics/M20/deep-robotics-M20-14.jsonl
+deep-robotics-M20S-01,云深处 DEEP Robotics,M20S,常见问题,73,24152,rag/chunks/deep-robotics/M20S/deep-robotics-M20S-01.jsonl
+deep-robotics-M20S-02,云深处 DEEP Robotics,M20S,日志与诊断,8,1599,rag/chunks/deep-robotics/M20S/deep-robotics-M20S-02.jsonl
+deep-robotics-S10-01,云深处 DEEP Robotics,S10,APP与遥控,3,430,rag/chunks/deep-robotics/S10/deep-robotics-S10-01.jsonl
+deep-robotics-S10-02,云深处 DEEP Robotics,S10,充电与电池,14,3539,rag/chunks/deep-robotics/S10/deep-robotics-S10-02.jsonl
+deep-robotics-S10-03,云深处 DEEP Robotics,S10,常见问题,83,26549,rag/chunks/deep-robotics/S10/deep-robotics-S10-03.jsonl
+deep-robotics-S10-04,云深处 DEEP Robotics,S10,故障排查,8,3055,rag/chunks/deep-robotics/S10/deep-robotics-S10-04.jsonl
+deep-robotics-S10-05,云深处 DEEP Robotics,S10,日志与诊断,8,1600,rag/chunks/deep-robotics/S10/deep-robotics-S10-05.jsonl
+deep-robotics-X30-01,云深处 DEEP Robotics,X30,APP与遥控,7,1745,rag/chunks/deep-robotics/X30/deep-robotics-X30-01.jsonl
+deep-robotics-X30-02,云深处 DEEP Robotics,X30,APP与遥控,5,1429,rag/chunks/deep-robotics/X30/deep-robotics-X30-02.jsonl
+deep-robotics-X30-03,云深处 DEEP Robotics,X30,充电与电池,14,3604,rag/chunks/deep-robotics/X30/deep-robotics-X30-03.jsonl
+deep-robotics-X30-04,云深处 DEEP Robotics,X30,固件升级,12,2614,rag/chunks/deep-robotics/X30/deep-robotics-X30-04.jsonl
+deep-robotics-X30-05,云深处 DEEP Robotics,X30,常见问题,56,18351,rag/chunks/deep-robotics/X30/deep-robotics-X30-05.jsonl
+deep-robotics-X30-06,云深处 DEEP Robotics,X30,故障排查,4,700,rag/chunks/deep-robotics/X30/deep-robotics-X30-06.jsonl
+deep-robotics-X30-07,云深处 DEEP Robotics,X30,故障排查,6,2229,rag/chunks/deep-robotics/X30/deep-robotics-X30-07.jsonl
+deep-robotics-X30-08,云深处 DEEP Robotics,X30,故障排查,5,927,rag/chunks/deep-robotics/X30/deep-robotics-X30-08.jsonl
+deep-robotics-X30-09,云深处 DEEP Robotics,X30,故障排查,5,1560,rag/chunks/deep-robotics/X30/deep-robotics-X30-09.jsonl
+deep-robotics-X30-10,云深处 DEEP Robotics,X30,故障排查,6,882,rag/chunks/deep-robotics/X30/deep-robotics-X30-10.jsonl
+deep-robotics-X30-11,云深处 DEEP Robotics,X30,维修手册,44,13049,rag/chunks/deep-robotics/X30/deep-robotics-X30-11.jsonl
+deep-robotics-X30-12,云深处 DEEP Robotics,X30,维护保养,23,6247,rag/chunks/deep-robotics/X30/deep-robotics-X30-12.jsonl
+deep-robotics-X30-13,云深处 DEEP Robotics,X30,规格参数,1,373,rag/chunks/deep-robotics/X30/deep-robotics-X30-13.jsonl
+deep-robotics-X30-14,云深处 DEEP Robotics,X30,配件与操作,8,1274,rag/chunks/deep-robotics/X30/deep-robotics-X30-14.jsonl
+deep-robotics-X30-15,云深处 DEEP Robotics,X30,错误码,15,6805,rag/chunks/deep-robotics/X30/deep-robotics-X30-15.jsonl
+deep-robotics-全系列-01,云深处 DEEP Robotics,全系列,资料索引,13,3492,rag/chunks/deep-robotics/全系列/deep-robotics-全系列-01.jsonl
+deep-robotics-全系列（中国大陆）-01,云深处 DEEP Robotics,全系列（中国大陆）,售后政策,6,1367,rag/chunks/deep-robotics/全系列（中国大陆）/deep-robotics-全系列（中国大陆）-01.jsonl
+deep-robotics-山猫-M20-01,云深处 DEEP Robotics,山猫 M20,官方文档全集,606,290615,rag/chunks/deep-robotics/山猫-M20/deep-robotics-山猫-M20-01.jsonl
+deep-robotics-山猫-M20S-01,云深处 DEEP Robotics,山猫 M20S,产品手册,4,1807,rag/chunks/deep-robotics/山猫-M20S/deep-robotics-山猫-M20S-01.jsonl
+deep-robotics-山猫-S10-01,云深处 DEEP Robotics,山猫 S10,产品手册,36,17695,rag/chunks/deep-robotics/山猫-S10/deep-robotics-山猫-S10-01.jsonl
+deep-robotics-山猫-S10-02,云深处 DEEP Robotics,山猫 S10,官方文档全集,155,76167,rag/chunks/deep-robotics/山猫-S10/deep-robotics-山猫-S10-02.jsonl
+deep-robotics-山猫-S10-Pro-01,云深处 DEEP Robotics,山猫 S10 Pro,产品手册,40,19676,rag/chunks/deep-robotics/山猫-S10-Pro/deep-robotics-山猫-S10-Pro-01.jsonl
+deep-robotics-山猫-S10-充电桩-01,云深处 DEEP Robotics,山猫 S10 充电桩,产品手册,10,4966,rag/chunks/deep-robotics/山猫-S10-充电桩/deep-robotics-山猫-S10-充电桩-01.jsonl
+deep-robotics-智巡系统-01,云深处 DEEP Robotics,智巡系统,官方文档全集,298,145129,rag/chunks/deep-robotics/智巡系统/deep-robotics-智巡系统-01.jsonl
+deep-robotics-绝影-Lite3-01,云深处 DEEP Robotics,绝影 Lite3,官方文档全集,351,172886,rag/chunks/deep-robotics/绝影-Lite3/deep-robotics-绝影-Lite3-01.jsonl
+deep-robotics-绝影-Lite3-02,云深处 DEEP Robotics,绝影 Lite3,产品手册,4,1888,rag/chunks/deep-robotics/绝影-Lite3/deep-robotics-绝影-Lite3-02.jsonl
+deep-robotics-绝影-X30-01,云深处 DEEP Robotics,绝影 X30,官方文档全集,291,139901,rag/chunks/deep-robotics/绝影-X30/deep-robotics-绝影-X30-01.jsonl
+deep-robotics-绝影-X30-02,云深处 DEEP Robotics,绝影 X30,产品手册,3,1318,rag/chunks/deep-robotics/绝影-X30/deep-robotics-绝影-X30-02.jsonl
+leju-Aelos-01,乐聚 Leju,Aelos,官方文档合集,566,265640,rag/chunks/leju/Aelos/leju-Aelos-01.jsonl
+leju-KUAVO-01,乐聚 Leju,KUAVO,固件与软件升级,11,3707,rag/chunks/leju/KUAVO/leju-KUAVO-01.jsonl
+leju-KUAVO-02,乐聚 Leju,KUAVO,快速开始,9,2794,rag/chunks/leju/KUAVO/leju-KUAVO-02.jsonl
+leju-KUAVO-03,乐聚 Leju,KUAVO,故障排查,26,8323,rag/chunks/leju/KUAVO/leju-KUAVO-03.jsonl
+leju-KUAVO-04,乐聚 Leju,KUAVO,故障排查,25,11337,rag/chunks/leju/KUAVO/leju-KUAVO-04.jsonl
+leju-KUAVO-05,乐聚 Leju,KUAVO,故障排查,42,5304,rag/chunks/leju/KUAVO/leju-KUAVO-05.jsonl
+leju-KUAVO-06,乐聚 Leju,KUAVO,故障排查,10,4277,rag/chunks/leju/KUAVO/leju-KUAVO-06.jsonl
+leju-KUAVO-07,乐聚 Leju,KUAVO,日志与诊断,13,4997,rag/chunks/leju/KUAVO/leju-KUAVO-07.jsonl
+leju-KUAVO-08,乐聚 Leju,KUAVO,标定,7,1687,rag/chunks/leju/KUAVO/leju-KUAVO-08.jsonl
+leju-KUAVO-09,乐聚 Leju,KUAVO,标定,24,9370,rag/chunks/leju/KUAVO/leju-KUAVO-09.jsonl
+leju-KUAVO-10,乐聚 Leju,KUAVO,固件与软件升级,5,811,rag/chunks/leju/KUAVO/leju-KUAVO-10.jsonl
+leju-KUAVO-11,乐聚 Leju,KUAVO,固件与软件升级,9,1891,rag/chunks/leju/KUAVO/leju-KUAVO-11.jsonl
+leju-KUAVO-12,乐聚 Leju,KUAVO,固件与软件升级,3,342,rag/chunks/leju/KUAVO/leju-KUAVO-12.jsonl
+leju-KUAVO-13,乐聚 Leju,KUAVO,运维工具,9,1908,rag/chunks/leju/KUAVO/leju-KUAVO-13.jsonl
+leju-KUAVO-14,乐聚 Leju,KUAVO,运维工具,3,509,rag/chunks/leju/KUAVO/leju-KUAVO-14.jsonl
+leju-KUAVO5-01,乐聚 Leju,KUAVO5,官方文档合集,380,189302,rag/chunks/leju/KUAVO5/leju-KUAVO5-01.jsonl
+leju-Roban-2-01,乐聚 Leju,Roban 2,标定,2,706,rag/chunks/leju/Roban-2/leju-Roban-2-01.jsonl
+leju-Roban2-01,乐聚 Leju,Roban2,官方文档合集,376,185190,rag/chunks/leju/Roban2/leju-Roban2-01.jsonl
+ubtech-Alpha-Ebot-01,优必选 UBTECH,Alpha Ebot,AlphaEbot_说明书,21,4310,rag/chunks/ubtech/Alpha-Ebot/ubtech-Alpha-Ebot-01.jsonl
+ubtech-Cruzr-01,优必选 UBTECH,Cruzr,Cruzr_使用手册_简体,68,31441,rag/chunks/ubtech/Cruzr/ubtech-Cruzr-01.jsonl
+ubtech-Cruzr-02,优必选 UBTECH,Cruzr,拆箱流程,3,1141,rag/chunks/ubtech/Cruzr/ubtech-Cruzr-02.jsonl
+ubtech-Walker-C1-01,优必选 UBTECH,Walker C1,FAQ,22,10601,rag/chunks/ubtech/Walker-C1/ubtech-Walker-C1-01.jsonl
+ubtech-Walker-C1-02,优必选 UBTECH,Walker C1,FAQ,53,25534,rag/chunks/ubtech/Walker-C1/ubtech-Walker-C1-02.jsonl
+ubtech-Walker-C1-03,优必选 UBTECH,Walker C1,WalkerC1_快速上手指南_中文,4,1389,rag/chunks/ubtech/Walker-C1/ubtech-Walker-C1-03.jsonl
+ubtech-Walker-C1-04,优必选 UBTECH,Walker C1,WalkerC1_快速上手指南_英文,11,4361,rag/chunks/ubtech/Walker-C1/ubtech-Walker-C1-04.jsonl
+ubtech-商用机器人（通用）-01,优必选 UBTECH,商用机器人（通用）,售后政策,5,1921,rag/chunks/ubtech/商用机器人（通用）/ubtech-商用机器人（通用）-01.jsonl
+ubtech-天工系列-01,优必选 UBTECH,天工系列,售后政策,32,3813,rag/chunks/ubtech/天工系列/ubtech-天工系列-01.jsonl
+ubtech-天工行者-Walker-TienKung-01,优必选 UBTECH,天工行者 Walker TienKung,保修卡,2,341,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-01.jsonl
+ubtech-天工行者-Walker-TienKung-02,优必选 UBTECH,天工行者 Walker TienKung,售后与保修,4,700,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-02.jsonl
+ubtech-天工行者-Walker-TienKung-03,优必选 UBTECH,天工行者 Walker TienKung,安全与合规,14,3207,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-03.jsonl
+ubtech-天工行者-Walker-TienKung-04,优必选 UBTECH,天工行者 Walker TienKung,故障排查,2,461,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-04.jsonl
+ubtech-天工行者-Walker-TienKung-05,优必选 UBTECH,天工行者 Walker TienKung,安全与合规,4,969,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-05.jsonl
+ubtech-天工行者-Walker-TienKung-06,优必选 UBTECH,天工行者 Walker TienKung,维护保养,6,676,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-06.jsonl
+ubtech-天工行者-Walker-TienKung-07,优必选 UBTECH,天工行者 Walker TienKung,装箱清单,2,352,rag/chunks/ubtech/天工行者-Walker-TienKung/ubtech-天工行者-Walker-TienKung-07.jsonl
+ubtech-悟空-01,优必选 UBTECH,悟空,悟空_使用说明书,18,3769,rag/chunks/ubtech/悟空/ubtech-悟空-01.jsonl
+unitree-A1-01,宇树 Unitree,A1,常见问题FAQ,25,5542,rag/chunks/unitree/A1/unitree-A1-01.jsonl
+unitree-A2-01,宇树 Unitree,A2,常见问题FAQ,45,13375,rag/chunks/unitree/A2/unitree-A2-01.jsonl
+unitree-Aliengo-01,宇树 Unitree,Aliengo,常见问题FAQ,47,11454,rag/chunks/unitree/Aliengo/unitree-Aliengo-01.jsonl
+unitree-As2-01,宇树 Unitree,As2,常见问题FAQ,33,9250,rag/chunks/unitree/As2/unitree-As2-01.jsonl
+unitree-B1-01,宇树 Unitree,B1,常见问题FAQ,7,1980,rag/chunks/unitree/B1/unitree-B1-01.jsonl
+unitree-B2-01,宇树 Unitree,B2,官方文档合集,24,11854,rag/chunks/unitree/B2/unitree-B2-01.jsonl
+unitree-B2-B2-W-01,宇树 Unitree,B2/B2-W,常见问题FAQ,52,13479,rag/chunks/unitree/B2-B2-W/unitree-B2-B2-W-01.jsonl
+unitree-D1-01,宇树 Unitree,D1,常见问题FAQ,5,1404,rag/chunks/unitree/D1/unitree-D1-01.jsonl
+unitree-G1-01,宇树 Unitree,G1,官方文档合集,72,34346,rag/chunks/unitree/G1/unitree-G1-01.jsonl
+unitree-G1-02,宇树 Unitree,G1,常见问题FAQ,490,146426,rag/chunks/unitree/G1/unitree-G1-02.jsonl
+unitree-Go1-01,宇树 Unitree,Go1,常见问题FAQ,189,53872,rag/chunks/unitree/Go1/unitree-Go1-01.jsonl
+unitree-Go2-01,宇树 Unitree,Go2,官方文档合集,39,19070,rag/chunks/unitree/Go2/unitree-Go2-01.jsonl
+unitree-Go2-02,宇树 Unitree,Go2,常见问题FAQ,142,31322,rag/chunks/unitree/Go2/unitree-Go2-02.jsonl
+unitree-Go2-W-01,宇树 Unitree,Go2-W,常见问题FAQ,9,3175,rag/chunks/unitree/Go2-W/unitree-Go2-W-01.jsonl
+unitree-H1-01,宇树 Unitree,H1,官方文档合集,41,19955,rag/chunks/unitree/H1/unitree-H1-01.jsonl
+unitree-H1-02,宇树 Unitree,H1,常见问题FAQ,4,636,rag/chunks/unitree/H1/unitree-H1-02.jsonl
+unitree-H1-H1-2-01,宇树 Unitree,H1/H1-2,常见问题FAQ,32,8594,rag/chunks/unitree/H1-H1-2/unitree-H1-H1-2-01.jsonl
+unitree-H2-01,宇树 Unitree,H2,官方文档合集,16,7724,rag/chunks/unitree/H2/unitree-H2-01.jsonl
+unitree-H2-02,宇树 Unitree,H2,常见问题FAQ,28,7902,rag/chunks/unitree/H2/unitree-H2-02.jsonl
+unitree-R1-01,宇树 Unitree,R1,官方文档合集,37,18166,rag/chunks/unitree/R1/unitree-R1-01.jsonl
+unitree-R1-02,宇树 Unitree,R1,常见问题FAQ,34,9199,rag/chunks/unitree/R1/unitree-R1-02.jsonl
+unitree-R1-7A-01,宇树 Unitree,R1-7A,常见问题FAQ,21,3380,rag/chunks/unitree/R1-7A/unitree-R1-7A-01.jsonl
+unitree-Z1-01,宇树 Unitree,Z1,常见问题FAQ,39,4971,rag/chunks/unitree/Z1/unitree-Z1-01.jsonl
+unitree-全系列-01,宇树 Unitree,全系列,售后政策,12,5580,rag/chunks/unitree/全系列/unitree-全系列-01.jsonl
+unitree-全系列-02,宇树 Unitree,全系列,售后政策,4,1630,rag/chunks/unitree/全系列/unitree-全系列-02.jsonl
+unitree-全系列（通用）-01,宇树 Unitree,全系列（通用）,开发FAQ-ROS2,18,5255,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-01.jsonl
+unitree-全系列（通用）-02,宇树 Unitree,全系列（通用）,开发FAQ-SDK2,15,3127,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-02.jsonl
+unitree-全系列（通用）-03,宇树 Unitree,全系列（通用）,开发FAQ-SLAM,121,40563,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-03.jsonl
+unitree-全系列（通用）-04,宇树 Unitree,全系列（通用）,常见问题FAQ-产品序列号,49,10912,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-04.jsonl
+unitree-全系列（通用）-05,宇树 Unitree,全系列（通用）,常见问题FAQ-基础知识,66,18117,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-05.jsonl
+unitree-全系列（通用）-06,宇树 Unitree,全系列（通用）,常见问题FAQ-客户需求,15,5246,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-06.jsonl
+unitree-全系列（通用）-07,宇树 Unitree,全系列（通用）,常见问题FAQ-开源项目,133,43517,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-07.jsonl
+unitree-全系列（通用）-08,宇树 Unitree,全系列（通用）,常见问题FAQ-异常排查,56,11393,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-08.jsonl
+unitree-全系列（通用）-09,宇树 Unitree,全系列（通用）,常见问题FAQ-支付交易,4,375,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-09.jsonl
+unitree-全系列（通用）-10,宇树 Unitree,全系列（通用）,常见问题FAQ-激活与绑定,9,1678,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-10.jsonl
+unitree-全系列（通用）-11,宇树 Unitree,全系列（通用）,常见问题FAQ-组件类,33,9746,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-11.jsonl
+unitree-全系列（通用）-12,宇树 Unitree,全系列（通用）,常见问题FAQ-维修服务（国内）,17,4108,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-12.jsonl
+unitree-全系列（通用）-13,宇树 Unitree,全系列（通用）,常见问题FAQ-购买,8,819,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-13.jsonl
+unitree-全系列（通用）-14,宇树 Unitree,全系列（通用）,常见问题FAQ-问题排障,74,13215,rag/chunks/unitree/全系列（通用）/unitree-全系列（通用）-14.jsonl
