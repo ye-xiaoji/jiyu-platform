@@ -524,6 +524,7 @@ export type StatsView = {
   likeReceived: number;
 };
 export type MediaType = "IMAGE" | "VIDEO";
+export type MediaScene = "avatar" | "post" | "article" | "product" | "common";
 export type MediaView = {
   id: number;
   url: string;
@@ -543,7 +544,7 @@ export type AdminMediaView = {
   orphan: boolean;
   association: string;
   references: {
-    type: "POST" | "ARTICLE" | "USER";
+    type: "POST" | "ARTICLE" | "USER" | "PRODUCT";
     targetId: number;
     title: string | null;
     url: string;

@@ -32,6 +32,9 @@ public interface MediaReferenceMapper {
             + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> UNION ALL "
             + "SELECT r.media_id, r.target_type, u.id AS target_id, COALESCE(u.nickname, u.username) AS title, '/me' AS url "
             + "FROM media_reference r INNER JOIN sys_user u ON r.target_type = 'USER' AND r.target_id = u.id WHERE r.media_id IN "
+            + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> UNION ALL "
+            + "SELECT r.media_id, r.target_type, p.id AS target_id, p.title, ('/products/' || p.id) AS url "
+            + "FROM media_reference r INNER JOIN product p ON r.target_type = 'PRODUCT' AND r.target_id = p.id WHERE r.media_id IN "
             + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>")
     List<MediaReferenceRow> selectReferencesByMediaIds(@Param("ids") List<Long> ids);
 }

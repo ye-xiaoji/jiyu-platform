@@ -4,6 +4,7 @@ import com.jiyu.media.mapper.MediaReferenceMapper;
 
 import com.jiyu.common.error.BizException;
 import com.jiyu.common.error.ErrorCode;
+import com.jiyu.common.error.RequestValidationException;
 import com.jiyu.common.web.PageQuery;
 import com.jiyu.common.web.PageResult;
 import com.jiyu.media.enums.MediaType;
@@ -25,6 +26,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
@@ -45,6 +47,8 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @Slf4j
 public class MediaService {
+    private static final Set<String> ALLOWED_SCENES = Set.of("avatar", "post", "article", "product", "common");
+
     private final MediaFileMapper mediaFileMapper;
     private final MediaReferenceMapper mediaReferenceMapper;
     private final MediaStorage mediaStorage;
@@ -52,7 +56,8 @@ public class MediaService {
     private final PlatformTransactionManager transactionManager;
 
     @Transactional
-    public MediaDtos.View upload(Long ownerId, MultipartFile file) {
+    public MediaDtos.View upload(Long ownerId, MultipartFile file, String scene) {
+        String normalizedScene = normalizeScene(scene);
         if (file == null || file.isEmpty() || file.getOriginalFilename() == null) {
             throw new BizException(ErrorCode.MEDIA_EMPTY_FILE);
         }
@@ -98,8 +103,8 @@ public class MediaService {
                 height = imageHeight;
             }
             YearMonth month = YearMonth.now();
-            storageKey = String.format("%04d/%02d/%s.%s", month.getYear(), month.getMonthValue(), UUID.randomUUID(),
-                    extension);
+            storageKey = String.format("%s/%04d/%02d/%s.%s", normalizedScene, month.getYear(),
+                    month.getMonthValue(), UUID.randomUUID(), extension);
             mediaStorage.save(temp, storageKey, mime);
             temp = null;
             MediaFileDO media = new MediaFileDO();
@@ -120,6 +125,15 @@ public class MediaService {
             deleteQuietly(temp, storageKey);
             throw new BizException(ErrorCode.MEDIA_STORAGE_FAILED, "媒体文件处理失败");
         }
+    }
+
+    private static String normalizeScene(String scene) {
+        if (scene == null || scene.isBlank()) return "common";
+        String normalized = scene.trim().toLowerCase(Locale.ROOT);
+        if (!ALLOWED_SCENES.contains(normalized)) {
+            throw new RequestValidationException("媒体上传场景无效");
+        }
+        return normalized;
     }
 
     public MediaFileDO getActive(Long id) {

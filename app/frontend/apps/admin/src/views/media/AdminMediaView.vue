@@ -224,7 +224,9 @@ onMounted(() => load());
                     ? "动态"
                     : reference.type === "ARTICLE"
                       ? "文章"
-                      : "用户"
+                      : reference.type === "PRODUCT"
+                        ? "商品"
+                        : "用户"
                 }}
                 #{{ reference.targetId }}{{ reference.title ? ` · ${reference.title}` : "" }}
               </a>

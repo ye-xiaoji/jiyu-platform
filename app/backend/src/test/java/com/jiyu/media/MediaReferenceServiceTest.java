@@ -37,4 +37,17 @@ class MediaReferenceServiceTest {
         verify(mapper).deleteByTarget("USER", 5L);
         verifyNoMoreInteractions(mapper);
     }
+
+    @Test
+    void productReferencesIncludeCoverGalleryAndVideo() {
+        var mapper = mock(MediaReferenceMapper.class);
+        var service = new MediaReferenceService(mapper);
+        service.syncProduct(7L, "/api/media/701", List.of("/api/media/702", "/api/media/702"), "/api/media/703");
+        var ordered = inOrder(mapper);
+        ordered.verify(mapper).deleteByTarget("PRODUCT", 7L);
+        ordered.verify(mapper).insertIgnore(701L, "PRODUCT", 7L);
+        ordered.verify(mapper).insertIgnore(702L, "PRODUCT", 7L);
+        ordered.verify(mapper).insertIgnore(703L, "PRODUCT", 7L);
+        verifyNoMoreInteractions(mapper);
+    }
 }

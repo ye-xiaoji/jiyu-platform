@@ -7,6 +7,7 @@ import {
   adminUpdateProduct,
   adminUpdateProductSku,
   getCategories,
+  uploadMedia,
 } from "@jiyu/api-client";
 import {
   safeMediaUrl,
@@ -28,6 +29,12 @@ const loading = ref(true);
 const error = ref("");
 const saving = ref(false);
 const savingSkuId = ref<number>();
+const uploadingCover = ref(false);
+const uploadingImages = ref(false);
+const uploadingVideo = ref(false);
+const coverFileInput = ref<HTMLInputElement>();
+const imagesFileInput = ref<HTMLInputElement>();
+const videoFileInput = ref<HTMLInputElement>();
 const form = reactive({
   title: "",
   subtitle: "",
@@ -116,6 +123,61 @@ async function load() {
     error.value = cause instanceof ApiError ? cause.message : "商品详情加载失败，请重试";
   } finally {
     loading.value = false;
+  }
+}
+
+async function uploadCover(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  uploadingCover.value = true;
+  try {
+    form.coverUrl = (await uploadMedia(file, "product")).data.url;
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "封面上传失败，请重试");
+  } finally {
+    uploadingCover.value = false;
+    input.value = "";
+  }
+}
+
+async function uploadImages(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+  if (!files.length) return;
+  uploadingImages.value = true;
+  let uploaded = 0;
+  try {
+    for (const file of files) {
+      const url = (await uploadMedia(file, "product")).data.url;
+      const existing = form.imagesText
+        .split(/\r?\n/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+      form.imagesText = [...existing, url].join("\n");
+      uploaded++;
+    }
+    if (uploaded) ElMessage.success(`已上传 ${uploaded} 张图片`);
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
+  } finally {
+    uploadingImages.value = false;
+    input.value = "";
+  }
+}
+
+async function uploadVideo(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  uploadingVideo.value = true;
+  try {
+    form.videoUrl = (await uploadMedia(file, "product")).data.url;
+  } catch (cause) {
+    ElMessage.error(cause instanceof ApiError ? cause.message : "视频上传失败，请重试");
+  } finally {
+    uploadingVideo.value = false;
+    input.value = "";
   }
 }
 
@@ -279,7 +341,22 @@ onMounted(load);
                   :value="category.id" /></el-select
             ></el-form-item>
             <el-form-item label="封面 URL" required
-              ><el-input v-model="form.coverUrl" placeholder="/api/media/{id} 或 /media/..." />
+              ><input
+                ref="coverFileInput"
+                hidden
+                type="file"
+                accept="image/*"
+                @change="uploadCover"
+              />
+              <div class="media-input-row">
+                <el-input v-model="form.coverUrl" placeholder="/api/media/{id} 或 /media/..." />
+                <el-button
+                  :loading="uploadingCover"
+                  :disabled="saving"
+                  @click="coverFileInput?.click()"
+                  >上传封面</el-button
+                >
+              </div>
               <div class="cover-preview">
                 <span class="cover-preview-fallback">封面不可用</span>
                 <img
@@ -291,8 +368,23 @@ onMounted(load);
               </div>
             </el-form-item>
             <el-form-item label="视频 URL"
-              ><el-input v-model="form.videoUrl" placeholder="可选，/api/media/{id} 或 /media/..."
-            /></el-form-item>
+              ><input
+                ref="videoFileInput"
+                hidden
+                type="file"
+                accept="video/*"
+                @change="uploadVideo"
+              />
+              <div class="media-input-row">
+                <el-input v-model="form.videoUrl" placeholder="可选，/api/media/{id} 或 /media/..." />
+                <el-button
+                  :loading="uploadingVideo"
+                  :disabled="saving"
+                  @click="videoFileInput?.click()"
+                  >上传视频</el-button
+                >
+              </div></el-form-item
+            >
             <el-form-item label="销售状态" required
               ><el-select v-model="form.status" class="full-width"
                 ><el-option
@@ -303,7 +395,24 @@ onMounted(load);
             ></el-form-item>
           </div>
           <el-form-item label="图集 URL"
-            ><el-input
+            ><input
+              ref="imagesFileInput"
+              hidden
+              type="file"
+              accept="image/*"
+              multiple
+              @change="uploadImages"
+            />
+            <div class="gallery-toolbar">
+              <el-button
+                :loading="uploadingImages"
+                :disabled="saving"
+                @click="imagesFileInput?.click()"
+                >上传图片</el-button
+              >
+              <span class="hint">支持多选，上传后自动追加到图集</span>
+            </div>
+            <el-input
               v-model="form.imagesText"
               type="textarea"
               :rows="4"
@@ -336,7 +445,12 @@ onMounted(load);
             /></el-form-item>
           </div>
           <div class="form-actions">
-            <el-button type="primary" :loading="saving" @click="saveProduct">保存商品</el-button
+            <el-button
+              type="primary"
+              :loading="saving"
+              :disabled="uploadingCover || uploadingImages || uploadingVideo"
+              @click="saveProduct"
+              >保存商品</el-button
             ><el-button @click="goBack">返回列表</el-button>
           </div>
         </el-form>
@@ -448,6 +562,21 @@ h2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 var(--jiyu-space-lg);
+}
+.media-input-row {
+  display: flex;
+  width: 100%;
+  gap: var(--jiyu-space-sm);
+}
+.media-input-row :deep(.el-input) {
+  flex: 1;
+}
+.gallery-toolbar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--jiyu-space-sm);
+  margin-bottom: var(--jiyu-space-sm);
 }
 .cover-preview {
   position: relative;

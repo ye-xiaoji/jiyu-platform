@@ -47,7 +47,7 @@ async function uploadImages(event: Event) {
   }
   uploading.value = true;
   try {
-    for (const file of files) images.value.push((await uploadMedia(file)).data.url);
+    for (const file of files) images.value.push((await uploadMedia(file, "post")).data.url);
   } catch (cause) {
     ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
   } finally {
@@ -66,7 +66,7 @@ async function uploadVideo(event: Event) {
   }
   uploading.value = true;
   try {
-    videoUrl.value = (await uploadMedia(file)).data.url;
+    videoUrl.value = (await uploadMedia(file, "post")).data.url;
   } catch (cause) {
     ElMessage.error(cause instanceof ApiError ? cause.message : "视频上传失败，请重试");
   } finally {

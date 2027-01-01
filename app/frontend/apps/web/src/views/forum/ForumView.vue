@@ -98,69 +98,89 @@ onMounted(() => {
 });
 watch(
   () => route.query.category,
-  () => load(1),
+  (value) => {
+    category.value = categories.some(([key]) => key === value)
+      ? (value as ArticleCategory)
+      : undefined;
+    void load(1);
+  },
 );
 </script>
 <template>
   <main class="forum-page">
     <SiteHeader bordered />
     <section class="forum-shell">
-      <div class="hero">
-        <div>
-          <p class="kicker"><span class="signal-dot" aria-hidden="true" />TECHNICAL FORUM</p>
-          <h1>把经验写下来，给后来者一盏灯。</h1>
+      <div class="forum-hero">
+        <div class="hero-copy">
+          <span class="forum-label">技术论坛</span>
+          <h1>把经验写下来，<em>给后来者一盏灯。</em></h1>
           <p>从硬件选型到算法调试，沉淀可以复用的机器人知识。</p>
-        </div>
-        <div class="hero-action">
-          <span class="hero-note">READ · BUILD · SHARE</span>
-          <el-button type="primary" @click="publish"
-            >写一篇文章 <span aria-hidden="true">→</span></el-button
-          >
         </div>
       </div>
       <CommunityTabs />
-      <div class="forum-heading">
-        <div>
-          <p class="section-kicker">KNOWLEDGE INDEX</p>
-          <h2>技术文章</h2>
+      <div class="forum-toolbar">
+        <div class="forum-heading">
+          <h2>
+            {{ category ? ARTICLE_CATEGORY_TEXT[category] : "全部文章"
+            }}<span class="result-count">{{ articles.total }} 篇</span>
+          </h2>
+          <p>项目笔记、开发经验与技术讨论，在这里持续汇集。</p>
         </div>
-        <span class="result-count">{{ articles.total }} 篇文章</span>
+        <div class="toolbar-actions">
+          <el-input
+            v-model="search"
+            class="forum-search"
+            clearable
+            placeholder="搜索本页文章"
+            aria-label="搜索本页文章的标题、摘要或领域"
+          >
+            <template #prefix>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+            </template>
+          </el-input>
+          <el-button class="publish-button" type="primary" @click="publish"
+            >写一篇文章
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+          ></el-button>
+        </div>
       </div>
-      <div class="forum-tools">
-        <el-input
-          v-model="search"
-          class="forum-search"
-          clearable
-          placeholder="搜索本页标题、摘要或领域"
+      <div class="category-tabs" role="tablist" aria-label="文章分类">
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="!category"
+          :class="{ active: !category }"
+          @click="choose()"
         >
-          <template #prefix>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10.8" cy="10.8" r="6.8" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
-          </template>
-        </el-input>
-        <span class="forum-search-note">搜索仅作用于本页已加载文章</span>
-      </div>
-      <div class="filters">
-        <button type="button" :class="{ active: !category }" @click="choose()">全部</button
+          <span>全部</span></button
         ><button
           v-for="[value, label] in categories"
           :key="value"
           type="button"
+          role="tab"
+          :aria-selected="category === value"
           :class="{ active: category === value }"
           @click="choose(value)"
         >
-          {{ label }}
+          <span>{{ label }}</span>
         </button>
       </div>
+      <p class="search-scope">
+        搜索仅作用于本页已加载文章<span v-if="search.trim()">
+          · 找到 {{ filteredArticles.length }} 篇</span
+        >
+      </p>
       <div class="article-results" :class="{ 'is-refreshing': refreshing }" :aria-busy="refreshing">
         <div
           v-if="initialLoading"
           class="article-list article-skeleton-list"
           aria-label="文章加载中"
         >
-          <div v-for="index in 5" :key="index" class="article-skeleton-card">
+          <div v-for="index in 6" :key="index" class="article-skeleton-card">
+            <div class="skeleton-cover" />
             <div class="skeleton-line wide" />
             <div class="skeleton-line" />
             <div class="skeleton-line short" />
@@ -168,7 +188,7 @@ watch(
         </div>
         <div v-else-if="error" class="state">
           <h2>{{ error }}</h2>
-          <el-button type="primary" @click="load">重新加载</el-button>
+          <el-button type="primary" @click="load()">重新加载</el-button>
         </div>
         <div v-else-if="!articles.items.length" class="state">
           <h2>还没有文章</h2>
@@ -185,44 +205,61 @@ watch(
             v-for="article in filteredArticles"
             :key="article.id"
             class="article-card"
-            @click="router.push(`/articles/${article.id}`)"
+            :data-category="article.category"
           >
-            <div class="article-copy">
+            <div class="article-cover">
+              <div class="cover-fallback" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path
+                    d="M10 8h21l7 7v25H10zM30 8v9h8M17 25l-4 4 4 4m14-8 4 4-4 4m-5-10-4 12"
+                  /></svg
+                ><strong>{{ ARTICLE_CATEGORY_TEXT[article.category] }}</strong
+                ><span>机域 · 技术笔记</span>
+              </div>
+              <img
+                v-if="safeCover(article)"
+                :src="safeCover(article) || undefined"
+                alt=""
+                loading="lazy"
+                @error="($event.target as HTMLImageElement).hidden = true"
+              />
               <span class="category">{{ ARTICLE_CATEGORY_TEXT[article.category] }}</span>
-              <h2>{{ article.title }}</h2>
+            </div>
+            <div class="article-copy">
+              <div class="card-meta-top">
+                <span>{{ author(article) }}</span
+                ><span>{{ date(article.createdAt) }}</span>
+              </div>
+              <h3>
+                <RouterLink class="article-link" :to="`/articles/${article.id}`">{{
+                  article.title
+                }}</RouterLink>
+              </h3>
               <p>{{ article.summary || "这篇文章还没有摘要，进入详情阅读全文。" }}</p>
-              <div class="meta">
-                {{ author(article) }} · {{ date(article.createdAt)
-                }}<RouterLink
+              <div class="card-footer">
+                <RouterLink
                   v-if="article.isOwner"
                   class="edit-link"
                   :to="`/articles/${article.id}/edit`"
                   @click.stop
                 >
-                  编辑
+                  编辑文章
                 </RouterLink>
+                <span v-else class="read-link"
+                  >阅读全文
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg
+                ></span>
+                <ToggleActions
+                  target-type="ARTICLE"
+                  :target-id="article.id"
+                  :like="article.isLiked"
+                  :like-count="article.likeCount"
+                  :favorite="article.isFavorited"
+                  :favorite-count="article.favoriteCount"
+                  @click.stop
+                />
               </div>
-              <ToggleActions
-                target-type="ARTICLE"
-                :target-id="article.id"
-                :like="article.isLiked"
-                :like-count="article.likeCount"
-                :favorite="article.isFavorited"
-                :favorite-count="article.favoriteCount"
-                @click.stop
-              />
             </div>
-            <div class="article-cover">
-              <span class="cover-fallback">文章封面不可用</span>
-              <img
-                v-if="safeCover(article)"
-                :src="safeCover(article) || undefined"
-                :alt="article.title"
-                loading="lazy"
-                @error="($event.target as HTMLImageElement).hidden = true"
-              />
-            </div>
-            <span class="arrow">→</span>
           </article>
         </div>
         <el-pagination
@@ -242,462 +279,430 @@ watch(
 <style scoped>
 .forum-page {
   min-height: 100vh;
-  background: var(--jiyu-background-page);
+  background: var(--jiyu-color-surface-soft);
+  color: var(--jiyu-color-primary-deep);
 }
 .forum-shell {
-  width: min(calc(100% - 2 * var(--jiyu-space-lg)), 1120px);
+  width: min(calc(100% - 48px), 1280px);
   margin: 0 auto;
-  padding: 56px 0 80px;
+  padding: 48px 0 80px;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--jiyu-space-lg);
-  min-height: 276px;
-  margin-bottom: 24px;
-  padding: 40px 44px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--jiyu-color-primary) 25%, transparent);
-  border-radius: var(--jiyu-radius-lg);
-  color: var(--jiyu-color-on-dark);
-  background:
-    radial-gradient(
-      circle at 86% 22%,
-      color-mix(in srgb, var(--jiyu-color-cyan) 30%, transparent),
-      transparent 28%
-    ),
-    var(--jiyu-background-dark-panel);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--jiyu-color-primary-deep) 22%, transparent);
+.forum-hero {
+  padding: 8px 0 36px;
 }
-.hero::before,
-.hero::after {
-  position: absolute;
-  z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--jiyu-color-cyan) 25%, transparent);
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
-}
-.hero::before {
-  width: 360px;
-  height: 360px;
-  right: -110px;
-  top: -190px;
-  box-shadow:
-    0 0 0 30px color-mix(in srgb, var(--jiyu-color-cyan) 7%, transparent),
-    0 0 0 62px color-mix(in srgb, var(--jiyu-color-cyan) 5%, transparent);
-}
-.hero::after {
-  width: 18px;
-  height: 18px;
-  right: 34%;
-  bottom: 26px;
-  border-color: var(--jiyu-color-cyan);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--jiyu-color-cyan) 80%, transparent);
-}
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: var(--jiyu-color-cyan);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-headline);
-  letter-spacing: var(--jiyu-letter-label);
-}
-.signal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--jiyu-color-cyan);
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--jiyu-color-cyan) 14%, transparent),
-    0 0 16px var(--jiyu-color-cyan);
+.forum-label {
+  color: var(--jiyu-color-primary);
+  font-size: 1rem;
+  font-weight: 700;
 }
 h1 {
-  max-width: 720px;
-  margin: var(--jiyu-space-sm) 0;
-  color: var(--jiyu-color-on-dark);
-  font-size: clamp(2.2rem, 5vw, 4rem);
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  margin: 12px 0 16px;
+  font-size: clamp(1.8rem, 3.1vw, 2.7rem);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-.hero p:last-child {
-  margin: 0;
-  color: var(--jiyu-color-on-dark-muted);
-  font-size: 1rem;
-}
-.hero-action {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
-  flex: 0 0 auto;
-}
-.hero-note {
-  color: color-mix(in srgb, var(--jiyu-color-on-dark-muted) 75%, var(--jiyu-color-cyan));
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-.hero :deep(.el-button) {
-  min-height: 48px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--jiyu-radius-pill);
-  color: var(--jiyu-color-primary-deep);
-  background: var(--jiyu-color-cyan);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--jiyu-color-cyan) 24%, transparent);
-  font-weight: 700;
-}
-.hero :deep(.el-button:hover) {
-  color: var(--jiyu-color-primary-deep);
-  background: color-mix(in srgb, var(--jiyu-color-cyan) 82%, white);
-  transform: translateY(-1px);
-}
-.forum-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--jiyu-space-md);
-  margin: 30px 0 16px;
-}
-.section-kicker {
-  margin: 0 0 4px;
+h1 em {
   color: var(--jiyu-color-primary);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
+  font-style: normal;
+}
+.hero-copy > p,
+.forum-heading > p {
+  margin: 0;
+  color: var(--jiyu-color-muted);
+  line-height: 1.7;
+}
+.forum-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 36px 0 22px;
 }
 .forum-heading h2 {
-  margin: 0;
-  color: var(--jiyu-color-primary-deep);
-  font-size: clamp(1.55rem, 3vw, 2.1rem);
-  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
 }
 .result-count {
   color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
+  font-size: 0.8rem;
+  font-weight: 400;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.forum-tools {
+.forum-heading > p {
+  font-size: 0.875rem;
+}
+.toolbar-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--jiyu-space-md);
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
-  background: color-mix(in srgb, var(--jiyu-color-surface) 75%, transparent);
+  gap: 12px;
 }
 .forum-search {
-  max-width: 560px;
+  width: 260px;
 }
 .forum-search :deep(.el-input__wrapper) {
   min-height: 44px;
-  padding-left: 12px;
-  border-radius: var(--jiyu-radius-sm);
+  padding-inline: 14px;
+  border-radius: 10px;
   background: var(--jiyu-color-surface);
-  box-shadow: 0 0 0 1px var(--jiyu-color-border) inset;
 }
-.forum-search :deep(.el-input__wrapper.is-focus) {
-  box-shadow:
-    0 0 0 1px var(--jiyu-color-primary) inset,
-    0 0 0 4px color-mix(in srgb, var(--jiyu-color-primary) 12%, transparent);
-}
-.forum-search :deep(svg) {
+.forum-search svg,
+.publish-button svg,
+.read-link svg {
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: var(--jiyu-color-primary);
+  stroke: currentColor;
+  stroke-width: 1.7;
   stroke-linecap: round;
-  stroke-width: 1.8;
+  stroke-linejoin: round;
 }
-.forum-search-note {
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
-  white-space: nowrap;
+.publish-button {
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 10px;
 }
-.filters {
+.publish-button svg {
+  margin-left: 8px;
+}
+.category-tabs {
   display: flex;
+  gap: 4px;
   flex-wrap: wrap;
-  gap: 3px;
   width: fit-content;
   max-width: 100%;
-  margin-bottom: 24px;
-  padding: 4px;
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-pill);
-  background: var(--jiyu-color-surface-soft);
+  padding: 5px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--jiyu-color-border) 55%, var(--jiyu-color-surface-soft));
+}
+.category-tabs button {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--jiyu-color-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+.category-tabs button:hover {
+  color: var(--jiyu-color-primary);
+}
+.category-tabs button.active {
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+  font-weight: 700;
+  box-shadow: 0 2px 5px rgb(23 50 77 / 6%);
+}
+.search-scope {
+  margin: 12px 0 24px;
+  color: var(--jiyu-color-muted);
+  font-size: 0.75rem;
 }
 .article-results {
   position: relative;
-  min-height: 560px;
+  min-height: 400px;
 }
-.article-results.is-refreshing::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: color-mix(in srgb, var(--jiyu-color-surface) 58%, transparent);
-  content: "";
+.article-results.is-refreshing {
+  opacity: 0.6;
   cursor: wait;
 }
 .article-results.is-refreshing > * {
-  opacity: 0.58;
   pointer-events: none;
-}
-.article-skeleton-list {
-  min-height: 560px;
-}
-.article-skeleton-card {
-  min-height: 150px;
-  padding: var(--jiyu-space-lg);
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
-  background: var(--jiyu-color-surface);
-}
-.article-skeleton-card .skeleton-line {
-  width: 44%;
-  height: 14px;
-  margin-bottom: var(--jiyu-space-md);
-  border-radius: var(--jiyu-radius-xs);
-  background: var(--jiyu-color-border);
-}
-.article-skeleton-card .skeleton-line.wide {
-  width: 68%;
-}
-.article-skeleton-card .skeleton-line.short {
-  width: 26%;
-  margin-bottom: 0;
-}
-.filters button {
-  min-height: 38px;
-  padding: 6px 13px;
-  border: 1px solid transparent;
-  border-radius: var(--jiyu-radius-pill);
-  color: var(--jiyu-color-muted);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-.filters button.active,
-.filters button:hover {
-  border-color: transparent;
-  color: var(--jiyu-color-primary-deep);
-  background: var(--jiyu-color-surface);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--jiyu-color-primary-deep) 10%, transparent);
 }
 .article-list {
   display: grid;
-  gap: var(--jiyu-space-md);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 22px;
 }
 .article-card {
   position: relative;
-  isolation: isolate;
   display: flex;
-  align-items: center;
-  gap: var(--jiyu-space-lg);
-  min-height: 190px;
-  padding: var(--jiyu-space-lg);
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
-  background: linear-gradient(
-    120deg,
-    var(--jiyu-color-surface) 0%,
-    color-mix(in srgb, var(--jiyu-color-surface-soft) 40%, var(--jiyu-color-surface)) 100%
-  );
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.article-card::before {
-  position: absolute;
-  inset: 0 18% auto 0;
-  z-index: -1;
-  height: 2px;
-  border-radius: var(--jiyu-radius-pill);
-  background: linear-gradient(
-    90deg,
-    var(--jiyu-color-cyan),
-    var(--jiyu-color-primary),
-    transparent
-  );
-  content: "";
-  opacity: 0.65;
+  border-radius: 14px;
+  background: var(--jiyu-color-surface);
+  transition: border-color 180ms ease;
 }
 .article-card:hover {
   border-color: var(--jiyu-color-primary);
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--jiyu-color-primary-deep) 10%, transparent);
-  transform: translateY(-3px);
-}
-.article-copy {
-  min-width: 0;
-  flex: 1;
-}
-.category {
-  display: inline-flex;
-  padding: 4px 9px;
-  border: 1px solid color-mix(in srgb, var(--jiyu-color-primary) 22%, transparent);
-  border-radius: var(--jiyu-radius-pill);
-  color: var(--jiyu-color-primary-deep);
-  background: color-mix(in srgb, var(--jiyu-color-primary) 8%, transparent);
-  font-size: var(--jiyu-font-label);
-  font-weight: var(--jiyu-font-weight-title);
-}
-.article-card h2 {
-  margin: 12px 0 8px;
-  color: var(--jiyu-color-primary-deep);
-  font-size: clamp(1.15rem, 2.1vw, 1.45rem);
-}
-.article-card p {
-  margin: 0;
-  color: var(--jiyu-color-muted);
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  text-overflow: ellipsis;
-  line-height: 1.65;
-}
-.meta {
-  display: flex;
-  gap: var(--jiyu-space-sm);
-  margin-top: var(--jiyu-space-md);
-  color: var(--jiyu-color-muted);
-  font-size: var(--jiyu-font-label);
-}
-.meta a {
-  border: 0;
-  color: var(--jiyu-color-primary);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  text-decoration: none;
 }
 .article-cover {
   position: relative;
-  display: grid;
-  width: 190px;
-  aspect-ratio: 16 / 10;
-  flex: 0 0 auto;
-  place-items: center;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--jiyu-color-primary) 20%, var(--jiyu-color-border));
-  border-radius: var(--jiyu-radius-md);
-  color: var(--jiyu-color-muted);
-  background:
-    radial-gradient(
-      circle at 20% 20%,
-      color-mix(in srgb, var(--jiyu-color-cyan) 34%, transparent),
-      transparent 32%
-    ),
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--jiyu-color-primary) 13%, var(--jiyu-color-surface-soft)),
-      var(--jiyu-color-surface-soft)
-    );
-  font-size: var(--jiyu-font-label);
+  color: var(--jiyu-color-primary-deep);
+  background: color-mix(in srgb, var(--jiyu-color-cyan) 20%, var(--jiyu-color-surface-soft));
+}
+.article-card:is(
+    [data-category="ROS_ROS2"],
+    [data-category="SOFTWARE"],
+    [data-category="CONTROL_MOTION"]
+  )
+  .article-cover {
+  background: color-mix(in srgb, var(--jiyu-color-primary) 13%, var(--jiyu-color-surface-soft));
+}
+.article-card:is(
+    [data-category="COMPUTER_VISION"],
+    [data-category="ALGORITHM"],
+    [data-category="PROJECT_SHOWCASE"]
+  )
+  .article-cover {
+  background: #eae8f4;
 }
 .article-cover img {
   position: absolute;
   inset: 0;
-  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 .cover-fallback {
-  padding: var(--jiyu-space-sm);
-  color: color-mix(in srgb, var(--jiyu-color-primary-deep) 68%, var(--jiyu-color-muted));
-  font-weight: 600;
-  text-align: center;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.cover-fallback svg {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.cover-fallback strong {
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+}
+.cover-fallback > span {
+  color: var(--jiyu-color-muted);
+  font-size: 0.75rem;
+}
+.category {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.article-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px 22px 12px;
+}
+.card-meta-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--jiyu-color-muted);
+  font-size: 0.75rem;
+}
+.card-meta-top > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-meta-top > span:last-child {
+  flex-shrink: 0;
+}
+.article-card h3 {
+  margin: 12px 0 10px;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.article-link {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: inherit;
+  text-decoration: none;
+}
+.article-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.article-link:focus-visible {
+  outline: none;
+}
+.article-card:has(.article-link:focus-visible) {
+  outline: 2px solid var(--jiyu-color-primary);
+  outline-offset: 3px;
+}
+.article-card h3:hover {
+  color: var(--jiyu-color-primary);
+}
+.article-copy > p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0 0 20px;
+  color: var(--jiyu-color-muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--jiyu-color-border);
+}
+.read-link,
+.edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--jiyu-color-primary);
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.edit-link,
+.card-footer :deep(.toggle-actions) {
+  position: relative;
+  z-index: 2;
+}
+.edit-link {
+  min-height: 44px;
+}
+.card-footer :deep(.toggle-button) {
+  min-width: 36px;
+  padding-inline: 6px;
+  font-size: 0.875rem;
 }
 .pagination {
   justify-content: center;
-  margin-top: var(--jiyu-space-xl);
-}
-.arrow {
-  color: var(--jiyu-color-primary);
-  font-size: var(--jiyu-font-headline);
+  margin-top: 40px;
 }
 .state {
-  padding: var(--jiyu-space-section);
-  border: 1px solid var(--jiyu-color-border);
-  border-radius: var(--jiyu-radius-md);
-  background: var(--jiyu-color-surface);
+  padding: 64px 24px;
   text-align: center;
-}
-.state h2 {
-  color: var(--jiyu-color-primary-deep);
+  background: var(--jiyu-color-surface);
+  border-radius: 14px;
 }
 .state p {
   color: var(--jiyu-color-muted);
 }
-@media (max-width: 700px) {
-  .forum-shell {
-    width: min(calc(100% - 2 * var(--jiyu-space-md)), 1000px);
-    padding-top: var(--jiyu-space-lg);
-    padding-bottom: 48px;
-  }
-  .hero {
-    min-height: 0;
-    padding: 28px 24px;
-  }
-  .hero,
-  .forum-tools {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .hero-action {
-    align-items: stretch;
-  }
-  .hero-note {
-    display: none;
-  }
-  .hero :deep(.el-button) {
-    width: 100%;
-  }
-  .forum-heading {
+.article-skeleton-card {
+  min-height: 370px;
+  border-radius: 14px;
+  background: var(--jiyu-color-surface);
+  overflow: hidden;
+}
+.skeleton-cover {
+  aspect-ratio: 16/9;
+  background: var(--jiyu-color-border);
+}
+.skeleton-line {
+  width: 70%;
+  height: 14px;
+  margin: 22px;
+  border-radius: 4px;
+  background: var(--jiyu-color-surface-soft);
+}
+.skeleton-line.wide {
+  width: 85%;
+}
+.skeleton-line.short {
+  width: 45%;
+}
+.forum-page :is(button, a, input):focus-visible {
+  outline: 2px solid var(--jiyu-color-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 1100px) {
+  .forum-toolbar {
     align-items: flex-start;
     flex-direction: column;
-    margin-top: 24px;
+    gap: 18px;
   }
-  .forum-tools {
-    align-items: stretch;
+  .toolbar-actions {
+    width: 100%;
   }
   .forum-search {
-    max-width: none;
+    width: auto;
+    flex: 1;
   }
-  .forum-search-note {
-    padding: 0 3px 3px;
-    white-space: normal;
+  .article-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filters {
+}
+@media (max-width: 600px) {
+  .forum-shell {
+    width: calc(100% - 32px);
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+  .forum-hero {
+    padding-bottom: 24px;
+  }
+  h1 em {
+    display: block;
+  }
+  .forum-toolbar {
+    margin-top: 28px;
+  }
+  .toolbar-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .forum-search {
+    min-width: 0;
+  }
+  .publish-button {
+    padding-inline: 12px;
+  }
+  .category-tabs {
+    flex-wrap: nowrap;
     width: 100%;
-    border-radius: var(--jiyu-radius-md);
+    overflow-x: auto;
   }
-  .filters button {
-    flex: 1 1 auto;
+  .category-tabs button {
+    flex-shrink: 0;
+    padding-inline: 16px;
   }
-  .article-card {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 16px;
-    min-height: 0;
+  .article-list {
+    grid-template-columns: 1fr;
+    gap: 22px;
   }
-  .article-cover {
-    width: 100%;
-    aspect-ratio: 16 / 7;
+  .article-copy {
+    padding: 20px 20px 10px;
+  }
+  .article-card h3 {
+    font-size: 1.15rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .article-card,
-  .hero :deep(.el-button) {
+  .category-tabs button {
     transition: none;
   }
 }

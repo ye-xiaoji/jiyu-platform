@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { ApiError, deleteArticle, getArticle } from "@jiyu/api-client";
@@ -14,6 +14,8 @@ const router = useRouter();
 const article = ref<Article>();
 const loading = ref(true);
 const error = ref("");
+const coverFailed = ref(false);
+const coverSrc = computed(() => safeMediaUrl(article.value?.coverUrl));
 function author() {
   return article.value?.author.nickname || article.value?.author.username || "";
 }
@@ -81,14 +83,16 @@ onMounted(load);
                 >编辑文章</RouterLink
               ><button v-if="article.isOwner" @click="remove">删除文章</button>
             </div>
-            <div class="article-cover">
-              <span class="cover-fallback">文章封面不可用</span>
+            <div v-if="coverFailed" class="article-cover">
+              <span class="cover-fallback">文章封面加载失败</span>
+            </div>
+            <div v-else-if="coverSrc" class="article-cover">
               <img
-                v-if="safeMediaUrl(article.coverUrl)"
                 class="cover"
-                :src="safeMediaUrl(article.coverUrl) || undefined"
+                :src="coverSrc"
                 :alt="article.title"
                 loading="lazy"
+                @error="coverFailed = true"
               />
             </div>
             <div class="content markdown-body" v-html="renderMarkdown(article.content)" />

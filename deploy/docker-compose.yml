@@ -77,7 +77,6 @@ services:
       JIYU_AI_ENGINE: ${JIYU_AI_ENGINE:-java}
       JIYU_AI_PYTHON_BASE_URL: http://ai:8000
       JIYU_AI_PYTHON_INTERNAL_SECRET: ${INTERNAL_HMAC_SECRET}
-      JIYU_MEDIA_ROOT: var/media
       JIYU_WEB_BASE_URL: ${JIYU_WEB_BASE_URL:-http://localhost:8080}
       JIYU_MEDIA_STORAGE: s3
       JIYU_MEDIA_S3_ENDPOINT: http://minio:9000
@@ -85,7 +84,6 @@ services:
       JIYU_MEDIA_S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
       JIYU_MEDIA_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
     volumes:
-      - media_data:/app/backend/var/media
       - ./secrets:/run/secrets:ro
     entrypoint: ["sh", "-c"]
     command:
@@ -179,5 +177,4 @@ volumes:
   postgres_data:
   redis_data:
   minio_data:
-  media_data:
   ai_models:

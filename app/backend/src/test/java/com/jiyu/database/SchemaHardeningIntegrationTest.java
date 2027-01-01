@@ -67,7 +67,7 @@ class SchemaHardeningIntegrationTest extends AbstractIntegrationTest {
                 "product:ck_product_status", "product_sku:ck_product_sku_status",
                 "product_category:ck_product_category_status", "orders:ck_orders_status",
                 "cart_item:ck_cart_item_quantity", "content_like:ck_content_like_target_type",
-                "favorite:ck_favorite_target_type");
+                "favorite:ck_favorite_target_type", "media_reference:ck_media_reference_target_type");
     }
 
     @Test
@@ -83,12 +83,12 @@ class SchemaHardeningIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void flywayVersionIs32() {
+    void flywayVersionIs33() {
         assertThat(jdbc.queryForObject("""
                 SELECT version FROM flyway_schema_history
                 WHERE success AND version IS NOT NULL
                 ORDER BY installed_rank DESC LIMIT 1
-                """, String.class)).isEqualTo("32");
+                """, String.class)).isEqualTo("33");
         assertThat(jdbc.queryForList(
                 "SELECT column_name FROM information_schema.columns WHERE table_name = 'ai_chunk'", String.class))
                 .contains("embedding", "embedding_model", "content_hash", "parent_id", "parent_text");

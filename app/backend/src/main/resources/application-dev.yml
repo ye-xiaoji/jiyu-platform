@@ -1,4 +1,4 @@
-# 开发环境数据源与 Redis：值全部从环境变量注入，.env 不会自动读取，需导入 shell 或 IDE 运行配置
+# 开发环境数据源、Redis 与媒体存储：数据库与 Redis 的值从环境变量注入，.env 不会自动读取，需导入 shell 或 IDE 运行配置
 spring:
   config:
     activate:
@@ -23,6 +23,18 @@ server:
 # 本地 dev 未提供 RS256 PEM 时，JwtTokenProvider 会在进程内生成临时密钥对。
 # JWT_SECRET 是旧 HS256 配置，不能作为 RS256 私钥；部署环境请改用 JWT_PRIVATE_KEY/JWT_PUBLIC_KEY。
 jiyu:
+  # 本地开发固定使用本机 MinIO，不再回退到文件系统存储：
+  # storage 显式设为 s3 才会装配 S3MediaStorage 并使 LocalMediaStorage 失效（两者互斥）。
+  # 本机桶 jiyu-media 需提前存在；不存在时 S3MediaStorage 构造器会自动创建。
+  # 部署环境（prod）由 docker compose 的 JIYU_MEDIA_* 环境变量注入，不读本段。
+  media:
+    storage: s3
+    s3-endpoint: http://127.0.0.1:9000
+    s3-bucket: jiyu-media
+    s3-access-key: admin
+    s3-secret-key: admin12345
+    # MinIO 兼容 S3 协议，签名区域与服务端保持一致即可
+    s3-region: us-east-1
   security:
     jwt:
       private-key: ${JWT_PRIVATE_KEY:}

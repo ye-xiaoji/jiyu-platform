@@ -330,7 +330,7 @@ async function uploadAvatar(event: Event) {
   if (!file) return;
   avatarUploading.value = true;
   try {
-    profileForm.avatarUrl = (await uploadMedia(file)).data.url;
+    profileForm.avatarUrl = (await uploadMedia(file, "avatar")).data.url;
     ElMessage.success("头像已上传，保存资料后生效");
   } catch (cause) {
     ElMessage.error(cause instanceof ApiError ? cause.message : "头像上传失败，请重试");

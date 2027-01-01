@@ -104,6 +104,28 @@ class MediaIntegrationTest extends AbstractIntegrationTest {
         }
         assertThat(mockMvc.perform(get("/api/media/" + id)).andExpect(status().isOk()).andReturn().getResponse()
                 .getContentAsByteArray()).containsExactly(ONE_PIXEL_PNG);
+        assertThat(jdbc.queryForObject("SELECT storage_key FROM media_file WHERE id = ?", String.class, id))
+                .startsWith("common/");
+    }
+
+    @Test
+    void uploadScenePrefixesStorageKeyAndRejectsUnknownScene() throws Exception {
+        MvcResult result = mockMvc
+                .perform(multipart("/api/media")
+                        .file(new MockMultipartFile("file", "product.png", "image/png", ONE_PIXEL_PNG))
+                        .param("scene", "product")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK")).andReturn();
+        long id = JsonMapper.builder().build().readTree(result.getResponse().getContentAsString()).path("data")
+                .path("id").asLong();
+        assertThat(jdbc.queryForObject("SELECT storage_key FROM media_file WHERE id = ?", String.class, id))
+                .startsWith("product/");
+        mockMvc.perform(multipart("/api/media")
+                .file(new MockMultipartFile("file", "invalid.png", "image/png", ONE_PIXEL_PNG))
+                .param("scene", "../escape")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
     @Test

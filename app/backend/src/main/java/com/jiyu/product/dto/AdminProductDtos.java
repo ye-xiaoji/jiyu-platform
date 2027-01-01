@@ -17,6 +17,8 @@ import java.util.List;
  * 管理端商品与 SKU 的请求、列表和详情 DTO；后台可见库存，用户端仍只见三档库存状态。
  */
 public final class AdminProductDtos {
+    private static final String MEDIA_URL_PATTERN = "^(?:https?://.+|/api/media/[0-9]+|/media/.+)$";
+
     private AdminProductDtos() {
     }
 
@@ -46,8 +48,8 @@ public final class AdminProductDtos {
 
     public record UpdateProductRequest(@NotBlank @Size(max = 64) String title, @Size(max = 128) String subtitle,
             @Size(max = 32) String brand, @NotNull Long categoryId,
-            @NotBlank @Pattern(regexp = "https?://.+", message = "封面 URL 必须为 http(s) 地址") String coverUrl,
-            JsonNode images, @Pattern(regexp = "https?://.+", message = "视频 URL 必须为 http(s) 地址") String videoUrl,
+            @NotBlank @Pattern(regexp = MEDIA_URL_PATTERN, message = "封面 URL 必须为站内媒体地址或 http(s) 地址") String coverUrl,
+            JsonNode images, @Pattern(regexp = MEDIA_URL_PATTERN, message = "视频 URL 必须为站内媒体地址或 http(s) 地址") String videoUrl,
             @Size(max = 20000) String description, JsonNode params, @Size(max = 20000) String scenario,
             @NotNull ProductStatus status, @NotNull Long version) {
     }

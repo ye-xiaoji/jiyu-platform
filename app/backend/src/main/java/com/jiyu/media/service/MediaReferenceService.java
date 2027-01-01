@@ -40,6 +40,15 @@ public class MediaReferenceService {
     }
 
     @Transactional
+    public void syncProduct(Long productId, String coverUrl, List<String> images, String videoUrl) {
+        Set<Long> ids = new LinkedHashSet<>();
+        extract(coverUrl, true, ids);
+        if (images != null) images.forEach(image -> extract(image, true, ids));
+        extract(videoUrl, true, ids);
+        replace("PRODUCT", productId, ids);
+    }
+
+    @Transactional
     public void clear(String targetType, Long targetId) {
         mapper.deleteByTarget(targetType, targetId);
     }

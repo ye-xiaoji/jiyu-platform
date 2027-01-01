@@ -110,7 +110,7 @@ async function insertUploadedImage(file: File) {
   if (uploadingInline.value || saving.value) return;
   uploadingInline.value = true;
   try {
-    const media = (await uploadMedia(file)).data;
+    const media = (await uploadMedia(file, "article")).data;
     vditor.value?.insertMD(`![${file.name}](${media.url})`);
   } catch (cause) {
     ElMessage.error(cause instanceof ApiError ? cause.message : "图片上传失败，请重试");
@@ -132,7 +132,7 @@ async function uploadCover(event: Event) {
   if (!file) return;
   uploadingCover.value = true;
   try {
-    coverUrl.value = (await uploadMedia(file)).data.url;
+    coverUrl.value = (await uploadMedia(file, "article")).data.url;
   } catch (cause) {
     ElMessage.error(cause instanceof ApiError ? cause.message : "封面上传失败，请重试");
   } finally {

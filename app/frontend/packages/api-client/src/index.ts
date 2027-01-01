@@ -12,6 +12,7 @@ import type {
   AdminAiStatsView,
   AdminUserView,
   AdminMediaView,
+  MediaScene,
   MediaView,
   ArticleCategory,
   ArticleCreateRequest,
@@ -125,9 +126,10 @@ export function logout(refreshToken: string) {
   return http.post<ApiResponse<void>>("/auth/logout", { refreshToken }).then(responseData);
 }
 
-export function uploadMedia(file: File) {
+export function uploadMedia(file: File, scene: MediaScene = "common") {
   const form = new FormData();
   form.append("file", file);
+  form.append("scene", scene);
   return http
     .post<ApiResponse<MediaView>>("/media", form, {
       headers: { "Content-Type": "multipart/form-data" },

@@ -19,6 +19,8 @@ import com.jiyu.product.mapper.ProductMapper;
 import com.jiyu.product.entity.ProductSkuDO;
 import com.jiyu.product.mapper.ProductSkuMapper;
 import com.jiyu.product.dto.AdminProductDtos;
+import com.jiyu.media.service.MediaReferenceService;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ public class AdminProductService {
     private final ProductMapper productMapper;
     private final ProductSkuMapper skuMapper;
     private final CategoryMapper categoryMapper;
+    private final MediaReferenceService mediaReferenceService;
 
     @Transactional(readOnly = true)
     public PageResult<AdminProductDtos.ProductListView> page(PageQuery query, Long categoryId, ProductStatus status,
@@ -58,6 +61,13 @@ public class AdminProductService {
                 request.images() == null ? JsonNodeFactory.instance.arrayNode() : request.images(), request.videoUrl(), request.description(),
                 request.params() == null ? JsonNodeFactory.instance.objectNode() : request.params(), request.scenario(), request.status().name());
         ensureProductUpdate(affected, id, request.version());
+        List<String> images = new ArrayList<>();
+        if (request.images() != null && request.images().isArray()) {
+            request.images().forEach(node -> {
+                if (node.isTextual()) images.add(node.asText());
+            });
+        }
+        mediaReferenceService.syncProduct(id, request.coverUrl(), images, request.videoUrl());
         return detail(id);
     }
 
