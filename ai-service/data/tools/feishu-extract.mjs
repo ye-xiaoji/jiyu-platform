@@ -1,8 +1,10 @@
 // 飞书公开知识库文档 -> 本地 HTML/PDF 提取器 v2
 // 改进：识别 data-block-type=table，按单元格坐标重组成真表格；跳过表内叶子块
 const fs = await import("node:fs/promises");
+const path = await import("node:path");
 
-const BASE = "E:/WorkBuddy-wj/workBuddy-jlbf/2026-12-11-22-19-01/robot-manuals";
+const BASE = process.env.ROBOT_MANUALS_DIR ?? "robot-manuals";
+const ABS_BASE = path.resolve(BASE).replace(/\\/g, "/");
 const BUILD = BASE + "/_build";
 const DOCS = JSON.parse(await fs.readFile(BUILD + "/feishu-jobs.json", "utf8"));
 
@@ -149,8 +151,8 @@ ${body}</body></html>`;
 
   const hp = BUILD + "/" + job.out + ".html";
   await fs.writeFile(hp, html, "utf8");
-  const rel = hp.substring(hp.indexOf("robot-manuals")).replace(/\\/g, "/");
-  try { await page.goto("file:///E:/WorkBuddy-wj/workBuddy-jlbf/2026-12-11-22-19-01/" + rel); } catch (e) {}
+  const rel = path.relative(path.resolve(BASE), path.resolve(hp)).replace(/\\/g, "/");
+  try { await page.goto("file:///" + ABS_BASE.replace(/^\/+/, "") + "/" + rel); } catch (e) {}
   await page.waitForTimeout(1500);
 
   const { data } = await page.cdp("Page.printToPDF", {

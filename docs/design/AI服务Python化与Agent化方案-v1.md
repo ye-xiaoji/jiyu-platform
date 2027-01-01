@@ -2,8 +2,8 @@
 
 > 日期：2026-11-30。
 > 目标：把当前 Java 内的 AI 推理与检索能力抽成独立 Python 服务，并在现有商城/社区/订单域上引入可控的 Agent 能力。
-> 参考工程：`E:/projectfamily/web-project/hm-insurance`（FastAPI + LangChain/LangGraph + Milvus）。本文只借鉴其结构，不复制其安全与数据设计。
-> 当前代码基线：`refactor/ddd-to-mvc`，HEAD `f441d45`，后端 162 条测试全绿。
+> 参考思路：同类 FastAPI + LangGraph 工程的分层结构；本文只借鉴其结构，安全与数据设计以本项目为准。
+> 当前代码基线：`dev` 分支；方案落地时后端 162 条测试全绿，当前测试规模见根 README。
 
 ## 1. 结论先行
 

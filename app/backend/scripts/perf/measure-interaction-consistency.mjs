@@ -15,7 +15,7 @@ if (!targetTypes.length || targetTypes.some(x => !['POST', 'ARTICLE', 'PRODUCT']
 const concurrency = Number(arg('concurrency', '32'));
 const rounds = Number(arg('rounds', '3'));
 const batches = Number(arg('batches', '3'));
-const psql = arg('psql-path', 'E:/PostgreSQL/18/bin/psql.exe');
+const psql = arg('psql-path', process.env.PSQL || 'psql');
 const url = new URL(base);
 if (url.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(url.hostname) || ['', '8084', '18084'].includes(url.port)) throw Error('Use an isolated localhost test instance.');
 if (!['all', 'api', 'consistency'].includes(mode) || ![concurrency, rounds, batches].every(x => Number.isInteger(x) && x > 0) || concurrency > 64 || concurrency % 2) throw Error('Use positive rounds/batches and an even concurrency <=64.');

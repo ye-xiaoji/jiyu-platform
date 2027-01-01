@@ -10,7 +10,7 @@ const base = arg('base-url', 'http://127.0.0.1:18093');
 const output = arg('output', '');
 const mediaRoot = path.resolve(arg('media-root', path.join(process.env.TEMP, 'jiyu28', 'media')));
 const logFile = arg('sql-log', '');
-const psql = arg('psql-path', 'E:/PostgreSQL/18/bin/psql.exe');
+const psql = arg('psql-path', process.env.PSQL || 'psql');
 const url = new URL(base);
 if (url.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(url.hostname) || ['', '8084', '18080', '18084', '18085', '18086', '18087', '18090', '18091', '18092'].includes(url.port)) throw Error('Use an isolated localhost instance on an unused port.');
 const permittedRoot = path.resolve(process.env.TEMP, 'jiyu28');

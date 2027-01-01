@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 // 仅在自建的本机 jiyu_test 实例运行；输出不包含令牌、密码或请求正文。
 const arg = (name, fallback) => process.argv.find(x => x.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const baseUrl = arg('base-url', 'http://127.0.0.1:18090');
-const psqlPath = arg('psql-path', 'E:/PostgreSQL/18/bin/psql.exe');
+const psqlPath = arg('psql-path', process.env.PSQL || 'psql');
 const output = arg('output', '');
 const mode = arg('mode', 'all');
 const concurrency = Number(arg('concurrency', '32'));

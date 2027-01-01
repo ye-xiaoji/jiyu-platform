@@ -1,7 +1,9 @@
 // 智元中文站「站内全文渲染」手册页 -> PDF
 const fs = await import("node:fs/promises");
+const path = await import("node:path");
 
-const BASE = "E:/WorkBuddy-wj/workBuddy-jlbf/2026-12-11-22-19-01/robot-manuals";
+const BASE = process.env.ROBOT_MANUALS_DIR ?? "robot-manuals";
+const ABS_BASE = path.resolve(BASE).replace(/\\/g, "/");
 const BUILD = BASE + "/_build";
 const JOBS = JSON.parse(await fs.readFile(BUILD + "/inline-jobs.json", "utf8"));
 
@@ -55,8 +57,8 @@ p{margin:5px 0}img{max-width:100%;height:auto}
 
   const hp = BUILD + "/" + job.out + ".html";
   await fs.writeFile(hp, html, "utf8");
-  const rel = hp.substring(hp.indexOf("robot-manuals")).replace(/\\/g, "/");
-  try { await page.goto("file:///E:/WorkBuddy-wj/workBuddy-jlbf/2026-12-11-22-19-01/" + rel); } catch (e) {}
+  const rel = path.relative(path.resolve(BASE), path.resolve(hp)).replace(/\\/g, "/");
+  try { await page.goto("file:///" + ABS_BASE.replace(/^\/+/, "") + "/" + rel); } catch (e) {}
   await page.waitForTimeout(2000);
   const { data } = await page.cdp("Page.printToPDF", {
     printBackground: true, paperWidth: 8.27, paperHeight: 11.69,

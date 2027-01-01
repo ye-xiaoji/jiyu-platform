@@ -12,7 +12,7 @@
 
 ## 〇、目录约定（后续新增文档照此放）
 
-本目录是 `ai-service` 的**唯一语料落地目录**：`E:\projectfamily\web-project\robotdemo1\ai-service\data`
+本目录是 `ai-service` 的**唯一语料落地目录**：`ai-service/data`
 
 ```
 约定

@@ -13,6 +13,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![MinIO](https://img.shields.io/badge/MinIO-S3-C72E49?style=flat-square&logo=minio&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-2a6f97?style=flat-square)
 
 [项目简介](#项目简介) · [界面预览](#界面预览) · [核心能力](#核心能力) · [系统架构](#系统架构) · [快速开始](#快速开始) · [测试与评测](#测试与评测) · [文档入口](#文档入口)
 
@@ -186,7 +187,7 @@ bash deploy/scripts/up.sh
 | Java 测试 | 197 项（最近一次本地回归） | 集成测试使用本地 `jiyu_test` 库，`DB_PASSWORD` 注入后 `cd app/backend && mvn test` |
 | 前端检查 | `pnpm typecheck` / `pnpm build` 通过 | 用户端 + 管理端 |
 
-> 指标口径与原始报告均保存在仓库；清单与复现方式见 [`ai-service/data/rag/eval/README.md`](ai-service/data/rag/eval/README.md) 与 [`docs/kb/07-指标卡.md`](docs/kb/07-指标卡.md)。
+> 指标口径与原始报告均保存在仓库；清单与复现方式见 [`ai-service/data/rag/eval/README.md`](ai-service/data/rag/eval/README.md)。
 
 ## 仓库结构
 
@@ -201,24 +202,25 @@ ai-service/         Python AI 服务（FastAPI + LangGraph + 本地 RAG）
   app/              多工作流图、工具调用、检索与诊断
   data/             手册元数据、切块脚本与冻结评测集/报告
 deploy/             Docker Compose、Nginx、备份脚本与环境样例
-docs/               产品设计、模块记录、知识库、评测说明与工程规范
-prototypes/         UI 原型归档（v2-3 为当前参考）
+docs/               产品设计、UI 规范、部署方案、工程规则与流程时序图
 ```
 
 ## 文档入口
 
-- [`docs/README.md`](docs/README.md)：文档地图与各模块最新指针（产品设计、模块记录、运行时手册、知识库）；
-- [`docs/kb/03-模块卡/`](docs/kb/03-模块卡/)：逐模块的职责边界、接口、表结构、关键流程与已知限制；
-- [`docs/design/`](docs/design/)：产品需求说明书、UI 设计规范、AI 服务 Python 化方案与部署方案；
-- [`docs/modules/ops/运行手册-v1.md`](docs/modules/ops/运行手册-v1.md)：本地环境、排查与演示步骤。
-
-> `docs/` 中同时保留了开发过程的轮次记录与 Review 文档，属于过程档案；以代码与最新模块卡为准。
+- [`docs/README.md`](docs/README.md)：文档地图；
+- [`docs/design/`](docs/design/)：产品需求说明书、UI 设计规范、AI 服务 Python 化与 Agent 化方案、部署方案；
+- [`docs/rules/`](docs/rules/)：开发协作规则、代码质量规范、正式工程骨架；
+- [`docs/kb/`](docs/kb/)：认证、订单、社区、媒体与 AI 等关键流程的 Mermaid 时序图。
 
 ## 边界与声明
 
 - 本项目为学习与作品展示用途的演示系统，**不接入真实支付网关**，下单支付为模拟流程；
 - 商品名称、机器人图片、手册与 FAQ 资料版权归各机器人厂商所有，仅用于非商业的演示与学习；AI 回答以“能否在手册中找到出处”为约束，不构成官方售后承诺；
 - 仓库不包含任何真实密钥、真实用户数据或生产环境配置；`deploy/.env`、`JWT_*.pem`、数据库口令等均需自行注入。
+
+## 许可
+
+代码以 [MIT License](LICENSE) 开源；商品图片与厂商手册等第三方资料的版权归原厂商所有，不在开源许可范围内。
 
 <div align="center">
 

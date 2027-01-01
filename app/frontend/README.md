@@ -11,7 +11,7 @@
 ## 常用命令
 
 ```powershell
-cd E:\projectfamily\web-project\robotdemo1\app\frontend
+cd app/frontend
 pnpm install
 pnpm --filter @jiyu/web dev
 pnpm --filter @jiyu/admin dev
