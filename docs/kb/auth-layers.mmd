@@ -1,0 +1,17 @@
+flowchart TD
+    L0[L0 客户端: auth.ts 与 http.ts]
+    L1[L1 安全链: SecurityConfig 与 JwtAuthenticationFilter]
+    L2[L2 接口层: AuthController 与 MeController]
+    L3[L3 用例层: AuthService 与 VerificationCodeService]
+    L4[L4 端口: RefreshTokenStore 等四个接口]
+    L5[L5 实现: Redis 三件套与 InMemory 三件套]
+    L6[L6 存储: sys_user 与 Redis]
+    L7[L7 横切: ErrorCode 与 AuthSecurityProperties]
+    L0 --> L1
+    L1 --> L2
+    L2 --> L3
+    L3 --> L4
+    L4 --> L5
+    L5 --> L6
+    L1 -.-> L7
+    L3 -.-> L7

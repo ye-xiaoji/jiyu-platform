@@ -17,7 +17,7 @@
 | [`modules/ops/`](modules/ops/) | 运行手册、演示动线与收尾（可复现启动、构建体积、技术债清账） | 已完成 |
 | [`modules/spec/`](modules/spec/) | PRD 规格缺口补全（动态排序、求助状态、个人资料技术方向） | 已完成 |
 | [`plan/`](plan/) | 第二阶段路线图与轮次任务书（UI V2、模块优化、知识库） | 第二阶段进行中 |
-| [`kb/`](kb/) | 知识库发布面摘要、模块卡、评测集与飞书手工导入包 | 2-10交付待评审；仓库原文为准 |
+| [`kb/`](kb/) | 知识库发布面摘要、模块卡、评测集与飞书手工导入包 | 2-10 Review 已通过；等待所有者手工导入与外部复核 |
 | [`archive/`](archive/) | 历史阶段记录、交接摘要与已过期背景 | 只读参考，不作为指令源 |
 
 ## rules：治理与规范
@@ -130,6 +130,8 @@
 - [知识库首页](kb/00-项目主页.md)：00–09结构与十个模块入口；发布面摘要，以仓库源文为准
 - [数据库表 schema（V25 手写整理版）](kb/schema-v25.sql)：17 表 · 184 字段 · 39 约束 · 62 索引；已与实测库做表/列/约束/索引/序列五类语义比对，完全一致
 - [数据库表字段与索引说明](kb/schema-v25-字段与索引说明.md)：逐表逐字段与逐索引的中文解释（含每条索引支撑的查询）；与飞书页同源，仓库原文为准
+- [数据库表 schema（V27 整理版）](kb/schema-v27.sql)：以 V25 历史快照为基础追加仓库真实 V26/V27 迁移原文；仅供阅读和审阅，不替代 Flyway
+- [数据库表字段与索引说明（V27）](kb/04-数据字典.md)：补齐 V26/V27、media_reference 和当前待验边界；V25 快照仍保留作历史归档
 - [AI冻结评测集说明](kb/ai/README.md)：冻结资产用途、复测口径与原轮证据指针
 - [飞书导入说明](kb/飞书导入包/README.md)：所有者手工导入顺序；不做API同步
 
@@ -137,6 +139,7 @@
 
 - [竞品调研参考-v1](design/竞品调研参考-v1.md)
 - [DDD认知参考-v1](design/DDD认知参考-v1.md)
+- [AI服务Python化与Agent化方案-v1](design/AI服务Python化与Agent化方案-v1.md)
 
 - [产品需求说明书-v1](design/产品需求说明书-v1.md)
 - [UI设计规范-v1](design/UI设计规范-v1.md)
@@ -254,6 +257,8 @@
 - [AI助手增强轮-v1-review](modules/ai/AI助手增强轮-v1-review.md)
 - [AI助手流式与检索深化轮-v1](modules/ai/AI助手流式与检索深化轮-v1.md)
 - [AI助手流式与检索深化轮-v1-review](modules/ai/AI助手流式与检索深化轮-v1-review.md)
+- [AI服务Python化P1收尾轮-v1](modules/ai/AI服务Python化P1收尾轮-v1.md)
+- [AI服务Python化P1收尾轮-v1-review](modules/ai/AI服务Python化P1收尾轮-v1-review.md)
 
 ### 最新指针
 
@@ -263,6 +268,7 @@
 | AI 助手底座小修 | [AI助手底座小修轮-v1](modules/ai/AI助手底座小修轮-v1.md) | V18 调用日志与会话解耦（`ON DELETE SET NULL` + 统计不缩水回归）、前端 AI 会话状态抽共享 Pinia store 实现删除联动 |
 | AI 助手增强 | [AI助手增强轮-v1](modules/ai/AI助手增强轮-v1.md) | V19 引用来源与会话商品上下文、商品/文章服务端召回注入（价格不得编造）、顶部与商品页入口、上下文裁剪、额度口径；流式留 AI-3 |
 | AI 助手流式与检索深化 | [AI助手流式与检索深化轮-v1](modules/ai/AI助手流式与检索深化轮-v1.md) | V20 `incomplete` 标记、SSE 流式（不引依赖/不改 WebFlux、断开须取消上游）、文章正文命中片段注入 |
+| AI 服务 Python 化 P1 | [AI服务Python化P1收尾轮-v1](modules/ai/AI服务Python化P1收尾轮-v1.md) | 依据 design 方案 §9 P1：Java 内部只读工具接口（`/internal/v1/tools/*`）+ Python 工具调用与 Prompt 迁移 + V28 `trace_id`/`engine`/`prompt_version`；前端零改动、默认引擎仍 java |
 
 ## modules/media：内容与媒体
 

@@ -1,6 +1,6 @@
 # 模块卡：media
 
-> 汇总自 `E:/projectfamily/web-project/robotdemo1/docs/modules/media/内容与媒体轮-v1.md`；`E:/projectfamily/web-project/robotdemo1/docs/modules/media/内容与媒体轮-v1-review.md`；`E:/projectfamily/web-project/robotdemo1/docs/plan/模块优化C账号权限管理端与媒体轮-v1.md`；`E:/projectfamily/web-project/robotdemo1/docs/plan/模块优化C账号权限管理端与媒体轮-v1-review.md`；`E:/projectfamily/web-project/robotdemo1/app/backend/src/main/resources/db/migration/V21__create_media_file.sql`；`E:/projectfamily/web-project/robotdemo1/app/backend/src/main/java/com/jiyu/media/application/MediaService.java`；`E:/projectfamily/web-project/robotdemo1/app/backend/src/main/java/com/jiyu/media/infrastructure/persistence/MediaFileMapper.java`；以仓库原文为准，本文为发布面摘要。
+> 汇总自 `E:/projectfamily/web-project/robotdemo1/docs/modules/media/内容与媒体轮-v1.md`；`E:/projectfamily/web-project/robotdemo1/docs/modules/media/内容与媒体轮-v1-review.md`；`E:/projectfamily/web-project/robotdemo1/docs/plan/模块优化C账号权限管理端与媒体轮-v1.md`；`E:/projectfamily/web-project/robotdemo1/docs/plan/模块优化C账号权限管理端与媒体轮-v1-review.md`；`E:/projectfamily/web-project/robotdemo1/app/backend/src/main/resources/db/migration/V21__create_media_file.sql`；`E:/projectfamily/web-project/robotdemo1/app/backend/src/main/java/com/jiyu/media/service/MediaService.java`；`E:/projectfamily/web-project/robotdemo1/app/backend/src/main/java/com/jiyu/media/mapper/MediaFileMapper.java`；以仓库原文为准，本文为发布面摘要。
 
 仓库素材使用绝对路径说明（飞书中不可点）；知识库相对链接只导航本册子页面。
 
@@ -14,7 +14,7 @@
 
 ## 3. 涉及的表与字段（含迁移版本、关键约束）
 
-V21 media_file：storage_key唯一、owner_id FK ON DELETE SET NULL、media_type IMAGE/VIDEO、size_bytes非负CHECK、deleted_at软删。引用由内容/头像URL查询，非独立引用关系表。
+V21 media_file：storage_key唯一、owner_id FK ON DELETE SET NULL、media_type IMAGE/VIDEO、size_bytes非负CHECK、deleted_at软删；V27 新增 media_reference 关系表，写入侧维护 POST、ARTICLE、USER 引用并供 GC 条件保护查询。
 
 ## 4. 关键流程（含状态机、事务边界、幂等点）
 
