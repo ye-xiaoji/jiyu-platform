@@ -1,0 +1,3 @@
+# GitHub 语言统计：原型归档与文档不计入，突出正式工程代码
+prototypes/** linguist-documentation
+docs/** linguist-documentation
